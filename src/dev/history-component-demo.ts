@@ -13,6 +13,7 @@ let mode = new URLSearchParams(location.search).get('count') === '1000' ? '1000'
 function show(selected = mode): void {
   if (!short || !long) return;
   mode = selected; handle?.dispose(); open.hidden = true; root.hidden = false;
+  document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.case === selected)));
   const base = selected === 'empty' ? createRunStore(null) : historySamples(short, selected === '1000' ? 1000 : 12, long);
   const store: RunStore = selected === 'error' ? { ...base, ready: () => Promise.reject(new Error('preview unreadable')) } : base;
   handle = mountHistory(root, { store,
@@ -25,6 +26,7 @@ function show(selected = mode): void {
   });
 }
 document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.addEventListener('click', () => { show(button.dataset.case); }));
+document.querySelector<HTMLButtonElement>('[data-reset]')!.addEventListener('click', () => { show('12'); });
 open.addEventListener('click', () => { show(); });
 let worker: Worker | null = null, timer: number | undefined;
 function stop(): void { worker?.terminate(); worker = null; window.clearTimeout(timer); }
@@ -39,7 +41,7 @@ function prepare(): void {
       if (worker !== current) return;
       if (!short) { short = event.data; current.postMessage(120); return; }
       long = event.data; stop(); preparing.hidden = true;
-      document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => { button.disabled = false; }); show();
+      document.querySelectorAll<HTMLButtonElement>('#demo-controls button').forEach(button => { button.disabled = false; }); show();
     };
     current.onerror = current.onmessageerror = fail; current.postMessage(30);
   } catch { fail(); }
