@@ -1,0 +1,23 @@
+.gc-history, .gc-history * { box-sizing: border-box; }
+.gc-history { --history-text: #eeede8; --history-label: #a8a79f; --history-line: rgba(236,235,230,.07); color: var(--history-text); background: #05060a; font-family: 'Yu Gothic UI','Hiragino Sans','Noto Sans JP','Meiryo',sans-serif; font-size: 13px; line-height: 1.35; max-inline-size: 940px; margin-inline: auto; padding: 8px 12px; }
+.gc-history [hidden] { display: none !important; }
+.gc-history-header { display: flex; align-items: center; gap: 8px; }
+.gc-history h2 { font-size: 20px; line-height: 1.3; margin: 0 auto 0 0; }
+.gc-history button { font: inherit; color: inherit; background: transparent; border: 1px solid rgba(236,235,230,.25); border-radius: 0; padding: 0 10px; min-block-size: 44px; cursor: pointer; touch-action: manipulation; }
+.gc-history button:disabled { opacity: .45; cursor: default; }
+.gc-history :focus-visible { outline: 2px solid #a9c2ff; outline-offset: 2px; }
+.gc-history-status { min-block-size: 18px; margin: 6px 0; color: var(--history-label); font-size: 12px; }
+.gc-history-row { padding: 6px 0; border-bottom: 1px solid var(--history-line); min-inline-size: 0; }
+.gc-history-when { display: flex; align-items: baseline; gap: 10px; font-size: 11px; line-height: 15px; color: var(--history-label); }
+.gc-history-best { color: inherit; }
+.gc-history-line { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+.gc-history-score { font: 22px/26px ui-monospace,'Cascadia Mono','Consolas',monospace; margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.gc-history-score small { font: 11px 'Yu Gothic UI',sans-serif; margin-left: 4px; }
+.gc-history-metrics { font-size: 12px; margin: 0; color: var(--history-label); }
+.gc-history-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gc-history-actions button { border: 0; padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; min-inline-size: 44px; white-space: nowrap; }
+.gc-history-note { margin: 0; font-size: 12px; line-height: 16px; }
+.gc-history-expand { flex-shrink: 0; }
+.gc-history-detail { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; max-inline-size: 420px; margin: 4px 0 10px; font-size: 13px; }
+.gc-history-detail dt { color: var(--history-label); } .gc-history-detail dd { margin: 0; font-family: ui-monospace,monospace; }
+.gc-history-pages { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding-top: 12px; }

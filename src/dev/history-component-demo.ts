@@ -1,0 +1,50 @@
+import './history-component-demo.css';
+import { mountHistory, type HistoryHandle } from '../meta/history';
+import { createRunStore, type RunStore } from '../storage';
+import type { RecordSample } from './records.worker';
+import { historySamples } from './history-samples';
+
+const root = document.getElementById('history-component-root')!;
+const preparing = document.getElementById('component-preparing')!;
+const retry = document.getElementById('component-retry') as HTMLButtonElement;
+const open = document.getElementById('component-open') as HTMLButtonElement;
+let handle: HistoryHandle | null = null, short: RecordSample | null = null, long: RecordSample | null = null;
+let mode = new URLSearchParams(location.search).get('count') === '1000' ? '1000' : '12';
+function show(selected = mode): void {
+  if (!short || !long) return;
+  mode = selected; handle?.dispose(); open.hidden = true; root.hidden = false;
+  document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.case === selected)));
+  const base = selected === 'empty' ? createRunStore(null) : historySamples(short, selected === '1000' ? 1000 : 12, long);
+  const store: RunStore = selected === 'error' ? { ...base, ready: () => Promise.reject(new Error('preview unreadable')) } : base;
+  handle = mountHistory(root, { store,
+    onReplay(id) {
+      const entry = store.get(id), code = store.share(id);
+      if (!entry || !code) throw new Error('replay unavailable');
+      window.open(`./replay.html#code=${code}&sample=1`, '_blank', 'noopener');
+    },
+    onClose() { root.hidden = true; open.hidden = false; open.focus(); },
+  });
+}
+document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.addEventListener('click', () => { show(button.dataset.case); }));
+document.querySelector<HTMLButtonElement>('[data-reset]')!.addEventListener('click', () => { show('12'); });
+open.addEventListener('click', () => { show(); });
+let worker: Worker | null = null, timer: number | undefined;
+function stop(): void { worker?.terminate(); worker = null; window.clearTimeout(timer); }
+function fail(): void { stop(); preparing.hidden = false; preparing.textContent = '見本を準備できませんでした。もう一度お試しください。'; retry.hidden = false; }
+function prepare(): void {
+  stop(); short = long = null; retry.hidden = true; preparing.hidden = false;
+  preparing.textContent = '自動の見本を準備しています。';
+  try {
+    const current = new Worker(new URL('./records.worker.ts', import.meta.url), { type: 'module' });
+    worker = current; timer = window.setTimeout(fail, 10000);
+    current.onmessage = (event: MessageEvent<RecordSample>) => {
+      if (worker !== current) return;
+      if (!short) { short = event.data; current.postMessage(120); return; }
+      long = event.data; stop(); preparing.hidden = true;
+      document.querySelectorAll<HTMLButtonElement>('#demo-controls button').forEach(button => { button.disabled = false; }); show();
+    };
+    current.onerror = current.onmessageerror = fail; current.postMessage(30);
+  } catch { fail(); }
+}
+retry.addEventListener('click', prepare); prepare();
+window.addEventListener('pagehide', () => { stop(); handle?.dispose(); });
