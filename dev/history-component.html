@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>履歴の部品 — GRAVITY CORE</title>
+</head>
+<body>
+<main class="history-component-demo">
+  <p class="demo-note">自動の見本・日時は例です。通常記録は読み書きしません。再生は別タブです。</p>
+  <nav id="demo-controls" aria-label="見本の件数と状態">
+    <button type="button" data-case="12" disabled>12件</button>
+    <button type="button" data-case="1000" disabled>1000件</button>
+    <button type="button" data-case="empty" disabled>空の例</button>
+    <button type="button" data-case="error" disabled>読めない例</button>
+  </nav>
+  <p id="component-preparing" role="status">自動の見本を準備しています。</p>
+  <button id="component-retry" type="button" hidden>もう一度準備する</button>
+  <button id="component-open" type="button" hidden>記録を開く</button>
+  <div id="history-component-root"></div>
+</main>
+<script type="module" src="/src/dev/history-component-demo.ts"></script>
+</body>
+</html>
