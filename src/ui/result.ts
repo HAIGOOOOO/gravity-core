@@ -25,7 +25,7 @@ export function appendResult(card: HTMLElement, data: OverlayData, onIntent: (in
   name.addEventListener('input', () => onIntent({ kind: 'rename', name: name.value }));
   label.append(name, element('small', '', STRINGS.nameHelp));
   const buttons = element('div', 'overlay-actions');
-  for (const [text, intent] of [[STRINGS.retry, 'restart'], [STRINGS.seeRanking, 'openRanking'], [STRINGS.copyResult, 'copyResult'], [STRINGS.backToTitle, 'backToTitle']] as const) {
+  for (const [text, intent] of [[STRINGS.retry, 'restart'], [STRINGS.seeRanking, 'openRanking'], [STRINGS.history, 'openHistory'], [STRINGS.copyResult, 'copyResult'], [STRINGS.backToTitle, 'backToTitle']] as const) {
     buttons.append(action(text, () => onIntent({ kind: intent }), intent === 'restart' ? 'primary' : ''));
   }
   card.append(score, best, rank, tier, stats, element('p', 'result-reason', STRINGS.resultReason), label, buttons);
