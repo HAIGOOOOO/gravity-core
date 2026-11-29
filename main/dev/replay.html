@@ -12,19 +12,21 @@
     <script type="module" crossorigin src="../assets/highlights-D6He4gIk.js"></script>
     <script type="module" crossorigin src="../assets/capture-GWwkQxUE.js"></script>
     <script type="module" crossorigin src="../assets/replay-x4Dmdv_v.js"></script>
+    <script type="module" crossorigin src="../assets/verify-BEA_4GZs.js"></script>
     <script type="module" crossorigin src="../assets/replay-long-sample-CoxtLuj2.js"></script>
     <script type="module" crossorigin src="../assets/fixtures-N44cp4qE.js"></script>
     <script type="module" crossorigin src="../assets/replay-handoff-C6I0Ao7k.js"></script>
-    <script type="module" crossorigin src="../assets/replay-demo-BvbbuHue.js"></script>
+    <script type="module" crossorigin src="../assets/replay-demo-DBtpIpSE.js"></script>
     <link rel="stylesheet" crossorigin href="../assets/replay-demo-B9C60M15.css">
   </head>
   <body>
     <main class="replay-page">
-      <header><p class="eyebrow">担当 B・再生の見本</p><h1>プレイを見返す</h1></header>
+      <header><p class="eyebrow" data-demo-only>担当 B・再生の見本</p><a href="../history.html" data-history-only hidden>記録へ戻る</a><h1>プレイを見返す</h1></header>
       <div id="demo-controls" aria-label="見本の操作">
-        <div><p class="control-label">記録を選ぶ</p><div id="sample-controls"></div></div>
+        <div data-demo-only><p class="control-label">記録を選ぶ</p><div id="sample-controls"></div></div>
         <div><p class="control-label">選んだ記録を見返す</p><div id="record-jumps"></div><p id="cause-availability"></p></div>
         <div id="preparation-controls"></div>
+        <div id="history-preview-controls" data-demo-only></div>
       </div>
       <p id="preparation-note" role="status"></p>
       <div class="replay-layout">
@@ -41,11 +43,12 @@
           <p id="selected-highlight"></p>
           <div id="transport" aria-label="再生操作"></div><div id="highlight-nav"></div>
           <p id="status"></p>
+          <a href="../history.html" data-history-only hidden>記録へ戻る</a>
         </section>
         <aside>
           <h2>見返す場所</h2><div id="highlights"></div>
           <h2>熱が上がった理由</h2><p id="cause"></p>
-          <details>
+          <details data-demo-only>
             <summary>このプレイを残す・記録を開く</summary>
             <section><h3>表示中のプレイを端末に残す</h3>
               <p>見本用の保存は1件です。次に保存すると置き換わります。</p>
