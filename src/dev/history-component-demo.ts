@@ -19,8 +19,11 @@ function show(selected = mode): void {
   handle = mountHistory(root, { store,
     onReplay(id) {
       const entry = store.get(id), code = store.share(id);
-      if (!entry || !code) throw new Error('replay unavailable');
-      window.open(`./replay.html#code=${code}&sample=1`, '_blank', 'noopener');
+      const replay = store.replay(id);
+      if (!entry || !code || !replay) throw new Error('replay unavailable');
+      const parameters = new URLSearchParams({ code, from: 'history', sample: '1', score: String(entry.detail.score),
+        initial: replay.initialHash, final: replay.finalHash });
+      window.open(`./replay.html#${parameters}`, '_blank', 'noopener');
     },
     onClose() { root.hidden = true; open.hidden = false; open.focus(); },
   });

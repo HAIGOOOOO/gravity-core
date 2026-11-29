@@ -9,6 +9,8 @@ import { createReplaySavePanel } from './replay-save-panel';
 import { LONG_REPLAY_TEXT } from './replay-long-sample';
 import { shareToReplayAsync } from '../share/async';
 import { readReplayHandoff } from './replay-handoff';
+import { matchesHistoryReplay, readReplayPageContext } from './replay-page-context';
+import { encodeReplayShare } from '../share/verify';
 import {
   createReplayPlayerAsync, createReplayRecord, parseReplay,
   type ReplayPlayer, type ReplayRecord, type ReplayHighlight,
@@ -19,6 +21,10 @@ const canvas = element<HTMLCanvasElement>('board');
 const renderer = createBoardRenderer(canvas);
 const timeline = element<HTMLInputElement>('timeline');
 const status = element('status');
+const historyView = readReplayPageContext(location.hash, location.search).fromHistory;
+document.querySelectorAll<HTMLElement>('[data-demo-only]').forEach((node) => { node.hidden = historyView; });
+document.querySelectorAll<HTMLElement>('[data-history-only]').forEach((node) => { node.hidden = !historyView; });
+if (historyView) element('demo-controls').setAttribute('aria-label', '記録の再生操作');
 let player: ReplayPlayer | null = null;
 let playing = false;
 let speed = 1;
@@ -68,9 +74,12 @@ function resetRange(): void {
 }
 const disabledBefore = new Map<HTMLInputElement | HTMLButtonElement, boolean>();
 function busy(on: boolean, name = ''): void {
+  const returnFocus = historyView && !on && document.activeElement === cancelButton;
   document.querySelector('.replay-layout')!.setAttribute('aria-busy', String(on));
   cancelButton.style.visibility = on ? 'visible' : 'hidden';
-  element('preparation-note').textContent = on ? `${name}を準備しています。盤面は前の記録です。` : '準備完了。再生できます。';
+  if (historyView) element('preparation-controls').hidden = !on;
+  if (returnFocus) document.querySelector<HTMLAnchorElement>('[data-history-only]')?.focus();
+  element('preparation-note').textContent = on ? `${name}を準備しています。${player ? '盤面は前の記録です。' : ''}` : '準備完了。再生できます。';
   if (on && disabledBefore.size === 0) {
     document.querySelectorAll<HTMLInputElement | HTMLButtonElement>('#record-jumps button, #highlight-nav button, #transport button, #save-controls button, #export-controls button, #import-controls button, #import-record, #record-file, #timeline').forEach((control) => {
       disabledBefore.set(control, control.disabled); control.disabled = true;
@@ -137,9 +146,12 @@ function seek(tick: number, preserveHighlight = false): void {
 async function openRecord(source: ReplayRecord | string, name: string): Promise<boolean | null> {
   const started = performance.now();
   preparation?.abort();
+  const replacingLink = historyView || typeof source === 'string';
+  const requestHash = location.hash;
+  if (replacingLink) clearRecord();
   const controller = new AbortController(); preparation = controller;
   playing = false; busy(true, name);
-  status.textContent = '記録を準備しています。待たずに中止したり、別の記録を選べます。';
+  status.textContent = historyView ? '記録を準備しています。中止して記録へ戻ることもできます。' : '記録を準備しています。待たずに中止したり、別の記録を選べます。';
   const shared = typeof source === 'string' ? await shareToReplayAsync(source, controller.signal)
     : { ok: true as const, record: source };
   const result = shared.ok ? await createReplayPlayerAsync(shared.record, { signal: controller.signal }) : shared;
@@ -147,13 +159,19 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
   preparation = null; busy(false);
   if (!result.ok) {
     element('preparation-note').textContent = result.reason === 'cancelled' ? '準備を中止しました。' : 'この記録の準備はできませんでした。';
-    if (result.reason === 'cancelled') { status.textContent = '準備を中止しました。前の記録と保存はそのままです。'; return null; }
+    if (result.reason === 'cancelled') { status.textContent = historyView ? '準備を中止しました。記録へ戻って、もう一度開けます。' : '準備を中止しました。前の記録と保存はそのままです。'; return null; }
     status.textContent = result.reason === 'rulesMismatch' ? '今のルールと違うため、この記録は再生できません。'
       : result.reason === 'unavailable' ? '再生の準備を開始できません。ブラウザを再読み込みしてから試してください。'
       : '記録を再現できません。元の記録を確認してください。';
+    if (historyView) element('preparation-note').textContent = status.textContent;
+    return false;
+  }
+  if (historyView && !matchesHistoryReplay(requestHash, result.player.record)) {
+    element('preparation-note').textContent = status.textContent = '保存された記録と再生の結果が一致しません。記録へ戻って、別のプレイを選んでください。';
     return false;
   }
   player = result.player;
+  replayControls().forEach((control) => { control.disabled = false; });
   selectedHighlight = null;
   playing = false; showingCause = false; fractionalTicks = 0; causeStop = null; mergeEvents = []; previousSnapshot = null;
   resetRange();
@@ -173,7 +191,7 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
     : 'この記録は、ゲームが終わる前までのプレイです。';
   causeButton.disabled = !cause;
   element('cause-availability').textContent = cause ? '' : 'ゲーム終了前の記録なので、負けた原因の表示はありません。';
-  savePanel.refresh();
+  savePanel?.refresh();
   status.dataset.openMs = (performance.now() - started).toFixed(0);
   status.textContent = '記録を開きました。再生を押すと始まります。';
   draw();
@@ -253,7 +271,27 @@ const speedButtons = [.5, 1, 2, 4, 8].map((value) => {
   return { value, button: b };
 });
 timeline.addEventListener('input', () => { selectedHighlight = null; element('selected-highlight').textContent = ''; playing = false; showingCause = false; causeStop = null; seek(Number(timeline.value)); });
-const savePanel = createReplaySavePanel({ getPlayer: () => player, openRecord });
+// 本体の履歴では、見本用の別保存を読み書きする操作を作らない。
+const savePanel = historyView ? null : createReplaySavePanel({ getPlayer: () => player, openRecord });
+button('history-preview-controls', '記録からの再生を見る（自動見本）', () => {
+  if (preparation) return;
+  const auto = createAutoPlay(7);
+  for (let i = 0; i < 30 * TICK_HZ && auto.sim.getSnapshot().phase === 'active'; i++) auto.step();
+  const code = encodeReplayShare(createReplayRecord(auto.sim));
+  if (!code) return;
+  location.href = `./replay.html?from=history#${new URLSearchParams({ code, sample: '1' })}`;
+});
+function replayControls(): NodeListOf<HTMLInputElement | HTMLButtonElement> {
+  return document.querySelectorAll('#record-jumps button, #highlight-nav button, #transport button, #timeline');
+}
+function clearRecord(): void {
+  player = null; playing = false; previousSnapshot = null; mergeEvents = []; causeStop = null;
+  canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+  for (const id of ['score', 'heat', 'time', 'event-context', 'cause-context', 'cause', 'highlights', 'timeline-markers', 'timeline-window', 'selected-highlight', 'cause-availability', 'sample-name', 'record-size']) element(id).replaceChildren();
+  timeline.min = '0'; timeline.max = '0'; timeline.value = '0'; timeline.removeAttribute('aria-valuetext');
+  replayControls().forEach((control) => { control.disabled = true; });
+  playButton.textContent = '再生';
+}
 // Canvas 自身を監視すると、枠線を引いた幅で縮み続けるため親の幅で決める。
 let boardWidth = 0;
 new ResizeObserver(() => {
@@ -287,11 +325,20 @@ renderer.resize(Math.min(620, BOARD_SIZE));
 function openSharedLink(): boolean {
   const parameters = new URLSearchParams(location.hash.slice(1));
   const code = parameters.get('code');
-  if (code === null) return false;
-  void openRecord(code, parameters.get('sample') === '1' ? '自動で遊んだ見本のプレイ' : '共有コードで受け取ったプレイ');
+  if (code === null) {
+    if (!historyView) return false;
+    preparation?.abort(); preparation = null; busy(false); clearRecord();
+    element('preparation-note').textContent = status.textContent = '再生する記録がありません。記録へ戻って、もう一度開いてください。';
+    return true;
+  }
+  void openRecord(code, parameters.get('sample') === '1' ? '自動で遊んだ見本のプレイ' : historyView ? '記録したプレイ' : '共有コードで受け取ったプレイ');
   return true;
 }
-window.addEventListener('hashchange', () => { if (!openSharedLink()) sample(false); });
+window.addEventListener('hashchange', () => {
+  // 同じページ内の履歴リンクでも、保存操作を持たない入口から初期化し直す。
+  if (readReplayPageContext(location.hash, location.search).fromHistory !== historyView) { location.reload(); return; }
+  if (!openSharedLink()) sample(false);
+});
 const handoff = readReplayHandoff();
 const sharedLink = openSharedLink();
 if (!sharedLink && handoff) {
