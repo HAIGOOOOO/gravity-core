@@ -311,6 +311,10 @@ export function startApp(): AppHandle {
       case 'openRanking':
         location.href = state === 'result' ? 'ranking.html?from=result' : 'ranking.html';
         break;
+      case 'openHistory':
+        // 担当 B の履歴の部品（src/meta/history.ts）を別ページで開く。終了直後の保存は add の中で順に待たれる
+        location.href = 'history.html';
+        break;
       case 'toggleSfx':
         save.settings = { ...save.settings, sfx: !save.settings.sfx };
         persist();

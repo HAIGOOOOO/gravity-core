@@ -227,6 +227,7 @@ export type UiIntent =
   | { kind: 'restart' }
   | { kind: 'backToTitle' }
   | { kind: 'openRanking' }
+  | { kind: 'openHistory' }
   | { kind: 'toggleSfx' }
   | { kind: 'settingsChanged'; settings: Settings }
   | { kind: 'rename'; name: string }

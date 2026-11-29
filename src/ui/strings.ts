@@ -7,6 +7,7 @@ export const STRINGS = {
   start: 'はじめる',
   howto: '遊び方',
   ranking: 'ランキング',
+  history: '記録',
   settings: '設定',
   close: '閉じる',
   resume: 'つづける',
