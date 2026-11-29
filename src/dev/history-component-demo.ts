@@ -22,7 +22,7 @@ function show(selected = mode): void {
       const replay = store.replay(id);
       if (!entry || !code || !replay) throw new Error('replay unavailable');
       const parameters = new URLSearchParams({ code, from: 'history', sample: '1', score: String(entry.detail.score),
-        initial: replay.initialHash, final: replay.finalHash });
+        initial: replay.initialHash, final: replay.finalHash, playedAt: entry.detail.playedAt });
       window.open(`./replay.html#${parameters}`, '_blank', 'noopener');
     },
     onClose() { root.hidden = true; open.hidden = false; open.focus(); },

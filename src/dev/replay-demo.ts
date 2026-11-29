@@ -11,6 +11,7 @@ import { shareToReplayAsync } from '../share/async';
 import { readReplayHandoff } from './replay-handoff';
 import { matchesHistoryReplay, readReplayPageContext } from './replay-page-context';
 import { encodeReplayShare } from '../share/verify';
+import { arrangeHistoryReplay } from './replay-history-layout';
 import {
   createReplayPlayerAsync, createReplayRecord, parseReplay,
   type ReplayPlayer, type ReplayRecord, type ReplayHighlight,
@@ -72,16 +73,16 @@ function resetRange(): void {
   zoomButton.textContent = '再生位置の周辺を拡大';
   element('timeline-window').textContent = `全体 0:00 〜 ${clock(player.endTick)}`; renderMarkers();
 }
-const disabledBefore = new Map<HTMLInputElement | HTMLButtonElement, boolean>();
+const disabledBefore = new Map<HTMLInputElement | HTMLButtonElement | HTMLSelectElement, boolean>();
 function busy(on: boolean, name = ''): void {
   const returnFocus = historyView && !on && document.activeElement === cancelButton;
   document.querySelector('.replay-layout')!.setAttribute('aria-busy', String(on));
   cancelButton.style.visibility = on ? 'visible' : 'hidden';
   if (historyView) element('preparation-controls').hidden = !on;
   if (returnFocus) document.querySelector<HTMLAnchorElement>('[data-history-only]')?.focus();
-  element('preparation-note').textContent = on ? `${name}を準備しています。${player ? '盤面は前の記録です。' : ''}` : '準備完了。再生できます。';
+  element('preparation-note').textContent = on ? `${name}を準備しています。${player ? '盤面は前の記録です。' : ''}` : historyView ? '' : '準備完了。再生できます。';
   if (on && disabledBefore.size === 0) {
-    document.querySelectorAll<HTMLInputElement | HTMLButtonElement>('#record-jumps button, #highlight-nav button, #transport button, #save-controls button, #export-controls button, #import-controls button, #import-record, #record-file, #timeline').forEach((control) => {
+    document.querySelectorAll<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>('#record-jumps button, #highlight-nav button, #transport button, #save-controls button, #export-controls button, #import-controls button, #import-record, #record-file, #timeline, #history-speed').forEach((control) => {
       disabledBefore.set(control, control.disabled); control.disabled = true;
     });
   } else if (!on) {
@@ -119,8 +120,8 @@ function draw(): void {
   if (zoomed && (snap.tick < Number(timeline.min) || snap.tick > Number(timeline.max))) resetRange();
   renderer.draw({ prev: snap, curr: snap, alpha: 1, timeSeconds: snap.tick / TICK_HZ,
     aim: null, reducedMotion: true, aimGuide: false, dimmed: false });
-  if (showingCause && player.cause) annotateCause(canvas, snap, player.cause);
-  element('event-context').textContent = showingCause ? '' : annotateMerge(canvas, snap, previousSnapshot ?? snap, mergeEvents);
+  if (showingCause && player.cause) annotateCause(canvas, snap, player.cause, !historyView);
+  element('event-context').textContent = showingCause ? '' : annotateMerge(canvas, snap, previousSnapshot ?? snap, mergeEvents, !historyView);
   element('time').textContent = `${clock(snap.tick)} / ${clock(player.endTick)}`;
   timeline.value = String(snap.tick);
   timeline.setAttribute('aria-valuetext', `${clock(snap.tick)} / ${clock(player.endTick)}`);
@@ -176,6 +177,7 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
   playing = false; showingCause = false; fractionalTicks = 0; causeStop = null; mergeEvents = []; previousSnapshot = null;
   resetRange();
   element('sample-name').textContent = name;
+  historyLayout?.setSummary(result.player.record.finalScore, new URLSearchParams(requestHash.slice(1)).get('playedAt'));
   element('highlights').replaceChildren();
   selectedHighlight = null;
   element('selected-highlight').textContent = '';
@@ -223,8 +225,7 @@ const cancelButton = button('preparation-controls', '準備を中止', () => pre
 cancelButton.style.visibility = 'hidden';
 const causeButton = button('record-jumps', '熱が上がった場所へ', () => {
   if (!player?.cause) return;
-  showingCause = true; speed = .5;
-  for (const entry of speedButtons) entry.button.setAttribute('aria-pressed', String(entry.value === speed));
+  showingCause = true; setPlaybackSpeed(.5);
   seek(Math.max(0, player.cause.heatRiseTick - TICK_HZ));
   causeStop = Math.min(player.endTick, player.cause.heatRiseTick + TICK_HZ);
   playing = true; lastTime = performance.now(); draw();
@@ -235,8 +236,7 @@ button('record-jumps', '最後の10秒を再生', () => {
   seek(Math.max(0, player.endTick - 10 * TICK_HZ));
 });
 function playHighlight(h: ReplayHighlight): void {
-  selectedHighlight = h; showingCause = false; causeStop = null; playing = true; speed = .5;
-  for (const entry of speedButtons) entry.button.setAttribute('aria-pressed', String(entry.value === speed));
+  selectedHighlight = h; showingCause = false; causeStop = null; playing = true; setPlaybackSpeed(.5);
   seek(Math.max(0, h.tick - (h.kind === 'beforeGameOver' ? 0 : 2 * TICK_HZ)), true);
   const suffix = h === player?.highlights[player.highlights.length - 1] ? '（最後の見どころ）' : '';
   element('selected-highlight').textContent = `${clock(h.tick)} ${highlightLabel(h)}へ、直前から再生 ${suffix}`;
@@ -264,11 +264,21 @@ const nextHighlightButton = button('highlight-nav', '次の見どころを再生
 button('transport', '5 秒戻る', () => { playing = false; seek((player?.tick ?? 0) - 5 * TICK_HZ); });
 const speedButtons = [.5, 1, 2, 4, 8].map((value) => {
   const b = button('transport', `${value} 倍`, () => {
-    speed = value;
-    for (const entry of speedButtons) entry.button.setAttribute('aria-pressed', String(entry.value === speed));
+    setPlaybackSpeed(value);
   });
+  b.dataset.demoOnly = ''; b.hidden = historyView;
   b.setAttribute('aria-pressed', String(value === speed));
   return { value, button: b };
+});
+const historyLayout = historyView ? arrangeHistoryReplay(playButton, speedButtons.map(entry => entry.button)) : null;
+function setPlaybackSpeed(value: number): void {
+  speed = value;
+  for (const entry of speedButtons) entry.button.setAttribute('aria-pressed', String(entry.value === speed));
+  if (historyLayout) historyLayout.speedSelect.value = String(speed);
+}
+historyLayout?.speedSelect.addEventListener('change', () => {
+  const value = Number(historyLayout.speedSelect.value);
+  if ([.5, 1, 2, 4, 8].includes(value)) setPlaybackSpeed(value);
 });
 timeline.addEventListener('input', () => { selectedHighlight = null; element('selected-highlight').textContent = ''; playing = false; showingCause = false; causeStop = null; seek(Number(timeline.value)); });
 // 本体の履歴では、見本用の別保存を読み書きする操作を作らない。
@@ -281,10 +291,11 @@ button('history-preview-controls', '記録からの再生を見る（自動見�
   if (!code) return;
   location.href = `./replay.html?from=history#${new URLSearchParams({ code, sample: '1' })}`;
 });
-function replayControls(): NodeListOf<HTMLInputElement | HTMLButtonElement> {
-  return document.querySelectorAll('#record-jumps button, #highlight-nav button, #transport button, #timeline');
+function replayControls(): NodeListOf<HTMLInputElement | HTMLButtonElement | HTMLSelectElement> {
+  return document.querySelectorAll('#record-jumps button, #highlight-nav button, #transport button, #timeline, #history-speed');
 }
 function clearRecord(): void {
+  historyLayout?.clearSummary();
   player = null; playing = false; previousSnapshot = null; mergeEvents = []; causeStop = null;
   canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
   for (const id of ['score', 'heat', 'time', 'event-context', 'cause-context', 'cause', 'highlights', 'timeline-markers', 'timeline-window', 'selected-highlight', 'cause-availability', 'sample-name', 'record-size']) element(id).replaceChildren();

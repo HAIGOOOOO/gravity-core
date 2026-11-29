@@ -8,6 +8,7 @@ import { createSaveStore, SAVE_KEY } from './save';
 import { MAX_RUN_JOURNAL_CHARS, RUN_JOURNAL_PREFIX } from './run-journal';
 import { defaultSaveData } from './data';
 import { createRunStore, RUN_ARCHIVE_KEY } from './runs';
+import { MAX_STATS_RUNS } from './stats';
 import type { RunDatabaseChange, RunDatabaseSnapshot } from './run-database';
 
 const mock = vi.hoisted(() => ({ mode: 'success', current: undefined as unknown }));
@@ -52,6 +53,33 @@ function quotaStorage() {
 beforeEach(() => { mock.mode = 'success'; mock.current = undefined; vi.stubGlobal('indexedDB', {}); });
 afterEach(() => vi.unstubAllGlobals());
 describe('DBのopen失敗だけ端末保存へ切り替える', () => {
+  it('時計が戻ったjournalの1件も満杯のDBへ復帰する時に再生ごと残す', async () => {
+    const disk = quotaStorage();
+    const replay = serializeReplay(bundle.replay);
+    mock.current = JSON.stringify({ version: 1, runs: Array.from({ length: MAX_STATS_RUNS }, (_, index) => {
+      const id = `db-${index}`;
+      return { id, record: { ...bundle.record, id }, detail: { ...bundle.detail, id },
+        replay: index >= MAX_STATS_RUNS - 100 ? replay : null, sample: false, savedOrder: index + 1 };
+    }) });
+    const playedAt = '1970-01-01T00:00:00.000Z', id = 'rollback-journal';
+    const options = { databaseName: 'clock-recovery', localKeys: () => [...disk.values.keys()],
+      removeLocalKey: (key: string) => { disk.values.delete(key); } };
+    mock.mode = 'open';
+    const fallback = createRunStore(disk, options); await fallback.ready();
+    expect(await fallback.add({ ...bundle, record: { ...bundle.record, id, playedAt }, detail: { ...bundle.detail, id, playedAt } }))
+      .toEqual({ ok: true, persisted: true });
+    mock.mode = 'success';
+    const restored = createRunStore(disk, options); await restored.ready();
+    expect(restored.load().runs).toHaveLength(MAX_STATS_RUNS);
+    expect(restored.load().runs.at(-1)?.id).toBe(id);
+    expect(restored.replay(id)).toEqual(bundle.replay);
+    expect(restored.get('db-0')).toBeNull();
+    expect(await restored.add({ ...bundle, record: { ...bundle.record, id: 'next' }, detail: { ...bundle.detail, id: 'next' } }))
+      .toEqual({ ok: true, persisted: true });
+    const reopened = createRunStore(disk, options); await reopened.ready();
+    expect(reopened.get(id)?.detail.playedAt).toBe(playedAt); expect(reopened.replay(id)).toEqual(bundle.replay);
+    expect(reopened.load().runs.filter(row => row.id === id)).toHaveLength(1);
+  });
   it('未保存A/Bの途中でBだけ失敗しても、次の再試行と読み戻しでは同じIDが1件になる', async () => {
     mock.mode = 'open'; const disk = quotaStorage();
     const options = { databaseName: 'partial-retry', localKeys: () => [...disk.values.keys()],

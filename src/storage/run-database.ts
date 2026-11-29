@@ -4,6 +4,7 @@ export type RunDatabaseChange<T> = Readonly<{ result: T; write?: string; current
 const STORE = 'archives';
 const CURRENT = 'current', BACKUP = 'backup', CORRUPT = 'corrupt';
 export const RUN_DATABASE_OPEN_TIMEOUT_MS = 3000;
+export const RUN_DATABASE_TRANSACTION_TIMEOUT_MS = 3000;
 export class RunDatabaseOpenError extends Error {
   constructor(cause: unknown) { super('database open unavailable', { cause }); this.name = 'RunDatabaseOpenError'; }
 }
@@ -42,25 +43,48 @@ export function createRunDatabase(name: string) {
   }
   async function transaction<T>(mode: IDBTransactionMode,
     transform: (value: RunDatabaseSnapshot) => RunDatabaseChange<T>): Promise<T> {
-    const db = await open();
+    const connection = open();
+    const db = await connection;
     return new Promise<T>((resolve, reject) => {
-      const tx = db.transaction(STORE, mode);
-      const store = tx.objectStore(STORE);
-      const current = store.get(CURRENT), backup = store.get(BACKUP);
-      let remaining = 2, change: RunDatabaseChange<T>;
-      const receive = () => {
-        if (--remaining) return;
-        try {
-          change = transform({ current: current.result as unknown, backup: backup.result as unknown });
-          if (change.write !== undefined) {
-            if (current.result !== undefined) store.put(current.result as unknown, change.currentIsValid ? BACKUP : CORRUPT);
-            store.put(change.write, CURRENT);
-          }
-        } catch (error) { try { tx.abort(); } catch { /* 既に中断していても元の失敗を返す。 */ } reject(error); }
+      let settled = false, tx: IDBTransaction | undefined;
+      let remaining = 2, change: RunDatabaseChange<T> | undefined;
+      const fail = (error: unknown, discard = false): void => {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        if (discard) {
+          // 待つ側だけを止めると遅い読込から書込が続くため、処理と接続も閉じる。
+          try { tx?.abort(); } catch { /* 既に完了した可能性もあるので、成功とは扱わない。 */ }
+          if (opening === connection) opening = null;
+          try { db.close(); } catch { /* 接続を閉じられなくても待機を終える。 */ }
+        }
+        reject(error);
       };
-      current.onsuccess = receive; backup.onsuccess = receive;
-      tx.oncomplete = () => resolve(change.result);
-      tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('transaction failed'));
+      const timer = setTimeout(() => fail(new Error('database transaction timeout'), true), RUN_DATABASE_TRANSACTION_TIMEOUT_MS);
+      try {
+        tx = db.transaction(STORE, mode);
+        const store = tx.objectStore(STORE);
+        const current = store.get(CURRENT), backup = store.get(BACKUP);
+        const receive = () => {
+          if (settled || --remaining) return;
+          try {
+            change = transform({ current: current.result as unknown, backup: backup.result as unknown });
+            if (change.write !== undefined) {
+              if (current.result !== undefined) store.put(current.result as unknown, change.currentIsValid ? BACKUP : CORRUPT);
+              store.put(change.write, CURRENT);
+            }
+          } catch (error) {
+            fail(error);
+            try { tx?.abort(); } catch { /* 元の失敗を保つ。 */ }
+          }
+        };
+        current.onsuccess = receive; backup.onsuccess = receive;
+        tx.oncomplete = () => {
+          if (settled) return;
+          if (!change) { fail(new Error('transaction completed without records')); return; }
+          settled = true; clearTimeout(timer); resolve(change.result);
+        };
+        tx.onabort = tx.onerror = () => fail(tx?.error ?? new Error('transaction failed'));
+      } catch (error) { fail(error); try { tx?.abort(); } catch { /* 同期の失敗も残す。 */ } }
     });
   }
   return {
