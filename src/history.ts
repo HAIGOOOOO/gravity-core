@@ -16,7 +16,7 @@ const handle = mountHistory(document.getElementById('history-root')!, {
     const entry = store.get(id), replay = store.replay(id);
     if (!code || !entry || !replay) throw new Error('replay unavailable');
     const parameters = new URLSearchParams({ code, from: 'history', score: String(entry.detail.score),
-      initial: replay.initialHash, final: replay.finalHash });
+      initial: replay.initialHash, final: replay.finalHash, playedAt: entry.detail.playedAt });
     if (entry.sample) parameters.set('sample', '1');
     location.href = `./dev/replay.html#${parameters}`;
   },

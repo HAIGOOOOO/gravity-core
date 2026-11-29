@@ -12,6 +12,7 @@ import { MAX_STATS_RUNS, type StoredRunDetail } from './stats';
 import { createRunDatabase, isRunDatabaseOpenError, type RunDatabaseSnapshot } from './run-database';
 import { createRunJournal, type RunJournalItem } from './run-journal';
 import { withRunJournalLock } from './run-journal-lock';
+import { appendRunOrder, compareRunOrder } from './run-order';
 
 export const RUN_ARCHIVE_KEY = 'gravity-core:runs:v1';
 export const RUN_ARCHIVE_BACKUP_KEY = 'gravity-core:runs:backup';
@@ -32,6 +33,8 @@ export type SavedRunEntry = Readonly<{
   /** 再生だけを外した理由。履歴と統計は残る。 */
   replayOmitted?: 'capacity' | 'unavailable';
   sample: boolean;
+  /** 保持用の追加順。旧形式には無い。playedAtは実際に受け取った日時を保つ。 */
+  savedOrder?: number;
 }>;
 export type RunArchive = Readonly<{ version: 1; runs: SavedRunEntry[] }>;
 export type RunBundle = Readonly<{
@@ -89,14 +92,15 @@ function readEntry(value: unknown): SavedRunEntry | null {
   return { id: detail.id, record, detail,
     replay: replay && matchesReplay(detail, replay) ? value.replay as string : null,
     sample: value.sample === true,
+    ...(typeof value.savedOrder === 'number' && Number.isSafeInteger(value.savedOrder) && value.savedOrder > 0
+      ? { savedOrder: value.savedOrder } : {}),
     ...(!replay && (value.replayOmitted === 'capacity' || value.replayOmitted === 'unavailable')
       ? { replayOmitted: value.replayOmitted } : {}) };
 }
 
 function normalize(values: readonly SavedRunEntry[]): RunArchive {
   const ids = new Map(values.map(run => [run.id, run]));
-  const runs = [...ids.values()].sort((a, b) => Date.parse(a.detail.playedAt) - Date.parse(b.detail.playedAt)
-    || a.id.localeCompare(b.id)).slice(-MAX_STATS_RUNS);
+  const runs = [...ids.values()].sort(compareRunOrder).slice(-MAX_STATS_RUNS);
   const result = runs.map(run => ({ ...run, replay: null as string | null }));
   // JSON全体を再生1件ごとに作り直さず、追加する文字列の正確な差分で予算を測る。
   let chars = JSON.stringify({ version: VERSION, runs: result }).length;
@@ -190,7 +194,7 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
     }
     if (state === 'future') return;
     // 本体が旧キーへ書く期間も、新しく増えたIDを見失わない。新形式の同IDが優先。
-    memory = normalize([...legacyRuns(read).runs, ...memory.runs, ...journalRuns(), ...unsaved.values()]);
+    memory = normalize(appendRunOrder([...legacyRuns(read).runs, ...memory.runs], [...journalRuns(), ...unsaved.values()]));
     if (readFailed) state = 'unreadable';
   }
   function initialize(): void { if (!initialized) refresh(); }
@@ -202,10 +206,11 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
       ? localArchive : archive(decoded);
     const backup = primary ? null : archive(typeof snapshot.backup === 'string' ? decode(snapshot.backup) : snapshot.backup);
     if (primary || backup) {
-      memory = normalize([...legacyRuns(read).runs, ...(localArchive?.runs ?? []), ...(primary ?? backup)!.runs,
-        ...journalRuns(), ...unsaved.values()]);
+      memory = normalize(appendRunOrder([...legacyRuns(read).runs, ...(localArchive?.runs ?? []), ...(primary ?? backup)!.runs],
+        [...journalRuns(), ...unsaved.values()]));
       state = unsaved.size ? 'unsaved' : primary ? 'ready' : 'recovered';
     } else if (snapshot.current !== undefined) state = 'unreadable';
+    else if (!readFailed) state = unsaved.size ? 'unsaved' : 'ready';
     return Boolean(primary);
   }
   async function ready(): Promise<void> {
@@ -288,15 +293,18 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
         const text = serializeReplay(source);
         if (!text) return { ok: false, reason: 'invalid' };
         const entry: SavedRunEntry = { id: record.id, record, detail, replay: text, sample: bundle.sample === true };
-        const next = normalize([...memory.runs, entry]);
+        const next = normalize(appendRunOrder(memory.runs, [entry]));
         const saved = next.runs.find(run => run.id === entry.id);
         if (!saved?.replay) return { ok: false, reason: 'tooLarge' };
         const raw = JSON.stringify(next);
         if (raw.length > MAX_RUN_ARCHIVE_CHARS) return { ok: false, reason: 'tooLarge' };
         memory = next;
-        unsaved.set(entry.id, entry);
-        const retained = new Set(next.runs.map(run => run.id));
-        for (const id of unsaved.keys()) if (!retained.has(id)) unsaved.delete(id);
+        unsaved.set(entry.id, saved);
+        const retained = new Map(next.runs.map(run => [run.id, run]));
+        for (const id of unsaved.keys()) {
+          const row = retained.get(id);
+          if (row) unsaved.set(id, row); else unsaved.delete(id);
+        }
         proposed = raw; included = new Map(unsaved);
         const persisted = persist && saveLocal(raw);
         if (persisted) { unsaved.clear(); state = 'ready'; }

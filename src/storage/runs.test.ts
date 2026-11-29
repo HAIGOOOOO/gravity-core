@@ -147,6 +147,26 @@ describe('プレイを一つに保存する', () => {
     expect(store.replay('run-1')).toBeNull();
     expect(store.replay(`run-${MAX_STATS_RUNS}`)).not.toBeNull();
   });
+  it('時計が戻った新しいプレイも1000履歴/100再生の中へ残し、読み直しても元の日時を保つ', async () => {
+    const disk = storage();
+    const runs = Array.from({ length: MAX_STATS_RUNS }, (_, i) => {
+      const item = identified(i);
+      return { id: item.record.id, record: item.record, detail: item.detail,
+        replay: serializeReplay(item.replay), sample: false };
+    });
+    disk.values.set(RUN_ARCHIVE_KEY, JSON.stringify({ version: 1, runs }));
+    const playedAt = '1970-01-01T00:00:00.000Z', id = 'clock-rollback';
+    const bundle = { ...base, record: { ...base.record, id, playedAt }, detail: { ...base.detail, id, playedAt } };
+    expect(await createRunStore(disk).add(bundle)).toEqual({ ok: true, persisted: true });
+    const reload = createRunStore(disk), rows = reload.load().runs;
+    expect(rows).toHaveLength(MAX_STATS_RUNS);
+    expect(rows.filter(row => row.replay)).toHaveLength(MAX_SAVED_REPLAYS);
+    expect(rows.at(-1)?.id).toBe(id); expect(reload.get('run-0')).toBeNull();
+    expect(reload.get(id)?.detail.playedAt).toBe(playedAt); expect(reload.replay(id)).toEqual(base.replay);
+    expect(await reload.add({ ...bundle, record: { ...bundle.record, name: 'RETRY' } })).toEqual({ ok: true, persisted: true });
+    expect(reload.load().runs.filter(row => row.id === id)).toHaveLength(1);
+    expect(reload.get(id)?.savedOrder).toBe(rows.at(-1)?.savedOrder);
+  });
   it.each([1, 2])('旧統計の版%sと旧ランキングを移し、元キーと不明nullを保つ', async (version) => {
     const disk = storage();
     disk.values.set(STATS_KEY, JSON.stringify({ version, runs: [base.detail] }));

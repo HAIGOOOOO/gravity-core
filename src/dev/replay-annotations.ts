@@ -13,7 +13,7 @@ function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
   ctx.fillStyle = '#f7f7f2'; ctx.fillText(text, left, top);
 }
 
-export function annotateCause(canvas: HTMLCanvasElement, snap: GameSnapshot, cause: DefeatCause): void {
+export function annotateCause(canvas: HTMLCanvasElement, snap: GameSnapshot, cause: DefeatCause, showLabel = true): void {
   const ctx = canvas.getContext('2d')!;
   applyLogicalTransform(ctx);
   const primary = cause.culprits[0]?.id;
@@ -30,7 +30,7 @@ export function annotateCause(canvas: HTMLCanvasElement, snap: GameSnapshot, cau
   if (!marked) return;
   const x = Math.min(BOARD_SIZE / 2 - 410, marked.x - 200);
   const y = marked.y - marked.radius - 100;
-  label(ctx, marked.overLimit ? '限界線を越えた天体' : '限界線へ向かう天体', x, y);
+  if (showLabel) label(ctx, marked.overLimit ? '限界線を越えた天体' : '限界線へ向かう天体', x, y);
   const tipY = marked.y - marked.radius - 24;
   ctx.strokeStyle = '#f7f7f2'; ctx.fillStyle = '#f7f7f2'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.moveTo(x + 200, y + 22); ctx.lineTo(marked.x, tipY); ctx.stroke();
@@ -39,7 +39,7 @@ export function annotateCause(canvas: HTMLCanvasElement, snap: GameSnapshot, cau
 
 export function annotateMerge(
   canvas: HTMLCanvasElement, snap: GameSnapshot, before: GameSnapshot,
-  events: readonly GameEvent[],
+  events: readonly GameEvent[], showLabel = true,
 ): string {
   let event: GameEvent | undefined;
   for (let i = events.length - 1; i >= 0; i--) {
@@ -60,7 +60,7 @@ export function annotateMerge(
     ctx.beginPath(); ctx.moveTo(body.x, body.y); ctx.lineTo(x, y); ctx.stroke();
   }
   ctx.beginPath(); ctx.arc(x, y, (child?.radius ?? 21) + 14, 0, Math.PI * 2); ctx.stroke();
-  label(ctx, `${event.chain ?? 1} 連鎖`, x - 80, y - 65);
+  if (showLabel) label(ctx, `${event.chain ?? 1} 連鎖`, x - 80, y - 65);
   const name = event.resultTier === undefined ? '超新星' : `${TIER_NAMES[event.resultTier]}が生まれた`;
   return `${event.chain ?? 1}連鎖：${name}（+${event.scoreDelta ?? 0}点）`;
 }

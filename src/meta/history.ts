@@ -1,6 +1,7 @@
 import './history.css';
 import { rulesVersion } from '../replay/record';
 import type { RunStore } from '../storage';
+import { compareRunOrder } from '../storage/run-order';
 import { DEFAULT_HISTORY_TEXT, type HistoryText } from './history-text';
 import { historyElement as element, historyRow } from './history-row';
 
@@ -90,7 +91,7 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
         if (focusId) heading.focus({ preventScroll: true });
         return;
       }
-      const entries = [...options.store.load().runs].sort((a, b) => Date.parse(b.detail.playedAt) - Date.parse(a.detail.playedAt) || b.id.localeCompare(a.id));
+      const entries = [...options.store.load().runs].sort((a, b) => compareRunOrder(b, a));
       const max = entries.reduce((value, entry) => Math.max(value, entry.detail.score), 0);
       const bestScore = Math.max(max, Number.isFinite(options.bestScore) ? options.bestScore! : 0);
       const best = entries.find(entry => entry.detail.score === bestScore)?.id;
