@@ -13,8 +13,12 @@ const handle = mountHistory(document.getElementById('history-root')!, {
   bestScore: createSaveStore().load().bestScore,
   onReplay(id) {
     const code = store.share(id);
-    if (!code) throw new Error('replay unavailable');
-    location.href = `./dev/replay.html#code=${code}`;
+    const entry = store.get(id), replay = store.replay(id);
+    if (!code || !entry || !replay) throw new Error('replay unavailable');
+    const parameters = new URLSearchParams({ code, from: 'history', score: String(entry.detail.score),
+      initial: replay.initialHash, final: replay.finalHash });
+    if (entry.sample) parameters.set('sample', '1');
+    location.href = `./dev/replay.html#${parameters}`;
   },
   onClose() { location.href = './'; },
 });
