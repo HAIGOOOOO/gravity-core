@@ -3,10 +3,10 @@
 書き方は AGENTS.md の 3 章。毎回「いま」「つぎ」「題目の状態」「リーダーへの依頼」を書き直し、「記録」の一番上に 1 件足す。
 
 ## いま
-方針の版11、main199d5dfを取り込み、PR #15の取り込みとA案の採用を確認した。記録11の7周目は、本体用mountHistoryの切出し、行を98pxへ短縮、最高印を実装。390幅で7件が入り、詳しい記録は開いた時だけ高さを取る。747件・型・本番/見本build・ownership通過。独立審査の遅いエラー/フォーカス/待機説明/詳細名の4件も修正。1000履歴/100再生の読込中央値45.7ms（最大50.4ms）。本体のsrc/appは触らず、接続はリーダーへ依頼する。
+方針の版11、main199d5dfを取り込み、PR #15の取り込みとA案の採用を確認した。記録11の7周目は、本体用mountHistoryの切出し、行を98pxへ短縮、最高印を実装して[PR #16](https://github.com/HAIGOOOOO/gravity-core/pull/16)へ提出。390幅で7件が入り、詳しい記録は開いた時だけ高さを取る。747件・型・本番/見本build・ownershipと実装0295c1eのGitHub check/previewが通過。独立審査の4件も修正。公開でも7件表示と2種類の再生末尾を確認した。本体のsrc/appは触らず、接続はリーダーへ依頼する。
 
 ## つぎ
-部品の公開確認とPR提出→残る★のstore自体のtransactionのread/add時間切れ、時計巻戻りへ。本体のタイトル/結果の入口と既存再生への接続はリーダー担当。接続後に公開mainの遊ぶ→再読込→履歴から同じ再生を確認する。日付/得点で直接絞る操作はその後の候補。
+部品はPR #16へ提出し公開確認済み。次は残る★のstore自体のtransactionのread/add時間切れ、時計巻戻りへ。本体のタイトル/結果の入口と既存再生への接続はリーダー担当。接続後に公開mainの遊ぶ→再読込→履歴から同じ再生を確認する。日付/得点で直接絞る操作はその後の候補。
 
 ## 題目の状態
 | 題目 | 周回 | 状態 |
@@ -21,8 +21,8 @@
 | 中間発表のPowerPoint | 保存枝へ保管・作業終了の指示 | 提出 |
 
 ## リーダーへの依頼
-- 見本: https://haigooooo.github.io/gravity-core/team-b/dev/history-component.html （公開更新後に確認）。選ばれたA案と同じ部品を呼ぶ。通常の保存を読み書きしない、自動の見本12件/1000件/空/読めない例。
-- ★★の本体用入口をsrc/meta/history.tsのmountHistory(root,{store,onReplay,onClose,bestScore?,text?})に切り出した。表示ごとready→load。接続手順はdocs/notes/B/history-component/integration.md。タイトル/結果の入口と既存の再生へつないでほしい。src/appは触っていない。
+- 見本: https://haigooooo.github.io/gravity-core/team-b/dev/history-component.html （公開確認済み）。選ばれたA案と同じ部品を呼ぶ。通常の保存を読み書きしない、自動の見本12件/1000件/空/読めない例。
+- ★★の本体用入口をsrc/meta/history.tsのmountHistory(root,{store,onReplay,onClose,bestScore?,text?})に切り出し[PR #16](https://github.com/HAIGOOOOO/gravity-core/pull/16)へ提出。表示ごとready→load。接続手順はdocs/notes/B/history-component/integration.md。タイトル/結果の入口と既存の再生へつないでほしい。src/appは触っていない。
 - 行は390幅で98px・7件表示。自己最高はbestScoreに既存SaveStoreの値を渡す。省略時は保持中の履歴の最高、同点は新しい1件だけに「最高」の文字で示す。
 - 再生なしは履歴の1文へまとめ、結果画面へは出さない。日本語はsrc/meta/history-text.tsのDEFAULT_HISTORY_TEXTへ集め、text引数でstringsから渡せる。見出し/閉じる/再読込/状態/最高/再生/詳細/ページ送り/件数と要約の文言を接続時に渡してほしい。担当Dの共通画面・stringsは変更していない。
 - 残りの★はstore自体のtransaction時間切れと時計巻戻り。部品の読込待機が5秒で戻ることと、storeの処理自体の期限は区別する。公開mainで遊ぶ→再読込→同じ再生は本体接続後に確認する。
@@ -38,6 +38,7 @@
 - 全747件（63ファイル）・型・本番/見本build・ownership通過。操作修正後も型と本番/見本build通過。1000履歴/100再生は3回空回し後5回中央値45.7ms、最大50.4msなので全回50ms以内とは書かない。既存storeから20件のDOMを作る部分は中央値22.5ms。
 - 読取調査はshirabe、全体検査はshiken、実ブラウザ審査は別作業者へ依頼。入口と行の構成判断・欠点修正・最終の画面と数値と測定は担当B本人のAI。使ったAIはCodex（このセッション）。
 - 未確認: 本体接続後、人の実機・スクリーンリーダー。storeのtransaction時間切れ/時計巻戻りは残件。APIのonReplay Promiseの処理期限や取り消しは進行役の責務とした。
+- PR #16を提出。0295c1eのGitHub check/preview成功後、公開でも98px/7件/最高1個、通常保存APIアクセス0と確認原文保持、詳細/ページ送り/閉じる/一覧復帰、実ボタンからの再生末尾11,850/284,060点一致、例外/横はみ出し0を確認。動画は12秒・960×720。検査用初期化が空白popupで例外を出した初回結果も残し、検査脚本だけを直した再実行で例外0だった。詳しくはchecks.md。
 
 ### 2026-11-27 10:08 記録11・6周目、履歴画面の初回提案
 - 最新main/レビューと方針版11を確認し、「履歴画面の案が先」の順に対応。参考にした実物3件と3案の比較はdocs/notes/B/history-proposal/checks.md。Aを機能上の提案とし、選定前に本体へは入れない。

@@ -12,6 +12,7 @@ const history = mountHistory(root, {
   onClose,
   text: historyText,
 });
+root.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
 await history.ready;
 ```
 
@@ -20,6 +21,8 @@ await history.ready;
 再生待機は読込の状態欄とは分ける。別の表示へ更新した後の遅い再生拒否は、新しい読込説明を上書きしない。onReplayのPromiseが返らない場合でも部品は閉じられるが、再生の処理期限や取り消しは進行役で扱う。
 
 閉じる/部品内のEscapeでは、自分のsectionと待機を片づけてから`onClose()`へ返す。入口へフォーカスを戻す処理や、本体の画面状態は`onClose`で扱う。外側をモーダルにする場合の背景操作制限も本体側で行う。`dispose()`だけなら`onClose`は呼ばず、rootの他の子も消さない。
+
+通常ページへの埋込みでも使えるため、初回のフォーカスは自動で奪わない。モーダルとして開く場合は、上の例のように呼出側で有効な操作へ移す。読み込み中でも閉じるボタンは有効なので、キーボードで戻れる。
 
 同じ部品を再表示する時は`await history.refresh()`。別タブの保存も反映するため、内部で毎回store.ready→loadを行う。閉じた後はもう一度mountする。`ready`は初回の表示処理が落ち着くまでのPromiseで、読み取り成功の保証ではない。読めない/新しい版/未保存などの状態は画面へ表示する。待機が返らない時も5秒で再試行へ戻る。
 
