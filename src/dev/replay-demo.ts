@@ -125,7 +125,7 @@ function draw(): void {
   element('time').textContent = `${clock(snap.tick)} / ${clock(player.endTick)}`;
   timeline.value = String(snap.tick);
   timeline.setAttribute('aria-valuetext', `${clock(snap.tick)} / ${clock(player.endTick)}`);
-  element('score').textContent = `${snap.score.toLocaleString()} 点`;
+  element('score').textContent = `${historyView ? '現在の得点 ' : ''}${snap.score.toLocaleString()} 点`;
   element('heat').textContent = `核熱量 ${snap.heat.toFixed(0)} / ${HEAT_MAX}`;
   element('cause-context').textContent = showingCause && player.cause
     ? (snap.tick < player.cause.heatRiseTick ? '熱が上がる直前を0.5倍で再生。白い矢印の天体が限界線へ向かいます。' : '白い矢印の天体が限界線を越え、核熱量が上がり始めました。') : '';
@@ -195,7 +195,9 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
   element('cause-availability').textContent = cause ? '' : 'ゲーム終了前の記録なので、負けた原因の表示はありません。';
   savePanel?.refresh();
   status.dataset.openMs = (performance.now() - started).toFixed(0);
-  status.textContent = '記録を開きました。再生を押すと始まります。';
+  status.textContent = historyView && player.endTick === 0
+    ? '記録を開きました。0秒の記録なので、盤面は動きません。'
+    : '記録を開きました。再生を押すと始まります。';
   draw();
   return true;
 }
