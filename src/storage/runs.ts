@@ -171,9 +171,12 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
     read: readChecked, write, remove: removeLocalKey,
   }, readEntry) : null;
   let pendingItems: RunJournalItem[] = [];
+  let journalIds = new Set<string>();
   function journalRuns(): SavedRunEntry[] {
     pendingItems = journal?.read() ?? [];
-    return pendingItems.map(item => readEntry(item.value)).filter((entry): entry is SavedRunEntry => entry !== null);
+    const rows = pendingItems.map(item => readEntry(item.value)).filter((entry): entry is SavedRunEntry => entry !== null);
+    journalIds = new Set(rows.map(row => row.id));
+    return rows;
   }
   function decode(raw: string | null): unknown {
     try { return raw && raw.length <= MAX_READ_CHARS ? JSON.parse(raw) as unknown : null; }
@@ -200,7 +203,9 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
     return rows.filter(row => !excludedLegacyIds.has(row.id));
   }
   function merge(stored: readonly SavedRunEntry[], pending: readonly SavedRunEntry[] = []): RunArchive {
-    const rows = appendRunOrder(stored, pending);
+    const durable = new Set(pending.filter(row => journalIds.has(row.id)).map(row => row.id));
+    // 同じIDのjournalは保存済み。旧キーの日時で仮採番する前に、保存順のある方へ任せる。
+    const rows = appendRunOrder(stored.filter(row => row.savedOrder !== undefined || !durable.has(row.id)), pending);
     if (!readFailed) {
       const retained = new Set([...rows].sort(compareRunOrder).slice(-MAX_STATS_RUNS).map(row => row.id));
       // 旧原文は消さず、上限で外した旧行だけを再導入しない。現在の旧キーのID分に限る。
@@ -211,7 +216,7 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
   }
   function refresh(): void {
     // 読めなかった値を「保存なし」として確定せず、この試行全体を読み直せるようにする。
-    const previous = { memory, localArchive, pendingBackup, pendingItems, excludedLegacyIds, legacyIds, exclusionRaw };
+    const previous = { memory, localArchive, pendingBackup, pendingItems, journalIds, excludedLegacyIds, legacyIds, exclusionRaw };
     readFailed = false; initialized = true;
     try {
       if (useBrowserStorage) {
@@ -248,6 +253,7 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
       if (readFailed) {
         memory = previous.memory; localArchive = previous.localArchive;
         pendingBackup = previous.pendingBackup; pendingItems = previous.pendingItems;
+        journalIds = previous.journalIds;
         excludedLegacyIds = previous.excludedLegacyIds; legacyIds = previous.legacyIds;
         exclusionRaw = previous.exclusionRaw;
         currentRaw = undefined; state = 'unreadable';

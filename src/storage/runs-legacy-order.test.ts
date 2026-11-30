@@ -43,6 +43,20 @@ function disk() {
 beforeEach(() => { db.current = JSON.stringify({ version: 1, runs: [entry()] }); db.blocked = db.unavailable = false; vi.stubGlobal('indexedDB', {}); });
 afterEach(() => vi.unstubAllGlobals());
 describe('拒否中に旧キーへ残った記録の並びと保持', () => {
+  it.each(['journal', 'database'] as const)('%sへ旧キーと同じIDが来ても、journalの巻戻り前後の相対順を保つ', async mode => {
+    db.unavailable = true;
+    const port = disk(), rollback = bundle('C', '1970-01-01T00:00:00.000Z');
+    const options = { databaseName: 'journal-legacy-duplicates', localKeys: () => [...port.values.keys()], removeLocalKey: (key: string) => { port.values.delete(key); } };
+    const store = createRunStore(port, options); await store.ready();
+    expect(await store.add(a)).toEqual({ ok: true, persisted: true });
+    expect(await store.add(rollback)).toEqual({ ok: true, persisted: true });
+    port.values.set(SAVE_KEY, JSON.stringify({ ...defaultSaveData(), records: [a.record, rollback.record] }));
+    const original = new Map(port.values);
+    if (mode === 'database') { db.unavailable = false; db.current = JSON.stringify({ version: 1, runs: [entry(bundle('D', '2027-01-01T00:00:00.000Z'), 1000)] }); }
+    const reload = createRunStore(port, options); await reload.ready();
+    expect(ids(reload)).toEqual(mode === 'database' ? ['D', 'A', 'C'] : ['A', 'C']);
+    expect(reload.get('C')?.detail.playedAt).toBe(rollback.detail.playedAt); expect(port.values).toEqual(original);
+  });
   it('除外情報の拒否では今回縮めた既存再生も戻す', async () => {
     db.unavailable = true;
     const port = disk(), large = { ...a.replay, rulesVersion: 'v'.repeat(600_000) };
