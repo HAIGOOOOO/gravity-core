@@ -76,9 +76,7 @@ export function createRunJournal<T extends JournalEntry>(port: {
     }
     return false;
   }
-  return {
-    read,
-    append(value: T): boolean {
+  function append(value: T): boolean {
       try {
         const prior = read();
         const order = Math.max(Date.now(), (prior.at(-1)?.order ?? 0) + 1);
@@ -101,6 +99,32 @@ export function createRunJournal<T extends JournalEntry>(port: {
         }
         return true;
       } catch { return false; }
+  }
+  return {
+    read, append,
+    appendBatch(values: readonly T[], confirm: () => boolean): boolean {
+      const before = new Map<string, string>();
+      let started = false;
+      try {
+        for (const key of port.keys().filter(key => key.startsWith(RUN_JOURNAL_PREFIX))) {
+          const raw = port.read(key); if (raw !== null) before.set(key, raw);
+        }
+        started = true;
+        for (const value of values) if (!append(value)) throw new Error('journal batch refused');
+        if (!confirm()) throw new Error('journal confirmation refused');
+        return true;
+      } catch {
+        if (started) {
+          // 呼出元の同じ保存ロックの間に、今回確保した行と再生の縮小を戻す。
+          try {
+            for (const key of port.keys().filter(key => key.startsWith(RUN_JOURNAL_PREFIX) && !before.has(key))) {
+              const raw = port.read(key); if (raw !== null) remove({ key, raw, order: 0, value: null });
+            }
+            for (const [key, raw] of before) if (port.read(key) !== raw) port.write(key, raw);
+          } catch { /* 戻す操作も拒否された場合は、未保存と既存の履歴を保つ。 */ }
+        }
+        return false;
+      }
     },
     acknowledge(items: readonly RunJournalItem[]) { for (const item of items) remove(item); },
     retain(items: readonly RunJournalItem[], keep: (value: unknown) => unknown | null) {

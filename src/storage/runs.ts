@@ -302,17 +302,14 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
   function saveLocal(raw: string): boolean {
     if (!journal) return mirror(raw); // 同一実行元の試験用StoragePort。
     if (readFailed) return false;
-    if (excludedLegacyIds.size || exclusionRaw !== null) {
-      const excluded = JSON.stringify({ version: VERSION, ids: [...excludedLegacyIds].sort() });
-      // 旧行を間引く前に、小さい除外情報を確定する。失敗時は既存のjournalを保つ。
-      if (excluded !== exclusionRaw && !write(RUN_LEGACY_EXCLUSIONS_KEY, excluded)) return false;
-      exclusionRaw = excluded;
-    }
     // 前に失敗した分も保存する。今回の1件だけを書いて全件を保存済みにしない。
-    for (const pending of unsaved.values()) {
-      const entry = memory.runs.find(run => run.id === pending.id) ?? pending;
-      if (!journal.append(entry)) return false;
-    }
+    const entries = [...unsaved.values()].map(pending => memory.runs.find(run => run.id === pending.id) ?? pending);
+    const excluded = JSON.stringify({ version: VERSION, ids: [...excludedLegacyIds].sort() });
+    if ((excludedLegacyIds.size || exclusionRaw !== null) && excluded !== exclusionRaw) {
+      // 新規行が全て確保できた後に除外を確定し、どちらかが拒否されたら今回分を戻す。
+      if (!journal.appendBatch(entries, () => write(RUN_LEGACY_EXCLUSIONS_KEY, excluded))) return false;
+      exclusionRaw = excluded;
+    } else for (const entry of entries) if (!journal.append(entry)) return false;
     // 古い履歴の原本とbackupは消さない。追記口だけを保持上限へそろえる。
     const rows = journal.read();
     const readable = rows.map(item => readEntry(item.value)).filter((value): value is SavedRunEntry => value !== null);

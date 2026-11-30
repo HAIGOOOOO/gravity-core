@@ -6,6 +6,8 @@ import { createRunStore, RUN_ARCHIVE_KEY, MAX_SAVED_REPLAYS, RUN_LEGACY_EXCLUSIO
 import { SAVE_KEY } from './save';
 import { defaultSaveData } from './data';
 import { MAX_STATS_RUNS } from './stats';
+import { STATS_KEY } from './history';
+import { RUN_JOURNAL_PREFIX } from './run-journal';
 import { compareRunOrder } from './run-order';
 import type { RunDatabaseChange, RunDatabaseSnapshot } from './run-database';
 
@@ -41,6 +43,52 @@ function disk() {
 beforeEach(() => { db.current = JSON.stringify({ version: 1, runs: [entry()] }); db.blocked = db.unavailable = false; vi.stubGlobal('indexedDB', {}); });
 afterEach(() => vi.unstubAllGlobals());
 describe('拒否中に旧キーへ残った記録の並びと保持', () => {
+  it('除外情報の拒否では今回縮めた既存再生も戻す', async () => {
+    db.unavailable = true;
+    const port = disk(), large = { ...a.replay, rulesVersion: 'v'.repeat(600_000) };
+    const rows = Array.from({ length: MAX_STATS_RUNS }, (_, i) => ({ ...a.detail, id: i ? `old-${i}` : 'A' }));
+    port.values.set(STATS_KEY, JSON.stringify({ version: 2, runs: rows }));
+    const key = RUN_JOURNAL_PREFIX + 'existing', original = JSON.stringify({ order: 1, value: { ...entry(a), replay: serializeReplay(large) } });
+    port.values.set(key, original); const before = new Map(port.values), set = port.setItem; let compacted = false;
+    port.setItem = (name, raw) => {
+      if (name === RUN_LEGACY_EXCLUSIONS_KEY) throw new Error('metadata refused');
+      if (name === key && raw.length < original.length) compacted = true;
+      set(name, raw);
+    };
+    const options = { databaseName: 'restore-compacted', localKeys: () => [...port.values.keys()], removeLocalKey: (name: string) => { port.values.delete(name); } };
+    const store = createRunStore(port, options); await store.ready();
+    expect(await store.add({ ...b, replay: { ...b.replay, rulesVersion: large.rulesVersion } })).toEqual({ ok: true, persisted: false });
+    expect(compacted).toBe(true); expect(port.values).toEqual(before);
+  });
+  it('複数の未保存の途中で拒否されても除外を確定せず、全件そろった次回に確定する', async () => {
+    db.unavailable = true;
+    const port = disk(), rows = Array.from({ length: MAX_STATS_RUNS }, (_, i) => ({ ...a.detail, id: `old-${String(i).padStart(4, '0')}` }));
+    port.values.set(STATS_KEY, JSON.stringify({ version: 2, runs: rows })); const before = new Map(port.values), set = port.setItem;
+    const options = { databaseName: 'batch-mid-refused', localKeys: () => [...port.values.keys()], removeLocalKey: (key: string) => { port.values.delete(key); } };
+    const store = createRunStore(port, options); await store.ready();
+    port.setItem = (key, raw) => { if (key.startsWith(RUN_JOURNAL_PREFIX)) throw new Error('refused'); set(key, raw); };
+    expect(await store.add(b)).toEqual({ ok: true, persisted: false });
+    port.setItem = (key, raw) => { if (key.startsWith(RUN_JOURNAL_PREFIX) && JSON.parse(raw).value.id === 'C') throw new Error('C refused'); set(key, raw); };
+    expect(await store.add(c)).toEqual({ ok: true, persisted: false }); expect(port.values).toEqual(before);
+    port.setItem = set; expect(await store.add(c)).toEqual({ ok: true, persisted: true });
+    const reload = createRunStore(port, options); await reload.ready();
+    expect(reload.load().runs).toHaveLength(MAX_STATS_RUNS); expect(ids(reload).slice(-2)).toEqual(['B', 'C']);
+    expect(reload.get('old-0000')).toBeNull(); expect(reload.get('old-0001')).toBeNull();
+  });
+  it('新規journalだけ拒否された時、確保できていない記録のために旧行を除外しない', async () => {
+    db.unavailable = true;
+    const rows = Array.from({ length: MAX_STATS_RUNS }, (_, i) => ({ ...a.detail, id: `legacy-${String(i).padStart(4, '0')}` }));
+    const port = disk(), raw = JSON.stringify({ version: 2, runs: rows }); port.values.set(STATS_KEY, raw);
+    const set = port.setItem;
+    port.setItem = (key, value) => { if (key.startsWith(RUN_JOURNAL_PREFIX)) throw new Error('new journal refused'); set(key, value); };
+    const options = { databaseName: 'journal-only-refused', localKeys: () => [...port.values.keys()], removeLocalKey: (key: string) => { port.values.delete(key); } };
+    const store = createRunStore(port, options); await store.ready();
+    expect(await store.add(b)).toEqual({ ok: true, persisted: false });
+    const reload = createRunStore(port, options); await reload.ready();
+    expect(reload.load().runs).toHaveLength(MAX_STATS_RUNS); expect(reload.get('legacy-0000')).not.toBeNull();
+    expect(reload.get('B')).toBeNull(); expect(port.values.get(STATS_KEY)).toBe(raw);
+    expect(port.values.has(RUN_LEGACY_EXCLUSIONS_KEY)).toBe(false);
+  });
   it('journalの除外情報を書けない時は既存の原文を整理せず、未保存を次に再試行する', async () => {
     db.unavailable = true;
     const rows = Array.from({ length: MAX_STATS_RUNS }, (_, i) => entry(bundle(i ? `after-${i}` : 'A', i ? '1970-01-01T00:00:00.000Z' : a.detail.playedAt), i + 1));
