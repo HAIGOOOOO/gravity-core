@@ -1,6 +1,6 @@
 import './history-component-demo.css';
 import { mountHistory, type HistoryHandle } from '../meta/history';
-import { createRunStore, type RunStore } from '../storage';
+import type { RunStore } from '../storage';
 import type { RecordSample } from './records.worker';
 import { historySamples } from './history-samples';
 
@@ -17,7 +17,7 @@ function show(selected = mode): void {
   mode = selected; readBlocked = false; handle?.dispose(); open.hidden = true; root.hidden = false;
   restoreRead.disabled = true;
   document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.case === selected)));
-  const base = selected === 'empty' ? createRunStore(null) : historySamples(short, selected === '1000' ? 1000 : 12, long, () => readBlocked);
+  const base = historySamples(short, selected === 'empty' ? 0 : selected === '1000' ? 1000 : 12, long, () => readBlocked);
   const store: RunStore = selected === 'error' ? { ...base, ready: () => Promise.reject(new Error('preview unreadable')) } : base;
   handle = mountHistory(root, { store,
     onReplay(id) {
@@ -34,7 +34,7 @@ function show(selected = mode): void {
 document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.addEventListener('click', () => { show(button.dataset.case); }));
 document.querySelector<HTMLButtonElement>('[data-reset]')!.addEventListener('click', () => { show('12'); });
 document.querySelector<HTMLButtonElement>('[data-read-failure]')!.addEventListener('click', () => { void (async () => {
-  if (mode === 'empty' || mode === 'error' || root.hidden) { show('12'); await handle?.ready; }
+  if (mode === 'error' || root.hidden) { show('12'); await handle?.ready; }
   readBlocked = true; restoreRead.disabled = false; await handle?.refresh();
 })(); });
 restoreRead.addEventListener('click', () => {
