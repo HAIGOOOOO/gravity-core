@@ -2,6 +2,8 @@
 
 2026-12-01、方針版11、main98432a0。11/30 14:20のPR #19取り込み・合格（リーダー1人の目、別の審査役なし）を受領。新しい題目へ移らず、残る★3件を先に直す。
 
+最終結果: 実装049d102をPR #20へ提出。型/全800件/本番と見本build/ownership、独立再審査、公開ページ/動画確認を完了。以下の「中」「未完了」は途中の検査記録。
+
 ## 実物3件と3案
 
 - [SQLiteのROWID](https://www.sqlite.org/autoinc.html)：自動の番号と表示する日時を別にする実物。時刻が戻っても追加順を維持するための参考。SQLiteやAUTOINCREMENTを導入するという意味ではない。
@@ -28,7 +30,7 @@
 
 独立審査の★は、上限から外した旧行Aが、巻戻り後の再読込で番号1から1001へ変わって復活し、別のafter-1を押し出すこと。元の旧キーを保持しつつ、そこへ残っていて上限で外したidだけをexcludedLegacyIdsへ記録する。次の通常保存でDB/アーカイブと一緒に確定し、現在の旧キーにあるid分だけへ絞る。journalだけで保存する場合は小さい専用キーへ書き、これが拒否された時は既存journalの整理へ進まずpersisted:falseで次の保存を待つ。旧原文の削除や改変はしない。
 
-同じ審査で旧統計1000＋DB1000、同時刻、表示1000件の読込は3warm後5回で中央値243ms/最大336.4msだった。日時の足場を毎行走査する案をやめ、日時順へ索引を作り、接頭の最大位置と二分探索で同じ配置を求める。本人が同じ入力/区間を再実行し、40.5/37.9/44.6/35.9/37.0ms、中央値37.9/最大44.6ms。原本review/legacy-load.json、legacy-load.final-root.json。
+同じ審査で旧統計1000＋DB1000、同時刻、表示1000件の読込は3warm後5回で中央値243ms/最大336.4msだった。日時の足場を毎行走査する案をやめ、日時順へ索引を作り、接頭の最大位置と二分探索で同じ配置を求める。本人が同じ入力/区間を再実行し、40.5/37.9/44.6/35.9/37.0ms、中央値37.9/最大44.6ms。初期の原本review/legacy-load.json。最終版の原本は下のlegacy-load-head049d102.json。
 
 本人も実IndexedDBの同じ上限/巻戻り条件を再実行。保存直後、ready、新store再読込、さらに次の保存でもAは復活せず、末尾はnew-B/new-C、原文保持。sourceの拒否通しでもA→local/DB拒否→SaveStoreのページ内B→解除→C保存→新storeのA/B/Cを保持し、Bに再生がないことも正しく維持した。原本native.json、review/legacy-resurrection.final-root.json。いずれも新しい検査用ブラウザだけを使う。
 
@@ -37,3 +39,24 @@
 追加の再審査で、metadataだけを書けて新しいjournalを拒否すると、未保存の新規のために旧行1件を隠す欠点が出た。除外が変わる保存だけappendBatchへまとめ、全新規行の確保後にmetadataを確定する。途中拒否なら同じ保存ロック内で今回のキーと既存再生の縮小を戻す。従来の除外変更なしの部分成功/次回再試行は維持する。新規journal拒否、metadataのみ拒否、複数未保存の途中拒否、縮小後の巻戻しを含む対象79件が通過。先の全795件は通過済みだが製品変更後なので全798件を再実行中。
 
 さらにjournalにも同idの旧行がある場合、仮採番で保存済みの巻戻り順を逆転する境界を独立審査で再現した。merge時、pendingの実在するjournalと重複する番号なし旧行だけを除き、保存済みjournalの相対順へ任せる。既存の番号付きDBは優先する。journalだけ/番号1000のDBへ戻す2試験を追加し、対象81件/型/本番build通過。独立の新規Edgeでも同storeと新storeがA1/C2で一致し、元の日付と全原文を保持した。全体800件を再実行中。
+
+## 最終検査と提出
+
+[実装049d102](https://github.com/HAIGOOOOO/gravity-core/commit/049d102ec920ffd82ee7e0618e0d473afda7ec3c)の型・全800件/69ファイル・本番build・見本build・ownershipが通過。全体試験73.21秒、実コマンドはnpm.cmd run typecheck、npm.cmd run test -- --pool=threads --maxWorkers=1 --reporter=dot、npm.cmd run build、npm.cmd run build:preview、npm.cmd run check:ownership。設定/時間上限/期待値の緩和なし。最初の全790件の巻戻り1失敗は既存の期待値を保って修正した。795/798件の途中版の成功で最終版も成功と扱わず、製品の修正後に全体を再実行した。追加は合計17試験。
+
+独立再審査は固定049d102で重大残件未再現。実DB1000行への合流は、読取のみでlocal/DB原文を変更せず、1000履歴/100再生を保ちD0999→A1001→C1002。次のE(1960年)保存/再読込でもD0999→A→C→E1003、旧原文保持、journal残0。journal-onlyのA/Cも同store/新storeでA1/C2のまま元の2026/1970日時を保持した。新規journalのみ拒否、metadataのみ拒否、複数未保存の途中拒否、既存600k再生の縮小後のmetadata拒否、metadata読取拒否から同store復帰、未来版の保護を確認。途中の検査脚本assert停止は最終の全条件完走と混同しない。証拠はreview/journal-order-final.json、journal-database-final.json、batch-final.json、metadata-guards-final2.json。外観の合否は出していない。
+
+最終版の性能は、他の試験ブラウザを終了してから本人が旧統計1000＋DB1000、同時刻、保持1000件の新store ready/loadを3warm後5回測定。48.3/35.2/36.2/37.2/37.3ms、中央値37.2/最大48.3ms。原本review/legacy-load-head049d102.json。審査役の途中版で中央値54.6/最大59.7msも出たため、その記録も残す。これらはこの環境と負荷での測定で、すべての端末や負荷で50ms以内という保証にはしない。
+
+[PR #20](https://github.com/HAIGOOOOO/gravity-core/pull/20)へ提出し、[GitHub検査](https://github.com/HAIGOOOOO/gravity-core/actions/runs/46459660741)と[公開処理](https://github.com/HAIGOOOOO/gravity-core/actions/runs/46459645969)が成功。公開の[履歴部品](https://haigooooo.github.io/gravity-core/team-b/dev/history-component.html)は390/768/1440で12件と1000件2ページ目のID/点数/ページ位置を拒否/再試行/解除の前後で維持。空の例は0件のまま「保存を読み取れません。」だけ、解除後も0件。同じstoreのままであることを確認した。通常の保存get/set呼出し0、横はみ出し/例外0。公開の[再生](https://haigooooo.github.io/gravity-core/team-b/dev/replay.html)の破損文は戻り先付き1回・操作0/戻る1から有効hashで復帰し、最終11,850点で一致。準備完了文なし、書体分離/gap8px/再生下端844以内も維持。原本public.json、replay-public.json。
+
+本人の途中7f8e74cの配布用buildでの本体自動試験も92,300点→履歴→再読込→再生末尾92,300点→戻るまで通過、例外0。通常のポインター入力とブラウザ時計の650msずつの進行を使った試験で、物理や結果を直接書き換えていない。人の実時間の操作感とは扱わない。原本game.json。
+
+[公開動画](https://haigooooo.github.io/gravity-core/team-b/videos/history-component.webm)は15.08秒・960×720で再生でき、拒否/解除のフレームを本人も確認した。新しい検査用ブラウザと自動/合成データだけを使い、人の実プレイ/実プレイ日時を作らない。人の実機、Safari、実際に壊れた保存装置、外観の良否は未確認。元の保存は保持し、未保存のページを閉じれば失われるという境界は同じ。
+
+| 390幅の検査画像 | 画面 |
+|---|---|
+| 0件のまま一時拒否 | [画像](empty-failed-390.png) |
+| 戻り先のある破損再生案内 | [画像](replay-failed-390.png) |
+
+画像等の合計は担当Bのpng/jpg/webm/pptx/pdfで2,400,984bytes、12MB以内。出典は同じフォルダのCREDITS.md。旧Windows予約は12/1 01:21にもDisabledを確認し、Codexアプリの同じチャットの3時間おき予約だけを継続した。
