@@ -46,3 +46,21 @@ readFailedをfalseへ戻す経路が無く、一度拒否されると同じstore
 再生は本人も3幅で正常→破損→正常の回復、最終11,850点、日本語の本文書体/数字だけ等幅を確認。再生下端595.09/697.09/757.09pxで844px以内、右列gap8px、失敗時button/select0・戻る1・status空。最初の検査は失敗時に消えた数字spanの書体まで取得して検査側が例外になった。検査側をnull対応に直し、同じ製品コードで3幅を完走した。復旧見本の最初の試行もサーバー停止で接続拒否だったためサーバーを再起動して完走し、製品の不具合として数えない。
 
 未確認は人の実機、Safari、実際に故障した保存装置。自動プレイの見本と合成した履歴を新しい検査用保存領域だけで使う。ページを閉じれば未保存分は失われる。発表スライド/本体接続は変更していない。
+
+## 提出と公開の確認
+
+実装 [2bde551](https://github.com/HAIGOOOOO/gravity-core/commit/2bde551837fb29302c6b0429ca31e64dc858f0c7) をpushし、[PR #19](https://github.com/HAIGOOOOO/gravity-core/pull/19)へ提出。[GitHub検査](https://github.com/HAIGOOOOO/gravity-core/actions/runs/46355091903)と[公開処理](https://github.com/HAIGOOOOO/gravity-core/actions/runs/46355089335)が成功した。commit後のownershipも14件すべて担当範囲内で通過した。以降の追加は作業記録と検査画像だけ。
+
+配布用にbuildした本体も390幅の新規ブラウザで自動操作し、249回の入力試行で248射出、2:54で539,340点の結果まで到達。履歴1件→再読込→再生末尾539,340点→履歴1件へ戻るまで通過、例外0。これはブラウザ時計を650msずつ進め、通常のポインター入力を送った自動試験。物理/結果を直接書き換えておらず、人の実時間プレイや操作感の評価ではない。原本game.json。
+
+[公開の履歴部品](https://haigooooo.github.io/gravity-core/team-b/dev/history-component.html)でも390/768/1440で12件のID/点数と1000件の2ページ目を一時拒否→再試行→解除で維持。空/恒久エラー/閉じた後からも回復し、通常の保存へのget/set呼出し0・例外/横はみ出し0。公開検査の最初は配信直後の旧HTMLが返され、新ボタンを取得できなかった。実装2bde551を示すqueryで更新版を指定して全行程を再実行した。製品の失敗とは混同しない。公開の再生も3幅で最終11,850点・日本語は本文/数字だけ等幅・gap8pxを確認。破損時button/select0・戻る1・文1回から、正常hashへ戻して操作を復帰。実装のビルド識別子も取得し、旧版の検査と混同しない。原本public.json、replay-public.json。
+
+[公開動画](https://haigooooo.github.io/gravity-core/team-b/videos/history-component.webm)は15.04秒・960×720で実再生でき、失敗と解除の場面も本人がフレームを見て確認した。人による外観の合格とは扱わない。
+
+| 検査用の画面 | 390幅 |
+|---|---|
+| 一時拒否中・既読12件を表示 | [画像](blocked-390.png) |
+| 解除後・同じ12件 | [画像](recovered-390.png) |
+| 壊れた再生・説明と戻るだけ | [画像](replay-failed-390.png) |
+
+追加後の担当Bの記録画像等は2,366,204bytes（この測定に含めたpng/jpg/webm/pptx/pdf、12MB以内）。出典は同じフォルダのCREDITS.md。3時間おきの同じチャットの自動作業は継続し、別CLIやWindows予約を重ねていない。
