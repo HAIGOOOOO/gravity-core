@@ -17,6 +17,7 @@ import { appendRunOrder, compareRunOrder } from './run-order';
 export const RUN_ARCHIVE_KEY = 'gravity-core:runs:v1';
 export const RUN_ARCHIVE_BACKUP_KEY = 'gravity-core:runs:backup';
 export const RUN_ARCHIVE_CORRUPT_KEY = 'gravity-core:runs:corrupt';
+export const RUN_LEGACY_EXCLUSIONS_KEY = 'gravity-core:runs:legacy-excluded:v1';
 export const MAX_SAVED_REPLAYS = 100;
 // UTF-16なら約3MB。旧保存などと併存するので、保存拒否も呼出元へ返す。
 export const MAX_RUN_ARCHIVE_CHARS = 1_500_000;
@@ -36,7 +37,7 @@ export type SavedRunEntry = Readonly<{
   /** 保持用の追加順。旧形式には無い。playedAtは実際に受け取った日時を保つ。 */
   savedOrder?: number;
 }>;
-export type RunArchive = Readonly<{ version: 1; runs: SavedRunEntry[] }>;
+export type RunArchive = Readonly<{ version: 1; runs: SavedRunEntry[]; excludedLegacyIds?: readonly string[] }>;
 export type RunBundle = Readonly<{
   record: RunRecord; detail: StoredRunDetail; replay: ReplayRecord; final: GameSnapshot; sample?: boolean;
 }>;
@@ -98,12 +99,13 @@ function readEntry(value: unknown): SavedRunEntry | null {
       ? { replayOmitted: value.replayOmitted } : {}) };
 }
 
-function normalize(values: readonly SavedRunEntry[]): RunArchive {
-  const ids = new Map(values.map(run => [run.id, run]));
-  const runs = [...ids.values()].sort(compareRunOrder).slice(-MAX_STATS_RUNS);
+function normalize(values: readonly SavedRunEntry[], excludedLegacyIds: readonly string[] = []): RunArchive {
+  // 件数と再生を減らす前に同じ順へそろえ、新しく拾った旧行を先に外さない。
+  const runs = appendRunOrder(values, []).sort(compareRunOrder).slice(-MAX_STATS_RUNS);
   const result = runs.map(run => ({ ...run, replay: null as string | null }));
   // JSON全体を再生1件ごとに作り直さず、追加する文字列の正確な差分で予算を測る。
-  let chars = JSON.stringify({ version: VERSION, runs: result }).length;
+  const extra = excludedLegacyIds.length ? { excludedLegacyIds } : {};
+  let chars = JSON.stringify({ version: VERSION, runs: result, ...extra }).length;
   let count = 0;
   for (let i = runs.length - 1; i >= 0; i--) {
     const replay = runs[i].replay;
@@ -112,7 +114,7 @@ function normalize(values: readonly SavedRunEntry[]): RunArchive {
     if (chars + extra > MAX_RUN_ARCHIVE_CHARS) continue;
     result[i].replay = replay; chars += extra; count++;
   }
-  return { version: VERSION, runs: result };
+  return { version: VERSION, runs: result, ...extra };
 }
 
 /** 旧キーは消さない。IDが無い旧再生は、似た得点の履歴へ推測で結び付けない。 */
@@ -135,7 +137,7 @@ function legacyRuns(read: (key: string) => string | null): RunArchive {
       // 同じIDでも数字が食い違う旧情報を、同じ内容だった事にしない。原本は旧キーに残る。
     }
   }
-  return normalize([...entries.values()]);
+  return { version: VERSION, runs: [...entries.values()] };
 }
 
 export function createRunStore(storage: StoragePort | null | undefined = undefined, options: RunStoreOptions = {}): RunStore {
@@ -149,6 +151,8 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
   let currentRaw: string | null | undefined;
   let localArchive: RunArchive | null = null;
   let pendingBackup: { key: string; raw: string } | null = null;
+  let excludedLegacyIds = new Set<string>(), legacyIds = new Set<string>();
+  let exclusionRaw: string | null = null;
   const unsaved = new Map<string, SavedRunEntry>();
   let nativeStorage = initialAccess?.native ?? false;
   if (!useBrowserStorage && storage !== null) {
@@ -167,9 +171,12 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
     read: readChecked, write, remove: removeLocalKey,
   }, readEntry) : null;
   let pendingItems: RunJournalItem[] = [];
+  let journalIds = new Set<string>();
   function journalRuns(): SavedRunEntry[] {
     pendingItems = journal?.read() ?? [];
-    return pendingItems.map(item => readEntry(item.value)).filter((entry): entry is SavedRunEntry => entry !== null);
+    const rows = pendingItems.map(item => readEntry(item.value)).filter((entry): entry is SavedRunEntry => entry !== null);
+    journalIds = new Set(rows.map(row => row.id));
+    return rows;
   }
   function decode(raw: string | null): unknown {
     try { return raw && raw.length <= MAX_READ_CHARS ? JSON.parse(raw) as unknown : null; }
@@ -177,11 +184,39 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
   }
   function archive(value: unknown): RunArchive | null {
     if (!object(value) || value.version !== VERSION || !Array.isArray(value.runs)) return null;
-    return normalize(value.runs.map(readEntry).filter((entry): entry is SavedRunEntry => entry !== null));
+    const excluded = Array.isArray(value.excludedLegacyIds) ? value.excludedLegacyIds.slice(0, MAX_STATS_RUNS * 2)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 256) : [];
+    return normalize(value.runs.map(readEntry).filter((entry): entry is SavedRunEntry => entry !== null), excluded);
+  }
+  function legacyRows(): SavedRunEntry[] {
+    const raw = read(RUN_LEGACY_EXCLUSIONS_KEY), meta = decode(raw);
+    if (!readFailed) {
+      exclusionRaw = raw;
+      if (raw !== null) {
+        if (!object(meta) || meta.version !== VERSION || !Array.isArray(meta.ids) || meta.ids.length > MAX_STATS_RUNS * 2
+          || meta.ids.some(id => typeof id !== 'string' || id.length === 0 || id.length > 256)) readFailed = true;
+        else excludedLegacyIds = new Set([...excludedLegacyIds, ...meta.ids as string[]]);
+      }
+    }
+    const rows = legacyRuns(read).runs;
+    if (!readFailed) legacyIds = new Set(rows.map(row => row.id));
+    return rows.filter(row => !excludedLegacyIds.has(row.id));
+  }
+  function merge(stored: readonly SavedRunEntry[], pending: readonly SavedRunEntry[] = []): RunArchive {
+    const durable = new Set(pending.filter(row => journalIds.has(row.id)).map(row => row.id));
+    // 同じIDのjournalは保存済み。旧キーの日時で仮採番する前に、保存順のある方へ任せる。
+    const rows = appendRunOrder(stored.filter(row => row.savedOrder !== undefined || !durable.has(row.id)), pending);
+    if (!readFailed) {
+      const retained = new Set([...rows].sort(compareRunOrder).slice(-MAX_STATS_RUNS).map(row => row.id));
+      // 旧原文は消さず、上限で外した旧行だけを再導入しない。現在の旧キーのID分に限る。
+      excludedLegacyIds = new Set([...excludedLegacyIds].filter(id => legacyIds.has(id)));
+      for (const row of rows) if (legacyIds.has(row.id) && !retained.has(row.id)) excludedLegacyIds.add(row.id);
+    }
+    return normalize(rows, [...excludedLegacyIds].sort());
   }
   function refresh(): void {
     // 読めなかった値を「保存なし」として確定せず、この試行全体を読み直せるようにする。
-    const previous = { memory, localArchive, pendingBackup, pendingItems };
+    const previous = { memory, localArchive, pendingBackup, pendingItems, journalIds, excludedLegacyIds, legacyIds, exclusionRaw };
     readFailed = false; initialized = true;
     try {
       if (useBrowserStorage) {
@@ -211,12 +246,16 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
         }
       }
       if (state === 'future') return;
+      excludedLegacyIds = new Set([...excludedLegacyIds, ...(memory.excludedLegacyIds ?? [])]);
       // 本体が旧キーへ書く期間も、新しく増えたIDを見失わない。新形式の同IDが優先。
-      memory = normalize(appendRunOrder([...legacyRuns(read).runs, ...memory.runs], [...journalRuns(), ...unsaved.values()]));
+      memory = merge([...legacyRows(), ...memory.runs], [...journalRuns(), ...unsaved.values()]);
     } finally {
       if (readFailed) {
         memory = previous.memory; localArchive = previous.localArchive;
         pendingBackup = previous.pendingBackup; pendingItems = previous.pendingItems;
+        journalIds = previous.journalIds;
+        excludedLegacyIds = previous.excludedLegacyIds; legacyIds = previous.legacyIds;
+        exclusionRaw = previous.exclusionRaw;
         currentRaw = undefined; state = 'unreadable';
       } else if (state !== 'future' && state !== 'unreadable' && unsaved.size) state = 'unsaved';
     }
@@ -230,9 +269,10 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
       ? localArchive : archive(decoded);
     const backup = primary ? null : archive(typeof snapshot.backup === 'string' ? decode(snapshot.backup) : snapshot.backup);
     if (primary || backup) {
-      const legacy = legacyRuns(read).runs, pending = [...journalRuns(), ...unsaved.values()];
+      excludedLegacyIds = new Set([...excludedLegacyIds, ...((primary ?? backup)?.excludedLegacyIds ?? [])]);
+      const legacy = legacyRows(), pending = [...journalRuns(), ...unsaved.values()];
       const known = readFailed ? memory.runs : [];
-      memory = normalize(appendRunOrder([...known, ...legacy, ...(localArchive?.runs ?? []), ...(primary ?? backup)!.runs], pending));
+      memory = merge([...known, ...legacy, ...(localArchive?.runs ?? []), ...(primary ?? backup)!.runs], pending);
       state = readFailed ? 'unreadable' : unsaved.size ? 'unsaved' : primary ? 'ready' : 'recovered';
     } else if (snapshot.current !== undefined) state = 'unreadable';
     else if (!readFailed) state = unsaved.size ? 'unsaved' : 'ready';
@@ -251,7 +291,7 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
       if (generation !== readGeneration) return;
       if (isRunDatabaseOpenError(error)) { database = null; refresh(); }
       else state = 'unreadable';
-      memory = normalize(appendRunOrder([...known, ...memory.runs], [...unsaved.values()]));
+      memory = merge([...known, ...memory.runs], [...unsaved.values()]);
     }
   }
   function mirror(raw: string): boolean {
@@ -269,14 +309,17 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
     if (!journal) return mirror(raw); // 同一実行元の試験用StoragePort。
     if (readFailed) return false;
     // 前に失敗した分も保存する。今回の1件だけを書いて全件を保存済みにしない。
-    for (const pending of unsaved.values()) {
-      const entry = memory.runs.find(run => run.id === pending.id) ?? pending;
-      if (!journal.append(entry)) return false;
-    }
+    const entries = [...unsaved.values()].map(pending => memory.runs.find(run => run.id === pending.id) ?? pending);
+    const excluded = JSON.stringify({ version: VERSION, ids: [...excludedLegacyIds].sort() });
+    if ((excludedLegacyIds.size || exclusionRaw !== null) && excluded !== exclusionRaw) {
+      // 新規行が全て確保できた後に除外を確定し、どちらかが拒否されたら今回分を戻す。
+      if (!journal.appendBatch(entries, () => write(RUN_LEGACY_EXCLUSIONS_KEY, excluded))) return false;
+      exclusionRaw = excluded;
+    } else for (const entry of entries) if (!journal.append(entry)) return false;
     // 古い履歴の原本とbackupは消さない。追記口だけを保持上限へそろえる。
     const rows = journal.read();
     const readable = rows.map(item => readEntry(item.value)).filter((value): value is SavedRunEntry => value !== null);
-    memory = normalize([...memory.runs, ...readable]);
+    memory = merge([...memory.runs, ...readable]);
     const latest = new Map<string, RunJournalItem>();
     for (const item of rows) { const value = readEntry(item.value); if (value) latest.set(value.id, item); }
     const retained = new Map(memory.runs.map(value => [value.id, value]));
@@ -327,7 +370,7 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
         const text = serializeReplay(source);
         if (!text) return { ok: false, reason: 'invalid' };
         const entry: SavedRunEntry = { id: record.id, record, detail, replay: text, sample: bundle.sample === true };
-        const next = normalize(appendRunOrder(memory.runs, [entry]));
+        const next = merge(memory.runs, [entry]);
         const saved = next.runs.find(run => run.id === entry.id);
         if (!saved?.replay) return { ok: false, reason: 'tooLarge' };
         const raw = JSON.stringify(next);

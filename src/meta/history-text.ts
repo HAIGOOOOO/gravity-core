@@ -5,6 +5,7 @@ export const DEFAULT_HISTORY_TEXT = {
   empty: 'まだ記録はありません。', future: '新しい版の記録があり、この版では開けません。',
   recovered: '退避した記録から表示しています。',
   unreadable: '保存を読み取れません。前に読み込んだ記録がある場合は表示しています。',
+  unreadableEmpty: '保存を読み取れません。',
   unsaved: '端末に保存できていない記録があります。',
   highest: '最高', highestHint: 'この履歴の最高記録', points: '点', replay: '再生',
   noReplay: '再生なし（得点と記録は残っています）', incompatible: '今のルールでは再生できません',

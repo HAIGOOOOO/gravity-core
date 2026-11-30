@@ -163,7 +163,7 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
       const message = result.reason === 'cancelled' ? '準備を中止しました。記録へ戻って、もう一度開けます。'
         : result.reason === 'rulesMismatch' ? '今のルールと違うため、この記録は再生できません。'
           : result.reason === 'unavailable' ? '再生の準備を開始できません。ブラウザを再読み込みしてから試してください。'
-            : '記録を再現できません。元の記録を確認してください。';
+            : '記録を再現できません。記録へ戻って、別のプレイを選んでください。';
       historyLayout.showError(message);
       return result.reason === 'cancelled' ? null : false;
     }
