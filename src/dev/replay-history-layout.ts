@@ -7,9 +7,13 @@ export function arrangeHistoryReplay(play: HTMLButtonElement, speeds: readonly H
   const summary = document.createElement('section');
   summary.id = 'history-summary'; summary.hidden = true; summary.setAttribute('aria-label', '記録の得点と日時');
   const score = document.createElement('p'); score.id = 'history-summary-score';
+  const scoreNumber = document.createElement('span'); scoreNumber.id = 'history-final-score-number';
   const when = document.createElement('p'); when.id = 'history-played-at';
   summary.append(score, when, node('sample-name'));
   main.querySelector('header')!.after(summary);
+  const layout = document.querySelector<HTMLElement>('.replay-layout')!;
+  const controls = node('demo-controls');
+  layout.hidden = true;
 
   const timeline = document.querySelector<HTMLLabelElement>('.timeline')!;
   const transport = node('transport');
@@ -39,12 +43,20 @@ export function arrangeHistoryReplay(play: HTMLButtonElement, speeds: readonly H
   return {
     speedSelect,
     setSummary(finalScore: number, playedAt: string | null): void {
-      score.textContent = `最終得点 ${finalScore.toLocaleString('ja-JP')}点`;
+      scoreNumber.textContent = finalScore.toLocaleString('ja-JP');
+      score.replaceChildren('最終得点 ', scoreNumber, '点');
       const date = readPlayedAt(playedAt);
       when.textContent = date ? dateFormat.format(date) : '日時不明';
-      summary.hidden = false;
+      summary.hidden = false; layout.hidden = false; controls.hidden = false;
     },
-    clearSummary(): void { summary.hidden = true; score.textContent = ''; when.textContent = ''; },
+    clearSummary(): void {
+      summary.hidden = true; score.textContent = ''; when.textContent = '';
+      layout.hidden = true; controls.hidden = false;
+    },
+    showError(message: string): void {
+      summary.hidden = true; layout.hidden = true; controls.hidden = true;
+      node('preparation-note').textContent = message; node('status').textContent = '';
+    },
   };
 }
 

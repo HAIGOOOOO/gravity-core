@@ -7,7 +7,7 @@ import { encodeReplayShare } from '../share/verify';
 import { detailFromRecord, migrateStatsArchive, readRunDetail } from './archive';
 import { readRecord } from './data';
 import { STATS_KEY } from './history';
-import { browserStorage, SAVE_KEY, type StoragePort } from './save';
+import { browserStorageAccess, SAVE_KEY, type StoragePort } from './save';
 import { MAX_STATS_RUNS, type StoredRunDetail } from './stats';
 import { createRunDatabase, isRunDatabaseOpenError, type RunDatabaseSnapshot } from './run-database';
 import { createRunJournal, type RunJournalItem } from './run-journal';
@@ -138,15 +138,22 @@ function legacyRuns(read: (key: string) => string | null): RunArchive {
   return normalize([...entries.values()]);
 }
 
-export function createRunStore(storage: StoragePort | null = browserStorage(), options: RunStoreOptions = {}): RunStore {
+export function createRunStore(storage: StoragePort | null | undefined = undefined, options: RunStoreOptions = {}): RunStore {
+  const useBrowserStorage = storage === undefined;
+  let initialAccess = useBrowserStorage ? browserStorageAccess() : null;
+  if (initialAccess) storage = initialAccess.port;
+  storage ??= null;
   let memory = empty(), initialized = false, readFailed = false;
+  let readGeneration = 0;
   let state: RunStoreStatus = 'ready';
   let currentRaw: string | null | undefined;
   let localArchive: RunArchive | null = null;
   let pendingBackup: { key: string; raw: string } | null = null;
   const unsaved = new Map<string, SavedRunEntry>();
-  let nativeStorage = false;
-  try { nativeStorage = typeof window !== 'undefined' && storage === window.localStorage; } catch { /* 拒否時はメモリで続ける。 */ }
+  let nativeStorage = initialAccess?.native ?? false;
+  if (!useBrowserStorage && storage !== null) {
+    try { nativeStorage = typeof window !== 'undefined' && storage === window.localStorage; } catch { /* 明示したportはそのまま使う。 */ }
+  }
   let database = nativeStorage || options.databaseName ? createRunDatabase(options.databaseName ?? 'gravity-core:runs') : null;
   const readChecked = (key: string): string | null => {
     try { return storage?.getItem(key) ?? null; } catch (error) { readFailed = true; throw error; }
@@ -175,9 +182,13 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
   function refresh(): void {
     // 読めなかった値を「保存なし」として確定せず、この試行全体を読み直せるようにする。
     const previous = { memory, localArchive, pendingBackup, pendingItems };
-    readFailed = false;
+    readFailed = false; initialized = true;
     try {
-      initialized = true;
+      if (useBrowserStorage) {
+        const access = initialAccess ?? browserStorageAccess(); initialAccess = null;
+        storage = access.port;
+        if (access.unavailable) { readFailed = true; return; }
+      }
       const raw = read(RUN_ARCHIVE_KEY);
       if (raw !== currentRaw) {
         currentRaw = raw; pendingBackup = null; state = 'ready';
@@ -228,12 +239,19 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
     return Boolean(primary);
   }
   async function ready(): Promise<void> {
+    const generation = ++readGeneration, known = memory.runs;
     if (!database) { refresh(); return; }
     refresh();
-    try { fromDatabase(await database.read()); }
+    if (state === 'future') return;
+    try {
+      const snapshot = await database.read();
+      if (generation === readGeneration) fromDatabase(snapshot);
+    }
     catch (error) {
+      if (generation !== readGeneration) return;
       if (isRunDatabaseOpenError(error)) { database = null; refresh(); }
       else state = 'unreadable';
+      memory = normalize(appendRunOrder([...known, ...memory.runs], [...unsaved.values()]));
     }
   }
   function mirror(raw: string): boolean {
@@ -286,6 +304,8 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
     share(id) { const source = replay(id); return source ? encodeReplayShare(source) : ''; },
     status() { initialize(); return state; },
     async add(bundle) {
+      // 古い読込の完了/失敗で、この後の保存結果を巻き戻さない。
+      readGeneration++;
       let proposed = '', included = new Map<string, SavedRunEntry>();
       const commit = (persist: boolean, refreshFirst: boolean): SaveRunResult => {
         if (refreshFirst) refresh();

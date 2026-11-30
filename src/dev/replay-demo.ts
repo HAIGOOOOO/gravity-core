@@ -152,23 +152,30 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
   if (replacingLink) clearRecord();
   const controller = new AbortController(); preparation = controller;
   playing = false; busy(true, name);
-  status.textContent = historyView ? '記録を準備しています。中止して記録へ戻ることもできます。' : '記録を準備しています。待たずに中止したり、別の記録を選べます。';
+  status.textContent = historyView ? '' : '記録を準備しています。待たずに中止したり、別の記録を選べます。';
   const shared = typeof source === 'string' ? await shareToReplayAsync(source, controller.signal)
     : { ok: true as const, record: source };
   const result = shared.ok ? await createReplayPlayerAsync(shared.record, { signal: controller.signal }) : shared;
   if (preparation !== controller) return null;
   preparation = null; busy(false);
   if (!result.ok) {
+    if (historyLayout) {
+      const message = result.reason === 'cancelled' ? '準備を中止しました。記録へ戻って、もう一度開けます。'
+        : result.reason === 'rulesMismatch' ? '今のルールと違うため、この記録は再生できません。'
+          : result.reason === 'unavailable' ? '再生の準備を開始できません。ブラウザを再読み込みしてから試してください。'
+            : '記録を再現できません。元の記録を確認してください。';
+      historyLayout.showError(message);
+      return result.reason === 'cancelled' ? null : false;
+    }
     element('preparation-note').textContent = result.reason === 'cancelled' ? '準備を中止しました。' : 'この記録の準備はできませんでした。';
-    if (result.reason === 'cancelled') { status.textContent = historyView ? '準備を中止しました。記録へ戻って、もう一度開けます。' : '準備を中止しました。前の記録と保存はそのままです。'; return null; }
+    if (result.reason === 'cancelled') { status.textContent = '準備を中止しました。前の記録と保存はそのままです。'; return null; }
     status.textContent = result.reason === 'rulesMismatch' ? '今のルールと違うため、この記録は再生できません。'
       : result.reason === 'unavailable' ? '再生の準備を開始できません。ブラウザを再読み込みしてから試してください。'
       : '記録を再現できません。元の記録を確認してください。';
-    if (historyView) element('preparation-note').textContent = status.textContent;
     return false;
   }
   if (historyView && !matchesHistoryReplay(requestHash, result.player.record)) {
-    element('preparation-note').textContent = status.textContent = '保存された記録と再生の結果が一致しません。記録へ戻って、別のプレイを選んでください。';
+    historyLayout?.showError('保存された記録と再生の結果が一致しません。記録へ戻って、別のプレイを選んでください。');
     return false;
   }
   player = result.player;
@@ -341,7 +348,7 @@ function openSharedLink(): boolean {
   if (code === null) {
     if (!historyView) return false;
     preparation?.abort(); preparation = null; busy(false); clearRecord();
-    element('preparation-note').textContent = status.textContent = '再生する記録がありません。記録へ戻って、もう一度開いてください。';
+    historyLayout?.showError('再生する記録がありません。記録へ戻って、もう一度開いてください。');
     return true;
   }
   void openRecord(code, parameters.get('sample') === '1' ? '自動で遊んだ見本のプレイ' : historyView ? '記録したプレイ' : '共有コードで受け取ったプレイ');

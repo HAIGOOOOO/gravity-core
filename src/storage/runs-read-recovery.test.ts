@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSimulation } from '../game/simulation';
 import { createReplayRecord, serializeReplay } from '../replay/record';
 import { createRunRecorder } from './recorder';
@@ -16,6 +16,7 @@ function entry(source = a) {
   return { id: source.record.id, record: source.record, detail: source.detail, replay: serializeReplay(source.replay), sample: false };
 }
 const archive = (source = a) => JSON.stringify({ version: 1, runs: [entry(source)] });
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 function disk() {
   const values = new Map<string, string>();
   const fault = { key: '', keys: false };
@@ -29,6 +30,37 @@ function disk() {
 }
 
 describe('一時的な読み込み拒否から同じRunStoreを復旧する', () => {
+  it('開発用storage=deniedを通した時は実localStorageもDBも使わない', async () => {
+    vi.stubEnv('DEV', true); const port = disk(), raw = archive(b); port.values.set(RUN_ARCHIVE_KEY, raw);
+    let gets = 0, opens = 0;
+    vi.stubGlobal('window', { location: { search: '?storage=denied' }, get localStorage() { gets++; return port; } });
+    vi.stubGlobal('indexedDB', { open() { opens++; throw new Error('must not open'); } });
+    const store = createRunStore(); await store.ready(); expect(store.status()).toBe('unreadable');
+    expect(await store.add(a)).toEqual({ ok: true, persisted: false });
+    expect(store.get('B')).toBeNull(); expect(gets).toBe(0); expect(opens).toBe(0);
+    expect(port.writes).toEqual([]); expect(port.values.get(RUN_ARCHIVE_KEY)).toBe(raw);
+  });
+  it('初回にlocalStorageそのものを拒否されても、同じstoreの次のreadyで取り直す', async () => {
+    const port = disk(), raw = archive(); port.values.set(RUN_ARCHIVE_KEY, raw); let blocked = true;
+    vi.stubGlobal('window', { location: { search: '' }, get localStorage() { if (blocked) throw new Error('storage getter denied'); return port; } });
+    const store = createRunStore(); await store.ready(); expect(store.status()).toBe('unreadable');
+    blocked = false; await store.ready(); expect(store.status()).toBe('ready'); expect(store.get('A')).not.toBeNull();
+    expect(store.replay('A')).toEqual(a.replay); expect(port.values.get(RUN_ARCHIVE_KEY)).toBe(raw); expect(port.writes).toEqual([]);
+  });
+  it('取得済みのlocalStorage getterが一時拒否されても前の表示を保ち、復旧できる', async () => {
+    const port = disk(); port.values.set(RUN_ARCHIVE_KEY, archive()); let blocked = false;
+    vi.stubGlobal('window', { location: { search: '' }, get localStorage() { if (blocked) throw new Error('storage getter denied'); return port; } });
+    const store = createRunStore(); await store.ready(); expect(store.get('A')).not.toBeNull();
+    blocked = true; await store.ready(); expect(store.status()).toBe('unreadable'); expect(store.get('A')).not.toBeNull();
+    blocked = false; await store.ready(); expect(store.status()).toBe('ready'); expect(store.get('A')).not.toBeNull();
+    expect(port.writes).toEqual([]);
+  });
+  it('明示的なnullは一時拒否と区別し、ブラウザの保存口を取得しない', async () => {
+    let calls = 0;
+    vi.stubGlobal('window', { get localStorage() { calls++; throw new Error('must not read'); } });
+    const store = createRunStore(null); await store.ready(); expect(store.status()).toBe('ready');
+    expect(store.load().runs).toEqual([]); expect(calls).toBe(0);
+  });
   it('既読primaryの読込失敗を空の保存と扱わず、原文と前の表示を保つ', async () => {
     const port = disk(), raw = archive(); port.values.set(RUN_ARCHIVE_KEY, raw);
     const store = createRunStore(port); await store.ready(); expect(store.get('A')).not.toBeNull();

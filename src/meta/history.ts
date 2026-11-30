@@ -102,7 +102,8 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
       const first = entries.length ? page * PAGE_SIZE + 1 : 0, last = Math.min((page + 1) * PAGE_SIZE, entries.length);
       const note = state === 'unreadable' ? t.unreadable : state === 'unsaved' ? t.unsaved : state === 'recovered' ? t.recovered : '';
       retry.hidden = state !== 'unreadable';
-      status.textContent = `${entries.length ? t.count(entries.length, first, last) : t.empty}${note ? '　' + note : ''}`;
+      const count = entries.length ? t.count(entries.length, first, last) : state === 'unreadable' ? '' : t.empty;
+      status.textContent = [count, note].filter(Boolean).join('　');
       for (const [index, entry] of entries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).entries()) {
         const source = entry.replay ? options.store.replay(entry.id) : null;
         const incompatible = source !== null && source.rulesVersion !== rulesVersion();
