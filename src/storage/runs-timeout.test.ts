@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSimulation } from '../game/simulation';
 import { createReplayRecord } from '../replay/record';
 import { createRunRecorder } from './recorder';
-import { createRunStore } from './runs';
+import { createRunStore, RUN_ARCHIVE_KEY } from './runs';
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -59,6 +59,46 @@ function port() {
 }
 
 describe('RunStoreは実際のDB待機の時間切れ後も再試行できる', () => {
+  it('localの未来版を確認した後はDBの読取失敗で上書き禁止を解除しない', async () => {
+    vi.useFakeTimers(); const db = database(), disk = port(); db.behavior.readStalls = true;
+    const raw = JSON.stringify({ version: 2, runs: [] }); disk.values.set(RUN_ARCHIVE_KEY, raw);
+    const store = createRunStore(disk, { databaseName: 'future-before-db' });
+    const pending = store.ready(); await vi.advanceTimersByTimeAsync(3000); await pending;
+    expect(store.status()).toBe('future'); expect(db.abort).not.toHaveBeenCalled();
+    expect(await store.add(fixture('A'))).toEqual({ ok: false, reason: 'invalid' });
+    expect(disk.values.get(RUN_ARCHIVE_KEY)).toBe(raw); expect(db.values.size).toBe(0);
+    expect(disk.setItem).not.toHaveBeenCalled();
+  });
+  it('localの拒否の直後にDB読取も失敗しても、DBで既読のAを空へ戻さない', async () => {
+    vi.useFakeTimers(); const db = database(), disk = port(); let blocked = false;
+    const source = { ...disk, getItem(key: string) { if (blocked && key === RUN_ARCHIVE_KEY) throw new Error('local denied'); return disk.getItem(key); } };
+    const store = createRunStore(source, { databaseName: 'combined-denial' }), a = fixture('A');
+    await store.ready(); expect(await store.add(a)).toEqual({ ok: true, persisted: true });
+    blocked = true; await store.ready(); expect(store.get('A')).not.toBeNull();
+    blocked = false; db.behavior.readStalls = true;
+    const pending = store.ready(); await vi.advanceTimersByTimeAsync(3000); await pending;
+    expect(store.status()).toBe('unreadable'); expect(store.replay('A')).toEqual(a.replay);
+    db.behavior.readStalls = false; await store.ready(); expect(store.status()).toBe('ready');
+    expect(store.replay('A')).toEqual(a.replay); expect(disk.setItem).not.toHaveBeenCalled();
+  });
+  it('古いreadyの時間切れは、その間に成功したB保存を消さない', async () => {
+    vi.useFakeTimers(); const db = database(), disk = port();
+    const store = createRunStore(disk, { databaseName: 'save-overtakes-read' }); await store.ready();
+    expect(await store.add(fixture('A'))).toEqual({ ok: true, persisted: true });
+    db.behavior.readStalls = true; const old = store.ready(); await vi.advanceTimersByTimeAsync(0);
+    expect(await store.add(fixture('B'))).toEqual({ ok: true, persisted: true });
+    await vi.advanceTimersByTimeAsync(3000); await old;
+    expect(store.status()).toBe('ready'); expect(store.load().runs.map(row => row.id)).toEqual(['A', 'B']);
+  });
+  it('古いreadyの時間切れは、新しいreadyの成功を読込不可へ戻さない', async () => {
+    vi.useFakeTimers(); const db = database(), disk = port();
+    const store = createRunStore(disk, { databaseName: 'read-overtakes-read' }); await store.ready();
+    expect(await store.add(fixture('A'))).toEqual({ ok: true, persisted: true });
+    db.behavior.readStalls = true; const old = store.ready(); await vi.advanceTimersByTimeAsync(0);
+    db.behavior.readStalls = false; await store.ready();
+    await vi.advanceTimersByTimeAsync(3000); await old;
+    expect(store.status()).toBe('ready'); expect(store.get('A')).not.toBeNull();
+  });
   it('readのcompleteが来なければ3秒で読込不可となり、次のreadyで再接続する', async () => {
     vi.useFakeTimers(); const db = database(); db.behavior.readStalls = true;
     const disk = port(), store = createRunStore(disk, { databaseName: 'read-timeout' });

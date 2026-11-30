@@ -7,7 +7,7 @@ import { encodeReplayShare } from '../share/verify';
 import { detailFromRecord, migrateStatsArchive, readRunDetail } from './archive';
 import { readRecord } from './data';
 import { STATS_KEY } from './history';
-import { browserStorage, SAVE_KEY, type StoragePort } from './save';
+import { browserStorageAccess, SAVE_KEY, type StoragePort } from './save';
 import { MAX_STATS_RUNS, type StoredRunDetail } from './stats';
 import { createRunDatabase, isRunDatabaseOpenError, type RunDatabaseSnapshot } from './run-database';
 import { createRunJournal, type RunJournalItem } from './run-journal';
@@ -138,23 +138,33 @@ function legacyRuns(read: (key: string) => string | null): RunArchive {
   return normalize([...entries.values()]);
 }
 
-export function createRunStore(storage: StoragePort | null = browserStorage(), options: RunStoreOptions = {}): RunStore {
+export function createRunStore(storage: StoragePort | null | undefined = undefined, options: RunStoreOptions = {}): RunStore {
+  const useBrowserStorage = storage === undefined;
+  let initialAccess = useBrowserStorage ? browserStorageAccess() : null;
+  if (initialAccess) storage = initialAccess.port;
+  storage ??= null;
   let memory = empty(), initialized = false, readFailed = false;
+  let readGeneration = 0;
   let state: RunStoreStatus = 'ready';
   let currentRaw: string | null | undefined;
   let localArchive: RunArchive | null = null;
   let pendingBackup: { key: string; raw: string } | null = null;
   const unsaved = new Map<string, SavedRunEntry>();
-  let nativeStorage = false;
-  try { nativeStorage = typeof window !== 'undefined' && storage === window.localStorage; } catch { /* 拒否時はメモリで続ける。 */ }
+  let nativeStorage = initialAccess?.native ?? false;
+  if (!useBrowserStorage && storage !== null) {
+    try { nativeStorage = typeof window !== 'undefined' && storage === window.localStorage; } catch { /* 明示したportはそのまま使う。 */ }
+  }
   let database = nativeStorage || options.databaseName ? createRunDatabase(options.databaseName ?? 'gravity-core:runs') : null;
-  const read = (key: string): string | null => { try { return storage?.getItem(key) ?? null; } catch { readFailed = true; return null; } };
+  const readChecked = (key: string): string | null => {
+    try { return storage?.getItem(key) ?? null; } catch (error) { readFailed = true; throw error; }
+  };
+  const read = (key: string): string | null => { try { return readChecked(key); } catch { return null; } };
   const write = (key: string, value: string): boolean => { try { if (!storage) return false; storage.setItem(key, value); return true; } catch { return false; } };
   const journalKeys = options.localKeys ?? (nativeStorage ? () => Object.keys(window.localStorage) : null);
   const removeLocalKey = options.removeLocalKey ?? (nativeStorage ? (key: string) => window.localStorage.removeItem(key) : undefined);
   const journal = journalKeys ? createRunJournal({
     keys: () => { try { return journalKeys(); } catch (error) { readFailed = true; throw error; } },
-    read, write, remove: removeLocalKey,
+    read: readChecked, write, remove: removeLocalKey,
   }, readEntry) : null;
   let pendingItems: RunJournalItem[] = [];
   function journalRuns(): SavedRunEntry[] {
@@ -170,32 +180,46 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
     return normalize(value.runs.map(readEntry).filter((entry): entry is SavedRunEntry => entry !== null));
   }
   function refresh(): void {
-    initialized = true;
-    const raw = read(RUN_ARCHIVE_KEY);
-    if (raw !== currentRaw) {
-      currentRaw = raw; pendingBackup = null; state = 'ready';
-      const decoded = decode(raw);
-      if (object(decoded) && typeof decoded.version === 'number' && decoded.version > VERSION) {
-        state = 'future'; return;
+    // 読めなかった値を「保存なし」として確定せず、この試行全体を読み直せるようにする。
+    const previous = { memory, localArchive, pendingBackup, pendingItems };
+    readFailed = false; initialized = true;
+    try {
+      if (useBrowserStorage) {
+        const access = initialAccess ?? browserStorageAccess(); initialAccess = null;
+        storage = access.port;
+        if (access.unavailable) { readFailed = true; return; }
       }
-      const primary = archive(decoded);
-      localArchive = primary;
-      if (raw === null) memory = empty();
-      else if (primary) memory = primary;
-      else {
-        const recovered = archive(decode(read(RUN_ARCHIVE_BACKUP_KEY)));
-        memory = recovered ?? empty();
-        state = recovered ? 'recovered' : 'unreadable';
+      const raw = read(RUN_ARCHIVE_KEY);
+      if (raw !== currentRaw) {
+        currentRaw = raw; pendingBackup = null; state = 'ready';
+        const decoded = decode(raw);
+        if (object(decoded) && typeof decoded.version === 'number' && decoded.version > VERSION) {
+          state = 'future'; return;
+        }
+        const primary = archive(decoded);
+        localArchive = primary;
+        if (raw === null) memory = empty();
+        else if (primary) memory = primary;
+        else {
+          const recovered = archive(decode(read(RUN_ARCHIVE_BACKUP_KEY)));
+          memory = recovered ?? empty();
+          state = recovered ? 'recovered' : 'unreadable';
+        }
+        if (raw !== null && (!primary || JSON.stringify(primary) !== raw)) {
+          const backup = archive(decode(read(RUN_ARCHIVE_BACKUP_KEY)));
+          pendingBackup = { key: backup ? RUN_ARCHIVE_CORRUPT_KEY : RUN_ARCHIVE_BACKUP_KEY, raw };
+        }
       }
-      if (raw !== null && (!primary || JSON.stringify(primary) !== raw)) {
-        const backup = archive(decode(read(RUN_ARCHIVE_BACKUP_KEY)));
-        pendingBackup = { key: backup ? RUN_ARCHIVE_CORRUPT_KEY : RUN_ARCHIVE_BACKUP_KEY, raw };
-      }
+      if (state === 'future') return;
+      // 本体が旧キーへ書く期間も、新しく増えたIDを見失わない。新形式の同IDが優先。
+      memory = normalize(appendRunOrder([...legacyRuns(read).runs, ...memory.runs], [...journalRuns(), ...unsaved.values()]));
+    } finally {
+      if (readFailed) {
+        memory = previous.memory; localArchive = previous.localArchive;
+        pendingBackup = previous.pendingBackup; pendingItems = previous.pendingItems;
+        currentRaw = undefined; state = 'unreadable';
+      } else if (state !== 'future' && state !== 'unreadable' && unsaved.size) state = 'unsaved';
     }
-    if (state === 'future') return;
-    // 本体が旧キーへ書く期間も、新しく増えたIDを見失わない。新形式の同IDが優先。
-    memory = normalize(appendRunOrder([...legacyRuns(read).runs, ...memory.runs], [...journalRuns(), ...unsaved.values()]));
-    if (readFailed) state = 'unreadable';
   }
   function initialize(): void { if (!initialized) refresh(); }
   function fromDatabase(snapshot: RunDatabaseSnapshot): boolean {
@@ -206,20 +230,28 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
       ? localArchive : archive(decoded);
     const backup = primary ? null : archive(typeof snapshot.backup === 'string' ? decode(snapshot.backup) : snapshot.backup);
     if (primary || backup) {
-      memory = normalize(appendRunOrder([...legacyRuns(read).runs, ...(localArchive?.runs ?? []), ...(primary ?? backup)!.runs],
-        [...journalRuns(), ...unsaved.values()]));
-      state = unsaved.size ? 'unsaved' : primary ? 'ready' : 'recovered';
+      const legacy = legacyRuns(read).runs, pending = [...journalRuns(), ...unsaved.values()];
+      const known = readFailed ? memory.runs : [];
+      memory = normalize(appendRunOrder([...known, ...legacy, ...(localArchive?.runs ?? []), ...(primary ?? backup)!.runs], pending));
+      state = readFailed ? 'unreadable' : unsaved.size ? 'unsaved' : primary ? 'ready' : 'recovered';
     } else if (snapshot.current !== undefined) state = 'unreadable';
     else if (!readFailed) state = unsaved.size ? 'unsaved' : 'ready';
     return Boolean(primary);
   }
   async function ready(): Promise<void> {
+    const generation = ++readGeneration, known = memory.runs;
     if (!database) { refresh(); return; }
     refresh();
-    try { fromDatabase(await database.read()); }
+    if (state === 'future') return;
+    try {
+      const snapshot = await database.read();
+      if (generation === readGeneration) fromDatabase(snapshot);
+    }
     catch (error) {
+      if (generation !== readGeneration) return;
       if (isRunDatabaseOpenError(error)) { database = null; refresh(); }
       else state = 'unreadable';
+      memory = normalize(appendRunOrder([...known, ...memory.runs], [...unsaved.values()]));
     }
   }
   function mirror(raw: string): boolean {
@@ -272,6 +304,8 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
     share(id) { const source = replay(id); return source ? encodeReplayShare(source) : ''; },
     status() { initialize(); return state; },
     async add(bundle) {
+      // 古い読込の完了/失敗で、この後の保存結果を巻き戻さない。
+      readGeneration++;
       let proposed = '', included = new Map<string, SavedRunEntry>();
       const commit = (persist: boolean, refreshFirst: boolean): SaveRunResult => {
         if (refreshFirst) refresh();
@@ -307,8 +341,8 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
         }
         proposed = raw; included = new Map(unsaved);
         const persisted = persist && saveLocal(raw);
-        if (persisted) { unsaved.clear(); state = 'ready'; }
-        else if (!readFailed) state = 'unsaved';
+        if (persisted) unsaved.clear();
+        state = readFailed ? 'unreadable' : persisted ? 'ready' : 'unsaved';
         const replayOmitted = memory.runs.find(run => run.id === entry.id)?.replayOmitted;
         return { ok: true, persisted, ...(persisted && replayOmitted ? { replayOmitted } : {}) };
       };
@@ -330,7 +364,7 @@ export function createRunStore(storage: StoragePort | null = browserStorage(), o
             // 正はDBに確定済み。localStorageへ複製して最高点・設定の空きを奪わない。
             for (const [id, value] of included) if (unsaved.get(id) === value) unsaved.delete(id);
             journal?.acknowledge(imported);
-            state = 'ready';
+            state = readFailed ? 'unreadable' : 'ready';
             return { ok: true, persisted: true };
           }
           return result;

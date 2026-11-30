@@ -8,13 +8,16 @@ const root = document.getElementById('history-component-root')!;
 const preparing = document.getElementById('component-preparing')!;
 const retry = document.getElementById('component-retry') as HTMLButtonElement;
 const open = document.getElementById('component-open') as HTMLButtonElement;
+const restoreRead = document.querySelector<HTMLButtonElement>('[data-read-restore]')!;
 let handle: HistoryHandle | null = null, short: RecordSample | null = null, long: RecordSample | null = null;
 let mode = new URLSearchParams(location.search).get('count') === '1000' ? '1000' : '12';
+let readBlocked = false;
 function show(selected = mode): void {
   if (!short || !long) return;
-  mode = selected; handle?.dispose(); open.hidden = true; root.hidden = false;
+  mode = selected; readBlocked = false; handle?.dispose(); open.hidden = true; root.hidden = false;
+  restoreRead.disabled = true;
   document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.case === selected)));
-  const base = selected === 'empty' ? createRunStore(null) : historySamples(short, selected === '1000' ? 1000 : 12, long);
+  const base = selected === 'empty' ? createRunStore(null) : historySamples(short, selected === '1000' ? 1000 : 12, long, () => readBlocked);
   const store: RunStore = selected === 'error' ? { ...base, ready: () => Promise.reject(new Error('preview unreadable')) } : base;
   handle = mountHistory(root, { store,
     onReplay(id) {
@@ -30,6 +33,13 @@ function show(selected = mode): void {
 }
 document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.addEventListener('click', () => { show(button.dataset.case); }));
 document.querySelector<HTMLButtonElement>('[data-reset]')!.addEventListener('click', () => { show('12'); });
+document.querySelector<HTMLButtonElement>('[data-read-failure]')!.addEventListener('click', () => { void (async () => {
+  if (mode === 'empty' || mode === 'error' || root.hidden) { show('12'); await handle?.ready; }
+  readBlocked = true; restoreRead.disabled = false; await handle?.refresh();
+})(); });
+restoreRead.addEventListener('click', () => {
+  readBlocked = false; restoreRead.disabled = true; void handle?.refresh();
+});
 open.addEventListener('click', () => { show(); });
 let worker: Worker | null = null, timer: number | undefined;
 function stop(): void { worker?.terminate(); worker = null; window.clearTimeout(timer); }

@@ -3,7 +3,7 @@ import { serializeReplay } from '../replay';
 import type { RecordSample } from './records.worker';
 
 // 画面案を比べるための複製。端末の通常保存・見本専用保存のどちらにも触れない。
-export function historySamples(sample: RecordSample, count = 6, alternate?: RecordSample): RunStore {
+export function historySamples(sample: RecordSample, count = 6, alternate?: RecordSample, readBlocked?: () => boolean): RunStore {
   const text = serializeReplay(sample.record);
   const alternateText = alternate ? serializeReplay(alternate.record) : text;
   const runs: SavedRunEntry[] = Array.from({ length: count }, (_, index) => {
@@ -20,6 +20,9 @@ export function historySamples(sample: RecordSample, count = 6, alternate?: Reco
       ...(missing ? { replayOmitted: index % 2 ? 'capacity' : 'unavailable' } : {}) };
   });
   const raw = JSON.stringify({ version: 1, runs });
-  return createRunStore({ getItem: key => key === RUN_ARCHIVE_KEY ? raw : null,
+  return createRunStore({ getItem: key => {
+    if (readBlocked?.()) throw new Error('preview temporarily unreadable');
+    return key === RUN_ARCHIVE_KEY ? raw : null;
+  },
     setItem() { throw new Error('read-only preview'); } });
 }

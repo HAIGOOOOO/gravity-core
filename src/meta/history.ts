@@ -85,13 +85,15 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
       const focusId = activeRow && list.contains(activeRow) ? activeRow.dataset.id : null;
       const focusKind = active instanceof HTMLElement && active.classList.contains('gc-history-expand') ? '.gc-history-expand'
         : active instanceof HTMLElement && active.classList.contains('gc-history-replay') ? '.gc-history-replay' : '';
-      const state = options.store.status();
+      let state = options.store.status();
+      const archive = state === 'future' ? null : options.store.load();
+      state = options.store.status();
       if (state === 'future') {
         list.replaceChildren(); status.textContent = t.future; pages.hidden = true;
         if (focusId) heading.focus({ preventScroll: true });
         return;
       }
-      const entries = [...options.store.load().runs].sort((a, b) => compareRunOrder(b, a));
+      const entries = [...(archive?.runs ?? [])].sort((a, b) => compareRunOrder(b, a));
       const max = entries.reduce((value, entry) => Math.max(value, entry.detail.score), 0);
       const bestScore = Math.max(max, Number.isFinite(options.bestScore) ? options.bestScore! : 0);
       const best = entries.find(entry => entry.detail.score === bestScore)?.id;
@@ -99,7 +101,9 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
       list.replaceChildren();
       const first = entries.length ? page * PAGE_SIZE + 1 : 0, last = Math.min((page + 1) * PAGE_SIZE, entries.length);
       const note = state === 'unreadable' ? t.unreadable : state === 'unsaved' ? t.unsaved : state === 'recovered' ? t.recovered : '';
-      status.textContent = `${entries.length ? t.count(entries.length, first, last) : t.empty}${note ? '　' + note : ''}`;
+      retry.hidden = state !== 'unreadable';
+      const count = entries.length ? t.count(entries.length, first, last) : state === 'unreadable' ? '' : t.empty;
+      status.textContent = [count, note].filter(Boolean).join('　');
       for (const [index, entry] of entries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).entries()) {
         const source = entry.replay ? options.store.replay(entry.id) : null;
         const incompatible = source !== null && source.rulesVersion !== rulesVersion();

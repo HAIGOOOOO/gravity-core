@@ -53,6 +53,39 @@ function quotaStorage() {
 beforeEach(() => { mock.mode = 'success'; mock.current = undefined; vi.stubGlobal('indexedDB', {}); });
 afterEach(() => vi.unstubAllGlobals());
 describe('DBのopen失敗だけ端末保存へ切り替える', () => {
+  it('journal列挙が一時失敗しても既読の記録をDB再読込で消さず、同じstoreで復帰する', async () => {
+    const disk = quotaStorage(); let blocked = false;
+    const source = { id: bundle.record.id, record: bundle.record, detail: bundle.detail, replay: serializeReplay(bundle.replay), sample: false };
+    const key = RUN_JOURNAL_PREFIX + 'temporary', raw = JSON.stringify({ order: 1, value: source }); disk.values.set(key, raw);
+    mock.current = JSON.stringify({ version: 1, runs: [] });
+    const store = createRunStore(disk, { databaseName: 'read-recovery', localKeys() {
+      if (blocked) throw new Error('temporarily denied'); return [...disk.values.keys()];
+    }, removeLocalKey: name => { disk.values.delete(name); } });
+    await store.ready(); expect(store.replay(bundle.record.id)).toEqual(bundle.replay);
+    blocked = true; await store.ready(); expect(store.status()).toBe('unreadable');
+    expect(store.replay(bundle.record.id)).toEqual(bundle.replay); expect(disk.values.get(key)).toBe(raw);
+    blocked = false; await store.ready(); expect(store.status()).toBe('ready'); expect(disk.values.get(key)).toBe(raw);
+    const id = 'after-recovery'; expect(await store.add({ ...bundle, record: { ...bundle.record, id }, detail: { ...bundle.detail, id } }))
+      .toEqual({ ok: true, persisted: true });
+    expect(JSON.parse(String(mock.current)).runs.map((run: { id: string }) => run.id).sort()).toEqual([bundle.record.id, id].sort());
+    expect(disk.values.has(key)).toBe(false);
+  });
+  it('local読取が一時失敗中でも正常DBには既読記録と新規を残し、読み取りの注意は消さない', async () => {
+    const disk = quotaStorage(); let blocked = false;
+    const source = { id: bundle.record.id, record: bundle.record, detail: bundle.detail, replay: serializeReplay(bundle.replay), sample: false };
+    const key = RUN_JOURNAL_PREFIX + 'read-denied', raw = JSON.stringify({ order: 1, value: source }); disk.values.set(key, raw);
+    mock.current = JSON.stringify({ version: 1, runs: [] });
+    const store = createRunStore(disk, { databaseName: 'db-still-writable', localKeys() {
+      if (blocked) throw new Error('temporarily denied'); return [...disk.values.keys()];
+    }, removeLocalKey: name => { disk.values.delete(name); } });
+    await store.ready(); blocked = true;
+    const id = 'saved-to-db'; expect(await store.add({ ...bundle, record: { ...bundle.record, id }, detail: { ...bundle.detail, id } }))
+      .toEqual({ ok: true, persisted: true });
+    expect(store.status()).toBe('unreadable'); expect(disk.values.get(key)).toBe(raw);
+    expect(JSON.parse(String(mock.current)).runs.map((run: { id: string }) => run.id).sort()).toEqual([bundle.record.id, id].sort());
+    blocked = false; await store.ready(); expect(store.status()).toBe('ready');
+    expect(store.load().runs).toHaveLength(2);
+  });
   it('時計が戻ったjournalの1件も満杯のDBへ復帰する時に再生ごと残す', async () => {
     const disk = quotaStorage();
     const replay = serializeReplay(bundle.replay);
