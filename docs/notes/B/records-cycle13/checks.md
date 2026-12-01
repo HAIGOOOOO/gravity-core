@@ -37,7 +37,9 @@
 - 独立検査の0秒手順を公開へ適用したzero-public.jsonで、10状態ともtick/min/max=0、0秒の説明、「もう一度再生」なし。公開で再検査したのは担当B本人であり、別人の再審査とは数えない。
 - 25件の合成履歴の公開通し: 再生1回で11→145tick、最後11,850点、2ページ目の同じ5件/選択synthetic-2/詳細/焦点を保持。再読込も保持し、タイトルからもう一度開始。エラー/横はみ出し0。前周の流れを壊していない（return-public/flow-context.json）。
 - [13周目の操作動画](https://haigooooo.github.io/gravity-core/team-b/records-b/cycle13-controls.webm)を追加。合成165,410点の終了記録。実時間でcause→最後10秒（製品の8倍機能）→20108まで完了→Home/ArrowRightで120tick→Space再生/停止。ブラウザ時計や非表示の模擬は動画に使っていない。準備待ちの先頭8秒を除く時間切出しとVP9圧縮だけで内容/順序を変更していない。元の全編と操作JSONはpublic-capture/に保持。
-- 同じ公開画面の画像はlast-ten.png/keyboard.png、出典はCREDITS.md。動画ファイルの公開先での実再生/元ファイル一致は反映後に追記する。
+- 同じ公開画面の画像はlast-ten.png/keyboard.png、出典はCREDITS.md。動画は281,382B/6.2秒/390×844。公開先200/video-webm、実再生成功、原本とのSHA256一致（52938e070f63f15c7ba37e8d72310141426f0933ee77e555eaadf4698d660b9d）を確認した。証拠video-public.json。
+- 動画を含む5983e11の[check](https://github.com/HAIGOOOOO/gravity-core/actions/runs/46550033567)/[preview](https://github.com/HAIGOOOOO/gravity-core/actions/runs/46550027408)も成功。担当Bの追跡画像/動画/発表素材は計3,448,644B/31件（12,000,000B以下、asset-budget.json）。
+- 最後のfetchでPR #21がmain69a4227へ取り込まれたことを確認して取り込んだ。方針11/合否文は変更なし。合格は主張せず「提出」を維持する。追補は公開確認の記録2ファイルだけで、再検査済みの製品/動画は変更しない。
 
 ## 未確認
 実機スマートフォン、支援技術、人の操作感・外観の合否。AIっぽさと見た目の最終判断はリーダー/持ち主に留保する。
