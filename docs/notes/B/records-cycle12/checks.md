@@ -29,3 +29,5 @@
 公開mainの元動画は.git/session-dec01-cycle12/before/game-complete.webm、page2-complete.webm。数値/手順はgame.jsonとpage2.json。録画用ffmpegの旧cacheは現Playwrightの録画形式に合わず失敗したため、対応するffmpeg実行ファイルだけをPlaywright cacheへ取得して標準録画で完走。package/lock/本体の依存は変更していない。失敗経過をrecorder-attempts.jsonに残す。
 
 公開版の動画/手数の採取はshirabe、本人の指定した再生部分の機械変更は別作業者。設計、保存修復、履歴の戻り方、最後の確認は担当B本人のCodex。独立審査/全体検査/変更後の動画はこのあと同じ12周目で行う。発表スライドは再開していない。
+
+途中保存0ae6d13で全819件/71filesが78.71秒で通過し、型/本番と見本build/ownershipも通過した。本人の390幅の変更後の通しでは、再生1クリックでtick9→143へ進み、追加再生クリック0、末尾11,850点、戻ると同じ2ページ目/対象行/詳細/焦点を保持し、再読込後も保持。タイトルへ→はじめるで再開、例外/横はみ出し0。独立審査でも展開あり/なし/Enter/ブラウザBackと、指定修復のDB/local/journalを確認。軽い指摘の停止後に再生中文が残る点は、一時停止と拡大で止めた時の文をそろえて修正し、型/本番と見本buildを再確認した。最終の独立確認と公開動画を継続中。

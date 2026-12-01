@@ -63,7 +63,7 @@ function zoomAt(tick: number, move = false): void {
   timeline.min = String(Math.max(0, tick - 5 * TICK_HZ));
   timeline.max = String(Math.min(player.endTick, tick + 5 * TICK_HZ));
   zoomed = true; playing = false;
-  if (move) seek(tick); else draw();
+  if (move) seek(tick); else { showPausedStatus(); draw(); }
   renderMarkers();
   element('timeline-window').textContent = `拡大範囲 ${clock(Number(timeline.min))} 〜 ${clock(Number(timeline.max))}`;
   zoomButton.textContent = '時間軸を全体に戻す';
@@ -104,6 +104,9 @@ const clock = (tick: number) => {
   const seconds = Math.floor(tick / TICK_HZ);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
+function showPausedStatus(): void {
+  if (player) status.textContent = `${clock(player.tick)} で一時停止しています。`;
+}
 function highlightLabel(h: ReplayHighlight): string {
   switch (h.kind) {
     case 'maxChain': return `${h.value} 連鎖`;
@@ -263,7 +266,9 @@ function adjacentHighlight(direction: -1 | 1): ReplayHighlight | undefined {
 const playButton = button('transport', '再生', () => {
   if (!player) return;
   if (player.tick === player.endTick) seek(0);
-  causeStop = null; playing = !playing; lastTime = performance.now(); draw();
+  causeStop = null; playing = !playing; lastTime = performance.now();
+  if (!playing) showPausedStatus();
+  draw();
 });
 const zoomButton = button('transport', '再生位置の周辺を拡大', () => {
   if (!player) return;
