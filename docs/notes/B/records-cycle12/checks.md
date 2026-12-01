@@ -60,11 +60,15 @@
 
 ### 公開した実録画
 
-- [結果から再開までの自動操作](https://haigooooo.github.io/gravity-core/team-b/records-b/cycle12-flow.webm)：10.92秒・390×844・176962bytes。
-- [2ページ目と詳細へ戻る自動操作](https://haigooooo.github.io/gravity-core/team-b/records-b/cycle12-return.webm)：8.88秒・390×844・245008bytes。
+- [結果から再開までの自動操作](https://github.com/HAIGOOOOO/gravity-core/blob/team-b/docs/notes/B/records-cycle12/cycle12-flow.webm)：10.92秒・390×844・176962bytes。
+- [2ページ目と詳細へ戻る自動操作](https://github.com/HAIGOOOOO/gravity-core/blob/team-b/docs/notes/B/records-cycle12/cycle12-return.webm)：8.88秒・390×844・245008bytes。
 
-公開先の2本を実再生し、配布元ファイルとSHA256が一致した。元の公開版の録画から結果以降を切り出し、VP9圧縮しただけで、文字/数値/時間の順番は変えていない。先頭の255,350点の結果と末尾の再開した盤面もフレームで本人確認。録画後の製品変更は修復の既存readFailed条件1行のみで、見返すUIは同じ。原本videos-public.json、published-clips.json。出典はpublic/records-b/CREDITS.mdとこのフォルダのCREDITS.md。
+公開先の2本を実再生し、配布元ファイルとSHA256が一致した。元の公開版の録画から結果以降を切り出し、VP9圧縮しただけで、文字/数値/時間の順番は変えていない。先頭の255,350点の結果と末尾の再開した盤面もフレームで本人確認。録画後の製品変更は修復の既存readFailed条件1行のみで、見返すUIは同じ。原本videos-public.json、published-clips.json。当時の出典はpublic/records-b/CREDITS.mdとこのフォルダのCREDITS.md（移動後は本フォルダのCREDITS.mdへ移記）。
 
 未確認は人の実機/操作感、Safari、実際の保存装置故障、外観の良否。保存の奥は指定の1件で閉じ、比較対象の連続再生やプレビュー等を追加要求へ広げていない。発表スライド、src/app、契約、設定、共通描画は変更しない。
 
 追加後の担当Bの記録画像等とpublic/records-bの動画は合計2,921,653bytes（png/jpg/webm/pptx/pdf）、12MB以内。出典は各フォルダのCREDITS.md。旧Windows予約もDisabledを確認し、同じチャットのCodexアプリ予約だけを継続している。
+
+## 2026-12-01 動画の保管先変更
+
+2026-12-01：docs/review/B.md の2026-12-01 10:20の指示に基づき、動画をpublic/records-b/から本フォルダへ移動。撮影・公開確認の過去の記録は保持し、動画の内容は変更していない。 上記の動画リンクはGitHub上の移動先へ更新した。公開先での実再生・SHA256一致は移動前に行った確認の記録。

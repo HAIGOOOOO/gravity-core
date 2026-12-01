@@ -3,6 +3,12 @@ export function arrangeHistoryReplay(play: HTMLButtonElement, speeds: readonly H
   const node = (id: string) => document.getElementById(id)!;
   const main = document.querySelector<HTMLElement>('.replay-page')!;
   main.classList.add('history-replay');
+  const returns = main.querySelectorAll<HTMLAnchorElement>('a[data-history-only]');
+  returns.forEach((link, index) => { if (index > 0) link.remove(); });
+  node('timeline-markers').hidden = true;
+  const markerHeading = node('timeline-markers').previousElementSibling;
+  if (markerHeading instanceof HTMLElement) markerHeading.hidden = true;
+  node('highlight-nav').hidden = true;
 
   const summary = document.createElement('section');
   summary.id = 'history-summary'; summary.hidden = true; summary.setAttribute('aria-label', '記録の得点と日時');
@@ -21,11 +27,12 @@ export function arrangeHistoryReplay(play: HTMLButtonElement, speeds: readonly H
   const readout = document.querySelector<HTMLElement>('.readout')!;
   transport.after(readout);
   const jumps = node('record-jumps').parentElement!;
+  jumps.querySelector<HTMLElement>('.control-label')?.setAttribute('hidden', '');
   document.querySelector('aside h2')!.after(jumps);
 
   const primary = document.createElement('div'); primary.id = 'history-primary-controls';
   const secondary = document.createElement('div'); secondary.id = 'history-secondary-controls';
-  const label = document.createElement('label'); label.textContent = '再生速度';
+  const label = document.createElement('label'); label.textContent = '通常の再生速度';
   const speedSelect = document.createElement('select'); speedSelect.id = 'history-speed'; speedSelect.disabled = true;
   for (const value of [.5, 1, 2, 4, 8]) {
     const option = document.createElement('option'); option.value = String(value); option.textContent = `${value}倍`;
