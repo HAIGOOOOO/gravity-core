@@ -1,0 +1,1 @@
+function e(e){let t=new URLSearchParams(e),n=t.get(`record`);return!n||n.length>256?null:{recordId:n,expanded:t.get(`details`)===`1`}}function t(t){let n=e(t.startsWith(`#`)?t.slice(1):t);if(!n)return`../history.html`;let r=new URLSearchParams({record:n.recordId});return n.expanded&&r.set(`details`,`1`),`../history.html?${r}`}export{e as n,t};
