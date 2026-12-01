@@ -14,6 +14,7 @@ import { encodeReplayShare } from '../share/verify';
 import { arrangeHistoryReplay } from './replay-history-layout';
 import { historyReturnHref } from '../meta/history-navigation';
 import { replayTimelineKey } from './replay-timeline-key';
+import { groupReplayHighlights, type ReplayHighlightGroup } from './replay-highlight-groups';
 import {
   createReplayPlayerAsync, createReplayRecord, parseReplay,
   type ReplayPlayer, type ReplayRecord, type ReplayHighlight,
@@ -32,6 +33,7 @@ if (historyView) element('demo-controls').setAttribute('aria-label', '記録の�
 let player: ReplayPlayer | null = null;
 let playing = false;
 let speed = 1;
+let chosenSpeed = 1;
 let fractionalTicks = 0;
 let lastTime = performance.now();
 let showingCause = false;
@@ -40,10 +42,11 @@ let previousSnapshot: GameSnapshot | null = null;
 let mergeEvents: readonly GameEvent[] = [];
 let preparation: AbortController | null = null;
 let selectedHighlight: ReplayHighlight | null = null;
+let highlightGroups: readonly ReplayHighlightGroup[] = [];
 let zoomed = false;
 function renderMarkers(): void {
   const track = element('timeline-markers'); track.replaceChildren();
-  if (!player) return;
+  if (!player || historyView) return;
   const min = Number(timeline.min), max = Number(timeline.max);
   const groups: ReplayHighlight[][] = [];
   for (const h of player.highlights.filter((h) => h.tick >= min && h.tick <= max)) {
@@ -65,8 +68,9 @@ function zoomAt(tick: number, move = false): void {
   timeline.min = String(Math.max(0, tick - 5 * TICK_HZ));
   timeline.max = String(Math.min(player.endTick, tick + 5 * TICK_HZ));
   zoomed = true; playing = false;
+  setPlaybackSpeed(chosenSpeed);
   if (move) { showingCause = false; causeStop = null; seek(tick); }
-  else { showPausedStatus(); draw(); }
+  else { causeStop = null; showPausedStatus(); draw(); }
   renderMarkers();
   element('timeline-window').textContent = `拡大範囲 ${clock(Number(timeline.min))} 〜 ${clock(Number(timeline.max))}`;
   zoomButton.textContent = '時間軸を全体に戻す';
@@ -110,6 +114,15 @@ const clock = (tick: number) => {
 function showPausedStatus(): void {
   if (player) status.textContent = player.endTick === 0 ? ZERO_RECORD_TEXT : `${clock(player.tick)} で一時停止しています。`;
 }
+function revealPlayback(): void {
+  if (!historyView) return;
+  // 下の入口を押した直後に、盤面と停止操作を同じ画面へ戻す。
+  playButton.focus({ preventScroll: true });
+  canvas.scrollIntoView({ behavior: 'instant', block: 'start', inline: 'nearest' });
+}
+function groupLabel(group: ReplayHighlightGroup): string {
+  return [...new Set(group.highlights.map(highlightLabel))].join('・');
+}
 function highlightLabel(h: ReplayHighlight): string {
   switch (h.kind) {
     case 'maxChain': return `${h.value} 連鎖`;
@@ -135,7 +148,7 @@ function draw(): void {
   element('score').textContent = `${historyView ? '現在の得点 ' : ''}${snap.score.toLocaleString()} 点`;
   element('heat').textContent = `核熱量 ${snap.heat.toFixed(0)} / ${HEAT_MAX}`;
   element('cause-context').textContent = showingCause && player.cause
-    ? (snap.tick < player.cause.heatRiseTick ? '熱が上がる直前を0.5倍で再生。白い矢印の天体が限界線へ向かいます。' : '白い矢印の天体が限界線を越え、核熱量が上がり始めました。') : '';
+    ? (snap.tick < player.cause.heatRiseTick ? '熱が上がる直前です。白い矢印の天体が限界線へ向かいます。' : '白い矢印の天体が限界線を越え、核熱量が上がり始めました。') : '';
   if (playing) status.textContent = `${clock(snap.tick)} を再生中（${speed} 倍）`;
   playButton.textContent = playing ? '一時停止' : snap.tick === player.endTick && player.endTick > 0 ? 'もう一度再生' : '再生';
 }
@@ -186,6 +199,7 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
     return false;
   }
   player = result.player;
+  setPlaybackSpeed(chosenSpeed);
   replayControls().forEach((control) => { control.disabled = false; });
   selectedHighlight = null;
   playing = false; showingCause = false; fractionalTicks = 0; causeStop = null; mergeEvents = []; previousSnapshot = null;
@@ -195,12 +209,13 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
   element('highlights').replaceChildren();
   selectedHighlight = null;
   element('selected-highlight').textContent = '';
-  for (const h of player.highlights) button('highlights', `${clock(h.tick)}　${highlightLabel(h)}`, () => playHighlight(h));
+  highlightGroups = groupReplayHighlights(player.highlights, historyView);
+  for (const group of highlightGroups) button('highlights', `${clock(group.tick)}　${groupLabel(group)}`, () => playHighlight(group.highlights[0]!));
   renderMarkers();
   document.querySelectorAll<HTMLButtonElement>('#sample-controls button').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.recordName === name));
   });
-  if (player.highlights.length === 0) element('highlights').textContent = 'この記録では、まだ合体は起きていません。';
+  if (highlightGroups.length === 0) element('highlights').textContent = 'この記録には、見どころはありません。';
   const cause = player.cause;
   element('cause').textContent = cause
     ? `${clock(cause.heatRiseTick)} に限界リングを越え、熱量が上がりました。白い輪と矢印でその時の天体を示します。`
@@ -244,29 +259,40 @@ const cancelButton = button('preparation-controls', '準備を中止', () => pre
 cancelButton.style.visibility = 'hidden';
 const causeButton = button('record-jumps', '熱が上がった場所へ', () => {
   if (!player?.cause) return;
-  showingCause = true; setPlaybackSpeed(.5);
+  showingCause = true;
   seek(Math.max(0, player.cause.heatRiseTick - TICK_HZ));
+  setPlaybackSpeed(.5, true);
   causeStop = Math.min(player.endTick, player.cause.heatRiseTick + TICK_HZ);
-  playing = true; lastTime = performance.now(); draw();
+  playing = true; lastTime = performance.now(); draw(); revealPlayback();
 });
 button('record-jumps', '最後の10秒を再生', () => {
   if (!player) return;
-  if (player.endTick === 0) { status.textContent = ZERO_RECORD_TEXT; return; }
+  if (player.endTick === 0) { status.textContent = ZERO_RECORD_TEXT; revealPlayback(); return; }
   showingCause = false; causeStop = null; playing = true;
+  setPlaybackSpeed(chosenSpeed);
   seek(Math.max(0, player.endTick - 10 * TICK_HZ));
+  lastTime = performance.now(); revealPlayback();
 });
 function playHighlight(h: ReplayHighlight): void {
-  selectedHighlight = h; showingCause = false; causeStop = null; playing = true; setPlaybackSpeed(.5);
+  selectedHighlight = h; showingCause = false; playing = true;
+  const group = highlightGroups.find(item => item.highlights.includes(h));
   seek(Math.max(0, h.tick - (h.kind === 'beforeGameOver' ? 0 : 2 * TICK_HZ)), true);
-  const suffix = h === player?.highlights[player.highlights.length - 1] ? '（最後の見どころ）' : '';
-  element('selected-highlight').textContent = `${clock(h.tick)} ${highlightLabel(h)}へ、直前から再生 ${suffix}`;
+  if (h.kind === 'beforeGameOver') { setPlaybackSpeed(chosenSpeed); causeStop = null; }
+  else {
+    setPlaybackSpeed(.5, true);
+    causeStop = Math.min(player!.endTick, (group?.highlights.at(-1)?.tick ?? h.tick) + 2 * TICK_HZ);
+  }
+  const suffix = group === highlightGroups.at(-1) ? '（最後の見どころ）' : '';
+  element('selected-highlight').textContent = `${clock(h.tick)} ${group ? groupLabel(group) : highlightLabel(h)}へ、直前から再生 ${suffix}`;
+  lastTime = performance.now(); draw(); revealPlayback();
 }
 function adjacentHighlight(direction: -1 | 1): ReplayHighlight | undefined {
   if (!player) return undefined;
-  const index = selectedHighlight ? player.highlights.indexOf(selectedHighlight) : -1;
-  const next = index >= 0 ? player.highlights[index + direction]
-    : direction > 0 ? player.highlights.find((h) => h.tick > player!.tick)
-    : [...player.highlights].reverse().find((h) => h.tick < player!.tick);
+  const choices = highlightGroups.map(group => group.highlights[0]!);
+  const index = selectedHighlight ? choices.indexOf(selectedHighlight) : -1;
+  const next = index >= 0 ? choices[index + direction]
+    : direction > 0 ? choices.find((h) => h.tick > player!.tick)
+    : [...choices].reverse().find((h) => h.tick < player!.tick);
   return next;
 }
 const playButton = button('transport', '再生', () => {
@@ -274,6 +300,7 @@ const playButton = button('transport', '再生', () => {
   if (player.endTick === 0) { status.textContent = ZERO_RECORD_TEXT; return; }
   if (player.tick === player.endTick) seek(0);
   causeStop = null; playing = !playing; lastTime = performance.now();
+  setPlaybackSpeed(chosenSpeed);
   if (!playing) showPausedStatus();
   draw();
 });
@@ -281,10 +308,10 @@ const zoomButton = button('transport', '再生位置の周辺を拡大', () => {
   if (!player) return;
   if (zoomed) resetRange(); else zoomAt(player.tick);
 });
-button('transport', '先頭', () => { playing = false; showingCause = false; causeStop = null; seek(0); });
+button('transport', '先頭', () => { playing = false; showingCause = false; causeStop = null; setPlaybackSpeed(chosenSpeed); seek(0); });
 const previousHighlightButton = button('highlight-nav', '前の見どころを再生', () => { const h = adjacentHighlight(-1); if (h) playHighlight(h); });
 const nextHighlightButton = button('highlight-nav', '次の見どころを再生', () => { const h = adjacentHighlight(1); if (h) playHighlight(h); });
-button('transport', '5 秒戻る', () => { playing = false; showingCause = false; causeStop = null; seek((player?.tick ?? 0) - 5 * TICK_HZ); });
+button('transport', '5 秒戻る', () => { playing = false; showingCause = false; causeStop = null; setPlaybackSpeed(chosenSpeed); seek((player?.tick ?? 0) - 5 * TICK_HZ); });
 const speedButtons = [.5, 1, 2, 4, 8].map((value) => {
   const b = button('transport', `${value} 倍`, () => {
     setPlaybackSpeed(value);
@@ -294,16 +321,17 @@ const speedButtons = [.5, 1, 2, 4, 8].map((value) => {
   return { value, button: b };
 });
 const historyLayout = historyView ? arrangeHistoryReplay(playButton, speedButtons.map(entry => entry.button)) : null;
-function setPlaybackSpeed(value: number): void {
+function setPlaybackSpeed(value: number, temporary = false): void {
+  if (!temporary) chosenSpeed = value;
   speed = value;
-  for (const entry of speedButtons) entry.button.setAttribute('aria-pressed', String(entry.value === speed));
-  if (historyLayout) historyLayout.speedSelect.value = String(speed);
+  for (const entry of speedButtons) entry.button.setAttribute('aria-pressed', String(entry.value === chosenSpeed));
+  if (historyLayout) historyLayout.speedSelect.value = String(chosenSpeed);
 }
 historyLayout?.speedSelect.addEventListener('change', () => {
   const value = Number(historyLayout.speedSelect.value);
   if ([.5, 1, 2, 4, 8].includes(value)) setPlaybackSpeed(value);
 });
-timeline.addEventListener('input', () => { selectedHighlight = null; element('selected-highlight').textContent = ''; playing = false; showingCause = false; causeStop = null; seek(Number(timeline.value)); });
+timeline.addEventListener('input', () => { selectedHighlight = null; element('selected-highlight').textContent = ''; playing = false; showingCause = false; causeStop = null; setPlaybackSpeed(chosenSpeed); seek(Number(timeline.value)); });
 timeline.title = '矢印キーで1秒、PageUp・PageDownで10秒移動。スペースキーで再生・一時停止。';
 timeline.setAttribute('aria-description', timeline.title);
 timeline.setAttribute('aria-keyshortcuts', 'Space ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Home End');
@@ -333,7 +361,7 @@ function replayControls(): NodeListOf<HTMLInputElement | HTMLButtonElement | HTM
 }
 function clearRecord(): void {
   historyLayout?.clearSummary();
-  player = null; playing = false; previousSnapshot = null; mergeEvents = []; causeStop = null;
+  player = null; playing = false; previousSnapshot = null; mergeEvents = []; causeStop = null; highlightGroups = [];
   canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
   for (const id of ['score', 'heat', 'time', 'event-context', 'cause-context', 'cause', 'highlights', 'timeline-markers', 'timeline-window', 'selected-highlight', 'cause-availability', 'sample-name', 'record-size']) element(id).replaceChildren();
   timeline.min = '0'; timeline.max = '0'; timeline.value = '0'; timeline.removeAttribute('aria-valuetext');
@@ -359,8 +387,8 @@ function frame(now: number): void {
       if (player.events.some((event) => event.kind === 'merge' || event.kind === 'supernova')) {
         previousSnapshot = before; mergeEvents = player.events;
       }
-      if (causeStop !== null && player.tick >= causeStop) { playing = false; causeStop = null; status.textContent = '熱が上がり始めた直後です。'; }
-      if (player.tick === player.endTick) { playing = false; status.textContent = '記録の最後です。もう一度再生できます。'; }
+      if (causeStop !== null && player.tick >= causeStop) { playing = false; causeStop = null; setPlaybackSpeed(chosenSpeed); status.textContent = showingCause ? '熱が上がり始めた直後です。' : '見どころの直後です。'; }
+      if (player.tick === player.endTick) { playing = false; setPlaybackSpeed(chosenSpeed); status.textContent = '記録の最後です。もう一度再生できます。'; }
       draw();
     }
   }
@@ -369,7 +397,7 @@ function frame(now: number): void {
 }
 // 非表示のタブで時間を飛ばさず、帰ってきた時も同じ場所から再生する。
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && playing) { playing = false; showPausedStatus(); draw(); }
+  if (document.hidden && playing) { playing = false; causeStop = null; setPlaybackSpeed(chosenSpeed); showPausedStatus(); draw(); }
 });
 renderer.resize(Math.min(620, BOARD_SIZE));
 function openSharedLink(): boolean {
