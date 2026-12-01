@@ -20,6 +20,7 @@ import {
 } from '../replay';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const ZERO_RECORD_TEXT = '0秒の記録なので、盤面は動きません。';
 const canvas = element<HTMLCanvasElement>('board');
 const renderer = createBoardRenderer(canvas);
 const timeline = element<HTMLInputElement>('timeline');
@@ -107,7 +108,7 @@ const clock = (tick: number) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
 function showPausedStatus(): void {
-  if (player) status.textContent = `${clock(player.tick)} で一時停止しています。`;
+  if (player) status.textContent = player.endTick === 0 ? ZERO_RECORD_TEXT : `${clock(player.tick)} で一時停止しています。`;
 }
 function highlightLabel(h: ReplayHighlight): string {
   switch (h.kind) {
@@ -136,7 +137,7 @@ function draw(): void {
   element('cause-context').textContent = showingCause && player.cause
     ? (snap.tick < player.cause.heatRiseTick ? '熱が上がる直前を0.5倍で再生。白い矢印の天体が限界線へ向かいます。' : '白い矢印の天体が限界線を越え、核熱量が上がり始めました。') : '';
   if (playing) status.textContent = `${clock(snap.tick)} を再生中（${speed} 倍）`;
-  playButton.textContent = playing ? '一時停止' : snap.tick === player.endTick ? 'もう一度再生' : '再生';
+  playButton.textContent = playing ? '一時停止' : snap.tick === player.endTick && player.endTick > 0 ? 'もう一度再生' : '再生';
 }
 function seek(tick: number, preserveHighlight = false): void {
   if (!player) return;
@@ -147,7 +148,7 @@ function seek(tick: number, preserveHighlight = false): void {
   player.seek(tick);
   mergeEvents = player.events;
   status.dataset.seekMs = (performance.now() - started).toFixed(1);
-  status.textContent = `${clock(player.tick)} を表示しています。`;
+  status.textContent = player.endTick === 0 ? ZERO_RECORD_TEXT : `${clock(player.tick)} を表示しています。`;
   draw();
 }
 async function openRecord(source: ReplayRecord | string, name: string): Promise<boolean | null> {
@@ -209,7 +210,7 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
   savePanel?.refresh();
   status.dataset.openMs = (performance.now() - started).toFixed(0);
   status.textContent = historyView && player.endTick === 0
-    ? '記録を開きました。0秒の記録なので、盤面は動きません。'
+    ? `記録を開きました。${ZERO_RECORD_TEXT}`
     : '記録を開きました。再生を押すと始まります。';
   if (historyView && new URLSearchParams(requestHash.slice(1)).get('autoplay') === '1' && player.endTick > 0 && !document.hidden) {
     playing = true; lastTime = performance.now();
@@ -250,6 +251,7 @@ const causeButton = button('record-jumps', '熱が上がった場所へ', () => 
 });
 button('record-jumps', '最後の10秒を再生', () => {
   if (!player) return;
+  if (player.endTick === 0) { status.textContent = ZERO_RECORD_TEXT; return; }
   showingCause = false; causeStop = null; playing = true;
   seek(Math.max(0, player.endTick - 10 * TICK_HZ));
 });
@@ -269,6 +271,7 @@ function adjacentHighlight(direction: -1 | 1): ReplayHighlight | undefined {
 }
 const playButton = button('transport', '再生', () => {
   if (!player) return;
+  if (player.endTick === 0) { status.textContent = ZERO_RECORD_TEXT; return; }
   if (player.tick === player.endTick) seek(0);
   causeStop = null; playing = !playing; lastTime = performance.now();
   if (!playing) showPausedStatus();
