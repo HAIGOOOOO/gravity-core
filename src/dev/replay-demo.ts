@@ -13,6 +13,7 @@ import { matchesHistoryReplay, readReplayPageContext } from './replay-page-conte
 import { encodeReplayShare } from '../share/verify';
 import { arrangeHistoryReplay } from './replay-history-layout';
 import { historyReturnHref } from '../meta/history-navigation';
+import { replayTimelineKey } from './replay-timeline-key';
 import {
   createReplayPlayerAsync, createReplayRecord, parseReplay,
   type ReplayPlayer, type ReplayRecord, type ReplayHighlight,
@@ -63,7 +64,8 @@ function zoomAt(tick: number, move = false): void {
   timeline.min = String(Math.max(0, tick - 5 * TICK_HZ));
   timeline.max = String(Math.min(player.endTick, tick + 5 * TICK_HZ));
   zoomed = true; playing = false;
-  if (move) seek(tick); else { showPausedStatus(); draw(); }
+  if (move) { showingCause = false; causeStop = null; seek(tick); }
+  else { showPausedStatus(); draw(); }
   renderMarkers();
   element('timeline-window').textContent = `拡大範囲 ${clock(Number(timeline.min))} 〜 ${clock(Number(timeline.max))}`;
   zoomButton.textContent = '時間軸を全体に戻す';
@@ -209,7 +211,9 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
   status.textContent = historyView && player.endTick === 0
     ? '記録を開きました。0秒の記録なので、盤面は動きません。'
     : '記録を開きました。再生を押すと始まります。';
-  if (historyView && new URLSearchParams(requestHash.slice(1)).get('autoplay') === '1' && player.endTick > 0) playing = true;
+  if (historyView && new URLSearchParams(requestHash.slice(1)).get('autoplay') === '1' && player.endTick > 0 && !document.hidden) {
+    playing = true; lastTime = performance.now();
+  }
   draw();
   return true;
 }
@@ -246,7 +250,7 @@ const causeButton = button('record-jumps', '熱が上がった場所へ', () => 
 });
 button('record-jumps', '最後の10秒を再生', () => {
   if (!player) return;
-  showingCause = false; playing = true;
+  showingCause = false; causeStop = null; playing = true;
   seek(Math.max(0, player.endTick - 10 * TICK_HZ));
 });
 function playHighlight(h: ReplayHighlight): void {
@@ -274,10 +278,10 @@ const zoomButton = button('transport', '再生位置の周辺を拡大', () => {
   if (!player) return;
   if (zoomed) resetRange(); else zoomAt(player.tick);
 });
-button('transport', '先頭', () => { playing = false; showingCause = false; seek(0); });
+button('transport', '先頭', () => { playing = false; showingCause = false; causeStop = null; seek(0); });
 const previousHighlightButton = button('highlight-nav', '前の見どころを再生', () => { const h = adjacentHighlight(-1); if (h) playHighlight(h); });
 const nextHighlightButton = button('highlight-nav', '次の見どころを再生', () => { const h = adjacentHighlight(1); if (h) playHighlight(h); });
-button('transport', '5 秒戻る', () => { playing = false; seek((player?.tick ?? 0) - 5 * TICK_HZ); });
+button('transport', '5 秒戻る', () => { playing = false; showingCause = false; causeStop = null; seek((player?.tick ?? 0) - 5 * TICK_HZ); });
 const speedButtons = [.5, 1, 2, 4, 8].map((value) => {
   const b = button('transport', `${value} 倍`, () => {
     setPlaybackSpeed(value);
@@ -297,6 +301,20 @@ historyLayout?.speedSelect.addEventListener('change', () => {
   if ([.5, 1, 2, 4, 8].includes(value)) setPlaybackSpeed(value);
 });
 timeline.addEventListener('input', () => { selectedHighlight = null; element('selected-highlight').textContent = ''; playing = false; showingCause = false; causeStop = null; seek(Number(timeline.value)); });
+timeline.title = '矢印キーで1秒、PageUp・PageDownで10秒移動。スペースキーで再生・一時停止。';
+timeline.setAttribute('aria-description', timeline.title);
+timeline.setAttribute('aria-keyshortcuts', 'Space ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Home End');
+timeline.addEventListener('keydown', event => {
+  if (!player || event.defaultPrevented) return;
+  const action = replayTimelineKey(event, player.tick, Number(timeline.min), Number(timeline.max));
+  if (!action) return;
+  event.preventDefault();
+  if (action.kind === 'toggle') { if (!event.repeat) playButton.click(); }
+  else {
+    timeline.value = String(action.tick);
+    timeline.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
 // 本体の履歴では、見本用の別保存を読み書きする操作を作らない。
 const savePanel = historyView ? null : createReplaySavePanel({ getPlayer: () => player, openRecord });
 button('history-preview-controls', '記録からの再生を見る（自動見本）', () => {
@@ -347,7 +365,9 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 // 非表示のタブで時間を飛ばさず、帰ってきた時も同じ場所から再生する。
-document.addEventListener('visibilitychange', () => { if (document.hidden) { playing = false; draw(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && playing) { playing = false; showPausedStatus(); draw(); }
+});
 renderer.resize(Math.min(620, BOARD_SIZE));
 function openSharedLink(): boolean {
   if (historyView) {
