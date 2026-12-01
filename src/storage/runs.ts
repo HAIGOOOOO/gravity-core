@@ -317,7 +317,7 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
     return true;
   }
   function repairExclusions(): void {
-    if (pendingExclusionBackup !== null) writeExclusions(JSON.stringify({ version: VERSION, ids: [...excludedLegacyIds].sort() }));
+    if (!readFailed && pendingExclusionBackup !== null) writeExclusions(JSON.stringify({ version: VERSION, ids: [...excludedLegacyIds].sort() }));
   }
   function saveLocal(raw: string): boolean {
     if (!journal) {

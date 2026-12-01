@@ -58,7 +58,14 @@ describe('壊れた除外情報を読み取り拒否と分けて復旧する', (
   it('アクセス拒否は引き続きunreadableとし、拒否が解けた後に壊れた形だけを復旧する', async () => {
     const s = setup('database'); await s.store.ready(); s.fault.read = RUN_LEGACY_EXCLUSIONS_KEY;
     await s.store.ready(); expect(s.store.status()).toBe('unreadable'); expect(s.store.get('A')).not.toBeNull(); expect(s.writes).toEqual([]);
+    expect(await s.store.add(b)).toEqual({ ok: true, persisted: true }); expect(s.writes).toEqual([]);
     s.fault.read = ''; await s.store.ready(); expect(s.store.status()).toBe('ready'); expect(s.values.get(RUN_LEGACY_EXCLUSIONS_KEY)).toBe('x');
+  });
+  it('壊れた形の修復待ちから未来版へ変わっても、古い修復待ちで上書きしない', async () => {
+    const s = setup('database'); await s.store.ready(); const raw = '{"version":2,"ids":[]}';
+    s.values.set(RUN_LEGACY_EXCLUSIONS_KEY, raw);
+    expect(await s.store.add(b)).toEqual({ ok: true, persisted: true }); expect(s.store.status()).toBe('unreadable');
+    expect(s.values.get(RUN_LEGACY_EXCLUSIONS_KEY)).toBe(raw); expect(s.values.has(CORRUPT_KEY)).toBe(false);
   });
   it.each(['database', 'local', 'journal'] as const)('%sで退避が拒否されたら原文を上書きせず、後の保存で修復を再試行する', async mode => {
     const s = setup(mode); await s.store.ready(); s.fault.write = CORRUPT_KEY;
