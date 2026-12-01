@@ -18,6 +18,7 @@ export const RUN_ARCHIVE_KEY = 'gravity-core:runs:v1';
 export const RUN_ARCHIVE_BACKUP_KEY = 'gravity-core:runs:backup';
 export const RUN_ARCHIVE_CORRUPT_KEY = 'gravity-core:runs:corrupt';
 export const RUN_LEGACY_EXCLUSIONS_KEY = 'gravity-core:runs:legacy-excluded:v1';
+export const RUN_LEGACY_EXCLUSIONS_CORRUPT_KEY = 'gravity-core:runs:legacy-excluded:corrupt';
 export const MAX_SAVED_REPLAYS = 100;
 // UTF-16なら約3MB。旧保存などと併存するので、保存拒否も呼出元へ返す。
 export const MAX_RUN_ARCHIVE_CHARS = 1_500_000;
@@ -153,6 +154,7 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
   let pendingBackup: { key: string; raw: string } | null = null;
   let excludedLegacyIds = new Set<string>(), legacyIds = new Set<string>();
   let exclusionRaw: string | null = null;
+  let pendingExclusionBackup: string | null = null;
   const unsaved = new Map<string, SavedRunEntry>();
   let nativeStorage = initialAccess?.native ?? false;
   if (!useBrowserStorage && storage !== null) {
@@ -193,10 +195,11 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
     if (!readFailed) {
       exclusionRaw = raw;
       if (raw !== null) {
-        if (!object(meta) || meta.version !== VERSION || !Array.isArray(meta.ids) || meta.ids.length > MAX_STATS_RUNS * 2
-          || meta.ids.some(id => typeof id !== 'string' || id.length === 0 || id.length > 256)) readFailed = true;
-        else excludedLegacyIds = new Set([...excludedLegacyIds, ...meta.ids as string[]]);
-      }
+        if (object(meta) && typeof meta.version === 'number' && meta.version > VERSION) readFailed = true;
+        else if (!object(meta) || meta.version !== VERSION || !Array.isArray(meta.ids) || meta.ids.length > MAX_STATS_RUNS * 2
+          || meta.ids.some(id => typeof id !== 'string' || id.length === 0 || id.length > 256)) pendingExclusionBackup = raw;
+        else { excludedLegacyIds = new Set([...excludedLegacyIds, ...meta.ids as string[]]); pendingExclusionBackup = null; }
+      } else pendingExclusionBackup = null;
     }
     const rows = legacyRuns(read).runs;
     if (!readFailed) legacyIds = new Set(rows.map(row => row.id));
@@ -216,7 +219,7 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
   }
   function refresh(): void {
     // 読めなかった値を「保存なし」として確定せず、この試行全体を読み直せるようにする。
-    const previous = { memory, localArchive, pendingBackup, pendingItems, journalIds, excludedLegacyIds, legacyIds, exclusionRaw };
+    const previous = { memory, localArchive, pendingBackup, pendingItems, journalIds, excludedLegacyIds, legacyIds, exclusionRaw, pendingExclusionBackup };
     readFailed = false; initialized = true;
     try {
       if (useBrowserStorage) {
@@ -256,6 +259,7 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
         journalIds = previous.journalIds;
         excludedLegacyIds = previous.excludedLegacyIds; legacyIds = previous.legacyIds;
         exclusionRaw = previous.exclusionRaw;
+        pendingExclusionBackup = previous.pendingExclusionBackup;
         currentRaw = undefined; state = 'unreadable';
       } else if (state !== 'future' && state !== 'unreadable' && unsaved.size) state = 'unsaved';
     }
@@ -305,16 +309,29 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
     localArchive = memory;
     return true;
   }
+  function writeExclusions(raw: string): boolean {
+    // 読めたが壊れていた原文は、次の保存時に退避ができてから置き換える。
+    if (pendingExclusionBackup !== null && !write(RUN_LEGACY_EXCLUSIONS_CORRUPT_KEY, pendingExclusionBackup)) return false;
+    if (!write(RUN_LEGACY_EXCLUSIONS_KEY, raw)) return false;
+    exclusionRaw = raw; pendingExclusionBackup = null;
+    return true;
+  }
+  function repairExclusions(): void {
+    if (!readFailed && pendingExclusionBackup !== null) writeExclusions(JSON.stringify({ version: VERSION, ids: [...excludedLegacyIds].sort() }));
+  }
   function saveLocal(raw: string): boolean {
-    if (!journal) return mirror(raw); // 同一実行元の試験用StoragePort。
+    if (!journal) {
+      const persisted = mirror(raw);
+      if (persisted) repairExclusions();
+      return persisted;
+    }
     if (readFailed) return false;
     // 前に失敗した分も保存する。今回の1件だけを書いて全件を保存済みにしない。
     const entries = [...unsaved.values()].map(pending => memory.runs.find(run => run.id === pending.id) ?? pending);
     const excluded = JSON.stringify({ version: VERSION, ids: [...excludedLegacyIds].sort() });
     if ((excludedLegacyIds.size || exclusionRaw !== null) && excluded !== exclusionRaw) {
       // 新規行が全て確保できた後に除外を確定し、どちらかが拒否されたら今回分を戻す。
-      if (!journal.appendBatch(entries, () => write(RUN_LEGACY_EXCLUSIONS_KEY, excluded))) return false;
-      exclusionRaw = excluded;
+      if (!journal.appendBatch(entries, () => writeExclusions(excluded))) return false;
     } else for (const entry of entries) if (!journal.append(entry)) return false;
     // 古い履歴の原本とbackupは消さない。追記口だけを保持上限へそろえる。
     const rows = journal.read();
@@ -406,6 +423,7 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
           if (result.ok) {
             // 正はDBに確定済み。localStorageへ複製して最高点・設定の空きを奪わない。
             for (const [id, value] of included) if (unsaved.get(id) === value) unsaved.delete(id);
+            repairExclusions();
             journal?.acknowledge(imported);
             state = readFailed ? 'unreadable' : 'ready';
             return { ok: true, persisted: true };
