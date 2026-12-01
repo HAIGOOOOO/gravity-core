@@ -30,7 +30,14 @@
 - 独立審査の追加P3: 0秒でSpaceを押すと「もう一度再生できます」へ変わる。0秒の説明を統一し、主button/最後10秒は動かさず説明を維持、seek/zoomも同じ文にした。zero-final.jsonの10状態でtick/min/max=0、0秒案内、「もう一度再生」なしを独立再確認。新規の保存処理はない。
 - 最終版は全830件/72files（82.73秒）、型/本番build/見本build通過。試験役の独立ログはchecks-final/。設定/閾値/時間上限は変更せずthreads/maxWorkers=1。最初の全830件は85.85秒、0秒の追加修正後に再実施。別の審査役も関係3files/16件を独立実行して通過。
 - 実物比較の不足（新しい追加要件にはしない）: YouTubeには停止中のコマ送りと記録間の直接移動に相当する操作がある。今回の修正は秒単位と一覧経由の移動まで。
-- 公開への反映と動画採取は進行中。追加の成果は確認後に記録する。
+- 公開ソース566ab68のcheck/previewは成功（[check](https://github.com/HAIGOOOOO/gravity-core/actions/runs/46548480665)、[preview](https://github.com/HAIGOOOOO/gravity-core/actions/runs/46548473831)）。公開HTMLの再生JS名replay-demo-4ScQlvRY.jsが手元の最終buildと一致してから再検査した。
+
+## 公開版の再確認と動画
+- 公開390×844、after-public/probe.json: 同じseed1の記録で最後19683→20108へ改善、ArrowRight1→120tick、Space後120→181tick、模擬非表示で61tickのまま停止文を維持。画面エラー/横はみ出し0。
+- 独立検査の0秒手順を公開へ適用したzero-public.jsonで、10状態ともtick/min/max=0、0秒の説明、「もう一度再生」なし。公開で再検査したのは担当B本人であり、別人の再審査とは数えない。
+- 25件の合成履歴の公開通し: 再生1回で11→145tick、最後11,850点、2ページ目の同じ5件/選択synthetic-2/詳細/焦点を保持。再読込も保持し、タイトルからもう一度開始。エラー/横はみ出し0。前周の流れを壊していない（return-public/flow-context.json）。
+- [13周目の操作動画](https://haigooooo.github.io/gravity-core/team-b/records-b/cycle13-controls.webm)を追加。合成165,410点の終了記録。実時間でcause→最後10秒（製品の8倍機能）→20108まで完了→Home/ArrowRightで120tick→Space再生/停止。ブラウザ時計や非表示の模擬は動画に使っていない。準備待ちの先頭8秒を除く時間切出しとVP9圧縮だけで内容/順序を変更していない。元の全編と操作JSONはpublic-capture/に保持。
+- 同じ公開画面の画像はlast-ten.png/keyboard.png、出典はCREDITS.md。動画ファイルの公開先での実再生/元ファイル一致は反映後に追記する。
 
 ## 未確認
 実機スマートフォン、支援技術、人の操作感・外観の合否。AIっぽさと見た目の最終判断はリーダー/持ち主に留保する。
