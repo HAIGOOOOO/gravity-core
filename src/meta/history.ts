@@ -8,11 +8,14 @@ import { historyElement as element, historyRow } from './history-row';
 export type { HistoryText } from './history-text';
 export type HistoryOptions = Readonly<{
   store: RunStore;
-  onReplay(id: string): void | Promise<void>;
+  onReplay(id: string, context?: Readonly<{ expanded: boolean }>): void | Promise<void>;
   onClose(): void;
   /** 全期間の自己最高。省略時は保持中の履歴の最高を使う。同点は新しい1件だけ示す。 */
   bestScore?: number;
   text?: Partial<HistoryText>;
+  /** 再生から戻った時、残っている同じIDのページと詳細を開く。 */
+  initialRecordId?: string;
+  initialExpanded?: boolean;
 }>;
 export type HistoryHandle = Readonly<{ ready: Promise<void>; refresh(): Promise<void>; dispose(): void }>;
 const PAGE_SIZE = 20, READ_WAIT_MS = 5000;
@@ -39,7 +42,8 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
   let cancelRead: (() => void) | null = null;
   const date = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'numeric', day: 'numeric' });
   const time = new Intl.DateTimeFormat('ja-JP', { hour: '2-digit', minute: '2-digit', hour12: false });
-  const expanded = new Set<string>();
+  const expanded = new Set<string>(options.initialRecordId && options.initialExpanded ? [options.initialRecordId] : []);
+  let returnRecord = options.initialRecordId ?? null;
   function dispose(): void {
     if (disposed) return;
     disposed = true; generation++; cancelRead?.(); cancelRead = null; section.remove();
@@ -59,7 +63,7 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
     const failed = () => { if (!disposed && generation === started) { failedCurrent = true; playStatus.textContent = t.replayError; } };
     const done = () => { replaying = false; if (!disposed) { enableReplay(true); if (!failedCurrent) playStatus.hidden = true; } };
     // ユーザー操作の直後に呼ぶ。別タブを開く進行役の権限をmicrotaskで失わせない。
-    try { void Promise.resolve(options.onReplay(id)).catch(failed).finally(done); }
+    try { void Promise.resolve(options.onReplay(id, { expanded: expanded.has(id) })).catch(failed).finally(done); }
     catch { failed(); done(); }
   }
   async function refresh(moveFocus = false): Promise<void> {
@@ -94,6 +98,9 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
         return;
       }
       const entries = [...(archive?.runs ?? [])].sort((a, b) => compareRunOrder(b, a));
+      const returnId = returnRecord, returnIndex = returnId ? entries.findIndex(entry => entry.id === returnId) : -1;
+      if (returnIndex >= 0) page = Math.floor(returnIndex / PAGE_SIZE);
+      returnRecord = null;
       const max = entries.reduce((value, entry) => Math.max(value, entry.detail.score), 0);
       const bestScore = Math.max(max, Number.isFinite(options.bestScore) ? options.bestScore! : 0);
       const best = entries.find(entry => entry.detail.score === bestScore)?.id;
@@ -116,6 +123,12 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
       previous.disabled = page === 0; next.disabled = last >= entries.length;
       pageLabel.textContent = `${page + 1} / ${Math.max(1, Math.ceil(entries.length / PAGE_SIZE))}`;
       if (moveFocus) { heading.focus({ preventScroll: true }); section.scrollIntoView({ block: 'start' }); }
+      else if (returnIndex >= 0 && (active === document.body || active === null)) {
+        const row = [...list.querySelectorAll<HTMLElement>('.gc-history-row')].find(item => item.dataset.id === returnId);
+        const target = row?.querySelector<HTMLElement>(options.initialExpanded ? '.gc-history-expand' : '.gc-history-replay')
+          ?? row?.querySelector<HTMLElement>('.gc-history-expand') ?? heading;
+        target.focus({ preventScroll: true }); row?.scrollIntoView({ block: 'nearest' });
+      }
       else if (focusId) {
         const row = [...list.querySelectorAll<HTMLElement>('.gc-history-row')].find(item => item.dataset.id === focusId);
         const target = (focusKind ? row?.querySelector<HTMLElement>(focusKind) : row) ?? row ?? heading;

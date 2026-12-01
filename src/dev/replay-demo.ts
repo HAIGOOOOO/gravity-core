@@ -12,6 +12,7 @@ import { readReplayHandoff } from './replay-handoff';
 import { matchesHistoryReplay, readReplayPageContext } from './replay-page-context';
 import { encodeReplayShare } from '../share/verify';
 import { arrangeHistoryReplay } from './replay-history-layout';
+import { historyReturnHref } from '../meta/history-navigation';
 import {
   createReplayPlayerAsync, createReplayRecord, parseReplay,
   type ReplayPlayer, type ReplayRecord, type ReplayHighlight,
@@ -205,6 +206,7 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
   status.textContent = historyView && player.endTick === 0
     ? '記録を開きました。0秒の記録なので、盤面は動きません。'
     : '記録を開きました。再生を押すと始まります。';
+  if (historyView && new URLSearchParams(requestHash.slice(1)).get('autoplay') === '1' && player.endTick > 0) playing = true;
   draw();
   return true;
 }
@@ -343,6 +345,10 @@ function frame(now: number): void {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { playing = false; draw(); } });
 renderer.resize(Math.min(620, BOARD_SIZE));
 function openSharedLink(): boolean {
+  if (historyView) {
+    const href = historyReturnHref(location.hash);
+    document.querySelectorAll<HTMLAnchorElement>('[data-history-only]').forEach(link => { link.href = href; });
+  }
   const parameters = new URLSearchParams(location.hash.slice(1));
   const code = parameters.get('code');
   if (code === null) {

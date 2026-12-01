@@ -20,12 +20,13 @@ function show(selected = mode): void {
   const base = historySamples(short, selected === 'empty' ? 0 : selected === '1000' ? 1000 : 12, long, () => readBlocked);
   const store: RunStore = selected === 'error' ? { ...base, ready: () => Promise.reject(new Error('preview unreadable')) } : base;
   handle = mountHistory(root, { store,
-    onReplay(id) {
+    onReplay(id, context) {
       const entry = store.get(id), code = store.share(id);
       const replay = store.replay(id);
       if (!entry || !code || !replay) throw new Error('replay unavailable');
-      const parameters = new URLSearchParams({ code, from: 'history', sample: '1', score: String(entry.detail.score),
+      const parameters = new URLSearchParams({ code, from: 'history', sample: '1', record: id, autoplay: '1', score: String(entry.detail.score),
         initial: replay.initialHash, final: replay.finalHash, playedAt: entry.detail.playedAt });
+      if (context?.expanded) parameters.set('details', '1');
       window.open(`./replay.html#${parameters}`, '_blank', 'noopener');
     },
     onClose() { root.hidden = true; open.hidden = false; open.focus(); },
