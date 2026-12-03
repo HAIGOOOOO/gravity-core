@@ -1,4 +1,4 @@
-html, body { margin: 0; background: #05060a; color: #eeede8; font-family: 'Yu Gothic UI','Hiragino Sans','Noto Sans JP','Meiryo',sans-serif; }
+html, body { margin: 0; background: var(--bg, #070b18); color: #eeede8; font-family: 'Yu Gothic UI','Hiragino Sans','Noto Sans JP','Meiryo',sans-serif; }
 .history-component-demo { max-width: 964px; margin: auto; }
 .history-component-demo > .demo-note { color: #a8a79f; font-size: 11px; margin: 4px 12px 0; line-height: 15px; }
 .history-component-demo > #demo-controls { display: flex; gap: 12px; padding: 0 12px; }
