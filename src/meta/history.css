@@ -1,5 +1,5 @@
 .gc-history, .gc-history * { box-sizing: border-box; }
-.gc-history { --history-text: #eeede8; --history-label: #a8a79f; --history-line: rgba(236,235,230,.07); color: var(--history-text); background: #05060a; font-family: 'Yu Gothic UI','Hiragino Sans','Noto Sans JP','Meiryo',sans-serif; font-size: 13px; line-height: 1.35; max-inline-size: 940px; margin-inline: auto; padding: 8px 12px; }
+.gc-history { --history-text: #eeede8; --history-label: #a8a79f; --history-line: rgba(236,235,230,.07); color: var(--history-text); background: var(--bg, #070b18); font-family: 'Yu Gothic UI','Hiragino Sans','Noto Sans JP','Meiryo',sans-serif; font-size: 13px; line-height: 1.35; max-inline-size: 940px; margin-inline: auto; padding: 8px 12px; }
 .gc-history [hidden] { display: none !important; }
 .gc-history-header { display: flex; align-items: center; gap: 8px; }
 .gc-history h2 { font-size: 20px; line-height: 1.3; margin: 0 auto 0 0; }
@@ -14,10 +14,12 @@
 .gc-history-score { font: 22px/26px ui-monospace,'Cascadia Mono','Consolas',monospace; margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .gc-history-score small { font: 11px 'Yu Gothic UI',sans-serif; margin-left: 4px; }
 .gc-history-metrics { font-size: 12px; margin: 0; color: var(--history-label); }
-.gc-history-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gc-history-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; }
 .gc-history-actions button { border: 0; padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; min-inline-size: 44px; white-space: nowrap; }
+.gc-history-actions .gc-history-replay { min-inline-size: 88px; padding: 8px 16px; border: 1px solid var(--core, #ffb45e); border-radius: 5px; background: var(--core, #ffb45e); color: var(--bg, #070b18); font-size: 15px; font-weight: 600; text-decoration: none; }
+.gc-history-actions .gc-history-replay:hover:enabled { border-color: var(--cool, #83d9ff); }
 .gc-history-note { margin: 0; font-size: 12px; line-height: 16px; }
 .gc-history-expand { flex-shrink: 0; }
-.gc-history-detail { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; max-inline-size: 420px; margin: 4px 0 10px; font-size: 13px; }
-.gc-history-detail dt { color: var(--history-label); } .gc-history-detail dd { margin: 0; font-family: ui-monospace,monospace; }
+.gc-history-detail { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; max-inline-size: 420px; margin: 8px 0 10px; font-size: 13px; }
+.gc-history-detail dt { color: var(--history-label); } .gc-history-detail dd { margin: 0; font-family: ui-monospace,'Cascadia Mono','Consolas','Yu Gothic UI','Hiragino Sans','Noto Sans JP','Meiryo',monospace; font-variant-numeric: tabular-nums; }
 .gc-history-pages { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding-top: 12px; }
