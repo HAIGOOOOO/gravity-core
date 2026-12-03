@@ -26,7 +26,17 @@
 - 地を既存--bgへ揃え、見本も同じ地へ。再生は既存--core/--bg、15px/600、88×44以上、下線なし。説明と操作の間に8px、詳細の上にも8pxを確保し、焦点の外枠を残す。
 - ddの数字はui-monospace/Cascadia Mono/Consolasを再生と同じ順で指定し、単位のために一覧本文の和文fontを後ろへ置く。
 - 手元390でbody/一覧/再生すべてrgb(7,11,24)。ddの数字と再生数字はCascadia Mono、単位はYu Gothic UI。再生88×44/橙/600/下線なし、上の説明と焦点外枠の距離6.8125px。
-- 25件の2ページ目synthetic-2から再生11,850点→同じ5件/詳細/焦点を保持。320/768/1440でも横はみ出し0、焦点外枠の上の間隔6.8125px。独立審査/全体検査/公開確認は進行中。
+- 25件の2ページ目synthetic-2から再生11,850点→同じ5件/詳細/焦点を保持。320/768/1440でも横はみ出し0、焦点外枠の上の間隔6.8125px。
+- 最終全836件/73files（79.51秒）、型/本番・見本build通過。CSSの低影響な変更に実装をなぞる新しい試験は足さず、必要な全体検査とブラウザの測定を行った。設定/時間上限/期待値は緩めない。
+- 独立審査は4幅×詳細開閉の8復帰caseで、expand/replay両焦点の外枠→metrics6.8125px、開いた最初のDDまで4px、重なり面積0。全DD4項目の数字/小数点Cascadia Mono、単位Yu Gothic UI、再生数字Cascadia MonoをCDPで確認。対象3件内で未解決★は未再現。見た目の合格は主張しない。
+- 見本の無再生/空/読めない/1000件ページ移動、高い数値のUI専用fixture（MAX_SAFE_INTEGERの得点/投数等）も4幅すべて横はみ出し0、焦点の距離4px以上。名前は一覧のDOMへ出さないため、名前の折返しを確認したとは書かない。ストレスfixtureは実際のプレイ/保存試験とは別。証拠review/final-summary.json、matrix.json、states-stress.json、font-all.json。
+- 独立測定の初回はCDP node取得の並列照会と曖昧なstatus selectorで補助スクリプトが失敗し、順番の照会/対象statusの明示へ直して再測定した。製品の欠点やテスト閾値の緩和とは数えず、失敗も別に保持している。
+
+## 公開確認と動画
+- 最終ソースd9a6538の[check](https://github.com/HAIGOOOOO/gravity-core/actions/runs/47089778935)/[preview](https://github.com/HAIGOOOOO/gravity-core/actions/runs/47089676841)成功。公開history.htmlのhistory-DkOEaaCe.cssを含む3stylesheetが最終buildと一致した後に確認した。
+- 公開390でbody/一覧/再生の地rgb(7,11,24)、先頭DDと再生最終数字の実使用Cascadia Mono、単位Yu Gothic UI、再生88×44/600/下線なし、焦点外枠→説明6.8125pxを確認。320/768/1440でも横はみ出し0/同じ距離。全DD4項目の独立CDP確認は手元での結果と区別する。
+- 公開25件の2ページ目/詳細開/再生焦点→Enter再生→最終11,850点→Enter戻るで同じ5件/詳細開/焦点と見える外枠を保持。エラー0。公開の再検査は本人で、独立審査の追加1人とは数えない。
+- [cycle15-flow.webm](https://github.com/HAIGOOOOO/gravity-core/blob/team-b/docs/notes/B/records-cycle15/cycle15-flow.webm)と画像2枚をdocsへ追加。実時間の自動操作でclockや非表示の模擬なし。先頭の待ち時間を除いた順序通りのVP9圧縮のみ。画像は画面内だけ撮影し、録画中に全ページ撮影を行わない。出典はCREDITS.md。GitHubへ追加後の原本一致/再生/素材合計は確認後に記録する。
 
 ## 未確認
 人の外観/押しやすさの合否、実機スマートフォン、支援技術。今回の修正は既存画面への一致で、AIが外観を合格と判定しない。素材はdocsへ保存する。
