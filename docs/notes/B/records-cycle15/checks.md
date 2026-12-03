@@ -36,7 +36,9 @@
 - 最終ソースd9a6538の[check](https://github.com/HAIGOOOOO/gravity-core/actions/runs/47089778935)/[preview](https://github.com/HAIGOOOOO/gravity-core/actions/runs/47089676841)成功。公開history.htmlのhistory-DkOEaaCe.cssを含む3stylesheetが最終buildと一致した後に確認した。
 - 公開390でbody/一覧/再生の地rgb(7,11,24)、先頭DDと再生最終数字の実使用Cascadia Mono、単位Yu Gothic UI、再生88×44/600/下線なし、焦点外枠→説明6.8125pxを確認。320/768/1440でも横はみ出し0/同じ距離。全DD4項目の独立CDP確認は手元での結果と区別する。
 - 公開25件の2ページ目/詳細開/再生焦点→Enter再生→最終11,850点→Enter戻るで同じ5件/詳細開/焦点と見える外枠を保持。エラー0。公開の再検査は本人で、独立審査の追加1人とは数えない。
-- [cycle15-flow.webm](https://github.com/HAIGOOOOO/gravity-core/blob/team-b/docs/notes/B/records-cycle15/cycle15-flow.webm)と画像2枚をdocsへ追加。実時間の自動操作でclockや非表示の模擬なし。先頭の待ち時間を除いた順序通りのVP9圧縮のみ。画像は画面内だけ撮影し、録画中に全ページ撮影を行わない。出典はCREDITS.md。GitHubへ追加後の原本一致/再生/素材合計は確認後に記録する。
+- [cycle15-flow.webm](https://github.com/HAIGOOOOO/gravity-core/blob/team-b/docs/notes/B/records-cycle15/cycle15-flow.webm)と画像2枚をdocsへ追加。実時間の自動操作でclockや非表示の模擬なし。先頭の待ち時間を除いた順序通りのVP9圧縮のみ。画像は画面内だけ撮影し、録画中に全ページ撮影を行わない。出典はCREDITS.md。
+- GitHub上の5c06de4で200/原本SHA256一致（815735d29317df91199768a4e26f9f5dcb3bc8c5cc800f8164bd51355c46ce55）。4.24秒/91,071B/390×844の同原本をブラウザで実再生した。GitHubから取得したバイトの確認とローカル原本の再生を区別する。素材合計4,235,273B/39件、上限12,000,000B以下。media-verified.json。
+- 公開の見本URLも200、既定12件、同じ背景、再生88×44、横はみ出し0/エラー0を確認。demo-public.json。新しい動画/画像はdocsのみで、本体の公開物へ追加しない。
 
 ## 未確認
 人の外観/押しやすさの合否、実機スマートフォン、支援技術。今回の修正は既存画面への一致で、AIが外観を合格と判定しない。素材はdocsへ保存する。
