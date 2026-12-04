@@ -1,16 +1,17 @@
 # 担当 B（続ける）の進み具合
 
 ## いま
-方針11、main d9d904b。14周の合格を受領し、題目2・15周目の一覧3点をPR #24へ提出。地/数字の実使用fontを既存再生へ揃え、再生を88×44の主buttonにし、焦点外枠と説明を6.8125px離した。CSS2filesのみ変更。全836件/73files（79.51秒）、型/本番・見本build/所有範囲、独立審査、公開390と320/768/1440の確認を通過。動画4.24秒をdocsへ置き、再生/原本一致を確認。外観/押しやすさの合否は人へ留保。
+方針11、main575f5d7。題目2の15周までの合格を受領し、本体の通し・16周目を提出。選んだ1点は再生末尾から次のプレイへの道筋。上スクロール1回/3クリックから、画面内のタイトル入口→はじめるの2クリック/追加スクロール0へ減らした。公開本体でもタイトルから新プレイまで通過。全836件/型/本番・見本build/所有範囲を確認。合否はリーダーへ留保し、保存の奥/スライド/新しい仕組みは再開しない。
 
 ## つぎ
-第15周への返事を先に確認し、16周目も指定された範囲を優先して記録一覧の使う側の流れを見直す。再生画面の追加整理/保存の奥/スライド/新題目へ広げない。
+16周の提出後は新しい返事を優先する。返事がなければ公開本体を再確認し、最弱点を1つだけ選ぶ。3時間おきの同じチャットで継続し、別CLI/予約は重ねない。
 
 ## 題目の状態
 | 題目 | 周回 | 状態 |
 |---|---|---|
 | 1 プレイの再生（追加0を含む） | 4周 | 合格 |
-| 2 記録 | 15周目・一覧の画面（14周まで合格） | 提出 |
+| 2 記録 | 15周まで・12/3 22:15の返事（リーダー1人の目） | 合格 |
+| 本体の通し（タイトルから次のプレイ） | 16周目・末尾から次のプレイへ | 提出 |
 | 場面の移動・通常速度・入口整理 | 14周・12/1 18:15の返事（リーダー1人の目） | 合格 |
 | 再生/戻り方と操作切替 | 12/13周・12/1 10:20の返事（リーダー1人の目） | 合格 |
 | 記録11（履歴・統計・再生の統合） | 7周目 | 合格 |
@@ -26,12 +27,22 @@
 | 中間発表のPowerPoint | 保存枝へ保管・作業終了の指示 | 提出 |
 
 ## リーダーへの依頼
-- 動く見本 https://haigooooo.github.io/gravity-core/team-b/dev/history-component.html 、公開一覧 https://haigooooo.github.io/gravity-core/team-b/history.html 。動画 https://github.com/HAIGOOOOO/gravity-core/blob/team-b/docs/notes/B/records-cycle15/cycle15-flow.webm （4.24秒）。PR #24 https://github.com/HAIGOOOOO/gravity-core/pull/24 。
-- 指定の3点を既存の再生画面へ合わせた。背景はrgb(7,11,24)、数字は実使用Cascadia Mono/単位Yu Gothic UI、再生88×44/橙/600/下線なし、復帰したexpand/replay両枠の重なり0。history.png/returned.pngをrecords-cycle15へ置いた。外観/押しやすさの最終判断は人へ依頼する。
-- 公開で2ページ目/詳細/焦点を保持し再生11,850点に一致。見本も200/12件/同じ背景と主button/横はみ出し0。動画はdocsへ保存し、GitHub上の原本一致と同原本のブラウザ再生を区別して確認。素材合計4,235,273B/39件で12MB以下。
-- 自動作業はCodexアプリgravity-core-bの同じチャットを継続。旧Windows予約Disabledを確認し、別CLI/予約は重ねない。保存の奥/スライド/新題目は再開しない。
+- 公開本体 https://haigooooo.github.io/gravity-core/team-b/ 。16周の1点は再生末尾の「次のプレイ／タイトルへ」。[実記録を直接開く](https://haigooooo.github.io/gravity-core/team-b/dev/replay.html#code=AwOHneOIB4RupwGwAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAh_HNsDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMBpY4CI&from=history&record=be41588c-5d80-4c99-b86d-bf5ae8282ed7&autoplay=0&score=254580&initial=320e2846&final=0000081f&playedAt=2026-12-04T01%3A33%3A19.309Z)→「最後の10秒を再生」で確認できる。外観/操作感の最終判断は人へ依頼する。
+- 変更前の全編110.64秒/選んだ理由/3案と公開の結果は [flow-cycle16/checks.md](../notes/B/flow-cycle16/checks.md)。[変更後動画](https://github.com/HAIGOOOOO/gravity-core/blob/team-b/docs/notes/B/flow-cycle16/after-flow.webm)。PR #25 https://github.com/HAIGOOOOO/gravity-core/pull/25 。
+- 公開で254,580点の結果/履歴/再生末尾が一致し、次のプレイは追加スクロール0/2クリック。独立審査も4幅で末尾入口/44px/Tab・Enterと誤表示なしを確認。保存/本体進行/契約/設定は未変更。
+- 自動作業はCodexアプリgravity-core-bで同じチャットを継続。旧Windows予約はDisabledのまま、別CLIを起動しない。保存の奥/スライド/新題目へは広げない。
 
 ## 記録
+
+### 2026-12-04 本体の通し・16周目を提出
+- main575f5d7/方針11、PR #24の合格と題目2の区切りを受領。公開本体を通して選んだのは末尾→次のプレイ1点だけ。変更前は通常入力153回で227,970点、再生末尾12850tickから上スクロール1回/3操作だった。全編110.64秒を圧縮してdocsへ保存し、理由と実物/3案はchecksへ記載した。
+- src/devの3ファイルに限定し、末尾で既存のタイトルhrefを出す。通常の開始ボタンを利用し、新しい開始API/自動遷移/保存の拡張はない。再生中・巻戻し・再び再生中・エラー/準備/中止で隠し、通常共有には作らない。有効0秒は既に末尾として表示する仕様を明記した。
+- 独立審査は初見と落とす役を順に依頼。4幅で44px入口が画面内、390の焦点外枠y471.09..519.09、Tab/Enterで2操作/追加スクロール0。既存の記録戻り1件/行先を保持。探した範囲で未解決★未再現。数合わせの欠点や人の理解/外観の合否は作っていない。
+- 全836件/73files（159.54秒）、型/本番build/見本build/ownershipを通過。全体検査は試験役へ委託し本人がログを確認。設定/期待値/時間上限を緩和せず。素材の全編圧縮は別作業者へ機械作業を委託し、同時2体まで。本人は選定/実装/最終公開確認を担当。
+- ソース0f765e3のcheck/preview成功と公開asset名の一致後、公開で168回の通常入力、結果/履歴/再生254,580点、末尾14084tick。次プレイは2操作/追加スクロール0、9画面の横はみ出し/エラー0。自動pointer/clockの検査であり、人の実時間プレイとは呼ばない。
+- AIっぽさの懸念は同じ「もう一度」が録画反復と新プレイで混ざること。実行先を正確に「次のプレイ／タイトルへ」と分けた。外観・操作感/実機スマホは未確認。使用AIはCodex（正確なモデル/推論設定は取得できず）。詳しくはflow-cycle16/checks.md。
+
+- 素材コミット3334974で動画2本/画像2枚のGitHub原本が200かつSHA256一致。同じ原本のローカルEdge再生も確認し、GitHub上のダウンロード一致と区別した。担当Bの追跡素材は9,570,358B/43件、12,000,000B以下。以降は照合記録だけで、製品/動画/画像は変更しない。
 
 ### 2026-12-03 題目2・15周目を提出、記録一覧を揃える
 - main d9d904b/方針11、14周合格を受領。15周目の指定3件だけ。CSS2filesに限定し、src/styles/保存/再生ロジック/契約/設定/スライドは未変更。
