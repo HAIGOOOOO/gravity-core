@@ -151,6 +151,7 @@ function draw(): void {
     ? (snap.tick < player.cause.heatRiseTick ? '熱が上がる直前です。白い矢印の天体が限界線へ向かいます。' : '白い矢印の天体が限界線を越え、核熱量が上がり始めました。') : '';
   if (playing) status.textContent = `${clock(snap.tick)} を再生中（${speed} 倍）`;
   playButton.textContent = playing ? '一時停止' : snap.tick === player.endTick && player.endTick > 0 ? 'もう一度再生' : '再生';
+  historyLayout?.setAtEnd(!playing && snap.tick === player.endTick);
 }
 function seek(tick: number, preserveHighlight = false): void {
   if (!player) return;

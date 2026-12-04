@@ -39,16 +39,21 @@ export function arrangeHistoryReplay(play: HTMLButtonElement, speeds: readonly H
     speedSelect.append(option);
   }
   speedSelect.value = '1'; label.append(speedSelect); primary.append(play, label);
+  const nextPlay = document.createElement('div'); nextPlay.id = 'history-next-play'; nextPlay.hidden = true;
+  const nextLabel = document.createElement('span'); nextLabel.id = 'history-next-play-label'; nextLabel.textContent = '次のプレイ';
+  const titleLink = document.createElement('a'); titleLink.href = '../'; titleLink.textContent = 'タイトルへ';
+  titleLink.setAttribute('aria-describedby', nextLabel.id); nextPlay.append(nextLabel, titleLink);
   for (const button of [...transport.querySelectorAll('button')]) {
     if (speeds.includes(button)) { button.dataset.demoOnly = ''; button.hidden = true; }
     else secondary.append(button);
   }
-  transport.prepend(primary, secondary);
+  transport.prepend(primary, nextPlay, secondary);
   const dateFormat = new Intl.DateTimeFormat('ja-JP', {
     year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
   });
   return {
     speedSelect,
+    setAtEnd(atEnd: boolean): void { nextPlay.hidden = !atEnd; },
     setSummary(finalScore: number, playedAt: string | null): void {
       scoreNumber.textContent = finalScore.toLocaleString('ja-JP');
       score.replaceChildren('最終得点 ', scoreNumber, '点');
@@ -57,10 +62,12 @@ export function arrangeHistoryReplay(play: HTMLButtonElement, speeds: readonly H
       summary.hidden = false; layout.hidden = false; controls.hidden = false;
     },
     clearSummary(): void {
+      nextPlay.hidden = true;
       summary.hidden = true; score.textContent = ''; when.textContent = '';
       layout.hidden = true; controls.hidden = false;
     },
     showError(message: string): void {
+      nextPlay.hidden = true;
       summary.hidden = true; layout.hidden = true; controls.hidden = true;
       node('preparation-note').textContent = message; node('status').textContent = '';
     },

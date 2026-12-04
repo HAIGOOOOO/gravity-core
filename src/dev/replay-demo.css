@@ -69,6 +69,8 @@ textarea { width: 100%; margin: 10px 0; padding: 8px; resize: vertical; }
 .history-replay #transport { display: block; margin: 6px 0; }
 .history-replay #history-primary-controls, .history-replay #history-secondary-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .history-replay #history-secondary-controls { margin-top: 6px; }
+.history-replay #history-next-play { display: flex; align-items: center; gap: 12px; margin: 8px 0; color: var(--text-sub); font-size: 13px; }
+.history-replay #history-next-play a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 5px; }
 .history-replay #history-primary-controls > label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .history-replay #history-speed { min-height: 44px; font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; }
 .history-replay #record-jumps { margin-top: 8px; }
