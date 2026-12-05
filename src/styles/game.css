@@ -152,11 +152,13 @@ body:has(#screen-demo-tools) #demo-log { max-height: 22px; width: min(320px, 90v
   color: var(--bg);
 }
 .card p { margin: 0; line-height: 1.6; }
+/* 日本語を語の途中（「合|体」）で折らない。対応しない環境では今までどおり折れるだけ */
+.card p { word-break: auto-phrase; text-wrap: pretty; }
 .screen-title { gap: 16px; text-align: left; border-top: 3px solid var(--core); }
 .screen-title h1 { font-size: 40px; line-height: 1.05; letter-spacing: -.035em; max-width: 240px; }
 .eyebrow { color: var(--core); letter-spacing: .18em; font-size: 11px; }
 .title-note, .title-best { color: var(--text-sub); font-size: 13px; }
-.title-tagline { max-width: 280px; }
+.title-tagline { max-width: 300px; text-wrap: balance; }
 /* 入口の絵は盤面と同じ点の空。カードの端から端まで、上の縁にぴったり付ける */
 .title-art { display: block; width: calc(100% + 48px); height: 200px; margin: -24px -24px 4px; background: #05060a; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
 .overlay-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
