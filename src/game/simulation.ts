@@ -34,7 +34,6 @@ import {
   HEAT_START,
   HEAT_SUPERNOVA,
   LAUNCH_COOLDOWN,
-  LAUNCH_RADIUS,
   LIMIT_GRACE_SECONDS,
   LIMIT_HYSTERESIS,
   LIMIT_RADIUS,
@@ -53,7 +52,7 @@ import {
 } from './constants';
 import { createGravity, type GravityState, type GravityTuning } from './gravity';
 import { applyGravity } from './physics';
-import { launchRejectReason, predictLaunch, quantizeLaunch } from './predictor';
+import { launchOrigin, launchRejectReason, predictLaunch, quantizeLaunch } from './predictor';
 import { createRng, createRngFromState } from './rng';
 import { drawTier } from './spawner';
 import { chainCooling, heatRate, pressureStage } from './pressure';
@@ -309,10 +308,11 @@ function build(
       specialReward = false;
     } else sinceSpecial++;
 
+    const origin = launchOrigin(command.originAngleRadians);
     const body = addBody(
       tier,
-      LAUNCH_RADIUS * Math.cos(command.originAngleRadians),
-      LAUNCH_RADIUS * Math.sin(command.originAngleRadians),
+      origin.x,
+      origin.y,
       command.vx,
       command.vy,
       false,

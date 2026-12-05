@@ -8,7 +8,9 @@ import { createRng } from '../game/rng';
 import { createSimulation, type Simulation } from '../game/simulation';
 import { aimVelocity } from '../shared/launch';
 
-export type BotKind = 'top' | 'random' | 'greedy';
+// sides: 盤面の中心の高さで左右に交互に打つ（取り込み係が見つけた「終わらない」打ち方）
+// right: 真右（角度ちょうど 0）だけから落とす（試し役が見つけた「すぐ終わる」打ち方）
+export type BotKind = 'top' | 'random' | 'greedy' | 'sides' | 'right';
 
 export type GameMetrics = {
   bot: BotKind;
@@ -140,7 +142,15 @@ export function playGame(bot: BotKind, seed: number, opts: BotOptions = {}): Gam
     const snap = sim.getSnapshot();
     if (snap.launchCooldownLeftSeconds <= 0 && t - lastShotTick >= thinkTicks) {
       const angle =
-        bot === 'top' ? -Math.PI / 2 : bot === 'random' ? botRng() * Math.PI * 2 : greedyAngle(sim);
+        bot === 'top'
+          ? -Math.PI / 2
+          : bot === 'random'
+            ? botRng() * Math.PI * 2
+            : bot === 'sides'
+              ? (m.launches % 2) * Math.PI
+              : bot === 'right'
+                ? 0
+                : greedyAngle(sim);
       const v = aimVelocity(angle, 0, 0);
       const r = sim.submitLaunch({ originAngleRadians: angle, vx: v.vx, vy: v.vy });
       if (r.accepted) {

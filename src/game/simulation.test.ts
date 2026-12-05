@@ -233,6 +233,20 @@ describe('射出', () => {
     expect(events.some((e) => e.kind === 'merge')).toBe(true);
   });
 
+  it('真右（角度ちょうど 0）だけから落としても、一列に並ばず、ほかの向きと同じように長く遊べる', () => {
+    // 直す前は x 軸の一列に並んだまま崩れず、20 秒前後で終わっていた
+    for (const seed of [1000, 8919, 16838]) {
+      const sim = createSimulation(seed);
+      for (let s = 0; s < 45 && sim.getSnapshot().phase !== 'over'; s++) {
+        sim.submitLaunch(drop(0));
+        run(sim, TICK_HZ);
+      }
+      const snap = sim.getSnapshot();
+      expect(snap.phase).toBe('active');
+      expect(snap.bodies.some((b) => Math.abs(b.y) > 1)).toBe(true);
+    }
+  });
+
   it('ドラッグが短ければまっすぐ落とし、長ければその向きへ投げる。外向きには投げない', () => {
     const straight = aimVelocity(0, 5, 3);
     expect(straight.straight).toBe(true);

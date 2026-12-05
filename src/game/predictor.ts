@@ -7,6 +7,7 @@ import {
   DT,
   LAUNCH_OVERLAP_MARGIN,
   LAUNCH_RADIUS,
+  LAUNCH_SYMMETRY_NUDGE,
   PREDICT_SAMPLE_SECONDS,
   PREDICT_SECONDS,
   SPEED_MAX,
@@ -44,6 +45,12 @@ export function quantizeLaunch(command: LaunchCommand): LaunchCommand {
   };
 }
 
+/** 撃った天体が出る位置。シミュレーションと予測が必ず同じ位置を使うように 1 か所にまとめる。 */
+export function launchOrigin(originAngleRadians: number): { x: number; y: number } {
+  const a = originAngleRadians + LAUNCH_SYMMETRY_NUDGE;
+  return { x: LAUNCH_RADIUS * Math.cos(a), y: LAUNCH_RADIUS * Math.sin(a) };
+}
+
 /** 射出を受け付けられない理由。受け付けられるなら null。 */
 export function launchRejectReason(snapshot: GameSnapshot, command: LaunchCommand): LaunchRejectReason | null {
   if (snapshot.phase === 'over') return 'gameOver';
@@ -56,8 +63,7 @@ export function launchRejectReason(snapshot: GameSnapshot, command: LaunchComman
   // 外へ向かって撃つことはできない
   if (command.vx * cos + command.vy * sin > OUTWARD_TOLERANCE) return 'speed';
   const radius = TIER_RADIUS[snapshot.nextQueue[0]];
-  const ox = LAUNCH_RADIUS * cos;
-  const oy = LAUNCH_RADIUS * sin;
+  const { x: ox, y: oy } = launchOrigin(command.originAngleRadians);
   for (const b of snapshot.bodies) {
     if (Math.hypot(b.x - ox, b.y - oy) < b.radius + radius + LAUNCH_OVERLAP_MARGIN) return 'overlap';
   }
@@ -84,8 +90,7 @@ export function predictLaunch(snapshot: GameSnapshot, command: LaunchCommand, fl
   // 開いたブラックホール。撃った天体の道すじも曲げる
   const holes = snapshot.bodies.filter((b) => b.kind === 'blackHole' && b.specialLeftSeconds !== undefined);
   const shot: Mover = {
-    x: LAUNCH_RADIUS * Math.cos(command.originAngleRadians),
-    y: LAUNCH_RADIUS * Math.sin(command.originAngleRadians),
+    ...launchOrigin(command.originAngleRadians),
     vx: command.vx,
     vy: command.vy,
   };
