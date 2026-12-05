@@ -239,3 +239,43 @@ export const COLLAPSE_COOL_PER_SECOND = 30;
 
 /** 重力操作で山が動いている間、限界の判定に持たせる幅（判定がちらつかないように） */
 export const LIMIT_HYSTERESIS = 5;
+
+// ───────── 特殊天体（2026-12-05。docs/RULES.md 「特殊天体」）─────────
+// 待ち行列に混ざって来る。撃つ操作は普通の天体と同じ（ワンポチ）。
+/** この投数（それまでに撃った数）以上で、待ち行列の最後に足す時だけ抽選する。最初の特殊は早くて 9 投目 */
+export const SPECIAL_FIRST_DRAW = 5;
+/** 前の特殊天体を足してから、この数だけ普通の天体を足すまで次を出さない（待ち行列に 2 つ並ばない） */
+export const SPECIAL_MIN_GAP = 6;
+/** 足すたびに特殊天体になる確率 */
+export const SPECIAL_CHANCE = 0.1;
+/** この連鎖数以上を出すと、次に足せる時は必ず特殊天体（ごほうび） */
+export const SPECIAL_REWARD_CHAIN = 4;
+/** 種類の重み（ブラックホール・彗星・パルサー） */
+export const SPECIAL_WEIGHTS = { blackHole: 40, comet: 35, pulsar: 25 } as const;
+/** 熱量がこの値以上なら、パルサーの重みを SPECIAL_PULSAR_HOT_FACTOR 倍 */
+export const SPECIAL_PULSAR_HOT_HEAT = 50;
+export const SPECIAL_PULSAR_HOT_FACTOR = 2;
+/** 当たりの大きさ（TIER_RADIUS の添字）。見た目の大きさもこれ */
+export const SPECIAL_TIER = { blackHole: 2, comet: 0, pulsar: 1 } as const;
+
+/** ブラックホール: 着いてから開いている秒数 */
+export const BLACK_HOLE_SECONDS = 2.4;
+/** 吸い寄せる範囲（中心からの距離） */
+export const BLACK_HOLE_RANGE = 250;
+/** 中心近くの吸い寄せの強さ（px/秒²）。範囲の端では BLACK_HOLE_EDGE_FACTOR 倍に弱まる */
+export const BLACK_HOLE_ACCEL = 2600;
+export const BLACK_HOLE_EDGE_FACTOR = 0.3;
+/** 触れたらこの Tier 以下を飲み込む（得点なし） */
+export const BLACK_HOLE_SWALLOW_MAX_TIER = 1;
+
+/** パルサー: 着いてから脈を打つまでの秒数 */
+export const PULSAR_FUSE_SECONDS = 0.35;
+/** 脈で下がる熱量 */
+export const PULSAR_HEAT = 30;
+/** 脈の後、山が締まっている秒数。この間は撃てない（代償） */
+export const PULSAR_SQUEEZE_SECONDS = 0.9;
+/** 締まっている間の核の重力の倍率 */
+export const PULSAR_SQUEEZE_GRAVITY = 2.6;
+/** 締まっている間、同じ Tier どうしがこの隙間まで引き合う */
+export const PULSAR_PULL_RANGE = 110;
+export const PULSAR_PULL_ACCEL = 2400;

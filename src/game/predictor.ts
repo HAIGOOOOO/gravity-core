@@ -15,6 +15,7 @@ import {
 } from './constants';
 import type { FlightModel } from './gravity';
 import { stepFree, type Mover } from './physics';
+import { pullToBlackHole } from './specials';
 
 // 丸め（quantizeLaunch）で速さは最大 √2/2 ≈ 0.71 ずれるので、それを越える余裕を持たせる
 const SPEED_TOLERANCE = 1;
@@ -78,14 +79,18 @@ export function predictLaunch(snapshot: GameSnapshot, command: LaunchCommand, fl
   }
 
   const tier = snapshot.nextQueue[0];
+  const kind = snapshot.nextKinds?.[0] ?? null;
   const radius = TIER_RADIUS[tier];
+  // 開いたブラックホール。撃った天体の道すじも曲げる
+  const holes = snapshot.bodies.filter((b) => b.kind === 'blackHole' && b.specialLeftSeconds !== undefined);
   const shot: Mover = {
     x: LAUNCH_RADIUS * Math.cos(command.originAngleRadians),
     y: LAUNCH_RADIUS * Math.sin(command.originAngleRadians),
     vx: command.vx,
     vy: command.vy,
   };
-  const uncertain = flight?.uncertain === true;
+  // 吸い寄せや締め付けで山が動いている間は、当たり先を言い切れない
+  const uncertain = flight?.uncertain === true || holes.length > 0 || (snapshot.squeezeLeftSeconds ?? 0) > 0;
   const ticks = Math.round(PREDICT_SECONDS / DT);
   const sampleEvery = Math.max(1, Math.round(PREDICT_SAMPLE_SECONDS / DT));
   const points: PathPoint[] = [{ x: shot.x, y: shot.y, t: 0 }];
@@ -94,6 +99,7 @@ export function predictLaunch(snapshot: GameSnapshot, command: LaunchCommand, fl
   let willMerge = false;
 
   for (let i = 1; i <= ticks && end === 'timeLimit'; i++) {
+    for (const h of holes) pullToBlackHole(shot, h.x, h.y);
     if (flight) flight.step(shot);
     else stepFree(shot);
     for (const b of snapshot.bodies) {
@@ -103,7 +109,8 @@ export function predictLaunch(snapshot: GameSnapshot, command: LaunchCommand, fl
       if (dx * dx + dy * dy <= reach * reach) {
         end = 'body';
         hitBodyId = b.id;
-        willMerge = b.tier === tier;
+        // 彗星は普通の天体なら何とでも合体する。特殊天体どうしは合体しない
+        willMerge = b.kind ? false : kind === 'comet' ? true : kind ? false : b.tier === tier;
         break;
       }
     }

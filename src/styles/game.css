@@ -68,6 +68,8 @@ body {
 .queue-values { display: flex; align-items: center; gap: 8px; }
 .body-icon { width: 40px; height: 40px; flex: 0 0 auto; }
 .queue-values .body-icon:first-child { width: 64px; height: 64px; border: 1px solid var(--line); border-radius: 50%; }
+/* 特殊天体の枠: 細い点線の輪を 1 本だけ。光らせない */
+.body-icon.is-special { border-radius: 50%; outline: 1px dotted var(--text-sub); outline-offset: 3px; }
 .heat-meter { height: 16px; border: 1px solid var(--line); overflow: hidden; background: var(--bg); }
 .heat-fill { height: 100%; background: var(--heat-color, var(--cool)); width: 0; }
 .heat-value { color: var(--heat-color, var(--text)); }

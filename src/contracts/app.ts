@@ -71,6 +71,8 @@ export interface BoardRenderer {
   /** 表示サイズ（CSS px の一辺）が変わったときに呼ばれる */
   resize(cssSize: number): void;
   draw(frame: BoardFrame): void;
+  /** 盤面に波を走らせる出来事を渡す（合体・超新星・特殊天体）。渡さなくても描画はできる */
+  handleEvents?(events: readonly GameEvent[]): void;
 }
 
 export type DrawBodyOptions = {

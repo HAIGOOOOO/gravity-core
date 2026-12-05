@@ -15,9 +15,12 @@ import type {
   LaunchResult,
   Prediction,
   SimulationPort,
+  SpecialKind,
   Tier,
 } from '../contracts/game';
 import {
+  BLACK_HOLE_SECONDS,
+  BLACK_HOLE_SWALLOW_MAX_TIER,
   CHAIN_MULT_MAX,
   CHAIN_STEP,
   CHAIN_GRACE_SECONDS,
@@ -37,7 +40,13 @@ import {
   LIMIT_GRACE_SECONDS,
   LIMIT_HYSTERESIS,
   LIMIT_RADIUS,
+  PULSAR_FUSE_SECONDS,
+  PULSAR_HEAT,
+  PULSAR_SQUEEZE_SECONDS,
   SLEEP_SPEED,
+  SPECIAL_MIN_GAP,
+  SPECIAL_REWARD_CHAIN,
+  SPECIAL_TIER,
   SOLVER_ITERATIONS,
   START_BODY,
   TICK_HZ,
@@ -49,6 +58,9 @@ import { applyGravity } from './physics';
 import { launchRejectReason, predictLaunch, quantizeLaunch } from './predictor';
 import { createRng, createRngFromState } from './rng';
 import { drawTier } from './spawner';
+import { pullSameTier, pullToBlackHole, rollSpecial, squeezeTowardCore } from './specials';
+
+type Kinds = [SpecialKind | null, SpecialKind | null, SpecialKind | null];
 
 type Body = {
   id: BodyId;
@@ -73,6 +85,12 @@ type Body = {
   dead: boolean;
   /** 重力弾（ゲージ成功）で撃たれ、まだ何にも触れていない */
   charged?: boolean;
+  /** 特殊天体の種類 */
+  kind?: SpecialKind;
+  /** ブラックホールが開いて、その場に留まっている */
+  anchored?: boolean;
+  /** ブラックホール: 閉じるまで / パルサー: 脈を打つまでの残り tick。着く前は付かない */
+  specialTicks?: number;
 };
 
 /** テストと開発用。通常のプレイでは渡さない。 */
@@ -80,6 +98,8 @@ export type SimulationSetup = {
   bodies?: readonly { tier: Tier; x: number; y: number; vx?: number; vy?: number }[];
   heat?: number;
   queue?: readonly [Tier, Tier, Tier];
+  /** 待ち行列の特殊天体（queue と同じ並び）。特殊天体の Tier は SPECIAL_TIER に置き換わる */
+  queueKinds?: readonly [SpecialKind | null, SpecialKind | null, SpecialKind | null];
   bestTier?: Tier;
 };
 
@@ -108,6 +128,10 @@ export type SimulationState = Readonly<{
   stats: Readonly<GameSnapshot['stats']>;
   /** 重力操作（試作）の状態。重力操作が無効の計算では null */
   gravity: GravityState | null;
+  queueKinds: readonly [SpecialKind | null, SpecialKind | null, SpecialKind | null];
+  sinceSpecial: number;
+  specialReward: boolean;
+  squeezeTicks: number;
 }>;
 
 /** createSimulation が返す物。SimulationPort に、途中の盤面の書き出しを足した物。 */
@@ -124,6 +148,9 @@ function copyEvent(e: GameEvent): GameEvent {
 const CHAIN_WINDOW_TICKS = Math.round(CHAIN_WINDOW_SECONDS * TICK_HZ);
 const CHAIN_GRACE_TICKS = Math.round(CHAIN_GRACE_SECONDS * TICK_HZ);
 const LIMIT_GRACE_TICKS = Math.round(LIMIT_GRACE_SECONDS * TICK_HZ);
+const BLACK_HOLE_TICKS = Math.round(BLACK_HOLE_SECONDS * TICK_HZ);
+const PULSAR_FUSE_TICKS = Math.round(PULSAR_FUSE_SECONDS * TICK_HZ);
+const SQUEEZE_TICKS = Math.round(PULSAR_SQUEEZE_SECONDS * TICK_HZ);
 const MAX_SPEED = 1600;
 
 /** 連鎖数から得点の倍率を求める。 */
@@ -176,6 +203,17 @@ function build(
     : setup?.queue
       ? [...setup.queue]
       : [0, 0, drawTier(0, rng)];
+  const queueKinds: Kinds = saved?.queueKinds
+    ? [...saved.queueKinds]
+    : setup?.queueKinds
+      ? [...setup.queueKinds]
+      : [null, null, null];
+  queueKinds.forEach((k, i) => {
+    if (k) queue[i] = SPECIAL_TIER[k];
+  });
+  let sinceSpecial = saved?.sinceSpecial ?? SPECIAL_MIN_GAP;
+  let specialReward = saved?.specialReward ?? false;
+  let squeezeTicks = saved?.squeezeTicks ?? 0;
   const inputLog: LaunchInput[] = saved ? saved.inputLog.map((i) => ({ ...i })) : [];
   const stats = saved ? { ...saved.stats } : { launches: 0, merges: 0, supernovas: 0, maxChain: 0 };
 
@@ -234,12 +272,16 @@ function build(
         chain: b.chain,
         chainUntilTick: b.chainUntilTick,
         overLimit: b.overLimit,
+        ...(b.kind ? { kind: b.kind } : {}),
+        ...(b.specialTicks !== undefined ? { specialLeftSeconds: b.specialTicks * DT } : {}),
       })),
       heat,
       overLimit,
       score,
       bestTierThisRun: bestTier,
       nextQueue: [queue[0], queue[1], queue[2]],
+      nextKinds: [queueKinds[0], queueKinds[1], queueKinds[2]],
+      squeezeLeftSeconds: squeezeTicks * DT,
       launchCooldownLeftSeconds: Math.max(0, cooldown),
       seed,
       stats: { ...stats },
@@ -254,9 +296,19 @@ function build(
     if (reason !== null) return { accepted: false, reason };
 
     const tier = queue[0];
+    const kind = queueKinds[0];
     queue[0] = queue[1];
     queue[1] = queue[2];
     queue[2] = drawTier(bestTier, rng);
+    queueKinds[0] = queueKinds[1];
+    queueKinds[1] = queueKinds[2];
+    queueKinds[2] = rollSpecial(rng, { launches: stats.launches, sinceSpecial, reward: specialReward, heat });
+    const added = queueKinds[2];
+    if (added) {
+      queue[2] = SPECIAL_TIER[added];
+      sinceSpecial = 0;
+      specialReward = false;
+    } else sinceSpecial++;
 
     const body = addBody(
       tier,
@@ -268,6 +320,7 @@ function build(
     );
     // 重力弾は、重力操作が有効の計算だけで効く
     if (command.charged && gravity) body.charged = true;
+    if (kind) body.kind = kind;
     cooldown = LAUNCH_COOLDOWN;
     stats.launches++;
     inputLog.push({
@@ -277,12 +330,13 @@ function build(
       vy: command.vy,
       ...(body.charged ? { charged: true } : {}),
     });
-    emit({ kind: 'launch', x: body.x, y: body.y, bodyIds: [body.id], sourceTier: tier });
+    emit({ kind: 'launch', x: body.x, y: body.y, bodyIds: [body.id], sourceTier: tier, ...(kind ? { special: kind } : {}) });
     snapshotCache = null;
     return { accepted: true, bodyId: body.id };
   }
 
-  function merge(a: Body, b: Body, born: Body[]): void {
+  /** a と b を合体させる。from は合体する階級（普通は a.tier。彗星は相手の階級） */
+  function merge(a: Body, b: Body, born: Body[], from: Tier = a.tier, special?: SpecialKind): void {
     a.dead = true;
     b.dead = true;
     const ma = a.radius * a.radius;
@@ -296,20 +350,22 @@ function build(
     const chain = Math.max(chainA, chainB) + 1;
     gravity?.onMerge(chain);
     stats.maxChain = Math.max(stats.maxChain, chain);
-    const gained = Math.round(TIER_BASE_SCORE[a.tier] * chainMultiplier(chain));
+    if (chain >= SPECIAL_REWARD_CHAIN) specialReward = true;
+    const gained = Math.round(TIER_BASE_SCORE[from] * chainMultiplier(chain));
     score += gained;
+    const tag = special ? { special } : {};
 
-    if (a.tier === 8) {
+    if (from === 8) {
       stats.supernovas++;
       heat = Math.max(0, heat - HEAT_SUPERNOVA);
-      emit({ kind: 'supernova', x, y, bodyIds: [a.id, b.id], sourceTier: 8, scoreDelta: gained, heatDelta: -HEAT_SUPERNOVA, chain });
+      emit({ kind: 'supernova', x, y, bodyIds: [a.id, b.id], sourceTier: 8, scoreDelta: gained, heatDelta: -HEAT_SUPERNOVA, chain, ...tag });
       return;
     }
 
     stats.merges++;
-    const tier = (a.tier + 1) as Tier;
+    const tier = (from + 1) as Tier;
     if (tier > bestTier) bestTier = tier;
-    const from = Math.max(a.radius, b.radius);
+    const grow = Math.max(a.radius, b.radius);
     const child: Body = {
       id: nextId++,
       tier,
@@ -319,8 +375,8 @@ function build(
       vy: (a.vy * ma + b.vy * mb) / total,
       px: x,
       py: y,
-      radius: from,
-      growFrom: from,
+      radius: grow,
+      growFrom: grow,
       growLeft: GROW_SECONDS,
       bornTick: tick,
       chain,
@@ -331,7 +387,94 @@ function build(
       dead: false,
     };
     born.push(child);
-    emit({ kind: 'merge', x, y, bodyIds: [a.id, b.id, child.id], sourceTier: a.tier, resultTier: tier, scoreDelta: gained, chain });
+    emit({ kind: 'merge', x, y, bodyIds: [a.id, b.id, child.id], sourceTier: from, resultTier: tier, scoreDelta: gained, chain, ...tag });
+  }
+
+  /** ブラックホールの吸い寄せと、パルサーの締め付けを速度に足す */
+  function applySpecialForces(): void {
+    for (const h of bodies) {
+      if (!h.anchored) continue;
+      for (const b of bodies) if (b !== h && !b.anchored) pullToBlackHole(b, h.x, h.y);
+    }
+    if (squeezeTicks <= 0) return;
+    for (const b of bodies) if (!b.anchored) squeezeTowardCore(b);
+    for (let i = 0; i < bodies.length; i++) {
+      const a = bodies[i]!;
+      if (a.kind) continue;
+      for (let j = i + 1; j < bodies.length; j++) {
+        const b = bodies[j]!;
+        if (!b.kind) pullSameTier(a, b);
+      }
+    }
+  }
+
+  function inContact(a: Body, b: Body): boolean {
+    const reach = a.radius + b.radius + CONTACT_SLOP;
+    const dx = b.px - a.px;
+    const dy = b.py - a.py;
+    return dx * dx + dy * dy <= reach * reach;
+  }
+
+  /** 彗星の合体と、ブラックホールの飲み込み（ID の小さい順） */
+  function resolveSpecialContacts(born: Body[]): void {
+    for (const c of bodies) {
+      if (c.dead) continue;
+      if (c.kind === 'comet') {
+        // 触れている普通の天体のうち、いちばん大きい物と合体する（同じなら ID の小さい方）
+        let target: Body | null = null;
+        for (const b of bodies) {
+          if (b === c || b.dead || b.kind || !inContact(c, b)) continue;
+          if (!target || b.tier > target.tier) target = b;
+        }
+        if (target) merge(target, c, born, target.tier, 'comet');
+      } else if (c.anchored) {
+        for (const b of bodies) {
+          if (b === c || b.dead || b.kind || b.tier > BLACK_HOLE_SWALLOW_MAX_TIER || !inContact(c, b)) continue;
+          b.dead = true;
+          emit({ kind: 'special', special: 'blackHole', specialPhase: 'swallow', x: b.px, y: b.py, bodyIds: [c.id, b.id], sourceTier: b.tier });
+        }
+      }
+    }
+  }
+
+  /** 特殊天体が初めて何かに触れた */
+  function onSpecialLanded(b: Body): void {
+    if (b.kind === 'blackHole') {
+      b.anchored = true;
+      b.vx = 0;
+      b.vy = 0;
+      b.specialTicks = BLACK_HOLE_TICKS;
+      emit({ kind: 'special', special: 'blackHole', specialPhase: 'open', x: b.x, y: b.y, bodyIds: [b.id] });
+    } else if (b.kind === 'pulsar') {
+      b.specialTicks = PULSAR_FUSE_TICKS;
+      emit({ kind: 'special', special: 'pulsar', specialPhase: 'ignite', x: b.x, y: b.y, bodyIds: [b.id] });
+    }
+  }
+
+  /** ブラックホールが閉じる・パルサーが脈を打つ */
+  function advanceSpecialTimers(): void {
+    let removed = false;
+    for (const b of bodies) {
+      if (b.specialTicks === undefined) continue;
+      b.specialTicks--;
+      if (b.specialTicks > 0) continue;
+      b.dead = true;
+      removed = true;
+      if (b.kind === 'blackHole') {
+        emit({ kind: 'special', special: 'blackHole', specialPhase: 'close', x: b.x, y: b.y, bodyIds: [b.id] });
+      } else {
+        const drop = Math.min(heat, PULSAR_HEAT);
+        heat -= drop;
+        squeezeTicks = SQUEEZE_TICKS;
+        // 代償: 締まっている間は撃てない
+        cooldown = Math.max(cooldown, PULSAR_SQUEEZE_SECONDS);
+        emit({ kind: 'special', special: 'pulsar', specialPhase: 'pulse', x: b.x, y: b.y, bodyIds: [b.id], heatDelta: -drop });
+      }
+    }
+    if (!removed) return;
+    let write = 0;
+    for (const b of bodies) if (!b.dead) bodies[write++] = b;
+    bodies.length = write;
   }
 
   function stepFixed(): readonly GameEvent[] {
@@ -341,6 +484,7 @@ function build(
     // 1. 時間を進める
     tick++;
     if (cooldown > 0) cooldown -= DT;
+    if (squeezeTicks > 0) squeezeTicks--;
     gravity?.advance();
     // 重力操作が何も効いていない tick は、元の計算をそのまま通す
     const bent = gravity !== null && gravity.active();
@@ -355,6 +499,7 @@ function build(
     }
     if (gravity && bent) gravity.applyForces(bodies);
     else for (const b of bodies) applyGravity(b);
+    applySpecialForces();
     for (const b of bodies) {
       b.px = b.x + b.vx * DT;
       b.py = b.y + b.vy * DT;
@@ -362,13 +507,15 @@ function build(
     }
 
     // 3. 合体（ID の小さい順。1 体が 1 tick に参加できる合体は 1 回まで）
+    //    特殊天体（彗星・ブラックホールの飲み込み）を先に済ませる
     const born: Body[] = [];
+    resolveSpecialContacts(born);
     for (let i = 0; i < bodies.length; i++) {
       const a = bodies[i]!;
-      if (a.dead) continue;
+      if (a.dead || a.kind) continue;
       for (let j = i + 1; j < bodies.length; j++) {
         const b = bodies[j]!;
-        if (b.dead || b.tier !== a.tier) continue;
+        if (b.dead || b.kind || b.tier !== a.tier) continue;
         const reach = a.radius + b.radius + CONTACT_SLOP;
         const dx = b.px - a.px;
         const dy = b.py - a.py;
@@ -398,8 +545,10 @@ function build(
           if (d2 >= reach * reach) continue;
           const d = Math.sqrt(d2) || 1e-6;
           const overlap = reach - d;
-          const wa = 1 / (a.radius * a.radius);
-          const wb = 1 / (b.radius * b.radius);
+          // 開いたブラックホールは動かない（重さ無限）
+          const wa = a.anchored ? 0 : 1 / (a.radius * a.radius);
+          const wb = b.anchored ? 0 : 1 / (b.radius * b.radius);
+          if (wa + wb === 0) continue;
           const nx = dx / d;
           const ny = dy / d;
           a.px -= (nx * overlap * wa) / (wa + wb);
@@ -409,6 +558,7 @@ function build(
         }
       }
       for (const b of bodies) {
+        if (b.anchored) continue;
         const r = Math.hypot(b.px, b.py);
         const min = CORE_RADIUS + b.radius;
         if (r < min + CONTACT_SLOP) b.touching = true;
@@ -431,6 +581,10 @@ function build(
       b.vy = (b.py - b.y) / DT;
       b.x = b.px;
       b.y = b.py;
+      if (b.anchored) {
+        b.vx = 0;
+        b.vy = 0;
+      }
       if (b.touching) {
         if (!b.landed) {
           b.landed = true;
@@ -438,7 +592,8 @@ function build(
             b.charged = false;
             gravity?.onChargedTouch(b.id, b.tier);
           }
-          emit({ kind: 'land', x: b.x, y: b.y, bodyIds: [b.id], sourceTier: b.tier, impactSpeed: before });
+          emit({ kind: 'land', x: b.x, y: b.y, bodyIds: [b.id], sourceTier: b.tier, impactSpeed: before, ...(b.kind ? { special: b.kind } : {}) });
+          onSpecialLanded(b);
         }
         const keep = 1 - CONTACT_DAMPING * DT;
         b.vx *= keep;
@@ -456,13 +611,17 @@ function build(
       }
     }
 
+    advanceSpecialTimers();
+
     // 6. 限界リングと熱量
     // 重力操作で山が動いている間だけ、すでに越えている天体には少し幅を持たせる（判定のちらつき防止）
     const slack = bent ? LIMIT_HYSTERESIS : 0;
     let anyOver = false;
     for (const b of bodies) {
       const limit = b.overLimit ? LIMIT_RADIUS - slack : LIMIT_RADIUS;
-      b.overLimit = tick - b.bornTick >= LIMIT_GRACE_TICKS && Math.hypot(b.x, b.y) + b.radius > limit;
+      // 着いた特殊天体はすぐ消えるので、限界には数えない
+      const passing = b.specialTicks !== undefined;
+      b.overLimit = !passing && tick - b.bornTick >= LIMIT_GRACE_TICKS && Math.hypot(b.x, b.y) + b.radius > limit;
       if (b.overLimit) anyOver = true;
     }
     if (anyOver !== overLimit) {
@@ -522,6 +681,10 @@ function build(
       inputLog: inputLog.map((i) => ({ ...i })),
       stats: { ...stats },
       gravity: gravity ? gravity.exportState() : null,
+      queueKinds: [queueKinds[0], queueKinds[1], queueKinds[2]],
+      sinceSpecial,
+      specialReward,
+      squeezeTicks,
     };
   }
 

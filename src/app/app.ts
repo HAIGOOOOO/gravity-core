@@ -28,9 +28,10 @@ import { createPointerInput } from '../input';
 import { createBoardRenderer } from '../render';
 import { createReplayCapture, type CapturedReplay, type ReplayRecord } from '../replay';
 import { encodeReplayShare } from '../share';
+import { createSpecialHints } from './special-hints';
 import { createRankingStore, createRunRecorder, createRunStore, createSaveStore } from '../storage';
 import { createHud, createLayout, createOverlays } from '../ui';
-import { STRINGS, resultText } from '../ui/strings';
+import { SPECIAL_HINTS, STRINGS, resultText } from '../ui/strings';
 
 const GAME_VERSION = '0.1.0';
 
@@ -76,6 +77,8 @@ export function startApp(): AppHandle {
   const runRecorder = createRunRecorder();
   let lastCapture: CapturedReplay | null = null;
   let acc = 0;
+  // 特殊天体の説明は種類ごとに 1 回だけ（担当 B の save.hints とは別の保存）
+  const specialHints = createSpecialHints();
   const timeGovernor = createTimeGovernor();
   let last = performance.now();
   let timeSeconds = 0;
@@ -197,6 +200,7 @@ export function startApp(): AppHandle {
     if (events.length === 0) return;
     const snap = sim.getSnapshot();
     effects.handleEvents(events, snap);
+    renderer.handleEvents?.(events);
     audio.handleEvents(events, snap);
     for (const e of events) {
       if (e.kind === 'merge' || e.kind === 'supernova') {
@@ -269,6 +273,10 @@ export function startApp(): AppHandle {
     }
 
     const curr = sim.getSnapshot();
+    if (state === 'playing') {
+      const fresh = specialHints.take(curr.nextKinds);
+      if (fresh.length > 0) hud.showToast(fresh.map((kind) => SPECIAL_HINTS[kind]).join('　'), 5);
+    }
     renderer.draw({
       prev,
       curr,
