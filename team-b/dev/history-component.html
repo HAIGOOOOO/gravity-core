@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>履歴の部品 — GRAVITY CORE</title>
-  <script type="module" crossorigin src="../assets/history-component-Dj-URJeP.js"></script>
-  <link rel="modulepreload" crossorigin href="../assets/constants-BSqsUWnw.js">
-  <link rel="modulepreload" crossorigin href="../assets/simulation-BRI03I-E.js">
-  <link rel="modulepreload" crossorigin href="../assets/highlights-D6He4gIk.js">
-  <link rel="modulepreload" crossorigin href="../assets/verify-BEA_4GZs.js">
-  <link rel="modulepreload" crossorigin href="../assets/storage-B_lV37SW.js">
-  <link rel="modulepreload" crossorigin href="../assets/history-B6jbYjXd.js">
-  <link rel="modulepreload" crossorigin href="../assets/capture-GWwkQxUE.js">
-  <link rel="modulepreload" crossorigin href="../assets/replay-x4Dmdv_v.js">
-  <link rel="modulepreload" crossorigin href="../assets/history-samples-DKGq_Kar.js">
-  <link rel="stylesheet" crossorigin href="../assets/history-DkOEaaCe.css">
+  <script type="module" crossorigin src="../assets/history-component-NEPHuipy.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/constants-DQg8kCkm.js">
+  <link rel="modulepreload" crossorigin href="../assets/simulation-DNu2nzVW.js">
+  <link rel="modulepreload" crossorigin href="../assets/highlights-Dv_YZMcS.js">
+  <link rel="modulepreload" crossorigin href="../assets/capture-BPKs7B1N.js">
+  <link rel="modulepreload" crossorigin href="../assets/replay-BfwYkkis.js">
+  <link rel="modulepreload" crossorigin href="../assets/verify-LubbJyZ3.js">
+  <link rel="modulepreload" crossorigin href="../assets/storage-CH2wAfYM.js">
+  <link rel="modulepreload" crossorigin href="../assets/history-CaGm6D2z.js">
+  <link rel="modulepreload" crossorigin href="../assets/history-samples-DC0S8W79.js">
+  <link rel="stylesheet" crossorigin href="../assets/history-Ca6V2nVC.css">
   <link rel="stylesheet" crossorigin href="../assets/history-component-CPEHU4cJ.css">
 </head>
 <body>
@@ -23,12 +23,14 @@
   <nav id="demo-controls" aria-label="見本の件数と状態">
     <button type="button" data-case="12" disabled>12件</button>
     <button type="button" data-case="1000" disabled>1000件</button>
+    <button type="button" data-case="rules" disabled>前のルールを含む例</button>
     <button type="button" data-case="empty" disabled>空の例</button>
     <button type="button" data-case="error" disabled>読めない例</button>
     <button type="button" data-read-failure disabled>読み取りを一時失敗</button>
     <button type="button" data-read-restore disabled>一時失敗を解除</button>
     <button type="button" data-reset disabled>一覧へ戻る</button>
   </nav>
+  <p id="rule-score-summary" role="status" hidden></p>
   <p id="component-preparing" role="status">自動の見本を準備しています。</p>
   <button id="component-retry" type="button" hidden>もう一度準備する</button>
   <button id="component-open" type="button" hidden>記録を開く</button>
