@@ -21,6 +21,9 @@ describe('結果画面の次の目標', () => {
   it('更新した時は越えた分が正で出る', () => {
     expect(resultGoal(run({ score: 12500 }), 10000, []).bestDelta).toBe(2500);
   });
+  it('ベストと同じ点なら差は 0', () => {
+    expect(resultGoal(run({ score: 10000 }), 10000, []).bestDelta).toBe(0);
+  });
   it('前に届いた Tier は越えた物として、その 1 つ上を狙う', () => {
     expect(resultGoal(run({ bestTier: 3 }), 5000, [run({ bestTier: 6 })]).next).toEqual({ kind: 'tier', tier: 7 });
   });

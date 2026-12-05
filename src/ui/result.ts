@@ -36,11 +36,15 @@ export function appendResult(card: HTMLElement, data: OverlayData, onIntent: (in
     if (!next.result) return;
     const { record, isBest, rank: position } = next.result;
     score.textContent = record.score.toLocaleString('ja-JP');
+    const g = next.result.goal;
+    const delta = g ? g.bestDelta : null;
+    // 更新した時は強調の行に越えた分を入れ、「更新」の行を 2 つ並べない
+    const raised = isBest && delta !== null && delta > 0;
+    best.textContent = raised ? bestGapLabel(delta) : STRINGS.bestUpdated;
     best.hidden = !isBest;
     rank.textContent = position === null ? '' : rankLabel(position);
     rank.hidden = position === null;
-    const g = next.result.goal;
-    gap.textContent = g && g.bestDelta !== null ? bestGapLabel(g.bestDelta) : '';
+    gap.textContent = delta !== null && !raised ? bestGapLabel(delta) : '';
     gap.hidden = gap.textContent === '';
     goal.textContent = g ? nextGoalLabel(g.next, (t) => TIER_NAMES[t] ?? '') : '';
     goal.hidden = goal.textContent === '';

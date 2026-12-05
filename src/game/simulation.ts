@@ -356,14 +356,16 @@ function build(
 
     if (from === 8) {
       stats.supernovas++;
-      heat = Math.max(0, heat - HEAT_SUPERNOVA);
-      emit({ kind: 'supernova', x, y, bodyIds: [a.id, b.id], sourceTier: 8, scoreDelta: gained, heatDelta: -HEAT_SUPERNOVA, chain, ...tag });
+      // 出来事の heatDelta は実際に下がった分（熱が低い時に -40 と出すと、表示が実際より大きく冷えて見える）
+      const dropped = Math.min(heat, HEAT_SUPERNOVA);
+      heat -= dropped;
+      emit({ kind: 'supernova', x, y, bodyIds: [a.id, b.id], sourceTier: 8, scoreDelta: gained, heatDelta: -dropped, chain, ...tag });
       return;
     }
 
     stats.merges++;
     // 連鎖で核が冷える（危ない時に大きな連鎖で持ち直す山場のため）
-    const cooled = Math.min(heat, chainCooling(chain));
+    const cooled = Math.max(0, Math.min(heat, chainCooling(chain)));
     heat -= cooled;
     const tier = (from + 1) as Tier;
     if (tier > bestTier) bestTier = tier;
