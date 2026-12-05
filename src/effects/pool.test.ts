@@ -91,4 +91,13 @@ describe('演出の固定枠', () => {
     pool.text(400, 0, '＋100', COLOR, 40);
     expect(pool.texts.filter((t) => t.active)[3]!.y).toBe(0);
   });
+
+  it('上の端に近い所では、上へ積まずに下へ積む（端から切れない）', () => {
+    const pool = createEffectPool();
+    pool.text(0, -380, '＋960', COLOR, 40);
+    pool.text(0, -380, '＋720', COLOR, 40);
+    const [a, b] = pool.texts.filter((t) => t.active);
+    expect(a!.y).toBeGreaterThanOrEqual(-480 + 90);
+    expect(b!.y).toBeGreaterThan(a!.y + 40);
+  });
 });

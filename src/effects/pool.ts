@@ -1,4 +1,10 @@
-import { FLOAT_TEXT_CAP, PARTICLE_CAP } from '../game/constants';
+import { BOARD_SIZE, FLOAT_TEXT_CAP, PARTICLE_CAP } from '../game/constants';
+
+/** 盤面の上の端に空ける高さ（論理）。上には連鎖の倍率の帯が出るので、浮き文字を入れない */
+const TOP_SPACE = 90;
+/** 文字が浮き上がる分も見込んで、上の端から離す */
+const TOP_LIMIT = -BOARD_SIZE / 2 + TOP_SPACE;
+const BOTTOM_LIMIT = BOARD_SIZE / 2 - 30;
 import { dampedTravel, dampedVelocity, FLOAT_SECONDS, floatOffset, safeDelta } from './motion';
 
 export const RING_CAP = FLOAT_TEXT_CAP * 2;
@@ -33,6 +39,15 @@ export function textWidth(text: string, size: number): number {
  */
 export function clearSpot(texts: readonly FloatText[], x: number, y: number, text: string, size: number): number {
   const half = textWidth(text, size) / 2;
+  const min = TOP_LIMIT + size / 2;
+  const max = BOTTOM_LIMIT - size / 2;
+  // 上へ積む。盤面の上の端を越えるなら、下へ積み直す（端から切れて読めなかった）
+  const up = stack(texts, x, Math.min(max, Math.max(min, y)), half, size, -1);
+  if (up >= min) return up;
+  return Math.min(max, stack(texts, x, Math.max(min, y), half, size, 1));
+}
+
+function stack(texts: readonly FloatText[], x: number, y: number, half: number, size: number, dir: -1 | 1): number {
   let top = y;
   for (let pass = 0; pass < texts.length; pass++) {
     let moved = false;
@@ -42,7 +57,7 @@ export function clearSpot(texts: readonly FloatText[], x: number, y: number, tex
       const gapY = (other.size + size) / 2 + 4;
       const gapX = textWidth(other.text, other.size) / 2 + half;
       if (Math.abs(other.x - x) < gapX && Math.abs(oy - top) < gapY) {
-        top = oy - gapY;
+        top = oy + dir * gapY;
         moved = true;
       }
     }
