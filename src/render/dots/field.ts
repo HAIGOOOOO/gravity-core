@@ -2,7 +2,7 @@
 // ブラックホールが開いている間は、まわりの点が渦を巻いて吸い込まれ、パルサーの脈の後は盤面全体が核へ縮む。
 import { BLACK_HOLE_RANGE, CORE_RADIUS } from '../../game/constants';
 import { DUST, FIELD_PITCH, RAINBOW, TAU } from './palette';
-import { type Wave, waveIntensity } from './waves';
+import { type Wave, ringIntensity, waveRings } from './waves';
 
 export type FieldMass = Readonly<{ x: number; y: number; radius: number }>;
 export type FieldInput = Readonly<{
@@ -96,16 +96,17 @@ export function drawField(ctx: CanvasRenderingContext2D, input: FieldInput): voi
   const dust: number[][] = [[], [], [], []];
   const lit: Buckets = new Map();
   const flash = input.flash;
+  const rings = waveRings(input.waves, input.now);
   for (let i = 0; i < COUNT; i++) {
     for (let j = 0; j < COUNT; j++) {
       const [x, y, bright] = warp(input, START + i * FIELD_PITCH, START + j * FIELD_PITCH);
       let best = 0;
       let bestWave: Wave | null = null;
-      for (const w of input.waves) {
-        const v = waveIntensity(w, input.now, x, y);
+      for (const r of rings) {
+        const v = ringIntensity(r, x, y);
         if (v > best) {
           best = v;
-          bestWave = w;
+          bestWave = r.wave;
         }
       }
       if (bestWave && best > 0.06) {

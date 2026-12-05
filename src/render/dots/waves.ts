@@ -106,3 +106,40 @@ export function waveIntensity(w: Wave, now: number, px: number, py: number): num
   const fade = (1 - age / w.life) ** 1.4;
   return w.strength * fade * (1 - off / w.width);
 }
+
+/** 1 コマの間は変わらない波の値。点ごとに同じ計算をしないように、コマの最初に 1 回だけ作る（12/5 読み直し: 波 10 本で 1 コマ約 7ms） */
+export type WaveRing = Readonly<{ wave: Wave; x: number; y: number; front: number; width: number; k: number; inner2: number; outer2: number }>;
+
+/** 今の時刻で見える波だけを、前線の位置と強さを先に求めて返す。waveIntensity と同じ値になる */
+export function waveRings(waves: readonly Wave[], now: number): WaveRing[] {
+  const rings: WaveRing[] = [];
+  for (const w of waves) {
+    const age = waveAge(w, now);
+    if (age < 0 || age >= w.life) continue;
+    const front = w.startRadius + w.speed * age;
+    if (front < 0) continue;
+    const inner = front - w.width;
+    rings.push({
+      wave: w,
+      x: w.x,
+      y: w.y,
+      front,
+      width: w.width,
+      k: w.strength * (1 - age / w.life) ** 1.4,
+      inner2: inner > 0 ? inner * inner : -1,
+      outer2: (front + w.width) * (front + w.width),
+    });
+  }
+  return rings;
+}
+
+/** waveIntensity と同じ値。帯の外の点は平方根を取らずに 0 を返す */
+export function ringIntensity(r: WaveRing, px: number, py: number): number {
+  const dx = px - r.x;
+  const dy = py - r.y;
+  const d2 = dx * dx + dy * dy;
+  if (d2 >= r.outer2 || d2 <= r.inner2) return 0;
+  const off = Math.abs(Math.sqrt(d2) - r.front);
+  if (off >= r.width) return 0;
+  return r.k * (1 - off / r.width);
+}

@@ -39,6 +39,7 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
   let corePulse = 0;
   let lastTime = 0;
   let lastDrawTime = 0;
+  let lastTick = 0;
   let reduced = false;
   const trails = new Map<number, number[]>();
   /** 合体で生まれた天体の番号と、生まれた時刻 */
@@ -124,12 +125,16 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
     const { curr, aim } = frame;
     const t = frame.timeSeconds;
     reduced = frame.reducedMotion;
-    // 新しいプレイなどで時間が巻き戻ったら、走っている波を捨てる
-    if (t < lastTime - 0.5) {
+    // 新しいプレイなどで時間か盤面の tick が巻き戻ったら、走っている波と光を捨てる。
+    // 本体の時計はプレイをまたいで進み続けるので、時間だけでは「もう一度」を見分けられない（12/5 読み直し）
+    if (t < lastTime - 0.5 || curr.tick < lastTick) {
       waves = [];
       trails.clear();
       births.clear();
+      flash = 0;
+      corePulse = 0;
     }
+    lastTick = curr.tick;
     const dt = Math.max(0, Math.min(0.1, t - lastDrawTime));
     lastDrawTime = t;
     lastTime = t;
@@ -156,10 +161,10 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
     const squeeze = Math.min(1, (curr.squeezeLeftSeconds ?? 0) / PULSAR_SQUEEZE_SECONDS);
     drawField(ctx, { masses, holes, waves, now: reduced ? 0 : t, flash, squeeze });
 
-    drawLimitRing(ctx, curr.overLimit, t);
+    drawLimitRing(ctx, curr.overLimit, reduced ? 0 : t);
     drawCore(ctx, curr.heat, reduced ? 0 : t, corePulse);
 
-    for (const p of placed) drawSpecialReach(p, t);
+    for (const p of placed) drawSpecialReach(p, reduced ? 0 : t);
     for (const [id, list] of trails) {
       const b = placed.find((p) => p.body.id === id);
       if (b) drawTrail(list, b.body.radius);
@@ -182,7 +187,7 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
         drawBody(ctx, body.tier, x, y, r, { seed: body.id, timeSeconds: time });
       }
       if (body.overLimit) {
-        ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 9);
+        ctx.globalAlpha = reduced ? 0.85 : 0.6 + 0.4 * Math.sin(t * 9);
         ctx.fillStyle = STELLAR[0];
         dottedRing(ctx, x, y, body.radius + 6, 9, 2.2);
         ctx.globalAlpha = 1;
@@ -195,7 +200,7 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
       const kind = curr.nextKinds?.[0] ?? null;
       if (frame.aimGuide) drawAimPath(ctx, aim, reduced ? 0 : t);
       ctx.globalAlpha = 0.7;
-      if (kind) drawSpecialBody(ctx, kind, ox, oy, TIER_RADIUS[aim.tier], t);
+      if (kind) drawSpecialBody(ctx, kind, ox, oy, TIER_RADIUS[aim.tier], reduced ? 0 : t);
       else drawBody(ctx, aim.tier, ox, oy, TIER_RADIUS[aim.tier], { alpha: 1 });
       ctx.globalAlpha = 1;
     }

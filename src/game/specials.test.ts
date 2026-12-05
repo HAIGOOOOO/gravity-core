@@ -126,6 +126,22 @@ describe('ブラックホール', () => {
     }
     expect(seen).toBe(true);
   });
+
+  it('開いている間は、その場から動かない（核へ沈まない）', () => {
+    const sim = setup();
+    sim.submitLaunch(drop(UP));
+    let first: { x: number; y: number } | null = null;
+    let maxMove = 0;
+    for (let i = 0; i < 120 * 3; i++) {
+      sim.stepFixed();
+      const h = sim.getSnapshot().bodies.find((b) => b.kind === 'blackHole');
+      if (h?.specialLeftSeconds === undefined) continue;
+      if (!first) first = { x: h.x, y: h.y };
+      else maxMove = Math.max(maxMove, Math.hypot(h.x - first.x, h.y - first.y));
+    }
+    expect(first).not.toBeNull();
+    expect(maxMove).toBeLessThan(0.01);
+  });
 });
 
 describe('虹の彗星', () => {

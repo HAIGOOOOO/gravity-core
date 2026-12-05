@@ -505,6 +505,11 @@ function build(
     else for (const b of bodies) applyGravity(b);
     applySpecialForces();
     for (const b of bodies) {
+      // 開いたブラックホール（anchored）は動かない。重力の速度で位置を進めると、毎 tick 少しずつ核へ沈む（12/5 読み直し ★★）
+      if (b.anchored) {
+        b.vx = 0;
+        b.vy = 0;
+      }
       b.px = b.x + b.vx * DT;
       b.py = b.y + b.vy * DT;
       b.touching = false;

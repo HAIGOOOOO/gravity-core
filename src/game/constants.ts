@@ -266,6 +266,8 @@ export const SPECIAL_TIER = { blackHole: 2, comet: 0, pulsar: 1 } as const;
 
 /** ブラックホール: 着いてから開いている秒数 */
 export const BLACK_HOLE_SECONDS = 2.4;
+/** 開いたブラックホールを動かさない直し（2026-12-05）。ルールの指紋を変え、直す前の記録を「ルールが違う」にするための版 */
+export const BLACK_HOLE_ANCHOR_REVISION = 1;
 /** 吸い寄せる範囲（中心からの距離） */
 export const BLACK_HOLE_RANGE = 250;
 /** 中心近くの吸い寄せの強さ（px/秒²）。範囲の端では BLACK_HOLE_EDGE_FACTOR 倍に弱まる */
