@@ -32,6 +32,7 @@ import { createSpecialHints } from './special-hints';
 import { createRankingStore, createRunRecorder, createRunStore, createSaveStore } from '../storage';
 import { createHud, createLayout, createOverlays } from '../ui';
 import { SPECIAL_HINTS, STRINGS, resultText } from '../ui/strings';
+import { resultGoal } from './result-goal';
 
 const GAME_VERSION = '0.1.0';
 
@@ -177,7 +178,8 @@ export function startApp(): AppHandle {
       gameVersion: GAME_VERSION,
     };
     const isBest = record.score > save.bestScore;
-    result = { record, isBest, rank: null };
+    // save はまだこのプレイを足す前なので、前のベストと前の記録から次の目標を決められる
+    result = { record, isBest, rank: null, goal: resultGoal(record, save.bestScore, save.records) };
     lastCapture = capture ? capture.finish() : null;
     lastReplay = lastCapture ? lastCapture.record : null;
     if (lastReplay) {

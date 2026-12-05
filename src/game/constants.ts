@@ -279,3 +279,17 @@ export const PULSAR_SQUEEZE_GRAVITY = 2.6;
 /** 締まっている間、同じ Tier どうしがこの隙間まで引き合う */
 export const PULSAR_PULL_RANGE = 110;
 export const PULSAR_PULL_ACCEL = 2400;
+
+// ───────── 圧と逆転（2026-12-05 見直し。docs/RULES.md「圧と逆転」）─────────
+// 測ると、上手い打ち方は 10 分たっても終わらず、危ない場面も逆転も無かった。
+// そこで投げるほど核が熱くなりやすくし（圧）、連鎖で核が冷えるようにした（逆転の手段）。
+/** この投数ごとに圧が 1 段上がる */
+export const PRESSURE_STEP_LAUNCHES = 40;
+/** 圧の段の上限 */
+export const PRESSURE_MAX_STAGE = 6;
+/** 圧 1 段ごとに、限界を越えている間の上がり方に足す熱量（毎秒） */
+export const PRESSURE_RISE_PER_STAGE = 3;
+/** 圧 1 段ごとに、越えていない間の冷え方から引く熱量（毎秒） */
+export const PRESSURE_COOL_PER_STAGE = 1.5;
+/** 連鎖の合体で下がる熱量 = これ × (連鎖 − 1)。連鎖 1（ただの合体）では下がらない */
+export const HEAT_CHAIN_COOL = 4;

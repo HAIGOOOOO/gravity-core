@@ -4,6 +4,7 @@ import { aimVelocity } from '../shared/launch';
 import {
   CORE_RADIUS,
   DROP_SPEED,
+  HEAT_CHAIN_COOL,
   HEAT_COOL_PER_SECOND,
   HEAT_RISE_PER_SECOND,
   LAUNCH_RADIUS,
@@ -135,6 +136,16 @@ describe('合体', () => {
     expect(merges[1]!.scoreDelta).toBe(Math.round(TIER_BASE_SCORE[1] * 1.5));
     expect(sim.getSnapshot().stats.maxChain).toBe(2);
     expect(sim.getSnapshot().bestTierThisRun).toBe(2);
+  });
+
+  it('連鎖 2 段目からは合体のたびに熱量が下がり、1 段目では下がらない', () => {
+    const sim = createSimulation(1, {
+      bodies: [at(0, CORE_RADIUS + 14, UP), at(0, CORE_RADIUS + 42, UP), at(1, CORE_RADIUS + 19, UP + 0.58)],
+      heat: 80,
+    });
+    const merges = run(sim, 3 * TICK_HZ).filter((e) => e.kind === 'merge');
+    expect(merges[0]!.heatDelta).toBeUndefined();
+    expect(merges[1]!.heatDelta).toBe(-HEAT_CHAIN_COOL);
   });
 
   it('倍率は 1.0 から 0.5 ずつ上がり 3.0 で止まる', () => {

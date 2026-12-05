@@ -30,9 +30,7 @@ import {
   CORE_RADIUS,
   DT,
   GROW_SECONDS,
-  HEAT_COOL_PER_SECOND,
   HEAT_MAX,
-  HEAT_RISE_PER_SECOND,
   HEAT_START,
   HEAT_SUPERNOVA,
   LAUNCH_COOLDOWN,
@@ -58,6 +56,7 @@ import { applyGravity } from './physics';
 import { launchRejectReason, predictLaunch, quantizeLaunch } from './predictor';
 import { createRng, createRngFromState } from './rng';
 import { drawTier } from './spawner';
+import { chainCooling, heatRate, pressureStage } from './pressure';
 import { pullSameTier, pullToBlackHole, rollSpecial, squeezeTowardCore } from './specials';
 
 type Kinds = [SpecialKind | null, SpecialKind | null, SpecialKind | null];
@@ -363,6 +362,9 @@ function build(
     }
 
     stats.merges++;
+    // 連鎖で核が冷える（危ない時に大きな連鎖で持ち直す山場のため）
+    const cooled = Math.min(heat, chainCooling(chain));
+    heat -= cooled;
     const tier = (from + 1) as Tier;
     if (tier > bestTier) bestTier = tier;
     const grow = Math.max(a.radius, b.radius);
@@ -387,7 +389,7 @@ function build(
       dead: false,
     };
     born.push(child);
-    emit({ kind: 'merge', x, y, bodyIds: [a.id, b.id, child.id], sourceTier: from, resultTier: tier, scoreDelta: gained, chain, ...tag });
+    emit({ kind: 'merge', x, y, bodyIds: [a.id, b.id, child.id], sourceTier: from, resultTier: tier, scoreDelta: gained, chain, ...(cooled > 0 ? { heatDelta: -cooled } : {}), ...tag });
   }
 
   /** ブラックホールの吸い寄せと、パルサーの締め付けを速度に足す */
@@ -628,7 +630,7 @@ function build(
       overLimit = anyOver;
       emit({ kind: anyOver ? 'overLimitStart' : 'overLimitEnd' });
     }
-    let rate = anyOver ? HEAT_RISE_PER_SECOND : -HEAT_COOL_PER_SECOND;
+    let rate = heatRate(anyOver, pressureStage(stats.launches));
     if (gravity && bent) {
       // 重力操作の代償: 効いている間は冷めず、操作ごとの熱量が足される
       if (!anyOver && gravity.coolingBlocked()) rate = 0;
