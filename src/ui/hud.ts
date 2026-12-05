@@ -94,9 +94,17 @@ export function createHud(root: HTMLElement, onIntent: (intent: UiIntent) => voi
         fill.style.width = `${value / HEAT_MAX * 100}%`;
         lastHeat = value;
       }
-      const key = snapshot.nextQueue.join(',');
+      const kinds = snapshot.nextKinds;
+      const key = `${snapshot.nextQueue.join(',')}|${kinds ? kinds.map((k) => k ?? '-').join(',') : ''}`;
       if (key !== lastQueue) {
-        snapshot.nextQueue.forEach((tier, index) => paintBodyIcon(icons[index]!, tier));
+        snapshot.nextQueue.forEach((tier, index) => {
+          const kind = kinds?.[index] ?? null;
+          const icon = icons[index]!;
+          paintBodyIcon(icon, tier, kind);
+          icon.classList.toggle('is-special', kind !== null);
+          if (kind) icon.dataset.kind = kind;
+          else delete icon.dataset.kind;
+        });
         lastQueue = key;
       }
     },

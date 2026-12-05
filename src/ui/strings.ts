@@ -1,5 +1,6 @@
 // 画面の文字はすべてここに集める。担当 D が管理する。
 // 既にあるキーはアプリ（src/app/）が使っているので、名前を変えたり消したりしないこと。足すのは自由。
+import type { SpecialKind } from '../contracts/game';
 
 export const STRINGS = {
   title: 'GRAVITY CORE',
@@ -85,3 +86,17 @@ export function chainLabel(chain: number, multiplier: number): string {
 export function resultText(score: number, tierName: string, maxChain: number): string {
   return `GRAVITY CORE スコア ${score.toLocaleString('ja-JP')}／最高 ${tierName}／最大連鎖 ${maxChain}`;
 }
+
+/** 特殊天体の名前（待ち行列のアイコンの読み上げにも使う） */
+export const SPECIAL_NAMES: Readonly<Record<SpecialKind, string>> = {
+  blackHole: 'ブラックホール',
+  comet: '虹の彗星',
+  pulsar: 'パルサー',
+};
+
+/** 初めて待ち行列に出た時の 1 行説明。効き目と代償の両方を書く（数値は constants.ts と RULES.md に合わせる） */
+export const SPECIAL_HINTS: Readonly<Record<SpecialKind, string>> = {
+  blackHole: 'ブラックホール: 着いた所で周りを吸い込む。飲み込んだ小さい天体は点にならない',
+  comet: '虹の彗星: 触れた天体の 1 つ上になる。小さい天体に触れても使い切る',
+  pulsar: 'パルサー: 着いて少し後に熱を下げ、山を締める。その間は撃てない',
+};

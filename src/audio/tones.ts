@@ -35,6 +35,27 @@ export function eventTones(event: GameEvent): readonly Tone[] {
       return [{ frequency: 95, endFrequency: 70, wave: 'sine', gain: 0.035, seconds: 0.24, delay: 0 }];
     case 'overLimitEnd':
       return [{ frequency: 300, endFrequency: 130, wave: 'sine', gain: 0.025, seconds: 0.32, delay: 0 }];
+    case 'special':
+      // 新しい音は作らず、既存の音の形を割り当てる。開く・着火は低い下り音、締まる・閉じるは上り音、
+      // 飲み込みは着地音と同じ低い短い音、脈は Tier 4 相当の合体音
+      switch (event.specialPhase) {
+        case 'open':
+        case 'ignite':
+          return [{ frequency: 95, endFrequency: 70, wave: 'sine', gain: 0.035, seconds: 0.24, delay: 0 }];
+        case 'close':
+          return [{ frequency: 300, endFrequency: 130, wave: 'sine', gain: 0.025, seconds: 0.32, delay: 0 }];
+        case 'swallow':
+          return [{ frequency: 100, endFrequency: 55, wave: 'triangle', gain: 0.02, seconds: 0.1, delay: 0 }];
+        case 'pulse': {
+          const frequency = mergeFrequency(4);
+          const seconds = mergeDuration(4);
+          return [
+            { frequency, wave: 'triangle', gain: 0.036, seconds, delay: 0 },
+            { frequency: frequency * 1.5, wave: 'triangle', gain: 0.022, seconds, delay: 0.09 },
+          ];
+        }
+        default: return [];
+      }
     default: return [];
   }
 }
