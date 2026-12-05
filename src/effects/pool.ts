@@ -5,6 +5,8 @@ const TOP_SPACE = 90;
 /** 文字が浮き上がる分も見込んで、上の端から離す */
 const TOP_LIMIT = -BOARD_SIZE / 2 + TOP_SPACE;
 const BOTTOM_LIMIT = BOARD_SIZE / 2 - 30;
+/** 左右の端に空ける幅（論理） */
+const SIDE_SPACE = 12;
 import { dampedTravel, dampedVelocity, FLOAT_SECONDS, floatOffset, safeDelta } from './motion';
 
 export const RING_CAP = FLOAT_TEXT_CAP * 2;
@@ -45,6 +47,12 @@ export function clearSpot(texts: readonly FloatText[], x: number, y: number, tex
   const up = stack(texts, x, Math.min(max, Math.max(min, y)), half, size, -1);
   if (up >= min) return up;
   return Math.min(max, stack(texts, x, Math.max(min, y), half, size, 1));
+}
+
+/** 盤面の左右の端で文字が切れないよう、中心を内側へ寄せる。盤面より広い文字は真ん中に置く */
+export function insideX(x: number, text: string, size: number): number {
+  const room = BOARD_SIZE / 2 - SIDE_SPACE - textWidth(text, size) / 2;
+  return room <= 0 ? 0 : Math.max(-room, Math.min(room, x));
 }
 
 function stack(texts: readonly FloatText[], x: number, y: number, half: number, size: number, dir: -1 | 1): number {
@@ -115,8 +123,9 @@ export function createEffectPool() {
       const slot = unused(texts);
       if (!slot) return false;
       const shown = size * textScale;
-      const top = clearSpot(texts, x, y, text, shown);
-      slot.active = true; slot.age = 0; slot.x = x; slot.y = top;
+      const cx = insideX(x, text, shown);
+      const top = clearSpot(texts, cx, y, text, shown);
+      slot.active = true; slot.age = 0; slot.x = cx; slot.y = top;
       slot.text = text; slot.color = color; slot.size = shown;
       return true;
     },
