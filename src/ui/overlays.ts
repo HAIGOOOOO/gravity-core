@@ -2,6 +2,7 @@ import type { OverlayData, OverlayScreen, Overlays, UiIntent } from '../contract
 import { element, action } from './dom';
 import { STRINGS } from './strings';
 import { illustration } from './illustrations';
+import { titleArt } from './title-art';
 import { appendSettings } from './settings';
 import { appendResult } from './result';
 
@@ -60,8 +61,8 @@ export function createOverlays(root: HTMLElement, onIntent: (intent: UiIntent) =
     heading.textContent = screen === 'title' ? STRINGS.title : screen === 'howto' ? STRINGS.howto : screen === 'settings' ? STRINGS.settings : screen === 'paused' ? STRINGS.paused : STRINGS.gameOver;
     card.append(heading);
     if (screen === 'title') {
-      card.prepend(element('p', 'eyebrow', STRINGS.observatory));
-      card.append(element('div', 'title-instrument'), element('p', 'title-tagline', STRINGS.tagline), element('p', 'title-note', STRINGS.titleNote));
+      card.prepend(titleArt(data.settings.reducedMotion), element('p', 'eyebrow', STRINGS.observatory));
+      card.append(element('p', 'title-tagline', STRINGS.tagline), element('p', 'title-note', STRINGS.titleNote));
       bestLabel = element('p', 'title-best', `${STRINGS.best} ${data.bestScore.toLocaleString('ja-JP')}`); card.append(bestLabel);
       const buttons = element('div', 'overlay-actions');
       buttons.append(action(STRINGS.start, () => send({ kind: 'start' }), 'primary'), action(STRINGS.howto, () => openLocal('howto')),
