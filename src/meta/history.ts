@@ -1,6 +1,6 @@
 import './history.css';
 import { rulesVersion } from '../replay/record';
-import type { RunStore } from '../storage';
+import { bestRunsByRules, runRulesVersion, type RunStore } from '../storage';
 import { compareRunOrder } from '../storage/run-order';
 import { DEFAULT_HISTORY_TEXT, type HistoryText } from './history-text';
 import { historyElement as element, historyRow } from './history-row';
@@ -10,7 +10,7 @@ export type HistoryOptions = Readonly<{
   store: RunStore;
   onReplay(id: string, context?: Readonly<{ expanded: boolean }>): void | Promise<void>;
   onClose(): void;
-  /** 全期間の自己最高。省略時は保持中の履歴の最高を使う。同点は新しい1件だけ示す。 */
+  /** 旧接続の互換用。版の無い全期間最高は、同じルールの最高判定に使わない。 */
   bestScore?: number;
   text?: Partial<HistoryText>;
   /** 再生から戻った時、残っている同じIDのページと詳細を開く。 */
@@ -101,9 +101,7 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
       const returnId = returnRecord, returnIndex = returnId ? entries.findIndex(entry => entry.id === returnId) : -1;
       if (returnIndex >= 0) page = Math.floor(returnIndex / PAGE_SIZE);
       returnRecord = null;
-      const max = entries.reduce((value, entry) => Math.max(value, entry.detail.score), 0);
-      const bestScore = Math.max(max, Number.isFinite(options.bestScore) ? options.bestScore! : 0);
-      const best = entries.find(entry => entry.detail.score === bestScore)?.id;
+      const currentRules = rulesVersion(), best = bestRunsByRules(entries);
       page = Math.max(0, Math.min(page, Math.max(0, Math.ceil(entries.length / PAGE_SIZE) - 1)));
       list.replaceChildren();
       const first = entries.length ? page * PAGE_SIZE + 1 : 0, last = Math.min((page + 1) * PAGE_SIZE, entries.length);
@@ -113,9 +111,12 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
       status.textContent = [count, note].filter(Boolean).join('　');
       for (const [index, entry] of entries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).entries()) {
         const source = entry.replay ? options.store.replay(entry.id) : null;
-        const incompatible = source !== null && source.rulesVersion !== rulesVersion();
+        const version = runRulesVersion(entry);
+        const incompatible = source !== null && source.rulesVersion !== currentRules;
         list.append(historyRow(entry, { text: t, date, time,
-          highest: entry.id === best, replayable: source !== null && !incompatible, incompatible, busy: replaying,
+          highest: version !== null && entry.id === best.get(version)?.id,
+          rules: version === null ? 'unknown' : version === currentRules ? 'current' : 'previous',
+          replayable: source !== null && !incompatible, incompatible, busy: replaying,
           panelId: `${prefix}-detail-${index}`, expanded: expanded.has(entry.id),
           onReplay: () => replay(entry.id), onExpand: open => { if (open) expanded.add(entry.id); else expanded.delete(entry.id); } }));
       }

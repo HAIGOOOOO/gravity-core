@@ -12,3 +12,4 @@ export { summarizeTrend } from './trend';
 export type { MetricTrend, RunTrend } from './trend';
 export { RUN_ARCHIVE_KEY, RUN_ARCHIVE_BACKUP_KEY, RUN_ARCHIVE_CORRUPT_KEY, MAX_SAVED_REPLAYS, MAX_RUN_ARCHIVE_CHARS, createRunStore } from './runs';
 export type { SavedRunEntry, RunArchive, RunBundle, SaveRunResult, RunStore, RunStoreStatus, RunStoreOptions } from './runs';
+export { bestRunForRules, bestRunsByRules, runsForRules, runRulesVersion } from './rule-scores';
