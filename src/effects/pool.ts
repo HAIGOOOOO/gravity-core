@@ -87,8 +87,14 @@ export function createEffectPool() {
     }
   }
 
+  // 盤面が小さく映る画面（スマホ）では、浮き文字を論理の大きさより大きく出す。積む間も同じ大きさで測る
+  let textScale = 1;
+
   return {
     particles, rings, texts,
+    setTextScale(scale: number): void {
+      textScale = Number.isFinite(scale) ? Math.max(1, scale) : 1;
+    },
     particle(x: number, y: number, vx: number, vy: number, size: number, color: string, lifetime: number): boolean {
       const slot = unused(particles);
       if (!slot) return false;
@@ -108,9 +114,10 @@ export function createEffectPool() {
     text(x: number, y: number, text: string, color: string, size = 24): boolean {
       const slot = unused(texts);
       if (!slot) return false;
-      const top = clearSpot(texts, x, y, text, size);
+      const shown = size * textScale;
+      const top = clearSpot(texts, x, y, text, shown);
       slot.active = true; slot.age = 0; slot.x = x; slot.y = top;
-      slot.text = text; slot.color = color; slot.size = size;
+      slot.text = text; slot.color = color; slot.size = shown;
       return true;
     },
     update(seconds: number): void {

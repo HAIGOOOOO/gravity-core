@@ -100,4 +100,17 @@ describe('演出の固定枠', () => {
     expect(a!.y).toBeGreaterThanOrEqual(-480 + 90);
     expect(b!.y).toBeGreaterThan(a!.y + 40);
   });
+
+  it('小さく映る画面では浮き文字を大きくし、積む間もその大きさで測る（1 より小さくはしない）', () => {
+    const pool = createEffectPool();
+    pool.setTextScale(1.5);
+    pool.text(0, 0, '＋100', COLOR, 40);
+    pool.text(0, 0, '＋200', COLOR, 40);
+    const [a, b] = pool.texts.filter((t) => t.active);
+    expect(a!.size).toBe(60);
+    expect(a!.y - b!.y).toBeGreaterThanOrEqual(60);
+    pool.setTextScale(0.5);
+    pool.text(300, 0, '＋300', COLOR, 40);
+    expect(pool.texts.filter((t) => t.active)[2]!.size).toBe(40);
+  });
 });

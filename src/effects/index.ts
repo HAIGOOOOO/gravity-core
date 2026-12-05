@@ -1,5 +1,7 @@
 import type { EffectsLayer } from '../contracts/app';
+import { BOARD_SIZE } from '../game/constants';
 import { applyLogicalTransform, fitCanvas } from '../shared/coords';
+import { VISUAL } from './appearance';
 import { drawTexts } from './draw';
 import { createEventEffects } from './events';
 import { createJuiceLayer } from './juice-layer';
@@ -7,6 +9,9 @@ import { REDUCED_RING_SECONDS } from './motion';
 import { createEffectPool, type EffectPool } from './pool';
 import { createPresentation } from './presentation';
 import { readTheme } from './theme';
+
+/** 得点の浮き文字の、画面の上での最低の高さ（CSS px）。390 幅のスマホで読める大きさ */
+const MIN_TEXT_CSS_PX = 22;
 
 const pools = new WeakMap<HTMLCanvasElement, EffectPool>();
 
@@ -55,6 +60,8 @@ export function createEffectsLayer(canvas: HTMLCanvasElement, shakeTarget: HTMLE
       if (!ctx) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // スマホの幅では論理 40 が画面で 16px ほどになり読みにくかった。画面の上で最低 MIN_TEXT_CSS_PX にする
+      if (canvas.clientWidth > 0) pool.setTextScale((MIN_TEXT_CSS_PX * BOARD_SIZE) / canvas.clientWidth / VISUAL.textSize);
       ctx.save();
       applyLogicalTransform(ctx);
       // 2026-12-05 盤面を点の絵にした。合体の手応えは盤面全体を走る点の波（src/render/dots/waves.ts）が持つ。
