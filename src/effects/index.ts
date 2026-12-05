@@ -1,6 +1,6 @@
 import type { EffectsLayer } from '../contracts/app';
 import { applyLogicalTransform, fitCanvas } from '../shared/coords';
-import { drawPool } from './draw';
+import { drawTexts } from './draw';
 import { createEventEffects } from './events';
 import { createJuiceLayer } from './juice-layer';
 import { REDUCED_RING_SECONDS } from './motion';
@@ -57,9 +57,10 @@ export function createEffectsLayer(canvas: HTMLCanvasElement, shakeTarget: HTMLE
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.save();
       applyLogicalTransform(ctx);
-      juice.draw(ctx);
-      events.draw(ctx);
-      drawPool(ctx, pool, theme);
+      // 2026-12-05 盤面を点の絵にした。合体の手応えは盤面全体を走る点の波（src/render/dots/waves.ts）が持つ。
+      // 線の輪・火花・裂ける破片を重ねると絵柄が混ざるので、本番では得点の文字と終わりの暗転だけを描く。
+      // 見本ページ（dev/effects.html）で数を数えられるよう、溜める側（pool・juice）はそのまま動かす。
+      drawTexts(ctx, pool, theme);
       presentation.draw(ctx);
       ctx.restore();
     },

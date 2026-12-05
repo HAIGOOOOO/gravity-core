@@ -1,5 +1,5 @@
 import { FLOAT_TEXT_CAP, PARTICLE_CAP } from '../game/constants';
-import { dampedTravel, dampedVelocity, FLOAT_SECONDS, safeDelta } from './motion';
+import { dampedTravel, dampedVelocity, FLOAT_SECONDS, floatOffset, safeDelta } from './motion';
 
 export const RING_CAP = FLOAT_TEXT_CAP * 2;
 
@@ -18,6 +18,37 @@ export type FloatText = Lifetime & {
 function unused<T extends Lifetime>(slots: T[]): T | undefined {
   for (const slot of slots) if (!slot.active) return slot;
   return undefined;
+}
+
+/** 文字の幅の見積もり（論理）。全角は 1 字が文字の大きさ、半角はその 0.6 */
+export function textWidth(text: string, size: number): number {
+  let w = 0;
+  for (const ch of text) w += (ch.codePointAt(0) ?? 0) > 0xff ? size : size * 0.6;
+  return w;
+}
+
+/**
+ * 新しい浮き文字が、いま見えている文字に重ならない高さを返す。
+ * 連鎖で同じ所に得点が続くと「+960+720」のように数字がくっついて読めなかったので、上へ積む。
+ */
+export function clearSpot(texts: readonly FloatText[], x: number, y: number, text: string, size: number): number {
+  const half = textWidth(text, size) / 2;
+  let top = y;
+  for (let pass = 0; pass < texts.length; pass++) {
+    let moved = false;
+    for (const other of texts) {
+      if (!other.active) continue;
+      const oy = other.y + floatOffset(other.age);
+      const gapY = (other.size + size) / 2 + 4;
+      const gapX = textWidth(other.text, other.size) / 2 + half;
+      if (Math.abs(other.x - x) < gapX && Math.abs(oy - top) < gapY) {
+        top = oy - gapY;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return top;
 }
 
 export function createEffectPool() {
@@ -62,7 +93,8 @@ export function createEffectPool() {
     text(x: number, y: number, text: string, color: string, size = 24): boolean {
       const slot = unused(texts);
       if (!slot) return false;
-      slot.active = true; slot.age = 0; slot.x = x; slot.y = y;
+      const top = clearSpot(texts, x, y, text, size);
+      slot.active = true; slot.age = 0; slot.x = x; slot.y = top;
       slot.text = text; slot.color = color; slot.size = size;
       return true;
     },

@@ -17,7 +17,9 @@ body {
 }
 .safe-area-probe { position: absolute; visibility: hidden; pointer-events: none; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 #app[data-layout='landscape'] { grid-template-columns: var(--board-size) 200px; gap: 16px; }
-#app[data-layout='portrait'] { grid-template-columns: var(--board-size); grid-template-rows: 56px var(--board-size) 88px; gap: 0; }
+/* 縦長の画面: 盤面は幅で決まるので、上下に余る高さを得点と次の天体に回す（大きく、盤面の近くに）。
+   余りが無い短い画面では 56px / 88px まで縮む（layout.ts の TOP_BAR / BOTTOM_BAR と同じ値） */
+#app[data-layout='portrait'] { grid-template-columns: var(--board-size); grid-template-rows: minmax(56px, 112px) var(--board-size) minmax(88px, 132px); gap: 0; }
 #app[data-layout='portrait'] #board-wrap { grid-area: 2 / 1; }
 #app[data-layout='portrait'] #hud { display: contents; }
 #app[data-layout='portrait'] .hud-score { grid-area: 1 / 1; justify-self: start; }
@@ -25,8 +27,10 @@ body {
 #app[data-layout='portrait'] .hud-next { grid-area: 3 / 1; justify-self: start; width: 55%; }
 #app[data-layout='portrait'] .hud-controls { grid-area: 3 / 1; justify-self: end; width: auto; }
 #app[data-layout='portrait'] .hud-logo { display: none; }
-#app[data-layout='portrait'] .score-value { font-size: 22px; }
-#app[data-layout='portrait'] .best-value { display: none; }
+#app[data-layout='portrait'] .hud-score, #app[data-layout='portrait'] .hud-heat { align-self: end; padding-bottom: 10px; }
+#app[data-layout='portrait'] .hud-next, #app[data-layout='portrait'] .hud-controls { align-self: start; padding-top: 10px; }
+#app[data-layout='portrait'] .score-value { font-size: clamp(22px, 4.6vh, 40px); }
+@media (max-height: 700px) { #app[data-layout='portrait'] .best-value { display: none; } }
 
 /* ── 変えない: 盤面と演出の Canvas を同じ場所に重ねる ── */
 #board-wrap {
@@ -76,8 +80,12 @@ body {
 .chain-notice { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); color: var(--chain); white-space: nowrap; pointer-events: none; font-weight: 700; }
 .chain-notice:empty { display: none; }
 #app[data-layout='portrait'] .queue-values { gap: 4px; }
-#app[data-layout='portrait'] .queue-values .body-icon { width: 32px; height: 32px; }
-#app[data-layout='portrait'] .queue-values .body-icon:first-child { width: 48px; height: 48px; }
+#app[data-layout='portrait'] .queue-values .body-icon { width: 36px; height: 36px; }
+#app[data-layout='portrait'] .queue-values .body-icon:first-child { width: 60px; height: 60px; }
+@media (max-height: 700px) {
+  #app[data-layout='portrait'] .queue-values .body-icon { width: 32px; height: 32px; }
+  #app[data-layout='portrait'] .queue-values .body-icon:first-child { width: 48px; height: 48px; }
+}
 #app[data-layout='portrait'] .hud-next { width: auto; }
 #app[data-layout='portrait'] .hud-heat { gap: 2px; }
 #app[data-layout='portrait'] .heat-meter { height: 8px; }
