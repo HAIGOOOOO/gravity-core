@@ -77,4 +77,40 @@ describe('演出の固定枠', () => {
     pool.update(0.02);
     expect(text.active).toBe(false);
   });
+
+  it('同じ所に続けて出した浮き文字は、前の文字に重ならないよう上へ積む', () => {
+    const pool = createEffectPool();
+    pool.text(0, 0, '＋960', COLOR, 40);
+    pool.text(10, 0, '＋720', COLOR, 40);
+    pool.text(0, 0, '＋220', COLOR, 40);
+    const ys = pool.texts.filter((t) => t.active).map((t) => t.y);
+    expect(ys[0]).toBe(0);
+    expect(ys[1]).toBeLessThanOrEqual(-44);
+    expect(ys[2]).toBeLessThanOrEqual(ys[1]! - 44);
+    // 横に十分離れていれば動かさない
+    pool.text(400, 0, '＋100', COLOR, 40);
+    expect(pool.texts.filter((t) => t.active)[3]!.y).toBe(0);
+  });
+
+  it('上の端に近い所では、上へ積まずに下へ積む（端から切れない）', () => {
+    const pool = createEffectPool();
+    pool.text(0, -380, '＋960', COLOR, 40);
+    pool.text(0, -380, '＋720', COLOR, 40);
+    const [a, b] = pool.texts.filter((t) => t.active);
+    expect(a!.y).toBeGreaterThanOrEqual(-480 + 90);
+    expect(b!.y).toBeGreaterThan(a!.y + 40);
+  });
+
+  it('小さく映る画面では浮き文字を大きくし、積む間もその大きさで測る（1 より小さくはしない）', () => {
+    const pool = createEffectPool();
+    pool.setTextScale(1.5);
+    pool.text(0, 0, '＋100', COLOR, 40);
+    pool.text(0, 0, '＋200', COLOR, 40);
+    const [a, b] = pool.texts.filter((t) => t.active);
+    expect(a!.size).toBe(60);
+    expect(a!.y - b!.y).toBeGreaterThanOrEqual(60);
+    pool.setTextScale(0.5);
+    pool.text(300, 0, '＋300', COLOR, 40);
+    expect(pool.texts.filter((t) => t.active)[2]!.size).toBe(40);
+  });
 });

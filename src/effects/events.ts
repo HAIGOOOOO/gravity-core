@@ -50,9 +50,12 @@ export function createEventEffects(pool: EffectPool, theme: EffectTheme) {
       pool.text(fusion.x, fusion.y - TIER_RADIUS[fusion.result] - VISUAL.textGap,
         label, theme.text, fusion.nova ? VISUAL.novaTextSize : VISUAL.textSize);
     }
-    if (fusion.chain > 1 && !fusion.nova) {
+    // 連鎖の 2 段目と 3 段目がほぼ同じ所で同時に起きると、同じ「連鎖 ×n」が二重に出ていたので、見えている間は足さない
+    const chainLabel = `${EFFECT_TEXT.chain} ×${fusion.chain}`;
+    const shown = pool.texts.some((t) => t.active && t.text === chainLabel && Math.hypot(t.x - fusion.x, t.y - fusion.y) < LIMIT_RADIUS);
+    if (fusion.chain > 1 && !fusion.nova && !shown) {
       pool.text(fusion.x, fusion.y - TIER_RADIUS[fusion.result] - VISUAL.textGap * 2,
-        `${EFFECT_TEXT.chain} ×${fusion.chain}`, theme.chain, VISUAL.chainTextSize);
+        chainLabel, theme.chain, VISUAL.chainTextSize);
     }
     if (fusion.nova && fusion.heat !== undefined) {
       pool.text(fusion.x, fusion.y + VISUAL.textGap,

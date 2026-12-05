@@ -34,6 +34,11 @@ export function drawPool(ctx: CanvasRenderingContext2D, pool: EffectPool, theme:
     ctx.fillRect(particle.x - 1, particle.y - 1, 2, 2);
   }
   ctx.globalCompositeOperation = 'source-over';
+  drawTexts(ctx, pool, theme);
+}
+
+/** 得点と連鎖の文字だけを描く（本番の盤面は点の絵なので、線の輪と火花は重ねない） */
+export function drawTexts(ctx: CanvasRenderingContext2D, pool: EffectPool, theme: EffectTheme): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
