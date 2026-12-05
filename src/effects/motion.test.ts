@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dampedTravel, dampedVelocity, fade, FLOAT_RISE, FLOAT_SECONDS,
-  floatOffset, lifeProgress, ringRadius, safeDelta,
+  floatOffset, lifeProgress, ringRadius, safeDelta, textAlpha, textScale, TEXT_POP_SCALE,
 } from './motion';
 
 describe('演出の寿命と減衰', () => {
@@ -47,5 +47,21 @@ describe('演出の寿命と減衰', () => {
       expect(dampedVelocity(200, seconds)).toBe(200);
       expect(dampedTravel(200, seconds)).toBe(0);
     }
+  });
+});
+
+describe('浮き文字の濃さと大きさ', () => {
+  it('前半は濃いまま、終わりで 0 になる', () => {
+    expect(textAlpha(0, 1.2)).toBe(1);
+    expect(textAlpha(0.6, 1.2)).toBe(1);
+    expect(textAlpha(0.9, 1.2)).toBeGreaterThan(0.5);
+    expect(textAlpha(0.9, 1.2)).toBeLessThan(1);
+    expect(textAlpha(1.2, 1.2)).toBe(0);
+  });
+  it('出た瞬間だけ大きく、すぐ元に戻る', () => {
+    expect(textScale(0)).toBeCloseTo(TEXT_POP_SCALE);
+    expect(textScale(0.08)).toBeGreaterThan(1);
+    expect(textScale(0.2)).toBe(1);
+    expect(textScale(-1)).toBeCloseTo(TEXT_POP_SCALE);
   });
 });

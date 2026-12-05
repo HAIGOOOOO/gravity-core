@@ -41,7 +41,7 @@ export function createOverlays(root: HTMLElement, onIntent: (intent: UiIntent) =
     if (screen !== null && screen === shown && card && (screen !== 'result' || data.result?.record.id === resultId)) {
       latest = { ...data, playerName: latest.playerName };
       updateResult?.(data);
-      if (bestLabel) bestLabel.textContent = `${STRINGS.best} ${data.bestScore.toLocaleString('ja-JP')}`;
+      if (bestLabel) { bestLabel.textContent = `${STRINGS.best} ${data.bestScore.toLocaleString('ja-JP')}`; bestLabel.hidden = data.bestScore <= 0; }
       return;
     }
     if (shown === null && screen !== null) returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -63,14 +63,17 @@ export function createOverlays(root: HTMLElement, onIntent: (intent: UiIntent) =
     if (screen === 'title') {
       card.prepend(titleArt(data.settings.reducedMotion), element('p', 'eyebrow', STRINGS.observatory));
       card.append(element('p', 'title-tagline', STRINGS.tagline), element('p', 'title-note', STRINGS.titleNote));
-      bestLabel = element('p', 'title-best', `${STRINGS.best} ${data.bestScore.toLocaleString('ja-JP')}`); card.append(bestLabel);
+      // 初めての人に「ベスト 0」は意味が無いので、記録ができるまで出さない
+      bestLabel = element('p', 'title-best', `${STRINGS.best} ${data.bestScore.toLocaleString('ja-JP')}`); bestLabel.hidden = data.bestScore <= 0; card.append(bestLabel);
       const buttons = element('div', 'overlay-actions');
       buttons.append(action(STRINGS.start, () => send({ kind: 'start' }), 'primary'), action(STRINGS.howto, () => openLocal('howto')),
         action(STRINGS.ranking, () => send({ kind: 'openRanking' })), action(STRINGS.history, () => send({ kind: 'openHistory' })), action(STRINGS.settings, () => openLocal('settings')));
       card.append(buttons);
     } else if (screen === 'howto') {
       STRINGS.howtoSteps.forEach((text, i) => {
-        const step = element('div', 'howto-step'); step.append(illustration(i), element('p', '', `${i + 1}. ${text}`)); card!.append(step);
+        // 句ごとに折れない塊にして、語の途中で行が変わらないようにする
+        const line = element('p'); line.append(`${i + 1}. `, ...text.split('/').map(phrase => element('span', 'phrase', phrase)));
+        const step = element('div', 'howto-step'); step.append(illustration(i), line); card!.append(step);
       });
       card.append(action(STRINGS.close, closeLocal, 'primary'));
     } else if (screen === 'settings') appendSettings(card, latest, onIntent, confirm, closeLocal);
