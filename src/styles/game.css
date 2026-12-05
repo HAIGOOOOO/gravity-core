@@ -3,6 +3,8 @@
 
 body {
   overflow: hidden;
+  /* 日本語を語の途中（「合|体」「触れて|も」）で折らない。対応しない環境では今までどおり折れるだけ */
+  word-break: auto-phrase;
 }
 
 #app {
@@ -152,8 +154,7 @@ body:has(#screen-demo-tools) #demo-log { max-height: 22px; width: min(320px, 90v
   color: var(--bg);
 }
 .card p { margin: 0; line-height: 1.6; }
-/* 日本語を語の途中（「合|体」）で折らない。対応しない環境では今までどおり折れるだけ */
-.card p { word-break: auto-phrase; text-wrap: pretty; }
+.card p { text-wrap: pretty; }
 .screen-title { gap: 16px; text-align: left; border-top: 3px solid var(--core); }
 .screen-title h1 { font-size: 40px; line-height: 1.05; letter-spacing: -.035em; max-width: 240px; }
 .eyebrow { color: var(--core); letter-spacing: .18em; font-size: 11px; }
