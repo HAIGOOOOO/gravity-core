@@ -1,5 +1,5 @@
 import { VISUAL } from './appearance';
-import { fade, floatOffset, lifeProgress, ringRadius } from './motion';
+import { fade, floatOffset, lifeProgress, ringRadius, textAlpha, textScale } from './motion';
 import type { EffectPool } from './pool';
 import type { EffectTheme } from './theme';
 
@@ -46,8 +46,8 @@ export function drawTexts(ctx: CanvasRenderingContext2D, pool: EffectPool, theme
   ctx.strokeStyle = theme.bg;
   for (const text of pool.texts) {
     if (!text.active) continue;
-    ctx.globalAlpha = 1 - lifeProgress(text.age, text.lifetime);
-    ctx.font = `700 ${text.size}px ${theme.font}`;
+    ctx.globalAlpha = textAlpha(text.age, text.lifetime);
+    ctx.font = `700 ${Math.round(text.size * textScale(text.age))}px ${theme.font}`;
     const y = text.y + floatOffset(text.age);
     ctx.fillStyle = text.color;
     ctx.strokeText(text.text, text.x, y);

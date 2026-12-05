@@ -104,6 +104,9 @@ body {
 #app[data-layout='desktop'] .toast { bottom: 16px; font-size: 15px; padding: 10px 16px; }
 .toast { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); pointer-events: none; background: var(--bg-2); border: 1px solid var(--line); padding: 8px 12px; border-radius: var(--radius-panel); font-size: 12px; }
 .toast:empty { display: none; }
+/* 縦長で下に余りがある時は、説明を次の天体の下へ出す。盤面の下側は天体が落ちてくる所なので隠さない。
+   次の天体の欄は盤面の下から約 91px（60px の絵＋見出し＋余白）。短い画面では今までどおり盤面の中 */
+@media (min-height: 720px) { #app[data-layout='portrait'] .toast { top: calc(100% + 100px); bottom: auto; } }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--cool); outline-offset: 3px; }
 #screen-demo-tools { position: fixed; top: 0; left: 0; z-index: 110; font-size: 12px; max-width: 100%; }
 #screen-demo-tools summary { cursor: pointer; background: var(--bg-2); color: var(--text-sub); padding: 3px 8px; }
@@ -160,6 +163,8 @@ body:has(#screen-demo-tools) #demo-log { max-height: 22px; width: min(320px, 90v
   border-color: var(--core);
   color: var(--bg);
 }
+/* 開いた時に「はじめる」へ選択が来るので、輪は必ず見える。水色の輪は橙のボタンとぶつかったため、同じ色で少し離す */
+.card button.primary:focus-visible { outline-color: var(--core); outline-offset: 4px; }
 .card p { margin: 0; line-height: 1.6; }
 .card p { text-wrap: pretty; }
 .screen-title { gap: 16px; text-align: left; border-top: 3px solid var(--core); }
@@ -192,5 +197,13 @@ body:has(#screen-demo-tools) #demo-log { max-height: 22px; width: min(320px, 90v
 .result-stats dt { color: var(--text-sub); font-size: 12px; }
 .result-stats dd { font-size: 20px; margin: 0; }
 .result-reason { color: var(--text-sub); font-size: 12px; }
+/* 広い画面の入口: 1440×900 で幅 420・絵 200 だと、盤面（850 前後）に比べて最初の 1 枚が小さく見える。
+   カードを広げ、絵を高くして、点の空を入口の主役にする。高さの足りない画面では今までどおり */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .card.screen-title { width: 520px; max-width: 520px; padding: 32px; }
+  .screen-title .title-art { width: calc(100% + 64px); height: 280px; margin: -32px -32px 8px; }
+  .screen-title h1 { font-size: 52px; max-width: none; }
+  .screen-title .title-tagline { max-width: none; font-size: 17px; }
+}
 @media (max-width: 600px) { .screen-title h1 { font-size: 28px; } .card { padding: 20px; } .title-art { width: calc(100% + 40px); height: 184px; margin: -20px -20px 2px; } .card h1 { font-size: 22px; } .card.screen-title h1 { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
