@@ -166,6 +166,11 @@ const kinds: [string, GameEventKind][] = [
   ['終了', 'gameOver'],
 ];
 for (const [label, kind] of kinds) addButton(label, () => fire([sampleEvent(kind, tier, 160, -120, chain)]));
+// 盤面の左右の端の合体でも、得点・連鎖・核熱量の文字が盤面の外へ出ないことを見る
+addButton('左右の端で 3 連鎖', () => fire([
+  { ...sampleEvent('merge', 4, 455, 60, 3), heatDelta: -8 },
+  { ...sampleEvent('merge', 4, -455, -60, 3), heatDelta: -8 },
+]));
 
 addGroup('盤面');
 addButton('自動プレイ', () => {
