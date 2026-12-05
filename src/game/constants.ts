@@ -281,10 +281,10 @@ export const PULSAR_PULL_RANGE = 110;
 export const PULSAR_PULL_ACCEL = 2400;
 
 // ───────── 圧と逆転（2026-12-05 見直し。docs/RULES.md「圧と逆転」）─────────
-// 測ると、上手い打ち方は 10 分たっても終わらず、危ない場面も逆転も無かった。
+// 測ると、上手い打ち方は 10 分たっても半分以上が終わらず、山場（危ない→持ち直す）が少なかった。
 // そこで投げるほど核が熱くなりやすくし（圧）、連鎖で核が冷えるようにした（逆転の手段）。
 /** この投数ごとに圧が 1 段上がる */
-export const PRESSURE_STEP_LAUNCHES = 40;
+export const PRESSURE_STEP_LAUNCHES = 60;
 /** 圧の段の上限 */
 export const PRESSURE_MAX_STAGE = 6;
 /** 圧 1 段ごとに、限界を越えている間の上がり方に足す熱量（毎秒） */
