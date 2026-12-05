@@ -228,5 +228,20 @@ body:has(#screen-demo-tools) #demo-log { max-height: 22px; width: min(320px, 90v
   .screen-settings > .name-field { grid-column: 2; grid-row: span 2; }
   .screen-settings > button { grid-column: 2; }
 }
+/* 結果も横向きでは縦 684px の中身が 348px の枠に入り、「もう一度」が 2 回送った先にあった。
+   左に点数と順位、右に数字と名前を並べ、ボタンは下に 1 列。点数を見た目の主役のまま、送らずに「もう一度」まで見せる */
+@media (max-height: 640px) and (min-width: 601px) {
+  .card.screen-result { width: min(720px, 100%); max-width: 720px; grid-template-columns: 1fr 1fr; grid-auto-flow: row dense; column-gap: 28px; row-gap: 6px; padding: 16px 24px; }
+  .screen-result > * { grid-column: 1; }
+  .screen-result > .result-stats { grid-column: 2; grid-row: span 2; align-self: start; }
+  .screen-result > .result-reason { grid-column: 2; grid-row: span 2; align-self: start; }
+  .screen-result .result-best, .screen-result .result-rank { font-size: 14px; line-height: 1.4; }
+  .screen-result > .name-field { grid-column: 2; grid-row: span 3; align-self: start; }
+  .screen-result .result-stats { grid-template-columns: repeat(4, auto); gap: 4px 16px; padding: 8px 0; }
+  .screen-result > .overlay-actions { grid-column: 1 / -1; display: flex; margin-top: 6px; }
+  .screen-result .overlay-actions button { flex: 1 1 auto; width: auto; height: 42px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+  .screen-result .overlay-actions .primary { flex-grow: 2; }
+  .screen-result .result-score { font-size: 40px; }
+}
 @media (max-width: 600px) { .screen-title h1 { font-size: 28px; } .card { padding: 20px; } .title-art { width: calc(100% + 40px); height: 184px; margin: -20px -20px 2px; } .card h1 { font-size: 22px; } .card.screen-title h1 { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }

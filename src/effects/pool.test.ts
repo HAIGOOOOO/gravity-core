@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FLOAT_TEXT_CAP, PARTICLE_CAP, TIER_COLOR } from '../game/constants';
 import { FLOAT_SECONDS } from './motion';
-import { createEffectPool, RING_CAP } from './pool';
+import { createEffectPool, insideX, RING_CAP, textWidth } from './pool';
 
 const COLOR = TIER_COLOR[0];
 
@@ -112,5 +112,17 @@ describe('演出の固定枠', () => {
     pool.setTextScale(0.5);
     pool.text(300, 0, '＋300', COLOR, 40);
     expect(pool.texts.filter((t) => t.active)[2]!.size).toBe(40);
+  });
+
+  it('左右の端の合体でも、文字の端が盤面から出ないよう内側へ寄せる', () => {
+    const pool = createEffectPool();
+    pool.setTextScale(1.4);
+    pool.text(460, 0, '連鎖 ×3', COLOR, 40);
+    pool.text(-460, 100, '＋2,000', COLOR, 40);
+    for (const t of pool.texts.filter((p) => p.active)) {
+      expect(Math.abs(t.x) + textWidth(t.text, t.size) / 2).toBeLessThanOrEqual(480);
+    }
+    expect(insideX(100, '＋10', 40)).toBe(100);
+    expect(insideX(300, 'あ'.repeat(30), 40)).toBe(0);
   });
 });

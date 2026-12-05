@@ -57,10 +57,15 @@ export function createEventEffects(pool: EffectPool, theme: EffectTheme) {
       pool.text(fusion.x, fusion.y - TIER_RADIUS[fusion.result] - VISUAL.textGap * 2,
         chainLabel, theme.chain, VISUAL.chainTextSize);
     }
-    if (fusion.nova && fusion.heat !== undefined) {
-      pool.text(fusion.x, fusion.y + VISUAL.textGap,
-        `${EFFECT_TEXT.heat} ${signedNumber(fusion.heat)}`, theme.cool, VISUAL.textSize);
+    // 連鎖の 2 段目からは核が冷える（docs/RULES.md）。冷えた量を天体の下に出し、得点の文字（上）と重ねない
+    if (fusion.heat !== undefined && (fusion.nova || fusion.heat < 0)) {
+      const below = fusion.nova ? VISUAL.textGap : TIER_RADIUS[fusion.result] + VISUAL.textGap;
+      heatText(fusion.x, fusion.y + below, fusion.heat);
     }
+  }
+
+  function heatText(x: number, y: number, heat: number): void {
+    pool.text(x, y, `${EFFECT_TEXT.heat} ${signedNumber(heat)}`, theme.cool, VISUAL.textSize);
   }
 
   return {
@@ -96,6 +101,12 @@ export function createEventEffects(pool: EffectPool, theme: EffectTheme) {
           if (reduced) { burst(slot); slot.active = false; }
           break;
         }
+        case 'special':
+          // パルサーの脈で核が冷えた量も、合体と同じ所に同じ形で出す
+          if (event.specialPhase === 'pulse' && event.heatDelta !== undefined && event.heatDelta < 0) {
+            heatText(x, y + VISUAL.textGap, event.heatDelta);
+          }
+          break;
       }
     },
     update(seconds: number): void {
