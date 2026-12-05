@@ -1,17 +1,18 @@
 # 担当 B（続ける）の進み具合
 
 ## いま
-方針11、main575f5d7。題目2の15周までの合格を受領し、本体の通し・16周目を提出。選んだ1点は再生末尾から次のプレイへの道筋。上スクロール1回/3クリックから、画面内のタイトル入口→はじめるの2クリック/追加スクロール0へ減らした。公開本体でもタイトルから新プレイまで通過。全836件/型/本番・見本build/所有範囲を確認。合否はリーダーへ留保し、保存の奥/スライド/新しい仕組みは再開しない。
+方針の版 12 に切り替えた。main cb5f47a、16周目の合格を受領。17周目より先に⓪ルール別の自己ベスト・1周目を作業中。既存の全期間ベストを消さず、同じrulesVersionだけで比較する部品/一覧と、再生が外れても残る版情報を実装。専用12件は通過、全体試験と独立審査は進行中。本体の結果への接続はリーダーへ依頼し、接続済みとは扱わない。
 
 ## つぎ
-16周の提出後は新しい返事を優先する。返事がなければ公開本体を再確認し、最弱点を1つだけ選ぶ。3時間おきの同じチャットで継続し、別CLI/予約は重ねない。
+⓪の検査/公開の前後動画と記録を提出→リーダーによる本体接続と結果の確認→特殊天体の記録も通す17周目→題目3図鑑。保存の奥/発表スライドは再開しない。自動作業は同じチャットを使う。
 
 ## 題目の状態
 | 題目 | 周回 | 状態 |
 |---|---|---|
 | 1 プレイの再生（追加0を含む） | 4周 | 合格 |
 | 2 記録 | 15周まで・12/3 22:15の返事（リーダー1人の目） | 合格 |
-| 本体の通し（タイトルから次のプレイ） | 16周目・末尾から次のプレイへ | 提出 |
+| 本体の通し（タイトルから次のプレイ） | 16周目・12/4 18:30の返事（リーダー1人の目） | 合格 |
+| ⓪ ルール別の自己ベスト | 1周目 | 作業中 |
 | 場面の移動・通常速度・入口整理 | 14周・12/1 18:15の返事（リーダー1人の目） | 合格 |
 | 再生/戻り方と操作切替 | 12/13周・12/1 10:20の返事（リーダー1人の目） | 合格 |
 | 記録11（履歴・統計・再生の統合） | 7周目 | 合格 |
@@ -27,12 +28,19 @@
 | 中間発表のPowerPoint | 保存枝へ保管・作業終了の指示 | 提出 |
 
 ## リーダーへの依頼
-- 公開本体 https://haigooooo.github.io/gravity-core/team-b/ 。16周の1点は再生末尾の「次のプレイ／タイトルへ」。[実記録を直接開く](https://haigooooo.github.io/gravity-core/team-b/dev/replay.html#code=AwOHneOIB4RupwGwAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAh_HNsDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMDQArNAtMXMAk2_S7rQAgAAAMDUArNAtMXQAk2_S7rMAgAAAMDQArNAtMXUAk2_S7rQAgAAAMDMArNAtMXQAk2_S7rUAgAAAMBpY4CI&from=history&record=be41588c-5d80-4c99-b86d-bf5ae8282ed7&autoplay=0&score=254580&initial=320e2846&final=0000081f&playedAt=2026-12-04T01%3A33%3A19.309Z)→「最後の10秒を再生」で確認できる。外観/操作感の最終判断は人へ依頼する。
-- 変更前の全編110.64秒/選んだ理由/3案と公開の結果は [flow-cycle16/checks.md](../notes/B/flow-cycle16/checks.md)。[変更後動画](https://github.com/HAIGOOOOO/gravity-core/blob/team-b/docs/notes/B/flow-cycle16/after-flow.webm)。PR #25 https://github.com/HAIGOOOOO/gravity-core/pull/25 。
-- 公開で254,580点の結果/履歴/再生末尾が一致し、次のプレイは追加スクロール0/2クリック。独立審査も4幅で末尾入口/44px/Tab・Enterと誤表示なしを確認。保存/本体進行/契約/設定は未変更。
-- 自動作業はCodexアプリgravity-core-bで同じチャットを継続。旧Windows予約はDisabledのまま、別CLIを起動しない。保存の奥/スライド/新題目へは広げない。
+- ⓪の動く見本は公開後に https://haigooooo.github.io/gravity-core/team-b/dev/history-component.html?case=rules 。今は作業中。既存結果への接続を [integration.md](../notes/B/rules-best-cycle1/integration.md) の通り依頼する。src/app/契約は変更していない。
+- 本体のisBest/resultGoalへ、保存前の同じルールの点と記録を渡す。タイトル/HUDのbestもそろえ、従来の全期間bestScoreや過去記録は上書きしない。未読込を0と断定しない。
+- stringsへ移してほしい文言: 自己ベスト、今のルール、前のルール、前のルールの最高、ルール不明。Bの既定文言にまとめ、引数でも渡せる。
+- 自動作業はCodexアプリgravity-core-b、同じチャットで継続。旧Windows予約Disabledの方針を維持し、別CLI/予約を重ねない。発表資料は再開しない。
 
 ## 記録
+
+### 2026-12-06 ⓪ルール別の自己ベスト・1周目に着手
+- main cb5f47a/方針12へ切替。16周合格を受領し、新しい優先順位⓪→17周→図鑑を採用。既存の全期間最高を現行の最高へ上書きする案は採らず、同じ版の集合で比較する。
+- 公開mainの変更前を別の作業者が採取。旧284,060点だけが最高印で、現行200点の最高印/前のルール等の区分は無い。検査用fixture5件で、人のプレイではない。版を既に失った行を推測しない。
+- 再生が外れても版情報を残す変更と比較関数/履歴/見本を実装。専用12件通過、全体試験は試験役、独立審査は別役へ委託し同時2体まで。設計/修正/最終確認は本人が行う。
+- 本体の結果への接続、公開の変更後採取、全体試験/審査は未完了。現段階で完成/合格や人の体験を作らない。詳しくはrules-best-cycle1/checks.md。
+
 
 ### 2026-12-04 本体の通し・16周目を提出
 - main575f5d7/方針11、PR #24の合格と題目2の区切りを受領。公開本体を通して選んだのは末尾→次のプレイ1点だけ。変更前は通常入力153回で227,970点、再生末尾12850tickから上スクロール1回/3操作だった。全編110.64秒を圧縮してdocsへ保存し、理由と実物/3案はchecksへ記載した。

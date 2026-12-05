@@ -13,6 +13,7 @@ import { createRunDatabase, isRunDatabaseOpenError, type RunDatabaseSnapshot } f
 import { createRunJournal, type RunJournalItem } from './run-journal';
 import { withRunJournalLock } from './run-journal-lock';
 import { appendRunOrder, compareRunOrder } from './run-order';
+import { readRulesVersion } from './rule-scores';
 
 export const RUN_ARCHIVE_KEY = 'gravity-core:runs:v1';
 export const RUN_ARCHIVE_BACKUP_KEY = 'gravity-core:runs:backup';
@@ -32,6 +33,8 @@ export type SavedRunEntry = Readonly<{
   detail: StoredRunDetail;
   /** serializeReplayの可逆圧縮。古い履歴には再生が無い場合がある。 */
   replay: string | null;
+  /** 再生の容量制限で版まで失わない。無い旧記録は版不明として残す。 */
+  rulesVersion?: string;
   /** 再生だけを外した理由。履歴と統計は残る。 */
   replayOmitted?: 'capacity' | 'unavailable';
   sample: boolean;
@@ -91,8 +94,12 @@ function readEntry(value: unknown): SavedRunEntry | null {
   if (value.record !== null && (!record || !bounded(record) || !matchesDetail(record, detail))) return null;
   // 壊れた再生だけを外し、元の履歴と不明項目は残す。
   const replay = typeof value.replay === 'string' ? parseReplay(value.replay) : null;
+  const matchingReplay = replay && matchesReplay(detail, replay) ? replay : null;
+  // 再生が残る時は照合済みの再生を正とし、食い違う補助情報で現行に見せない。
+  const version = readRulesVersion(matchingReplay ? matchingReplay.rulesVersion : value.rulesVersion);
   return { id: detail.id, record, detail,
-    replay: replay && matchesReplay(detail, replay) ? value.replay as string : null,
+    replay: matchingReplay ? value.replay as string : null,
+    ...(version !== null ? { rulesVersion: version } : {}),
     sample: value.sample === true,
     ...(typeof value.savedOrder === 'number' && Number.isSafeInteger(value.savedOrder) && value.savedOrder > 0
       ? { savedOrder: value.savedOrder } : {}),
@@ -340,6 +347,10 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
     const latest = new Map<string, RunJournalItem>();
     for (const item of rows) { const value = readEntry(item.value); if (value) latest.set(value.id, item); }
     const retained = new Map(memory.runs.map(value => [value.id, value]));
+    // 版の補完で原文を更新する前に重複を外す。更新後では原文一致の削除ができない。
+    journal.acknowledge(rows.filter(item => {
+      const value = readEntry(item.value); return value && latest.get(value.id)?.key !== item.key;
+    }));
     journal.retain(rows, value => {
       const clean = readEntry(value);
       if (!clean) return value;
@@ -347,9 +358,6 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
       if (!target) return null;
       return target.replay === null ? { ...clean, replay: null } : clean;
     });
-    journal.acknowledge(rows.filter(item => {
-      const value = readEntry(item.value); return value && latest.get(value.id)?.key !== item.key;
-    }));
     return true;
   }
   function replay(id: string): ReplayRecord | null {
@@ -386,7 +394,9 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
           || final.stats.maxChain !== detail.maxChain) return { ok: false, reason: 'mismatch' };
         const text = serializeReplay(source);
         if (!text) return { ok: false, reason: 'invalid' };
-        const entry: SavedRunEntry = { id: record.id, record, detail, replay: text, sample: bundle.sample === true };
+        const version = readRulesVersion(source.rulesVersion);
+        const entry: SavedRunEntry = { id: record.id, record, detail, replay: text,
+          ...(version !== null ? { rulesVersion: version } : {}), sample: bundle.sample === true };
         const next = merge(memory.runs, [entry]);
         const saved = next.runs.find(run => run.id === entry.id);
         if (!saved?.replay) return { ok: false, reason: 'tooLarge' };
