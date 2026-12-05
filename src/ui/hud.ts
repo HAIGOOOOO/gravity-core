@@ -82,6 +82,8 @@ export function createHud(root: HTMLElement, onIntent: (intent: UiIntent) => voi
       if (snapshot.score !== target) countTo(snapshot.score);
       if (bestScore !== lastBest) {
         best.textContent = `${STRINGS.best} ${bestScore.toLocaleString('ja-JP')}`;
+        // 記録が無いうちの「ベスト 0」は読む意味が無いので出さない（入口と同じ）
+        best.hidden = bestScore <= 0;
         lastBest = bestScore;
       }
       const value = Math.floor(Math.max(0, Math.min(HEAT_MAX, snapshot.heat)));
