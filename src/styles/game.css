@@ -195,5 +195,13 @@ body:has(#screen-demo-tools) #demo-log { max-height: 22px; width: min(320px, 90v
 .result-stats dt { color: var(--text-sub); font-size: 12px; }
 .result-stats dd { font-size: 20px; margin: 0; }
 .result-reason { color: var(--text-sub); font-size: 12px; }
+/* 広い画面の入口: 1440×900 で幅 420・絵 200 だと、盤面（850 前後）に比べて最初の 1 枚が小さく見える。
+   カードを広げ、絵を高くして、点の空を入口の主役にする。高さの足りない画面では今までどおり */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .card.screen-title { width: 520px; max-width: 520px; padding: 32px; }
+  .screen-title .title-art { width: calc(100% + 64px); height: 280px; margin: -32px -32px 8px; }
+  .screen-title h1 { font-size: 52px; max-width: none; }
+  .screen-title .title-tagline { max-width: none; font-size: 17px; }
+}
 @media (max-width: 600px) { .screen-title h1 { font-size: 28px; } .card { padding: 20px; } .title-art { width: calc(100% + 40px); height: 184px; margin: -20px -20px 2px; } .card h1 { font-size: 22px; } .card.screen-title h1 { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
