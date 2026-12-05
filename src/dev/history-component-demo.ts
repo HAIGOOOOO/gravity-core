@@ -20,7 +20,7 @@ function show(selected = mode): void {
   mode = selected; readBlocked = false; handle?.dispose(); open.hidden = true; root.hidden = false;
   restoreRead.disabled = true;
   document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.case === selected)));
-  const base = selected === 'rules' ? ruleScoreSamples(short)
+  const base = selected === 'rules' ? ruleScoreSamples(short, () => readBlocked)
     : historySamples(short, selected === 'empty' ? 0 : selected === '1000' ? 1000 : 12, long, () => readBlocked);
   const store: RunStore = selected === 'error' ? { ...base, ready: () => Promise.reject(new Error('preview unreadable')) } : base;
   ruleSummary.hidden = selected !== 'rules';

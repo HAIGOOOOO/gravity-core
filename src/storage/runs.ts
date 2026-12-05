@@ -347,6 +347,10 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
     const latest = new Map<string, RunJournalItem>();
     for (const item of rows) { const value = readEntry(item.value); if (value) latest.set(value.id, item); }
     const retained = new Map(memory.runs.map(value => [value.id, value]));
+    // 版の補完で原文を更新する前に重複を外す。更新後では原文一致の削除ができない。
+    journal.acknowledge(rows.filter(item => {
+      const value = readEntry(item.value); return value && latest.get(value.id)?.key !== item.key;
+    }));
     journal.retain(rows, value => {
       const clean = readEntry(value);
       if (!clean) return value;
@@ -354,9 +358,6 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
       if (!target) return null;
       return target.replay === null ? { ...clean, replay: null } : clean;
     });
-    journal.acknowledge(rows.filter(item => {
-      const value = readEntry(item.value); return value && latest.get(value.id)?.key !== item.key;
-    }));
     return true;
   }
   function replay(id: string): ReplayRecord | null {
@@ -394,8 +395,8 @@ export function createRunStore(storage: StoragePort | null | undefined = undefin
         const text = serializeReplay(source);
         if (!text) return { ok: false, reason: 'invalid' };
         const version = readRulesVersion(source.rulesVersion);
-        const entry: SavedRunEntry = { id: record.id, record, detail, replay: text, sample: bundle.sample === true,
-          ...(version !== null ? { rulesVersion: version } : {}) };
+        const entry: SavedRunEntry = { id: record.id, record, detail, replay: text,
+          ...(version !== null ? { rulesVersion: version } : {}), sample: bundle.sample === true };
         const next = merge(memory.runs, [entry]);
         const saved = next.runs.find(run => run.id === entry.id);
         if (!saved?.replay) return { ok: false, reason: 'tooLarge' };

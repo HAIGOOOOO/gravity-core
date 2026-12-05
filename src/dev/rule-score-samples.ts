@@ -3,7 +3,7 @@ import { RUN_ARCHIVE_KEY, createRunStore, type RunStore, type SavedRunEntry } fr
 import type { RecordSample } from './records.worker';
 
 /** 比較専用の点数例。実プレイの得点/再生とは扱わず、端末の通常保存も変更しない。 */
-export function ruleScoreSamples(sample: RecordSample): RunStore {
+export function ruleScoreSamples(sample: RecordSample, readBlocked?: () => boolean): RunStore {
   const cases = [
     { id: 'unknown', score: 2_000_000 },
     { id: 'old-best', score: 1_670_000, rules: 'r0.00000001' },
@@ -21,6 +21,9 @@ export function ruleScoreSamples(sample: RecordSample): RunStore {
     ...(item.rules ? { rulesVersion: item.rules } : {}), savedOrder: index + 1, sample: true };
   });
   const raw = JSON.stringify({ version: 1, runs });
-  return createRunStore({ getItem: key => key === RUN_ARCHIVE_KEY ? raw : null,
+  return createRunStore({ getItem: key => {
+    if (readBlocked?.()) throw new Error('comparison temporarily unreadable');
+    return key === RUN_ARCHIVE_KEY ? raw : null;
+  },
     setItem() { throw new Error('read-only comparison'); } });
 }
