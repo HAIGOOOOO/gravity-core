@@ -160,6 +160,24 @@ describe('合体', () => {
     expect(events.find((e) => e.kind === 'supernova')?.heatDelta).toBe(-40);
     expect(sim.getSnapshot().heat).toBeLessThan(21);
   });
+
+  it('熱量が低い時の超新星は、実際に下がった分だけを出来事に載せる', () => {
+    const sim = createSimulation(1, { bodies: [at(8, 150, 0), at(8, 350, 0)], heat: 10 });
+    const events = run(sim, 1);
+    expect(events.find((e) => e.kind === 'supernova')?.heatDelta).toBe(-10);
+    expect(sim.getSnapshot().heat).toBe(0);
+  });
+
+  it('熱量 0 での連鎖は冷えず、heatDelta も付かない', () => {
+    const sim = createSimulation(1, {
+      bodies: [at(0, CORE_RADIUS + 14, UP), at(0, CORE_RADIUS + 42, UP), at(1, CORE_RADIUS + 19, UP + 0.58)],
+      heat: 0,
+    });
+    const merges = run(sim, 3 * TICK_HZ).filter((e) => e.kind === 'merge');
+    expect(merges.map((e) => e.chain)).toEqual([1, 2]);
+    expect(merges.every((e) => e.heatDelta === undefined)).toBe(true);
+    expect(sim.getSnapshot().heat).toBe(0);
+  });
 });
 
 describe('限界リングと熱量', () => {
