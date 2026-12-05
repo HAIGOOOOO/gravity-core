@@ -3,6 +3,13 @@
 
 export type Tier = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type BodyId = number;
+/**
+ * 特殊天体（2026-12-05 から）。待ち行列に混ざって来て、撃つだけで効く。
+ * blackHole: 着いた所に 2 つ目の核ができ、周りを吸い寄せて小さい天体を飲み込む
+ * comet: 最初に触れた天体と、階級に関係なく合体する（相手の 1 つ上になる）
+ * pulsar: 着いて少し後に脈を打ち、熱を下げ、山全体を締めて同じ天体を寄せる
+ */
+export type SpecialKind = 'blackHole' | 'comet' | 'pulsar';
 /** 1 tick = 1/120 秒 */
 export type Tick = number;
 
@@ -20,6 +27,10 @@ export type BodyView = Readonly<{
   chainUntilTick: Tick;
   /** 外側の端が限界リングを越えていて、熱量を上げている */
   overLimit: boolean;
+  /** 特殊天体なら、その種類。普通の天体には付かない */
+  kind?: SpecialKind;
+  /** ブラックホール: 開いている残り秒数 / パルサー: 脈を打つまでの残り秒数。まだ着いていなければ付かない */
+  specialLeftSeconds?: number;
 }>;
 
 export type RunStats = Readonly<{
@@ -39,6 +50,10 @@ export type GameSnapshot = Readonly<{
   score: number;
   bestTierThisRun: Tier;
   nextQueue: readonly [Tier, Tier, Tier];
+  /** 待ち行列の各枠が特殊天体なら、その種類。普通なら null（nextQueue と同じ並び）。古い記録の再生などでは付かない */
+  nextKinds?: readonly [SpecialKind | null, SpecialKind | null, SpecialKind | null];
+  /** パルサーの脈で、山が締まっている残り秒数（0 なら締まっていない） */
+  squeezeLeftSeconds?: number;
   launchCooldownLeftSeconds: number;
   seed: number;
   stats: RunStats;
@@ -74,7 +89,9 @@ export type GameEventKind =
   | 'overLimitStart'
   /** 越えた天体がなくなった（熱量が下がり始めた） */
   | 'overLimitEnd'
-  | 'gameOver';
+  | 'gameOver'
+  /** 特殊天体が効いた。何が起きたかは specialPhase */
+  | 'special';
 
 export type GameEvent = Readonly<{
   sequence: number;
@@ -90,6 +107,13 @@ export type GameEvent = Readonly<{
   chain?: number;
   /** land のとき: ぶつかった速さ（音や演出の強さに使う） */
   impactSpeed?: number;
+  /** 特殊天体が関わるイベント（launch・land・merge・supernova・special）で、その種類 */
+  special?: SpecialKind;
+  /**
+   * special のとき: open = ブラックホールが開いた / close = 閉じた / swallow = 天体を飲み込んだ
+   * pulse = パルサーが脈を打った / ignite = パルサーが着いて点火した
+   */
+  specialPhase?: 'open' | 'close' | 'swallow' | 'pulse' | 'ignite';
 }>;
 
 export type PathPoint = Readonly<{ x: number; y: number; t: number }>;
