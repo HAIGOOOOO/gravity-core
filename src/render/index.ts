@@ -18,6 +18,11 @@ const TRAIL_LENGTH = 16;
 
 type Placed = { body: BodyView; x: number; y: number };
 
+/** ブラックホールの開き具合（0〜1）。開いて 0.25 秒で開ききり、閉じる前の 0.25 秒で閉じる */
+export function holeOpenness(leftSeconds: number): number {
+  return Math.max(0, Math.min(1, (BLACK_HOLE_SECONDS - leftSeconds) * 4, leftSeconds * 4));
+}
+
 export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
   const ctx = canvas.getContext('2d')!;
   let waves: Wave[] = [];
@@ -131,7 +136,7 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
     const masses: FieldMass[] = placed.map((p) => ({ x: p.x, y: p.y, radius: p.body.radius }));
     const holes = placed
       .filter((p) => p.body.kind === 'blackHole' && p.body.specialLeftSeconds !== undefined)
-      .map((p) => ({ x: p.x, y: p.y, strength: Math.min(1, (BLACK_HOLE_SECONDS - (p.body.specialLeftSeconds ?? 0)) * 4, (p.body.specialLeftSeconds ?? 0) * 4) }));
+      .map((p) => ({ x: p.x, y: p.y, strength: holeOpenness(p.body.specialLeftSeconds ?? 0) }));
     const squeeze = Math.min(1, (curr.squeezeLeftSeconds ?? 0) / PULSAR_SQUEEZE_SECONDS);
     drawField(ctx, { masses, holes, waves, now: reduced ? 0 : t, flash, squeeze });
 
@@ -148,8 +153,11 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
       if (body.kind) {
         const left = body.specialLeftSeconds;
         const span = body.kind === 'blackHole' ? BLACK_HOLE_SECONDS : PULSAR_FUSE_SECONDS;
-        drawSpecialBody(ctx, body.kind, x, y, body.radius, time, {
-          reach: body.kind === 'pulsar' ? (left === undefined ? 2.2 : 3.6) : left === undefined ? 1.6 : 2.4,
+        // 開いたブラックホールは、穴を最大 1.5 倍に見せる。スマホ幅では穴が直径 20px ほどで、吸い込みの主役に見えなかった。
+        // 当たりの大きさは変えない（触れた天体は飲まれるか、穴の縁に吸い付くので、絵が大きくても食い違わない）
+        const grow = body.kind === 'blackHole' && left !== undefined ? 1 + 0.5 * holeOpenness(left) : 1;
+        drawSpecialBody(ctx, body.kind, x, y, body.radius * grow, time, {
+          reach: body.kind === 'pulsar' ? (left === undefined ? 2.2 : 3.6) : left === undefined ? 1.6 : 3,
           left: left === undefined ? undefined : left / span,
         });
       } else {
