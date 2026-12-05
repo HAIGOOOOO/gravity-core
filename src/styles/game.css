@@ -163,6 +163,8 @@ body:has(#screen-demo-tools) #demo-log { max-height: 22px; width: min(320px, 90v
   border-color: var(--core);
   color: var(--bg);
 }
+/* 開いた時に「はじめる」へ選択が来るので、輪は必ず見える。水色の輪は橙のボタンとぶつかったため、同じ色で少し離す */
+.card button.primary:focus-visible { outline-color: var(--core); outline-offset: 4px; }
 .card p { margin: 0; line-height: 1.6; }
 .card p { text-wrap: pretty; }
 .screen-title { gap: 16px; text-align: left; border-top: 3px solid var(--core); }

@@ -23,6 +23,15 @@ export function holeOpenness(leftSeconds: number): number {
   return Math.max(0, Math.min(1, (BLACK_HOLE_SECONDS - leftSeconds) * 4, leftSeconds * 4));
 }
 
+/** 合体で生まれた天体の弾み。この秒数で元の大きさに落ち着く */
+export const BIRTH_POP_SECONDS = 0.4;
+
+/** 合体で生まれた天体の大きさの倍率。0.75 倍で出て、1.1 倍ほどまで行き過ぎてから戻る（2 つが 1 つに詰まる感じ） */
+export function birthScale(age: number): number {
+  if (age < 0 || age >= BIRTH_POP_SECONDS) return 1;
+  return 1 - 0.25 * Math.cos((age / 0.24) * Math.PI * 2) * Math.exp(-8 * age);
+}
+
 export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
   const ctx = canvas.getContext('2d')!;
   let waves: Wave[] = [];
@@ -32,11 +41,16 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
   let lastDrawTime = 0;
   let reduced = false;
   const trails = new Map<number, number[]>();
+  /** 合体で生まれた天体の番号と、生まれた時刻 */
+  const births = new Map<number, number>();
 
   function handleEvents(events: readonly GameEvent[]): void {
     for (const e of events) {
       if (e.kind === 'merge' || e.kind === 'supernova') corePulse = Math.min(1, corePulse + 0.5);
       if (reduced) continue;
+      // 合体の出来事の 3 つ目の番号が、生まれた天体
+      const child = e.kind === 'merge' ? e.bodyIds?.[2] : undefined;
+      if (child !== undefined) births.set(child, lastTime);
       waves.push(...wavesFromEvent(e, lastTime));
       flash = Math.max(flash, flashFromEvent(e));
     }
@@ -114,6 +128,7 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
     if (t < lastTime - 0.5) {
       waves = [];
       trails.clear();
+      births.clear();
     }
     const dt = Math.max(0, Math.min(0.1, t - lastDrawTime));
     lastDrawTime = t;
@@ -121,6 +136,7 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
     flash *= Math.exp(-dt * 7);
     corePulse *= Math.exp(-dt * 5);
     waves = waves.filter((w) => waveAlive(w, t));
+    for (const [id, born] of births) if (t - born >= BIRTH_POP_SECONDS) births.delete(id);
     if (reduced) {
       waves = [];
       flash = 0;
@@ -161,7 +177,9 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
           left: left === undefined ? undefined : left / span,
         });
       } else {
-        drawBody(ctx, body.tier, x, y, body.radius, { seed: body.id, timeSeconds: time });
+        const born = births.get(body.id);
+        const r = born === undefined ? body.radius : body.radius * birthScale(t - born);
+        drawBody(ctx, body.tier, x, y, r, { seed: body.id, timeSeconds: time });
       }
       if (body.overLimit) {
         ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 9);
