@@ -15,6 +15,8 @@ import { drawSpecialBody } from '../render/special-art';
 const VIEW_HEIGHT = 270;
 /** 核を絵の中心から右へずらす量（論理）。左は見出しの文字の側なので空ける */
 const CORE_SHIFT = 70;
+/** 縦長の絵（横向きのスマホで左の柱にした時）に横へ入れる論理の幅。山の両端が切れない幅 */
+const NARROW_WIDTH = 300;
 /** 合体の波を出す間隔（秒） */
 const BEAT_SECONDS = 2.6;
 /** 彗星の軌道（論理の楕円）と 1 周の秒数 */
@@ -76,8 +78,10 @@ function paint(canvas: HTMLCanvasElement, t: number, still: boolean): void {
   ctx.globalAlpha = 1;
   ctx.fillStyle = BACKGROUND;
   ctx.fillRect(0, 0, w, h);
-  const scale = h / VIEW_HEIGHT;
-  ctx.setTransform(scale, 0, 0, scale, w / 2 + CORE_SHIFT * scale, h / 2);
+  // 横長なら高さに合わせて核を右へ。縦長の柱なら、山が切れないよう幅にも合わせ、核を真ん中に置く
+  const narrow = w < h * 1.4;
+  const scale = narrow ? Math.min(h / VIEW_HEIGHT, w / NARROW_WIDTH) : h / VIEW_HEIGHT;
+  ctx.setTransform(scale, 0, 0, scale, w / 2 + (narrow ? 0 : CORE_SHIFT) * scale, h / 2);
 
   const bodies = pile();
   const [cx, cy] = orbitAt(t);

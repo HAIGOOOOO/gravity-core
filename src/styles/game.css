@@ -205,5 +205,16 @@ body:has(#screen-demo-tools) #demo-log { max-height: 22px; width: min(320px, 90v
   .screen-title h1 { font-size: 52px; max-width: none; }
   .screen-title .title-tagline { max-width: none; font-size: 17px; }
 }
+/* 横向きのスマホ・小さいノート（高さ 640 以下）: 縦に積むと絵だけで画面が埋まり、「はじめる」が画面の外に出ていた。
+   絵を左の柱にし、題名とボタンを右に並べて、開いた 1 枚目に「はじめる」まで入れる */
+@media (max-height: 640px) and (min-width: 601px) {
+  .card.screen-title { width: min(720px, 100%); max-width: 720px; grid-template-columns: 280px 1fr; column-gap: 24px; row-gap: 6px; padding: 12px 20px 12px 0; align-content: center; }
+  .screen-title .title-art { position: absolute; top: 0; bottom: 0; left: 0; width: 280px; height: 100%; margin: 0; border-radius: var(--radius-panel) 0 0 var(--radius-panel); }
+  .screen-title > :not(.title-art) { grid-column: 2; }
+  .screen-title h1 { font-size: 32px; max-width: none; }
+  .screen-title .title-tagline { max-width: none; font-size: 14px; }
+  .screen-title .title-note { font-size: 12px; }
+  .screen-title .overlay-actions button { height: 44px; }
+}
 @media (max-width: 600px) { .screen-title h1 { font-size: 28px; } .card { padding: 20px; } .title-art { width: calc(100% + 40px); height: 184px; margin: -20px -20px 2px; } .card h1 { font-size: 22px; } .card.screen-title h1 { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
