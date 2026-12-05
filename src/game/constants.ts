@@ -19,6 +19,12 @@ export const LIMIT_RADIUS = 320;
 export const LAUNCH_RADIUS = 425;
 /** これより内側の押下は照準にしない（角度が不安定なため） */
 export const AIM_MIN_RADIUS = 60;
+/**
+ * 撃つ位置の角度を、目に見えないだけ（425px の輪で約 0.04px）ずらす。
+ * 角度がちょうど 0（真右）だと出る位置も速さも y がぴったり 0 になり、天体が x 軸の一列に並んだまま崩れず
+ * 12〜16 秒で限界を越えた（ほかの向きは sin・cos の小さな誤差で崩れる）。どの向きから撃っても同じ遊びにするため。
+ */
+export const LAUNCH_SYMMETRY_NUDGE = 1e-4;
 
 // 重力と動き
 /** 核へ向かう加速度。距離によらず一定（積もった山が安定するように） */
@@ -279,3 +285,17 @@ export const PULSAR_SQUEEZE_GRAVITY = 2.6;
 /** 締まっている間、同じ Tier どうしがこの隙間まで引き合う */
 export const PULSAR_PULL_RANGE = 110;
 export const PULSAR_PULL_ACCEL = 2400;
+
+// ───────── 圧と逆転（2026-12-05 見直し。docs/RULES.md「圧と逆転」）─────────
+// 測ると、上手い打ち方は 10 分たっても半分以上が終わらず、山場（危ない→持ち直す）が少なかった。
+// そこで投げるほど核が熱くなりやすくし（圧）、連鎖で核が冷えるようにした（逆転の手段）。
+/** この投数ごとに圧が 1 段上がる */
+export const PRESSURE_STEP_LAUNCHES = 60;
+/** 圧の段の上限 */
+export const PRESSURE_MAX_STAGE = 6;
+/** 圧 1 段ごとに、限界を越えている間の上がり方に足す熱量（毎秒） */
+export const PRESSURE_RISE_PER_STAGE = 3;
+/** 圧 1 段ごとに、越えていない間の冷え方から引く熱量（毎秒） */
+export const PRESSURE_COOL_PER_STAGE = 1.5;
+/** 連鎖の合体で下がる熱量 = これ × (連鎖 − 1)。連鎖 1（ただの合体）では下がらない */
+export const HEAT_CHAIN_COOL = 4;

@@ -208,10 +208,22 @@ export interface Hud {
 
 export type OverlayScreen = 'title' | 'howto' | 'settings' | 'paused' | 'result';
 
+/** 結果画面で「もう一回」と思える材料。前のベストと、次に狙う物（2026-12-05 見直し） */
+export type ResultGoal = {
+  /** このプレイの前の自己ベスト。初めてのプレイは null */
+  previousBest: number | null;
+  /** このプレイの点 − 前の自己ベスト。正なら更新した分、負なら足りなかった分 */
+  bestDelta: number | null;
+  /** 次に狙う物。届いた次の Tier → 超新星 → 連鎖の記録の順に上がる */
+  next: { kind: 'tier'; tier: number } | { kind: 'supernova' } | { kind: 'chain'; chain: number };
+};
+
 export type ResultView = {
   record: RunRecord;
   isBest: boolean;
   rank: number | null;
+  /** 無ければ結果画面は前と同じに出る */
+  goal?: ResultGoal;
 };
 
 export type OverlayData = {

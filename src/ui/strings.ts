@@ -1,5 +1,6 @@
 // 画面の文字はすべてここに集める。担当 D が管理する。
 // 既にあるキーはアプリ（src/app/）が使っているので、名前を変えたり消したりしないこと。足すのは自由。
+import type { ResultGoal } from '../contracts/app';
 import type { SpecialKind } from '../contracts/game';
 
 export const STRINGS = {
@@ -82,6 +83,18 @@ export function rankLabel(rank: number): string { return `この端末で ${rank
 /** 「連鎖 ×3（2.0 倍）」 */
 export function chainLabel(chain: number, multiplier: number): string {
   return `連鎖 ×${chain}（${multiplier.toFixed(1)} 倍）`;
+}
+
+/** 結果画面: 自己ベストとの差（2026-12-05 見直し係。文の形は D が直してよい） */
+export function bestGapLabel(delta: number): string {
+  return delta > 0 ? `自己ベストを ${delta.toLocaleString('ja-JP')} 更新` : delta === 0 ? '自己ベストと同点' : `自己ベストまで あと ${(-delta).toLocaleString('ja-JP')}`;
+}
+
+/** 結果画面: 次に狙う物 */
+export function nextGoalLabel(next: ResultGoal['next'], tierName: (tier: number) => string): string {
+  if (next.kind === 'tier') return `次の目標: ${tierName(next.tier)}に届く`;
+  if (next.kind === 'supernova') return '次の目標: 恒星級天体どうしで超新星を起こす';
+  return `次の目標: 連鎖 ×${next.chain}`;
 }
 
 /** 結果のコピー用の 1 行 */
