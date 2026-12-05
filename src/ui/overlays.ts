@@ -71,7 +71,9 @@ export function createOverlays(root: HTMLElement, onIntent: (intent: UiIntent) =
       card.append(buttons);
     } else if (screen === 'howto') {
       STRINGS.howtoSteps.forEach((text, i) => {
-        const step = element('div', 'howto-step'); step.append(illustration(i), element('p', '', `${i + 1}. ${text}`)); card!.append(step);
+        // 句ごとに折れない塊にして、語の途中で行が変わらないようにする
+        const line = element('p'); line.append(`${i + 1}. `, ...text.split('/').map(phrase => element('span', 'phrase', phrase)));
+        const step = element('div', 'howto-step'); step.append(illustration(i), line); card!.append(step);
       });
       card.append(action(STRINGS.close, closeLocal, 'primary'));
     } else if (screen === 'settings') appendSettings(card, latest, onIntent, confirm, closeLocal);

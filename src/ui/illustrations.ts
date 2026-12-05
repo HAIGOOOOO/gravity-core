@@ -1,4 +1,6 @@
+import type { SpecialKind } from '../contracts/game';
 import { drawBody } from '../render/bodies';
+import { drawSpecialBody } from '../render/special-art';
 
 const ART_WIDTH = 240;
 const ART_HEIGHT = 120;
@@ -12,6 +14,18 @@ export function illustration(step: number): HTMLCanvasElement {
   if (!ctx) return canvas;
   const tokens = getComputedStyle(document.documentElement);
   const color = (name: string) => tokens.getPropertyValue(name).trim();
+  if (step === 3) {
+    // 特殊天体は核と関係なく効くので、3 種を次の列と同じ点線の輪で並べる（列で見た物と同じ物だと分かるように）
+    const kinds: SpecialKind[] = ['blackHole', 'comet', 'pulsar'];
+    kinds.forEach((kind, i) => {
+      const x = 48 + i * 72;
+      drawSpecialBody(ctx, kind, x, 60, 20, 0.4, { reach: 1.2 });
+      ctx.strokeStyle = color('--text-sub'); ctx.lineWidth = 1.5; ctx.setLineDash([2, 4]);
+      ctx.beginPath(); ctx.arc(x, 60, 30, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    return canvas;
+  }
   const cx = 120;
   const cy = 60;
   ctx.strokeStyle = color('--line');
