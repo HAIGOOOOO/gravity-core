@@ -29,7 +29,7 @@ import { createBoardRenderer } from '../render';
 import { createReplayCapture, type CapturedReplay, type ReplayRecord } from '../replay';
 import { encodeReplayShare } from '../share';
 import { createSpecialHints } from './special-hints';
-import { createRankingStore, createRunRecorder, createRunStore, createSaveStore } from '../storage';
+import { bestRunForRules, createRankingStore, createRunRecorder, createRunStore, createSaveStore, runsForRules } from '../storage';
 import { createHud, createLayout, createOverlays } from '../ui';
 import { SPECIAL_HINTS, STRINGS, resultText } from '../ui/strings';
 import { resultGoal } from './result-goal';
@@ -75,6 +75,22 @@ export function startApp(): AppHandle {
   let capture: ReturnType<typeof createReplayCapture> | null = null;
   // 担当 B の記録 11: 履歴・詳しい統計・再生を同じ ID で 1 件に保存する。終了の直後に 1 回だけ add する
   const runStore = createRunStore();
+  // 方針 版12 ⓪: 自己ベストと次の目標は今のルールの記録だけで比べる（担当 B の rule-scores）。
+  // 全期間の save.bestScore と過去の記録は書き換えない。読み込み前は null で、0 点と決めつけない
+  let ruleBest: { score: number; records: RunRecord[] } | null = null;
+  function refreshRuleBest(): void {
+    const runs = runStore.load().runs;
+    ruleBest = {
+      score: bestRunForRules(runs)?.detail.score ?? 0,
+      records: runsForRules(runs).flatMap((entry) => (entry.record ? [entry.record] : [])),
+    };
+  }
+  void runStore.ready().then(refreshRuleBest, refreshRuleBest).then(() => {
+    // 入口が出ていればその「最高」だけ書き直す（遊び方や設定を開いている時は閉じない）
+    if (overlays.current() === 'title') overlays.show('title', overlayData());
+  }).catch(() => undefined);
+  // 読み込みが済むまでは前と同じ全期間の値を見せる（版の無い値を 0 にしない）
+  const shownBest = (): number => ruleBest?.score ?? save.bestScore;
   const runRecorder = createRunRecorder();
   let lastCapture: CapturedReplay | null = null;
   let acc = 0;
@@ -92,7 +108,7 @@ export function startApp(): AppHandle {
     save.settings.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const overlayData = (): OverlayData => ({
-    bestScore: save.bestScore,
+    bestScore: shownBest(),
     settings: save.settings,
     playerName: save.playerName,
     ...(result ? { result } : {}),
@@ -177,15 +193,18 @@ export function startApp(): AppHandle {
       playedAt: new Date().toISOString(),
       gameVersion: GAME_VERSION,
     };
-    const isBest = record.score > save.bestScore;
-    // save はまだこのプレイを足す前なので、前のベストと前の記録から次の目標を決められる
-    result = { record, isBest, rank: null, goal: resultGoal(record, save.bestScore, save.records) };
+    // 今回の分を足す前の、同じルールの最高と記録で比べる（読み込み前だけ前と同じ全期間の値）
+    const before = ruleBest ?? { score: save.bestScore, records: save.records };
+    const isBest = record.score > before.score;
+    result = { record, isBest, rank: null, goal: resultGoal(record, before.score, before.records) };
     lastCapture = capture ? capture.finish() : null;
     lastReplay = lastCapture ? lastCapture.record : null;
     if (lastReplay) {
       const detail = runRecorder.finish(snap, { id: record.id, playedAt: record.playedAt, gameVersion: record.gameVersion });
       // 保存に失敗しても遊びは止めない（store は失敗をページ内に持ち、次の保存で書き直す）
-      void runStore.add({ record, detail, replay: lastReplay, final: snap }).catch(() => undefined);
+      void runStore.add({ record, detail, replay: lastReplay, final: snap })
+        .then(() => { if (ruleBest) refreshRuleBest(); })
+        .catch(() => undefined);
     }
     void ranking.submit(record, sim.getInputLog()).then(({ rank }) => {
       const hints = save.hints;
@@ -290,7 +309,7 @@ export function startApp(): AppHandle {
       dimmed: state === 'paused' || state === 'result',
     });
     effects.draw();
-    hud.update(curr, save.bestScore);
+    hud.update(curr, shownBest());
     requestAnimationFrame(frame);
   }
 
