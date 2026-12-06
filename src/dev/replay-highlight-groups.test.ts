@@ -31,4 +31,8 @@ describe('見どころを表示秒ごとにまとめる', () => {
     expect(groupReplayHighlights([])).toEqual([]);
     expect(groupReplayHighlights([ending], true)).toEqual([]);
   });
+  it('同じ表示秒の通常の見どころと特殊作用を、両方残して1行へまとめる', () => {
+    const special: ReplayHighlight = { kind: 'blackHole', tick: chain.tick + 100, value: 1 };
+    expect(groupReplayHighlights([special, chain], true)).toEqual([{ tick: chain.tick, highlights: [chain, special] }]);
+  });
 });

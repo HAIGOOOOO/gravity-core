@@ -22,6 +22,9 @@ const TEXT = {
   born: (value: number) => `${TIER_NAMES[value]}が誕生`,
   critical: '熱量が臨界に達した',
   beforeEnd: 'ゲーム終了の直前',
+  blackHole: 'ブラックホールが開いた',
+  comet: '虹の彗星が効いた',
+  pulsar: 'パルサーが脈打った',
   over: 'ゲーム終了',
   active: 'プレイ途中',
   sample: '見本',
@@ -61,6 +64,9 @@ function highlightLabel(highlight: ReplayHighlight): string {
     case 'maxChain': return TEXT.chain(highlight.value);
     case 'heatCritical': return TEXT.critical;
     case 'beforeGameOver': return TEXT.beforeEnd;
+    case 'blackHole': return TEXT.blackHole;
+    case 'comet': return TEXT.comet;
+    case 'pulsar': return TEXT.pulsar;
   }
 }
 
