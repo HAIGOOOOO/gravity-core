@@ -8,7 +8,7 @@
 .gc-history :focus-visible { outline: 2px solid #a9c2ff; outline-offset: 2px; }
 .gc-history-status { min-block-size: 18px; margin: 6px 0; color: var(--history-label); font-size: 12px; }
 .gc-history-row { padding: 6px 0; border-bottom: 1px solid var(--history-line); min-inline-size: 0; }
-.gc-history-when { display: flex; align-items: baseline; gap: 10px; font-size: 11px; line-height: 15px; color: var(--history-label); }
+.gc-history-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 11px; line-height: 15px; color: var(--history-label); }
 .gc-history-best { color: inherit; }
 .gc-history-line { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
 .gc-history-score { font: 22px/26px ui-monospace,'Cascadia Mono','Consolas',monospace; margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

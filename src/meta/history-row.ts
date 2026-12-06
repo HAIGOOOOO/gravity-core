@@ -7,16 +7,22 @@ export function historyElement<K extends keyof HTMLElementTagNameMap>(tag: K, te
 }
 export function historyRow(entry: SavedRunEntry, options: {
   text: HistoryText; highest: boolean; date: Intl.DateTimeFormat; time: Intl.DateTimeFormat;
+  rules: 'current' | 'previous' | 'unknown';
   replayable: boolean; incompatible: boolean; busy: boolean; panelId: string; expanded: boolean;
   onReplay(button: HTMLButtonElement): void; onExpand(open: boolean): void;
 }): HTMLElement {
   const t = options.text, row = historyElement('article', '', 'gc-history-row');
   row.dataset.id = entry.id; row.tabIndex = -1;
+  row.dataset.rules = options.rules;
   const date = new Date(entry.detail.playedAt);
   const stamp = `${options.date.format(date)} ${options.time.format(date)}`;
   const when = historyElement('time', stamp); when.dateTime = entry.detail.playedAt;
   const top = historyElement('div', '', 'gc-history-when'); top.append(when);
-  if (options.highest) { const mark = historyElement('span', t.highest, 'gc-history-best'); mark.title = t.highestHint; top.append(mark); }
+  const label = options.rules === 'unknown' ? t.unknownRules : options.rules === 'previous'
+    ? options.highest ? t.previousHighest : t.previousRules : options.highest ? t.highest : t.currentRules;
+  const mark = historyElement('span', label, options.highest ? 'gc-history-best' : 'gc-history-rule');
+  mark.title = options.highest ? options.rules === 'current' ? t.highestHint : t.previousHighestHint : label;
+  top.append(mark);
   const line = historyElement('div', '', 'gc-history-line');
   const score = historyElement('h3', entry.detail.score.toLocaleString('ja-JP'), 'gc-history-score');
   score.append(historyElement('small', t.points));

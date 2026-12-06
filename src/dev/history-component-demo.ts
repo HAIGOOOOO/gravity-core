@@ -1,24 +1,31 @@
 import './history-component-demo.css';
 import { mountHistory, type HistoryHandle } from '../meta/history';
-import type { RunStore } from '../storage';
+import { bestRunForRules, type RunStore } from '../storage';
 import type { RecordSample } from './records.worker';
 import { historySamples } from './history-samples';
+import { ruleScoreSamples } from './rule-score-samples';
 
 const root = document.getElementById('history-component-root')!;
 const preparing = document.getElementById('component-preparing')!;
 const retry = document.getElementById('component-retry') as HTMLButtonElement;
 const open = document.getElementById('component-open') as HTMLButtonElement;
 const restoreRead = document.querySelector<HTMLButtonElement>('[data-read-restore]')!;
+const ruleSummary = document.getElementById('rule-score-summary')!;
 let handle: HistoryHandle | null = null, short: RecordSample | null = null, long: RecordSample | null = null;
-let mode = new URLSearchParams(location.search).get('count') === '1000' ? '1000' : '12';
+const query = new URLSearchParams(location.search);
+let mode = query.get('case') === 'rules' ? 'rules' : query.get('count') === '1000' ? '1000' : '12';
 let readBlocked = false;
 function show(selected = mode): void {
   if (!short || !long) return;
   mode = selected; readBlocked = false; handle?.dispose(); open.hidden = true; root.hidden = false;
   restoreRead.disabled = true;
   document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.case === selected)));
-  const base = historySamples(short, selected === 'empty' ? 0 : selected === '1000' ? 1000 : 12, long, () => readBlocked);
+  const base = selected === 'rules' ? ruleScoreSamples(short, () => readBlocked)
+    : historySamples(short, selected === 'empty' ? 0 : selected === '1000' ? 1000 : 12, long, () => readBlocked);
   const store: RunStore = selected === 'error' ? { ...base, ready: () => Promise.reject(new Error('preview unreadable')) } : base;
+  ruleSummary.hidden = selected !== 'rules';
+  const best = selected === 'rules' ? bestRunForRules(store.load().runs) : null;
+  ruleSummary.textContent = best ? `点数を調整した比較の見本です。今のルールの自己ベスト ${best.detail.score.toLocaleString('ja-JP')} 点。前のルールと版不明の点は比較に含めません。` : '';
   handle = mountHistory(root, { store,
     onReplay(id, context) {
       const entry = store.get(id), code = store.share(id);
