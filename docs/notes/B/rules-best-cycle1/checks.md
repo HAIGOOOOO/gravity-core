@@ -37,4 +37,9 @@
 - [動く見本](https://haigooooo.github.io/gravity-core/team-b/dev/history-component.html?case=rules)も公開で320/390/768/1440を確認。調整した比較用の1,030,000点を現行自己ベストとし、旧1,670,000/不明2,000,000を混ぜない。390では読取失敗→解除も通過した。この見本の点数は意図的な比較例で、人の成績ではない。
 - [変更後動画](https://github.com/HAIGOOOOO/gravity-core/blob/team-b/docs/notes/B/rules-best-cycle1/after.webm)は387,846B。前後は同じ5件で、通常の詳細開閉/再読込だけを使い、再生やゲームのphase/得点は操作していない。結果JSONは録画終了前に保存し、encoder終了も正常だった。
 - 1,000件/100再生、935,985文字を新しい検査用の保存口で5回読んだ実測は57.5/30.6/26.7/30.4/22.5ms、比較処理は1.0/0.2/0.3/0.2/0.1ms。読み込み50ms基準は初回を含めると未達。値を隠さず残し、今回の1点から保存経路の高速化へ広げない。証拠measure.json。
-- PR [#36](https://github.com/HAIGOOOOO/gravity-core/pull/36)。本体結果への接続は未実施で、integration.mdをリーダーへ渡す。公開素材の同一性/実再生/容量は次の記録で確定する。
+- PR [#36](https://github.com/HAIGOOOOO/gravity-core/pull/36)。本体結果への接続は未実施で、integration.mdをリーダーへ渡す。素材コミットea842d6で動画2本/画像2枚のGitHub原本が200かつSHA256一致。同じ原本のローカルEdge実再生も確認し、公開原本の同一性と区別した。担当B素材は10,424,079B/47件で12,000,000B以下。以降は照合記録だけで製品/素材は変更しない。
+
+## 公開素材の照合
+- 素材コミットea842d6で動画2本/画像2枚のGitHub原本が200かつSHA256一致。同じ原本のローカルEdge実再生も確認し、公開原本の同一性と区別した。担当B素材は10,424,079B/47件で12,000,000B以下。以降は照合記録だけで製品/素材は変更しない。
+- before.webmは8.2秒/368,172B、after.webmは10秒/387,846B。ともに390×844で実再生の時間が進みエラーなし。切出し/拡縮/速度変更なし、出典と権利はCREDITS.md。原本SHA256と再生情報は.git/session-dec06-rule-best/media-verified.json。
+- localhost:5173も200で、開発サーバーを起動したままにした。
