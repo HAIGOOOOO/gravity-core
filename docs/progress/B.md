@@ -1,10 +1,10 @@
 # 担当 B（続ける）の進み具合
 
 ## いま
-方針12、main4b447a4。12/6 22:40のPR #36合格と、リーダーによる本体接続を受領。⓪は区切り、17周目の公開本体をタイトル→遊ぶ→結果→記録→再生→もう一度と通す作業中。特殊天体が出た記録も確認する。16周の末尾タイトル入口は今回の対象から除く。公開通しを完走し、特殊天体の作用へ名前で戻る入口が無い1点を選択。既存一覧へ3種の最初の作用を追加した。共有の収集漏れも修正し、独立審査の残件は0。最終全体試験と公開反映を確認中。保存の奥/スライドは再開しない。
+方針12、main4b447a4。本体の通し・17周目を提出。選んだ1点は特殊天体が働いた場面への入口。既存一覧へ3種の最初の作用を追加し、1clickで直前から見返せる。共有の索引漏れと接続文も直し、全909件/型/本番・見本build、独立審査、公開3種の操作と434,430点の終端・次プレイを確認した。合否はリーダーへ留保。保存/新しい再生方式/スライドへ広げていない。
 
 ## つぎ
-17周目の公開通し/特殊作用の記録と変更前動画→弱い1点と3案→実装/独立審査/必要検査→公開確認/提出。そのあと方針12の図鑑へ進む。
+17周目の新しい返事を優先し、その後は方針12の題目3「図鑑」へ。Tier0〜8と特殊3種を出会った物から点け、mainの点の描き方を使う。自動作業は同じチャットで継続する。
 
 ## 題目の状態
 | 題目 | 周回 | 状態 |
@@ -13,7 +13,7 @@
 | 2 記録 | 15周まで・12/3 22:15の返事（リーダー1人の目） | 合格 |
 | 本体の通し（タイトルから次のプレイ） | 16周目・12/4 18:30の返事（リーダー1人の目） | 合格 |
 | ⓪ ルール別の自己ベスト | 1周目・12/6 22:40の返事、本体接続済み | 合格 |
-| 本体の通し・特殊天体の記録 | 17周目 | 作業中 |
+| 本体の通し・特殊天体の記録 | 17周目・特殊作用の入口 | 提出 |
 | 場面の移動・通常速度・入口整理 | 14周・12/1 18:15の返事（リーダー1人の目） | 合格 |
 | 再生/戻り方と操作切替 | 12/13周・12/1 10:20の返事（リーダー1人の目） | 合格 |
 | 記録11（履歴・統計・再生の統合） | 7周目 | 合格 |
@@ -29,20 +29,23 @@
 | 中間発表のPowerPoint | 保存枝へ保管・作業終了の指示 | 提出 |
 
 ## リーダーへの依頼
-- 17周目は特殊天体の作用へ戻る入口1点。動く見本は公開更新後 https://haigooooo.github.io/gravity-core/team-b/dev/replay.html 。同じ実記録の直リンクはchecksへ置く。変更前動画/選定理由/3案はflow-cycle17/checks.md。16周の入口は再変更しない。
-- ⓪の合格と本体接続を受領。DEFAULT_HISTORY_TEXTの文言はそのままでよいとの返事を反映し、移し替えは依頼し直さない。
-- 自動作業はCodexアプリgravity-core-bの同じチャットで継続。旧Windows予約を重ねず、別CLI/発表スライドは再開しない。
+- 動く見本は[同じ実記録](https://haigooooo.github.io/gravity-core/team-b/dev/replay.html#code=AwOgsIdsB6mHAcoBtAJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6vAWzQLTFsAJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAJmqwLA1AKzQLTF0AJNv0u61AIAAADA0AOzQLTF8AFNv0u6rAIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADApAVNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF-AUAAADAgAKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAJP7S3A1AKzQLTF0ALFk2C61AKqWke_yAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAI5S7nF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AK3hs_F1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTFpAUAAADAyAKzQLTF1ALjpSK60AIAAADACUbshQ&from=history&record=35935669-6ff6-4b38-a171-b2807ffcd24c&autoplay=0&score=434430&initial=714d8873&final=31e6c915&playedAt=2026-12-06T23%3A13%3A13.725Z)。「見返す場所」のブラックホール/パルサー/虹の彗星を選ぶ。前後動画・理由・3案・検査は[flow-cycle17/checks.md](../notes/B/flow-cycle17/checks.md)、PR #38 https://github.com/HAIGOOOOO/gravity-core/pull/38 。外観/操作感の最終判断は人へ依頼する。
+- 特殊専用入口0→3種各最初の1件。公開で1831/2424/3257から作用後へ再生し、通常2倍復帰/終端17321tick・434,430点/タイトル→開始2操作を確認。16周の入口や本体/契約/ゲームは変更していない。
+- ⓪の合格と本体接続も受領済み。自動作業はCodexアプリgravity-core-bの同じチャット。旧Windows予約や別CLIを重ねず、発表スライドは再開しない。
 
 ## 記録
 
-### 2026-12-07 本体の通し・17周目に着手
+### 2026-12-07 本体の通し・17周目を提出
 - main4b447a4/方針12を取り込み。⓪の合格と、結果/入口/HUDへ同じルールの最高をつなぐリーダーの変更を受領。17周目を優先し、図鑑はそのあと。
 - 別の作業者へ公開mainの通常入力/clockによる全体の採取と、特殊作用がある記録の確認を依頼。別の読み取り役には特殊GameEventから再生/見どころまでの経路を調べさせた。同時2体まで。選定と設計/最終確認は本人が行う。
 - 公開で通常mouse207回、受理202発。結果/履歴/再生434,430点、末尾17321tickで一致し、新プレイも2操作で開始。特殊3種の作用があるのに、既存の5入口に特殊専用は0だったため、この1点を選んだ。
 - 実際のBH open2071/pulsar pulse2664/comet merge3497へ、既存の直前再生を利用する3入口を追加。各種類最初の1件だけ。同秒まとめ、盤面復帰、通常速度への復帰は既存の口を使う。
-- 初回全908件/84files128.60秒通過後、独立審査で共有APIの2種欠落を検出。自然入力の一致試験で赤→共有collector修正後18件緑。同じ元記録のcapture/player/共有7件一致を独立再確認。最終全体検査/公開版は確認中。
+- 初回全908件/84files128.60秒通過後、独立審査で共有APIの2種欠落を検出。自然入力の一致試験で赤→共有collector修正後18件緑。同じ元記録のcapture/player/共有7件一致を独立再確認。最終全909件/84files（98.82秒）と型/本番・見本buildが通過。設定/期待値/時間上限は緩めていない。
 - 4幅/0秒/特殊無し/同秒超新星/通常共有/速度/戻り/末尾Enterを独立確認し、未解決欠点/★0。接続文を引用形に直し、外観/人の操作感の合否は留保。保存/新しい再生方式/スライドへは広げない。
 
+
+- 公開ソース308e99bのcheck/preview成功と全asset名一致後、同じ実記録で3作用の入口/直前tick/作用後停止/2倍復帰/終端434,430点/次プレイを再確認。前後動画は同じ実記録の入口比較を通常操作/実時間で別撮りし、全編通し動画とは呼ばない。
+- 前後の全フレーム時刻/終端再生/エラーなしを確認してdocsへ置いた。GitHub原本の照合と素材上限は下記で確定する。使用AIはCodex（正確なモデル/推論設定は取得できず）。調べ/試験/初見・審査/全編圧縮は別作業者へ、設計/修正/最終確認は本人。同時2体まで。実機/外観/人の操作感は未確認。
 
 ### 2026-12-06 ⓪ルール別の自己ベスト・1周目を提出
 - main cb5f47a/方針12へ切替。16周合格を受領し、新しい優先順位⓪→17周→図鑑を採用。既存の全期間最高を現行の最高へ上書きする案は採らず、同じ版の集合で比較する。
