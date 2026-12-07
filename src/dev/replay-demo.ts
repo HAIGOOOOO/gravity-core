@@ -130,6 +130,9 @@ function highlightLabel(h: ReplayHighlight): string {
     case 'supernova': return `超新星 ${h.value} 回目`;
     case 'heatCritical': return '臨界に達した瞬間';
     case 'beforeGameOver': return '終了する前から見る';
+    case 'blackHole': return '初めてブラックホールが開いた';
+    case 'comet': return '初めて虹の彗星が効いた';
+    case 'pulsar': return '初めてパルサーが脈打った';
   }
 }
 function draw(): void {
@@ -284,7 +287,7 @@ function playHighlight(h: ReplayHighlight): void {
     causeStop = Math.min(player!.endTick, (group?.highlights.at(-1)?.tick ?? h.tick) + 2 * TICK_HZ);
   }
   const suffix = group === highlightGroups.at(-1) ? '（最後の見どころ）' : '';
-  element('selected-highlight').textContent = `${clock(h.tick)} ${group ? groupLabel(group) : highlightLabel(h)}へ、直前から再生 ${suffix}`;
+  element('selected-highlight').textContent = `${clock(h.tick)} 「${group ? groupLabel(group) : highlightLabel(h)}」の直前から再生 ${suffix}`;
   lastTime = performance.now(); draw(); revealPlayback();
 }
 function adjacentHighlight(direction: -1 | 1): ReplayHighlight | undefined {

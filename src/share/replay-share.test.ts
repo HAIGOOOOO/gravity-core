@@ -6,11 +6,35 @@ import { createSimulation } from '../game/simulation';
 import { aimVelocity } from '../shared/launch';
 import { createReplayPlayer } from '../replay/player';
 import { createReplayRecord } from '../replay/record';
+import { createReplayCapture } from '../replay/capture';
 import { rulesVersion } from '../replay/rules';
 import { MAX_REPLAY_TICKS } from '../replay/limits';
 import { decodePlay, encodePlay, encodeReplayShare, encodeSimulation, shareToReplay } from './index';
 
 describe('再生の共有', () => {
+  it('通常の入力で特殊3種が働いた記録を、結果・共有・再生の同じ見どころで返す', () => {
+    const capture = createReplayCapture(7), sim = capture.simulation, seen = new Set<string>();
+    for (let shot = 0; shot < 100 && seen.size < 3 && sim.getSnapshot().phase === 'active'; shot++) {
+      const angle = -Math.PI / 2 + (shot % 3 - 1) * .14;
+      sim.submitLaunch({ originAngleRadians: angle, ...aimVelocity(angle, 0, 0) });
+      for (let tick = 0; tick < Math.round(.7 * TICK_HZ); tick++) {
+        for (const event of sim.stepFixed()) {
+          if (event.kind === 'special' && event.specialPhase === 'open') seen.add('blackHole');
+          if (event.kind === 'special' && event.specialPhase === 'pulse') seen.add('pulsar');
+          if ((event.kind === 'merge' || event.kind === 'supernova') && event.special === 'comet') seen.add('comet');
+        }
+      }
+    }
+    expect(seen.size).toBe(3);
+    const captured = capture.finish(), player = createReplayPlayer(captured.record);
+    const shared = shareToReplay(encodeReplayShare(captured.record));
+    expect(player.ok).toBe(true); expect(shared.ok).toBe(true);
+    if (!player.ok || !shared.ok) return;
+    for (const kind of seen) expect(captured.highlights.some(h => h.kind === kind)).toBe(true);
+    expect(captured.highlights).toEqual(player.player.highlights);
+    expect(shared.highlights).toEqual(player.player.highlights);
+    expect(shared.final).toEqual(captured.final);
+  });
   it('共有元の得点を採用せず、終点の射出も含めて最終盤面を再現する', () => {
     const sim = createSimulation(7);
     const angle = -Math.PI / 2;
