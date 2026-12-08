@@ -20,6 +20,7 @@ export default defineConfig({
         main: 'index.html',
         ranking: 'ranking.html',
         'play-history': 'history.html',
+        'codex-page': 'codex.html',
         ...devPages,
       },
     },
