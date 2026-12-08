@@ -1,0 +1,11 @@
+@import '../styles/tokens.css';
+@import '../meta/codex-view.css';
+html, body { background: #05060a; color: #eeede8; font-family: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', sans-serif; }
+main { max-width: 808px; margin: 0 auto; padding: 24px; }
+nav a { color: #eeede8; }
+main > p { color: #a8a79f; line-height: 1.7; }
+#demo-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+button { color: #eeede8; background: transparent; border: 1px solid #6c6b65; border-radius: 3px; padding: 10px 14px; min-height: 44px; font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid #eeede8; outline-offset: 4px; }
+button:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 400px) { main { padding: 16px; } }

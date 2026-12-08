@@ -1,10 +1,10 @@
 # 担当 B（続ける）の進み具合
 
 ## いま
-方針12、main4b447a4。本体の通し・17周目を提出。選んだ1点は特殊天体が働いた場面への入口。既存一覧へ3種の最初の作用を追加し、1clickで直前から見返せる。共有の索引漏れと接続文も直し、全909件/型/本番・見本build、独立審査、公開3種の操作と434,430点の終端・次プレイを確認した。合否はリーダーへ留保。保存/新しい再生方式/スライドへ広げていない。
+方針12、main7e48b7f。題目3「図鑑」の1周目を実装・検査・独立審査・公開確認まで進めた。通常9種/特殊3種を出会った物から点け、本体の点の絵を再利用。実自動プレイ279.9秒/690,240点で12種、公開で保存/再読込/一時検査からの復帰を確認。審査の実在7件（★2件）は修正後を別作業者が再確認、全918件/型/本番・見本build/所有範囲が通る。PR #39。本体接続と発見した再生への移動は未完了。題目全体は作業中。
 
 ## つぎ
-17周目の新しい返事を優先し、その後は方針12の題目3「図鑑」へ。Tier0〜8と特殊3種を出会った物から点け、mainの点の描き方を使う。自動作業は同じチャットで継続する。
+図鑑2周目で、初発見したプレイの再生への入口、記録が残っていない時、既読表示を詰める。リーダーの新しい返事を優先。3周目以降に本体接続後の流れを確認し、スライドは再開しない。
 
 ## 題目の状態
 | 題目 | 周回 | 状態 |
@@ -13,7 +13,7 @@
 | 2 記録 | 15周まで・12/3 22:15の返事（リーダー1人の目） | 合格 |
 | 本体の通し（タイトルから次のプレイ） | 16周目・12/4 18:30の返事（リーダー1人の目） | 合格 |
 | ⓪ ルール別の自己ベスト | 1周目・12/6 22:40の返事、本体接続済み | 合格 |
-| 本体の通し・特殊天体の記録 | 17周目・特殊作用の入口 | 提出 |
+| 本体の通し・特殊天体の記録 | 17周目・12/7 16:20の返事（リーダー1人の目） | 合格 |
 | 場面の移動・通常速度・入口整理 | 14周・12/1 18:15の返事（リーダー1人の目） | 合格 |
 | 再生/戻り方と操作切替 | 12/13周・12/1 10:20の返事（リーダー1人の目） | 合格 |
 | 記録11（履歴・統計・再生の統合） | 7周目 | 合格 |
@@ -21,7 +21,7 @@
 | 再生の並び・保存の期限と順番 | 9周目・11/30 08:20の返事（リーダー1人の目） | 合格 |
 | 読取復旧と開けない時の画面 | 10周目・11/30 14:20の返事（リーダー1人の目） | 合格 |
 | 旧記録の並びと保持順 | 11周目・12/1 02:20の返事（リーダー1人の目） | 合格 |
-| 3 図鑑 | 未着手 | 突き返し |
+| 3 図鑑 | 1周目・出会った12種 | 作業中 |
 | 4 解放 | 未着手 | 突き返し |
 | 5 日替わり | 未着手 | 突き返し |
 | 6 共有 | 3周 | 合格 |
@@ -29,11 +29,19 @@
 | 中間発表のPowerPoint | 保存枝へ保管・作業終了の指示 | 提出 |
 
 ## リーダーへの依頼
-- 動く見本は[同じ実記録](https://haigooooo.github.io/gravity-core/team-b/dev/replay.html#code=AwOgsIdsB6mHAcoBtAJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6vAWzQLTFsAJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAJmqwLA1AKzQLTF0AJNv0u61AIAAADA0AOzQLTF8AFNv0u6rAIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADApAVNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF-AUAAADAgAKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAJP7S3A1AKzQLTF0ALFk2C61AKqWke_yAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAI5S7nF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AK3hs_F1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTF0AJNv0u61AIAAADAyAKzQLTF1AJNv0u60AIAAADA1AKzQLTFyAJNv0u61AIAAADA0AKzQLTF1AJNv0u6yAIAAADA1AKzQLTFpAUAAADAyAKzQLTF1ALjpSK60AIAAADACUbshQ&from=history&record=35935669-6ff6-4b38-a171-b2807ffcd24c&autoplay=0&score=434430&initial=714d8873&final=31e6c915&playedAt=2026-12-06T23%3A13%3A13.725Z)。「見返す場所」のブラックホール/パルサー/虹の彗星を選ぶ。前後動画・理由・3案・検査は[flow-cycle17/checks.md](../notes/B/flow-cycle17/checks.md)、PR #38 https://github.com/HAIGOOOOO/gravity-core/pull/38 。外観/操作感の最終判断は人へ依頼する。
-- 特殊専用入口0→3種各最初の1件。公開で1831/2424/3257から作用後へ再生し、通常2倍復帰/終端17321tick・434,430点/タイトル→開始2操作を確認。16周の入口や本体/契約/ゲームは変更していない。
-- ⓪の合格と本体接続も受領済み。自動作業はCodexアプリgravity-core-bの同じチャット。旧Windows予約や別CLIを重ねず、発表スライドは再開しない。
+- 図鑑の入口と本体接続をお願いします。createCodexStore(localStorage)を共有し、プレイ開始時の盤面とその後の出来事/盤面をfeedへ渡す。runIndex/nowMsは本体の実データを使い、可能なら開始時に割り振った記録IDをrecordIdとして、終了時にも同じIDで保存してください。既存appは未接続なので、つないだとは扱っていません。
+- mountCodex(root, store)とsrc/meta/codex-view.cssを使い、feed後と画面を開く際にrefresh、閉じる際にdestroy。本体の配置/外観はリーダーとDへ留保。見本は https://haigooooo.github.io/gravity-core/team-b/dev/codex.html 。次の周で再生への入口を用意します。
+- stringsへ移してほしい文言: 天体図鑑、盤面で出会うと天体が点く説明、発見/未発見、初めて出会ったプレイ、天体の説明と手がかり。今は担当Bの定数と表へ集約しています。
 
 ## 記録
+### 2026-12-08 題目3・図鑑・1周目
+- main7e48b7f/方針12、17周目の合格（リーダー1人の目）を受領。実物3件/3案から階級順の一覧を選び、出会った通常9種と特殊3種が残る1点を作った。本体のdrawBody/drawSpecialBodyを再利用。詳しくはcodex-cycle1/checks.md、独立審査は同review.md。
+- 通常/特殊の仮Tierを分離、待ち行列/最高Tierだけで埋めない。彗星の通常の合体元/生成先と飲まれた物を保持。旧ID/保存/出来事/偉業を維持し、保存済みの発見を取り消さない。
+- 審査の実在7件（★2件）を修正。★は検査による通常保存消失と、読取だけ拒否時の元36発見の上書き。別storeへ分離し、読めない元保存への書込を止めた。raw不変/外部write0/復旧後12種36項目、焦点と別リンクの維持、発見名の告知、彗星例外、誤警告/新発見表示の除去を独立確認。未解決★0（指定範囲）。数合わせの欠点を作らない。
+- 試験役の最終全918件/85files（96.94秒）、型/本番・見本build/ownership通過、17fileは許可範囲。独立審査の対象82件も通過。4幅横はみ出し0、最小操作44px、保存拒否と復旧も確認。変化のないrefreshを省き、100回の中央値0ms（分解能未満）/p95 0.1ms、初回12種描画中央値8.2ms/p95 9.8ms。実機fpsとは区別。
+- source c94aa10のGitHub check/preview成功と配信JS/CSS一致後、公開で0→初発見→保存再読込→実自動プレイ279.9秒/690,240点/12種→両検査から通常保存へ復帰→ページ再読込を確認。pageerror0/横はみ出し0。旧metaの初期化欠落を補い、公開で合体の記録と図鑑リンクも動作。
+- 公開の変更前/後の実時間自動録画・無加工画像をdocs/notes/B/codex-cycle1へ追加。原本と圧縮の390×844/全フレーム時刻一致、4本を全編実再生。素材5件はcommit a4ad7f1のGitHub上でHTTP200/手元原本とSHA256一致。担当B素材合計11,731,247B/56件、上限12,000,000B以内。 c94aa10以降は文書/素材のみ。
+- 未完了/未確認: 本体への接続、発見した再生への入口、既読操作、実機タッチ/支援技術/人の初見と外観判断。次は2周目。AIはCodex（実行モデル/推論設定は取得できず）。本人が設計/修正/最終確認、別作業者へ読取調査/試験/独立審査を委託し同時2体以内。スライドは再開しない。
 
 ### 2026-12-07 本体の通し・17周目を提出
 - main4b447a4/方針12を取り込み。⓪の合格と、結果/入口/HUDへ同じルールの最高をつなぐリーダーの変更を受領。17周目を優先し、図鑑はそのあと。

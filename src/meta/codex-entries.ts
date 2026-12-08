@@ -11,6 +11,7 @@ import {
   TIER_NAMES,
 } from '../game/constants';
 import type { CodexContext, CodexEntry } from './codex';
+import { BODY_ENTRIES, SPECIAL_ENTRIES } from './codex-bodies';
 import { JST_OFFSET_MS } from './daily';
 
 /** 偉業項目の目標値（meta 側の設計値なのでここにまとめる） */
@@ -192,57 +193,6 @@ const observedAtNight = (ctx: CodexContext): number | null => {
   return hour >= NIGHT_HOURS[0] && hour < NIGHT_HOURS[1] ? ctx.snapshot.tick : null;
 };
 
-/**
- * Tier の天体が盤面に出たか。
- * 証拠は 3 つ: 撃った・着地した・合体の材料（sourceTier）、合体の産物（resultTier）、いま置いてある。
- * 出た瞬間を残すため、出来事の tick と天体の生まれた tick の早い方を返す。
- * どちらも無くても到達済み Tier より下なら出たとみなす（その場合は現在 tick）。
- */
-const bodyAppeared =
-  (tier: Tier) =>
-  (ctx: CodexContext): number | null => {
-    let tick: number | null = null;
-    const consider = (t: number): void => {
-      if (Number.isFinite(t) && (tick === null || t < tick)) tick = t;
-    };
-    for (const e of ctx.events) {
-      if (e.sourceTier === tier || e.resultTier === tier) consider(e.tick);
-    }
-    for (const b of ctx.snapshot.bodies) {
-      if (b.tier === tier) consider(b.bornTick);
-    }
-    if (tick !== null) return tick;
-    return ctx.snapshot.bestTierThisRun >= tier ? ctx.snapshot.tick : null;
-  };
-
-// ── 図鑑の表（ここにだけ項目を書く） ──
-
-const TIER_DESCRIPTIONS = [
-  'いちばん小さい天体。すべてはここから始まる',
-  '小粒子どうしが出会って生まれる',
-  '隕石が育った姿。ここから合体の階段が続く',
-  '惑星のそばに置かれる小さな伴星',
-  '惑星の卵。山の中核になりやすい',
-  'ひとつの完成形。ここから先は苦行',
-  '盤面を支配し始める大物',
-  '輝き始めた巨大天体',
-  '最大の天体。どうしが触れると超新星になる',
-] as const;
-
-// 手がかりは「Tier 番号」ではなく天体の名前で書く。
-// プレイ中に見えるのは名前なので、番号で言われても狙い方が分からない。
-const BODY_ENTRIES: CodexEntry[] = TIER_NAMES.map((name, index) => ({
-  id: `body-t${index}`,
-  category: 'body',
-  name,
-  description: TIER_DESCRIPTIONS[index] ?? '',
-  hint:
-    index === 0
-      ? 'プレイを始めると盤面にいる天体'
-      : `「${TIER_NAMES[index - 1] ?? ''}」どうしを合体させる`,
-  found: bodyAppeared(index as Tier),
-}));
-
 const EVENT_ENTRIES: CodexEntry[] = [
   { id: 'evt-launch', category: 'event', name: '初めての射出', description: '天体を盤面へ撃ち込んだ',
     hint: '盤面を押して離し、天体を撃つ',
@@ -337,6 +287,7 @@ const FEAT_ENTRIES: CodexEntry[] = [
 
 export const CODEX_ENTRIES: readonly CodexEntry[] = [
   ...BODY_ENTRIES,
+  ...SPECIAL_ENTRIES,
   ...EVENT_ENTRIES,
   ...FEAT_ENTRIES,
 ];
