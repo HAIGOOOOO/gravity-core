@@ -242,6 +242,7 @@ export type UiIntent =
   | { kind: 'backToTitle' }
   | { kind: 'openRanking' }
   | { kind: 'openHistory' }
+  | { kind: 'openCodex' }
   | { kind: 'toggleSfx' }
   | { kind: 'settingsChanged'; settings: Settings }
   | { kind: 'rename'; name: string }

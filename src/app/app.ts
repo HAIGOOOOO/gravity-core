@@ -33,6 +33,7 @@ import { bestRunForRules, createRankingStore, createRunRecorder, createRunStore,
 import { createHud, createLayout, createOverlays } from '../ui';
 import { SPECIAL_HINTS, STRINGS, resultText } from '../ui/strings';
 import { resultGoal } from './result-goal';
+import { createCodexStore } from '../meta/codex';
 
 const GAME_VERSION = '0.1.0';
 
@@ -92,6 +93,22 @@ export function startApp(): AppHandle {
   // 読み込みが済むまでは前と同じ全期間の値を見せる（版の無い値を 0 にしない）
   const shownBest = (): number => ruleBest?.score ?? save.bestScore;
   const runRecorder = createRunRecorder();
+  // 図鑑（担当 B の題目 3）: 1 プレイの出来事をためて、盤面と一緒に渡す。
+  // 発見の tick は出来事の tick なので、渡すのは 0.5 秒ごとと終わりの時でよい
+  const codex = createCodexStore((() => { try { return window.localStorage; } catch { return null; } })());
+  let codexEvents: GameEvent[] = [];
+  let codexFedTick = -Infinity;
+  // 図鑑の「初めて出会ったプレイ」と、結果の記録 ID を同じにする（再生へ飛ぶ入口に使う）
+  let runId = '';
+  let runIndex = 1;
+  function feedCodex(force: boolean, announce = true): void {
+    const snap = sim.getSnapshot();
+    if (!force && snap.tick - codexFedTick < TICK_HZ / 2) return;
+    codexFedTick = snap.tick;
+    const found = codex.feed(codexEvents, snap, { runIndex, nowMs: Date.now(), recordId: runId });
+    const bodies = found.filter((entry) => entry.category === 'body');
+    if (announce && bodies.length > 0) hud.showToast(STRINGS.codexFound(bodies.map((entry) => entry.name).join('・')), 3);
+  }
   let lastCapture: CapturedReplay | null = null;
   let acc = 0;
   // 特殊天体の説明は種類ごとに 1 回だけ（担当 B の save.hints とは別の保存）
@@ -166,6 +183,12 @@ export function startApp(): AppHandle {
     capture = createReplayCapture(newSeed());
     runRecorder.reset();
     sim = capture.simulation;
+    runId = crypto.randomUUID();
+    runIndex = runStore.load().runs.filter((entry) => !entry.sample).length + 1;
+    codexEvents = [];
+    codexFedTick = -Infinity;
+    // 始まりの盤面（小さい天体）は知らせない。始め方の案内と重ねない
+    feedCodex(true, false);
     prev = sim.getSnapshot();
     aim = null;
     pendingLaunch = null;
@@ -180,7 +203,7 @@ export function startApp(): AppHandle {
   function finishRun(): void {
     const snap = sim.getSnapshot();
     const record: RunRecord = {
-      id: crypto.randomUUID(),
+      id: runId || crypto.randomUUID(),
       name: save.playerName,
       score: snap.score,
       bestTier: snap.bestTierThisRun,
@@ -196,6 +219,7 @@ export function startApp(): AppHandle {
     // 今回の分を足す前の、同じルールの最高と記録で比べる（読み込み前だけ前と同じ全期間の値）
     const before = ruleBest ?? { score: save.bestScore, records: save.records };
     const isBest = record.score > before.score;
+    feedCodex(true, false);
     result = { record, isBest, rank: null, goal: resultGoal(record, before.score, before.records) };
     lastCapture = capture ? capture.finish() : null;
     lastReplay = lastCapture ? lastCapture.record : null;
@@ -279,13 +303,17 @@ export function startApp(): AppHandle {
         if (state === 'playing') {
           // 終了の出来事は handleEvents の中で finishRun を呼ぶので、先に数えておく
           runRecorder.feed(events);
+          for (const event of events) codexEvents.push(event);
           handleEvents(events, prev);
         }
         acc -= DT;
         steps++;
       }
       if (steps === MAX_STEPS_PER_FRAME) acc = 0;
-      if (state === 'playing') effects.update(delta);
+      if (state === 'playing') {
+        effects.update(delta);
+        feedCodex(false);
+      }
     } else if (state === 'ending') {
       timeSeconds += delta;
       effects.update(delta);
@@ -343,6 +371,9 @@ export function startApp(): AppHandle {
       case 'openHistory':
         // 担当 B の履歴の部品（src/meta/history.ts）を別ページで開く。終了直後の保存は add の中で順に待たれる
         location.href = 'history.html';
+        break;
+      case 'openCodex':
+        location.href = 'codex.html';
         break;
       case 'toggleSfx':
         save.settings = { ...save.settings, sfx: !save.settings.sfx };

@@ -10,6 +10,9 @@ export const STRINGS = {
   howto: '遊び方',
   ranking: 'ランキング',
   history: '記録',
+  codex: '図鑑',
+  /** 遊んでいる間に図鑑へ新しい天体が載った時の短い知らせ */
+  codexFound: (names: string) => `図鑑に記録: ${names}`,
   settings: '設定',
   close: '閉じる',
   resume: 'つづける',
