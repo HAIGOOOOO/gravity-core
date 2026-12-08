@@ -29,9 +29,14 @@ export function mountCodex(root: HTMLElement, store: CodexStore): { refresh(): v
   list.className = 'codex-list';
   section.append(title, count, rule, list);
   root.append(section);
+  let rendered = '';
 
   function refresh(): void {
     const items = store.list().filter(item => item.category === 'body');
+    const signature = JSON.stringify(items);
+    // feed は頻繁に来るが、発見が増えない間は12枚の天体を描き直さない。
+    if (signature === rendered) return;
+    rendered = signature;
     count.textContent = `${TEXT.found} ${items.filter(item => item.found).length} / ${items.length}`;
     list.replaceChildren();
     for (const item of items) {
