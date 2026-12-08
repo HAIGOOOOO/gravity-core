@@ -1,9 +1,9 @@
 // 図鑑。見つけた天体・出来事・偉業を記録する。
-// 「見つけられる物」の一覧と判定は codex-entries.ts の表 1 か所に書き、
+// 「見つけられる物」は項目の表へ書く（天体は codex-bodies.ts、他は codex-entries.ts）。
 // このファイルは表をなめるエンジン（評価・記録・保存・一覧）だけを持つ。
 // 種類を足すときは表に 1 行足すだけで、こちらは変えなくてよい。
 
-import type { GameEvent, GameSnapshot } from '../contracts/game';
+import type { GameEvent, GameSnapshot, SpecialKind, Tier } from '../contracts/game';
 import { CODEX_ENTRIES } from './codex-entries';
 import { asObject, readStoredJson, writeStoredJson, type MetaStorage } from './storage';
 
@@ -14,6 +14,9 @@ const STORAGE_KEY = 'gravity-core:codex:v1';
 const HIDDEN_NAME = '？？？';
 
 export type CodexCategory = 'body' | 'event' | 'feat';
+
+/** 絵も項目の表で指定し、本体と同じ描画を使う。未発見時は表示しない。 */
+export type CodexArt = Readonly<{ tier: Tier }> | Readonly<{ special: SpecialKind }>;
 
 /** 判定に渡す 1 プレイぶんの材料。 */
 export type CodexContext = Readonly<{
@@ -36,6 +39,7 @@ export type CodexEntry = Readonly<{
   description: string;
   /** 未発見の人への手がかり（「次に何を狙うか」が言える文にする） */
   hint: string;
+  art?: CodexArt;
   /**
    * 見つかったかどうか。見つかっていれば「それが起きた tick」、なければ null。
    * 再生へ飛ぶ場所になるので、出来事ならその tick・盤面の天体なら生まれた tick・
@@ -78,6 +82,7 @@ export type CodexItemView = Readonly<{
    */
   isNew: boolean;
   discovery: CodexDiscovery | null;
+  art?: CodexArt;
 }>;
 
 /** カテゴリごとの進み具合（一覧画面の「天体 3/9」の内訳に使う） */
@@ -214,6 +219,7 @@ export function createCodexStore(
           text: found ? entry.description : entry.hint,
           isNew: discovery !== null && discovery.foundAtMs > seenMs,
           discovery,
+          ...(entry.art ? { art: entry.art } : {}),
         };
       });
     },

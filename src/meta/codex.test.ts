@@ -241,10 +241,11 @@ describe('盤面だけで判定する項目', () => {
     expect(foundIds({ tick: 40_000, stats: played })).toContain('feat-quiet');
   });
 
-  it('到達済み Tier より下の天体は、証拠が無くても出たとみなす', () => {
+  it('最高Tierだけでは、観測していない天体を発見にしない', () => {
     const ids = foundIds({ bestTierThisRun: 5 });
-    expect(ids).toContain('body-t5');
-    expect(ids).toContain('body-t4');
+    expect(ids).not.toContain('body-t5');
+    expect(ids).not.toContain('body-t4');
+    expect(ids).not.toContain('body-t0');
     expect(ids).not.toContain('body-t6');
   });
 });

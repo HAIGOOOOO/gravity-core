@@ -18,7 +18,9 @@ export type {
   DailyRun,
 } from './daily';
 export { CODEX_ENTRIES, createCodexStore, evaluateCodex } from './codex';
+export { mountCodex } from './codex-view';
 export type {
+  CodexArt,
   CodexCategory,
   CodexCategoryProgress,
   CodexContext,
