@@ -175,11 +175,22 @@ export function createCodexStore(
   storage: MetaStorage | null = null,
   entries: readonly CodexEntry[] = CODEX_ENTRIES,
 ): CodexStore {
-  const stored = asObject(readStoredJson(storage, STORAGE_KEY));
+  let readable = true;
+  const guardedStorage: MetaStorage | null = storage ? {
+    getItem(key) {
+      try { return storage.getItem(key); }
+      catch { readable = false; return null; }
+    },
+    setItem(key, value) {
+      // 読めなかった既存の発見を空の一覧で上書きしない。復旧時はstoreを開き直す。
+      if (readable) storage.setItem(key, value);
+    },
+  } : null;
+  const stored = asObject(readStoredJson(guardedStorage, STORAGE_KEY));
   const discoveries = restoreDiscoveries(stored);
   let seenMs = restoreSeenMs(stored);
   const persist = (): void =>
-    writeStoredJson(storage, STORAGE_KEY, {
+    writeStoredJson(guardedStorage, STORAGE_KEY, {
       version: 1,
       found: Object.fromEntries(discoveries),
       seenMs,

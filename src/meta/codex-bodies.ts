@@ -71,7 +71,7 @@ export const BODY_ENTRIES: CodexEntry[] = TIER_NAMES.map((name, index) => ({
 
 export const SPECIAL_ENTRIES: CodexEntry[] = ([
   { kind: 'blackHole', description: '着いた所で開き、周りの小さい天体を飲み込む', hint: '待ち行列に来た、周囲を吸い寄せる特殊天体を撃つ' },
-  { kind: 'comet', description: '最初に触れた通常天体と合体し、相手の1つ上になる', hint: '待ち行列に来た、階級を問わず合体する特殊天体を撃つ' },
+  { kind: 'comet', description: '最初に触れた通常天体の1つ上になる。最大の天体に当たると超新星になる', hint: '待ち行列に来た、階級を問わず合体する特殊天体を撃つ' },
   { kind: 'pulsar', description: '着いて少し後に熱を下げ、山を締める', hint: '待ち行列に来た、熱を下げて山を締める特殊天体を撃つ' },
 ] satisfies readonly { kind: SpecialKind; description: string; hint: string }[]).map(({ kind, description, hint }) => ({
   id: `body-special-${kind === 'blackHole' ? 'black-hole' : kind}`,
@@ -82,4 +82,3 @@ export const SPECIAL_ENTRIES: CodexEntry[] = ([
   art: { special: kind },
   found: specialAppeared(kind),
 }));
-

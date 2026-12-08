@@ -13,14 +13,16 @@ const status = document.querySelector<HTMLElement>('#demo-status')!;
 const controls = [...document.querySelectorAll<HTMLButtonElement>('#demo-controls button')];
 let memory: string | null = null;
 let memoryOnly = false;
+let readBlocked = false;
 const storage: MetaStorage = {
   getItem: () => {
     if (memoryOnly) return memory;
     try { return localStorage.getItem(DEMO_KEY) ?? memory; }
-    catch { memoryOnly = true; return memory; }
+    catch { readBlocked = true; memoryOnly = true; return memory; }
   },
   setItem: (_key, value) => {
     memory = value;
+    if (readBlocked) return;
     try { localStorage.setItem(DEMO_KEY, value); memoryOnly = false; }
     catch { memoryOnly = true; }
   },
@@ -33,7 +35,10 @@ let busy = false;
 let viewingTest = false;
 
 function message(text: string): void {
-  status.textContent = text + (memoryOnly ? ' 保存できないため、このページを開いている間だけ保持します。' : '');
+  const notice = readBlocked
+    ? ' 保存を読めないため、元の記録を上書きせず、このページ内で保持しています。アクセスが戻ったらページを再読込してください。'
+    : memoryOnly ? ' 保存できないため、このページを開いている間だけ保持します。' : '';
+  status.textContent = text + notice;
 }
 
 function show(target = store): void {
@@ -52,35 +57,40 @@ function fresh(): void {
   show();
 }
 
-function observe(): number {
+function observe(): readonly string[] {
   const added = store.feed(events, auto.sim.getSnapshot(), { runIndex: 1, nowMs: Date.now() });
   view.refresh();
-  return added.filter(entry => entry.category === 'body').length;
+  return added.filter(entry => entry.category === 'body').map(entry => entry.name);
 }
 
 async function play(toEnd: boolean): Promise<void> {
   if (busy) return;
   if (viewingTest) show();
   busy = true;
+  const focusBefore = document.activeElement;
   controls.forEach(button => { button.disabled = true; });
   try {
-    let added = observe();
-    while ((toEnd || added === 0) && auto.sim.getSnapshot().phase === 'active'
+    const added = new Set(observe());
+    while ((toEnd || added.size === 0) && auto.sim.getSnapshot().phase === 'active'
       && auto.sim.getSnapshot().tick < LIMIT_TICKS) {
       for (let i = 0; i < TICK_HZ * 2 && auto.sim.getSnapshot().phase === 'active'; i++) {
         events.push(...auto.step());
       }
-      added += observe();
+      observe().forEach(name => added.add(name));
       const snapshot = auto.sim.getSnapshot();
       message(`自動プレイを計算中 · ${(snapshot.tick / TICK_HZ).toFixed(1)}秒 · ${snapshot.score.toLocaleString('ja-JP')}点`);
       await new Promise<void>(resolve => setTimeout(resolve, 20));
     }
     const snapshot = auto.sim.getSnapshot();
     const ending = snapshot.phase === 'over' ? '終了まで観測' : snapshot.tick >= LIMIT_TICKS ? '600秒で検査を打ち切り' : '次の発見で停止';
-    message(`自動プレイ · ${ending} · ${(snapshot.tick / TICK_HZ).toFixed(1)}秒 · ${snapshot.score.toLocaleString('ja-JP')}点。配置検査の結果は混ぜていません。`);
+    const names = added.size > 0 ? ` 今回の発見: ${[...added].join('、')}。` : ' 今回の新しい発見はありません。';
+    message(`自動プレイ · ${ending} · ${(snapshot.tick / TICK_HZ).toFixed(1)}秒 · ${snapshot.score.toLocaleString('ja-JP')}点。${names}`);
   } finally {
     busy = false;
     controls.forEach(button => { button.disabled = false; });
+    // 操作の完了後もキーボードで続けられるようにする。別のリンクへ移った焦点は奪わない。
+    if (document.activeElement === document.body && focusBefore instanceof HTMLButtonElement
+      && controls.includes(focusBefore)) focusBefore.focus({ preventScroll: true });
   }
 }
 

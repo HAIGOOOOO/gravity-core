@@ -74,4 +74,30 @@ describe('盤面で出会う天体12種', () => {
     store.feed([], snapshot, { runIndex: 1, nowMs: 100 });
     expect(store.discovery(id('pulsar'))?.tick).toBe(born);
   });
+
+  it('保存の読取だけが拒否されても、読めなかった既存の発見を上書きしない', () => {
+    let raw = JSON.stringify({ version: 1, found: {
+      'body-t8': { id: 'body-t8', foundAtMs: 10, runIndex: 1, tick: 9 },
+    }, seenMs: 0 });
+    const original = raw;
+    let denied = true;
+    const storage = {
+      getItem: () => { if (denied) throw new Error('read denied'); return raw; },
+      setItem: (_key: string, value: string) => { raw = value; },
+    };
+    const blocked = createCodexStore(storage);
+    blocked.feed([event({ sourceTier: 0 })], empty(), { runIndex: 2, nowMs: 20 });
+    expect(blocked.isFound('body-t0')).toBe(true);
+    blocked.markAllSeen(30);
+    expect(raw).toBe(original);
+    denied = false;
+    blocked.feed([event({ sourceTier: 1 })], empty(), { runIndex: 2, nowMs: 40 });
+    expect(raw).toBe(original); // 読取が戻っても空から始めたstoreは書かない。
+    const restored = createCodexStore(storage);
+    expect(restored.isFound('body-t8')).toBe(true);
+    restored.feed([event({ sourceTier: 0 })], empty(), { runIndex: 3, nowMs: 50 });
+    const reopened = createCodexStore(storage);
+    expect(reopened.isFound('body-t8')).toBe(true);
+    expect(reopened.isFound('body-t0')).toBe(true);
+  });
 });
