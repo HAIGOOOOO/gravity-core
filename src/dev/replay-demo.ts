@@ -13,6 +13,8 @@ import { matchesHistoryReplay, readReplayPageContext } from './replay-page-conte
 import { encodeReplayShare } from '../share/verify';
 import { arrangeHistoryReplay } from './replay-history-layout';
 import { historyReturnHref } from '../meta/history-navigation';
+import { CODEX_ENTRIES } from '../meta/codex';
+import { codexEncounterTick, codexReturnHref, readCodexReplayRequest } from '../meta/codex-replay';
 import { replayTimelineKey } from './replay-timeline-key';
 import { groupReplayHighlights, type ReplayHighlightGroup } from './replay-highlight-groups';
 import {
@@ -188,7 +190,8 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
         : result.reason === 'rulesMismatch' ? '今のルールと違うため、この記録は再生できません。'
           : result.reason === 'unavailable' ? '再生の準備を開始できません。ブラウザを再読み込みしてから試してください。'
             : '記録を再現できません。記録へ戻って、別のプレイを選んでください。';
-      historyLayout.showError(message);
+      historyLayout.showError(new URLSearchParams(requestHash.slice(1)).has('codex')
+        ? message.replaceAll('記録へ戻って', '図鑑へ戻って') : message);
       return result.reason === 'cancelled' ? null : false;
     }
     element('preparation-note').textContent = result.reason === 'cancelled' ? '準備を中止しました。' : 'この記録の準備はできませんでした。';
@@ -199,7 +202,8 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
     return false;
   }
   if (historyView && !matchesHistoryReplay(requestHash, result.player.record)) {
-    historyLayout?.showError('保存された記録と再生の結果が一致しません。記録へ戻って、別のプレイを選んでください。');
+    const back = new URLSearchParams(requestHash.slice(1)).has('codex') ? '図鑑' : '記録';
+    historyLayout?.showError(`保存された記録と再生の結果が一致しません。${back}へ戻って、別のプレイを選んでください。`);
     return false;
   }
   player = result.player;
@@ -235,6 +239,18 @@ async function openRecord(source: ReplayRecord | string, name: string): Promise<
     playing = true; lastTime = performance.now();
   }
   draw();
+  if (historyView && new URLSearchParams(requestHash.slice(1)).has('codex')) {
+    const request = readCodexReplayRequest(requestHash);
+    const target = request ? codexEncounterTick(request, player.eventIndex, player.seek(0), player.endTick) : null;
+    playing = false;
+    if (target === null || !request) {
+      seek(0); status.textContent = '図鑑の場面を確認できないため、最初から開きました。図鑑へ戻って選び直せます。';
+    } else {
+      seek(target);
+      const entry = CODEX_ENTRIES.find(item => item.id === request.entryId)!;
+      status.textContent = `図鑑: ${entry.name}に初めて出会った場面です。一時停止しています。`;
+    }
+  }
   return true;
 }
 function sample(defeat: boolean): void {
@@ -406,8 +422,11 @@ document.addEventListener('visibilitychange', () => {
 renderer.resize(Math.min(620, BOARD_SIZE));
 function openSharedLink(): boolean {
   if (historyView) {
-    const href = historyReturnHref(location.hash);
-    document.querySelectorAll<HTMLAnchorElement>('[data-history-only]').forEach(link => { link.href = href; });
+    const codex = new URLSearchParams(location.hash.slice(1)).has('codex');
+    const href = codex ? codexReturnHref(location.hash) : historyReturnHref(location.hash);
+    document.querySelectorAll<HTMLAnchorElement>('[data-history-only]').forEach(link => {
+      link.href = href; link.textContent = codex ? '図鑑へ戻る' : '記録へ戻る';
+    });
   }
   const parameters = new URLSearchParams(location.hash.slice(1));
   const code = parameters.get('code');

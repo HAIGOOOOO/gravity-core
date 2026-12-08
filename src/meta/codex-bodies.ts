@@ -1,7 +1,17 @@
-import type { SpecialKind, Tier } from '../contracts/game';
+import type { GameEvent, SpecialKind, Tier } from '../contracts/game';
 import { TIER_NAMES } from '../game/constants';
 import { SPECIAL_NAMES } from '../ui/strings';
-import type { CodexContext, CodexEntry } from './codex';
+import type { CodexArt, CodexContext, CodexEntry } from './codex';
+
+/** 発見の判定と、再生で出会った場面を選ぶ判定を同じ口にする。 */
+export function codexBodyEventMatches(art: CodexArt, event: GameEvent): boolean {
+  if ('special' in art) return event.special === art.special;
+  const normalSource = event.kind === 'merge' || event.kind === 'supernova'
+    || ((event.kind === 'launch' || event.kind === 'land') && !event.special)
+    || (event.kind === 'special' && event.special === 'blackHole' && event.specialPhase === 'swallow');
+  return (normalSource && event.sourceTier === art.tier)
+    || (event.kind === 'merge' && event.resultTier === art.tier);
+}
 
 /**
  * Tier の天体が盤面に出たか。
@@ -17,11 +27,7 @@ const bodyAppeared =
       if (Number.isFinite(t) && t >= 0 && (tick === null || t < tick)) tick = t;
     };
     for (const e of ctx.events) {
-      const normalSource = e.kind === 'merge' || e.kind === 'supernova'
-        || ((e.kind === 'launch' || e.kind === 'land') && !e.special)
-        || (e.kind === 'special' && e.special === 'blackHole' && e.specialPhase === 'swallow');
-      if ((normalSource && e.sourceTier === tier)
-        || (e.kind === 'merge' && e.resultTier === tier)) consider(e.tick);
+      if (codexBodyEventMatches({ tier }, e)) consider(e.tick);
     }
     for (const b of ctx.snapshot.bodies) {
       if (!b.kind && b.tier === tier) consider(b.bornTick);
