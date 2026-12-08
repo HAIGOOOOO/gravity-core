@@ -19,6 +19,7 @@ export type {
 } from './daily';
 export { CODEX_ENTRIES, createCodexStore, evaluateCodex } from './codex';
 export { mountCodex } from './codex-view';
+export { mountCodexWithReplays } from './codex-replay-view';
 export type {
   CodexArt,
   CodexCategory,

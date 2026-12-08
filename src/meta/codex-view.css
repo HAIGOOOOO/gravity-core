@@ -15,6 +15,10 @@
 .codex-list p { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
 .codex-state { font-size: 12px; font-weight: normal; color: #a8a79f; white-space: nowrap; }
 .codex-list .codex-origin { color: #a8a79f; font-size: 12px; margin-top: 6px; }
+.codex-replay { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: #eeede8; text-underline-offset: 4px; }
+.codex-replay:focus-visible { outline: 2px solid #eeede8; outline-offset: 3px; }
+.codex-list .codex-replay-notice { margin-top: 8px; color: #a8a79f; font-size: 13px; }
+.codex-list li:focus-visible { outline: 2px solid #eeede8; outline-offset: 3px; }
 @media (max-width: 400px) {
   .codex-list li { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
   .codex-list canvas { width: 64px; height: 64px; }

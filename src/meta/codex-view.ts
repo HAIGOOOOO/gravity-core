@@ -1,4 +1,5 @@
-import type { CodexStore } from './codex';
+import type { CodexDiscovery, CodexStore } from './codex';
+import { CODEX_REPLAY_TEXT, type CodexReplayState } from './codex-replay';
 import { drawBody } from '../render/bodies';
 import { drawSpecialBody } from '../render/special-art';
 import { TICK_HZ } from '../game/constants';
@@ -14,7 +15,9 @@ const ART_SIZE = 72;
 const ART_RADIUS = 20;
 
 /** 状態は保存側だけが持つ。feed の後と画面を開く時に refresh を呼ぶ。 */
-export function mountCodex(root: HTMLElement, store: CodexStore): { refresh(): void; destroy(): void } {
+export function mountCodex(root: HTMLElement, store: CodexStore, options: {
+  replayFor?(discovery: CodexDiscovery): CodexReplayState;
+} = {}): { refresh(): void; focus(id: string): void; destroy(): void } {
   const section = document.createElement('section');
   section.className = 'codex';
   const title = document.createElement('h1');
@@ -33,16 +36,21 @@ export function mountCodex(root: HTMLElement, store: CodexStore): { refresh(): v
 
   function refresh(): void {
     const items = store.list().filter(item => item.category === 'body');
-    const signature = JSON.stringify(items);
+    const replays = items.map(item => item.discovery ? options.replayFor?.(item.discovery) : undefined);
+    const signature = JSON.stringify({ items, replays });
     // feed は頻繁に来るが、発見が増えない間は12枚の天体を描き直さない。
     if (signature === rendered) return;
     rendered = signature;
+    const focused = document.activeElement;
+    const focusedId = focused instanceof HTMLAnchorElement && list.contains(focused)
+      ? focused.closest<HTMLElement>('[data-entry]')?.dataset.entry : undefined;
     count.textContent = `${TEXT.found} ${items.filter(item => item.found).length} / ${items.length}`;
     list.replaceChildren();
-    for (const item of items) {
+    for (const [index, item] of items.entries()) {
       const row = document.createElement('li');
       row.dataset.entry = item.id;
       row.dataset.found = String(item.found);
+      row.tabIndex = -1;
       const art = document.createElement('canvas');
       art.width = ART_SIZE * 2;
       art.height = ART_SIZE * 2;
@@ -72,10 +80,31 @@ export function mountCodex(root: HTMLElement, store: CodexStore): { refresh(): v
         origin.textContent = `${day} · ${TEXT.when} ${item.discovery.runIndex} · ${(item.discovery.tick / TICK_HZ).toFixed(1)}秒`;
         info.append(origin);
       }
+      const replay = replays[index];
+      if (replay?.kind === 'ready') {
+        const link = document.createElement('a');
+        link.className = 'codex-replay'; link.href = replay.href;
+        link.textContent = CODEX_REPLAY_TEXT.open;
+        link.setAttribute('aria-label', `${item.name}の${CODEX_REPLAY_TEXT.open}`);
+        info.append(link);
+      } else if (replay?.kind === 'notice') {
+        const notice = document.createElement('p');
+        notice.className = 'codex-replay-notice'; notice.textContent = replay.text;
+        info.append(notice);
+      }
       row.append(art, info);
       list.append(row);
     }
+    if (focusedId) {
+      const row = [...list.children].find(node => (node as HTMLElement).dataset.entry === focusedId) as HTMLElement | undefined;
+      const target = row?.querySelector<HTMLAnchorElement>('a') ?? row;
+      target?.focus({ preventScroll: true });
+    }
   }
   refresh();
-  return { refresh, destroy: () => section.remove() };
+  return { refresh, focus(id) {
+    const row = [...list.children].find(node => (node as HTMLElement).dataset.entry === id) as HTMLElement | undefined;
+    const target = row?.querySelector<HTMLElement>('a') ?? row;
+    target?.focus();
+  }, destroy: () => section.remove() };
 }
