@@ -67,7 +67,7 @@ export function createOverlays(root: HTMLElement, onIntent: (intent: UiIntent) =
       bestLabel = element('p', 'title-best', `${STRINGS.best} ${data.bestScore.toLocaleString('ja-JP')}`); bestLabel.hidden = data.bestScore <= 0; card.append(bestLabel);
       const buttons = element('div', 'overlay-actions');
       buttons.append(action(STRINGS.start, () => send({ kind: 'start' }), 'primary'), action(STRINGS.howto, () => openLocal('howto')),
-        action(STRINGS.ranking, () => send({ kind: 'openRanking' })), action(STRINGS.history, () => send({ kind: 'openHistory' })), action(STRINGS.settings, () => openLocal('settings')));
+        action(STRINGS.ranking, () => send({ kind: 'openRanking' })), action(STRINGS.history, () => send({ kind: 'openHistory' })), action(STRINGS.codex, () => send({ kind: 'openCodex' })), action(STRINGS.settings, () => openLocal('settings')));
       card.append(buttons);
     } else if (screen === 'howto') {
       STRINGS.howtoSteps.forEach((text, i) => {
