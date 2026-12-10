@@ -3,6 +3,7 @@ import { CODEX_REPLAY_TEXT, type CodexReplayState } from './codex-replay';
 import { drawBody } from '../render/bodies';
 import { drawSpecialBody } from '../render/special-art';
 import { TICK_HZ } from '../game/constants';
+import { codexBodyListing, type CodexFilter } from './codex-listing';
 
 const TEXT = {
   title: '天体図鑑',
@@ -10,6 +11,10 @@ const TEXT = {
   found: '発見',
   unknown: '未発見',
   when: '初めて出会ったプレイ',
+  filters: '表示する天体',
+  all: 'すべて',
+  complete: 'すべての天体を発見しました。「すべて」で見返せます。',
+  noEntries: '天体の項目はまだありません。',
 } as const;
 const ART_SIZE = 72;
 const ART_RADIUS = 20;
@@ -30,21 +35,36 @@ export function mountCodex(root: HTMLElement, store: CodexStore, options: {
   rule.className = 'codex-rule';
   const list = document.createElement('ol');
   list.className = 'codex-list';
-  section.append(title, count, rule, list);
+  const filters = document.createElement('div');
+  filters.className = 'codex-filters'; filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', TEXT.filters);
+  const all = document.createElement('button'); all.type = 'button'; all.textContent = TEXT.all;
+  const unfound = document.createElement('button'); unfound.type = 'button'; unfound.append(TEXT.unknown, ' ');
+  const remaining = document.createElement('span'); remaining.className = 'codex-filter-count'; unfound.append(remaining);
+  const empty = document.createElement('p'); empty.className = 'codex-empty'; empty.setAttribute('role', 'status'); empty.hidden = true;
+  filters.append(all, unfound);
+  section.append(title, count, rule, filters, list, empty);
   root.append(section);
   let rendered = '';
+  let filter: CodexFilter = 'all';
+  all.addEventListener('click', () => { filter = 'all'; refresh(); });
+  unfound.addEventListener('click', () => { filter = 'unfound'; refresh(); });
 
   function refresh(): void {
-    const items = store.list().filter(item => item.category === 'body');
+    const listing = codexBodyListing(store.list(), filter), items = listing.items;
     const replays = items.map(item => item.discovery ? options.replayFor?.(item.discovery) : undefined);
-    const signature = JSON.stringify({ items, replays });
+    const signature = JSON.stringify({ listing, filter, replays });
     // feed は頻繁に来るが、発見が増えない間は12枚の天体を描き直さない。
     if (signature === rendered) return;
     rendered = signature;
     const focused = document.activeElement;
-    const focusedId = focused instanceof HTMLAnchorElement && list.contains(focused)
+    const focusedId = focused instanceof HTMLElement && list.contains(focused)
       ? focused.closest<HTMLElement>('[data-entry]')?.dataset.entry : undefined;
-    count.textContent = `${TEXT.found} ${items.filter(item => item.found).length} / ${items.length}`;
+    count.textContent = `${TEXT.found} ${listing.found} / ${listing.total}`;
+    all.setAttribute('aria-pressed', String(filter === 'all'));
+    unfound.setAttribute('aria-pressed', String(filter === 'unfound'));
+    remaining.textContent = String(listing.missing);
+    empty.hidden = items.length > 0;
+    empty.textContent = listing.total === 0 ? TEXT.noEntries : TEXT.complete;
     list.replaceChildren();
     for (const [index, item] of items.entries()) {
       const row = document.createElement('li');
@@ -97,12 +117,16 @@ export function mountCodex(root: HTMLElement, store: CodexStore, options: {
     }
     if (focusedId) {
       const row = [...list.children].find(node => (node as HTMLElement).dataset.entry === focusedId) as HTMLElement | undefined;
-      const target = row?.querySelector<HTMLAnchorElement>('a') ?? row;
+      const target = row?.querySelector<HTMLAnchorElement>('a') ?? row ?? (filter === 'unfound' ? unfound : all);
       target?.focus({ preventScroll: true });
     }
   }
   refresh();
   return { refresh, focus(id) {
+    if (!codexBodyListing(store.list(), filter).items.some(item => item.id === id)
+      && codexBodyListing(store.list(), 'all').items.some(item => item.id === id)) {
+      filter = 'all'; refresh();
+    }
     const row = [...list.children].find(node => (node as HTMLElement).dataset.entry === id) as HTMLElement | undefined;
     const target = row?.querySelector<HTMLElement>('a') ?? row;
     target?.focus();
