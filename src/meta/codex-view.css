@@ -7,6 +7,12 @@
 .codex h1 { font-size: 28px; margin: 28px 0 8px; }
 .codex-count { font: 22px ui-monospace, 'Cascadia Mono', 'Consolas', monospace; margin: 0 0 16px; }
 .codex-rule { color: #a8a79f; line-height: 1.7; margin: 0 0 24px; }
+.codex-filters { display: flex; gap: 24px; margin-bottom: 16px; }
+.codex-filters button { appearance: none; border: 0; border-bottom: 1px dotted transparent; border-radius: 0; padding: 8px 0; min-height: 44px; background: transparent; font: inherit; color: #a8a79f; cursor: pointer; }
+.codex-filters button[aria-pressed='true'] { color: #eeede8; border-bottom-color: currentColor; }
+.codex-filters button:focus-visible { outline: 2px solid #eeede8; outline-offset: 3px; }
+.codex-filter-count { font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace; }
+.codex-empty { line-height: 1.7; color: #a8a79f; }
 .codex-list { list-style: none; padding: 0; margin: 0; }
 .codex-list li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: center; padding: 16px 0; border-top: 1px solid rgba(236, 235, 230, .07); }
 .codex-list canvas { width: 72px; height: 72px; }
