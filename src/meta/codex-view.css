@@ -8,7 +8,7 @@
 .codex-count { font: 22px ui-monospace, 'Cascadia Mono', 'Consolas', monospace; margin: 0 0 16px; }
 .codex-rule { color: #a8a79f; line-height: 1.7; margin: 0 0 24px; }
 .codex-filters { display: flex; gap: 24px; margin-bottom: 16px; }
-.codex-filters button { appearance: none; border: 0; border-bottom: 1px dotted transparent; border-radius: 0; padding: 8px 0; min-height: 44px; background: transparent; font: inherit; color: #a8a79f; cursor: pointer; }
+.codex-filters button { appearance: none; border: 0; border-bottom: 1px dotted transparent; border-radius: 0; padding: 8px 0; min-height: 44px; min-width: 44px; background: transparent; font: inherit; color: #a8a79f; cursor: pointer; }
 .codex-filters button[aria-pressed='true'] { color: #eeede8; border-bottom-color: currentColor; }
 .codex-filters button:focus-visible { outline: 2px solid #eeede8; outline-offset: 3px; }
 .codex-filter-count { font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace; }
