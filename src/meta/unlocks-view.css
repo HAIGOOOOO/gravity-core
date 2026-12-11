@@ -3,6 +3,8 @@
 .unlocks-count { font-variant-numeric: tabular-nums; }
 .unlocks-next { border-left: 2px solid #eeede8; padding-left: 12px; }
 .unlocks-status:empty { display: none; }
+.unlocks-open { min-height: 44px; padding: 10px 14px; color: inherit; font: inherit; background: transparent; border: 1px solid #6c6b65; cursor: pointer; }
+.unlocks-open:focus-visible { outline: 2px solid #eeede8; outline-offset: 2px; }
 .unlocks-list { list-style: none; padding: 0; }
 .unlocks-list > li { border-top: 1px solid #484840; padding: 18px 0; }
 .unlocks-list h2 { font-size: 1.1rem; margin: 0; }
