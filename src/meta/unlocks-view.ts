@@ -1,4 +1,4 @@
-import { evaluateUnlocks, newlyUnlocked, UNLOCKS, type UnlockContext } from './unlocks';
+import { evaluateUnlocks, newlyUnlocked, unlockContextFrom, UNLOCKS, type UnlockContext } from './unlocks';
 
 const TEXT = {
   title: '観測ノート',
@@ -50,7 +50,8 @@ export function mountUnlocks(root: HTMLElement, getContext: () => UnlockContext)
   });
 
   function refresh(): void {
-    const ctx = getContext(), result = evaluateUnlocks(ctx);
+    const ctx = unlockContextFrom({ completedLaunches: getContext().launches });
+    const result = evaluateUnlocks(ctx);
     count.textContent = `${TEXT.total} ${result.unlockedCount} / ${result.total}`;
     const nearest = result.locked[0]?.entry, measure = nearest?.measure(ctx);
     next.textContent = nearest && measure
