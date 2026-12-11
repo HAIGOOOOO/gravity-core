@@ -1,0 +1,13 @@
+.unlocks { line-height: 1.7; }
+.unlocks h1 { font-size: 1.7rem; margin-bottom: .3em; }
+.unlocks-count { font-variant-numeric: tabular-nums; }
+.unlocks-next { border-left: 2px solid #eeede8; padding-left: 12px; }
+.unlocks-status:empty { display: none; }
+.unlocks-list { list-style: none; padding: 0; }
+.unlocks-list > li { border-top: 1px solid #484840; padding: 18px 0; }
+.unlocks-list h2 { font-size: 1.1rem; margin: 0; }
+.unlocks-list p { margin: .4em 0; }
+.unlock-progress { color: #b4b3aa; font-variant-numeric: tabular-nums; }
+.unlocks-list summary { cursor: pointer; min-height: 44px; box-sizing: border-box; padding: 10px 0; }
+.unlocks-list summary:focus-visible { outline: 2px solid #eeede8; outline-offset: 2px; }
+.unlocks-list details[hidden] { display: none; }
