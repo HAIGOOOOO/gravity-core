@@ -64,7 +64,7 @@ export function mountUnlocks(root: HTMLElement, getContext: () => UnlockContext)
       openNew.textContent = `「${latest.name}」${TEXT.readNew}`; openNew.hidden = false;
     } else if (previous && ctx.launches < previous.launches) {
       status.textContent = ''; latestId = undefined;
-      if (document.activeElement === openNew) heading.focus({ preventScroll: true });
+      if (document.activeElement === openNew) heading.focus();
       openNew.hidden = true;
     }
     for (const { entry, row, progress, details } of rows) {
@@ -73,7 +73,7 @@ export function mountUnlocks(root: HTMLElement, getContext: () => UnlockContext)
       progress.textContent = `${number(measured.current)} / ${number(measured.target)}投` + (unlocked ? '' : ` · ${TEXT.locked}`);
       details.hidden = !unlocked;
       if (!unlocked) {
-        if (details.contains(document.activeElement)) heading.focus({ preventScroll: true });
+        if (details.contains(document.activeElement)) heading.focus();
         details.open = false;
       }
     }
