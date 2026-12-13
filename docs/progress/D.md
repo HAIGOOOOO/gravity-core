@@ -21,7 +21,7 @@
 | 4 重力操作 | リーダーの芯の決定待ち | 作業中 |
 
 ## リーダーへの依頼
-- https://haigooooo.github.io/gravity-core/team-d/dev/ranking.html （今回の公開更新後に確認する）
+- https://haigooooo.github.io/gravity-core/team-d/dev/ranking-style.html （今回の公開更新後に確認する）
 - 方針12のランキング修正を進めている。旧PR #12を閉じた。詳しい前後と画像取得の制限は docs/notes/D/ranking-cycle1/checks.md。
 
 ## 記録
