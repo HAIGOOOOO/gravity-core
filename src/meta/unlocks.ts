@@ -1,13 +1,16 @@
 import type { GameSnapshot } from '../contracts/game';
+import { TIER_NAMES } from '../game/constants';
+import { SPECIAL_NAMES } from '../ui/strings';
+import type { CodexArt, CodexStore } from './codex';
 
-/** 完了分と進行中の分を一度ずつ含めた、実際に受理された射出数。 */
-export type UnlockContext = Readonly<{ launches: number }>;
+export type UnlockContext = Readonly<{ launches: number; foundIds?: readonly string[] }>;
 export type UnlockMeasure = Readonly<{ current: number; target: number }>;
+export type UnlockCondition = Readonly<{ kind: 'launches'; target: number }>
+  | Readonly<{ kind: 'codex'; id: string }>;
 export type UnlockEntry = Readonly<{
-  id: string;
-  name: string;
-  description: string;
-  requirement: string;
+  id: string; name: string; description: string; requirement: string;
+  art: CodexArt; source: Readonly<{ name: string; url: string }>;
+  condition: UnlockCondition;
   unlocked(ctx: UnlockContext): boolean;
   progress(ctx: UnlockContext): number;
   measure(ctx: UnlockContext): UnlockMeasure;
@@ -17,32 +20,49 @@ const count = (value: number): number => Number.isFinite(value)
   ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(value))) : 0;
 const number = (value: number): string => value.toLocaleString('ja-JP');
 
-const note = (id: string, name: string, description: string, target: number): UnlockEntry => ({
-  id, name, description,
-  requirement: `合計${number(target)}投で読む`,
-  unlocked: ctx => count(ctx.launches) >= target,
-  progress: ctx => Math.min(1, count(ctx.launches) / target),
-  measure: ctx => ({ current: Math.min(target, count(ctx.launches)), target }),
-});
+type Note = Pick<UnlockEntry, 'id' | 'name' | 'description' | 'requirement' | 'art' | 'source' | 'condition'>;
+const note = (entry: Note): UnlockEntry => {
+  const measure = (ctx: UnlockContext): UnlockMeasure => entry.condition.kind === 'launches'
+    ? { current: Math.min(entry.condition.target, count(ctx.launches)), target: entry.condition.target }
+    : { current: ctx.foundIds?.includes(entry.condition.id) ? 1 : 0, target: 1 };
+  return { ...entry, measure,
+    unlocked: ctx => { const m = measure(ctx); return m.current >= m.target; },
+    progress: ctx => { const m = measure(ctx); return m.current / m.target; },
+  };
+};
 
-/** 褒美は読み物だけ。遊び方・記録・図鑑・再生などの利用可否には使わない。 */
+/** 出典を持つ宇宙の読み物。遊び方と機能の利用可否には使わない。 */
 export const UNLOCKS: readonly UnlockEntry[] = [
-  note('note-core', '核へ向かう', '離した天体は、中央の核へ引かれます。核に着いた天体も消えず、次の天体を受け止めます。', 1),
-  note('note-merge', '重なって育つ', '同じ階級の普通の天体どうしが触れると、ひとつ大きな天体になります。大きくなった天体は、まわりを押しのけます。', 30),
-  note('note-queue', '次の一投', '待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。', 100),
-  note('note-limit', '山の外側', '限界リングを越えた山は核の熱量を上げます。合体で山の形が変わり、リングの内側へ戻ると熱量は下がります。', 600),
-  note('note-special', '特殊天体の番', 'ブラックホールは小さな天体を飲み込み、彗星は最初に触れた普通の天体と合体します。パルサーは熱を下げ、山を締めます。', 2400),
-  note('note-return', 'もう一度の軌跡', '天体の並びが同じでも、投げる場所と時刻で山の形は変わります。記録の再生で、次の一投につながった場面を見返せます。', 6000),
+  note({ id: 'note-asteroid', name: '小惑星帯', art: { tier: 2 },
+    description: '小惑星は、太陽系ができたころに残った岩石質の天体です。火星と木星の間の小惑星帯には、たくさんの小惑星が集まっています。',
+    requirement: TIER_NAMES[2] + 'に初めて出会う', condition: { kind: 'codex', id: 'body-t2' },
+    source: { name: 'NASA — Asteroid Facts', url: 'https://science.nasa.gov/solar-system/asteroids/facts/' } }),
+  note({ id: 'note-protostar', name: '生まれつつある星', art: { tier: 7 },
+    description: 'ガスとちりの雲が重力で縮むと、物質が熱を持ち、原始星が育ちます。はじめの明るさは、主に雲が縮むときに放出される熱によるものです。',
+    requirement: TIER_NAMES[7] + 'に初めて出会う', condition: { kind: 'codex', id: 'body-t7' },
+    source: { name: 'NASA — Stars', url: 'https://science.nasa.gov/universe/stars/' } }),
+  note({ id: 'note-pulsar', name: 'パルサーの光', art: { special: 'pulsar' },
+    description: 'パルサーは、回転する中性子星から規則的な信号が届く天体です。放射の束が地球の方角を通るたびに、灯台の光のように信号が観測されます。',
+    requirement: SPECIAL_NAMES.pulsar + 'を初めて盤面に出す', condition: { kind: 'codex', id: 'body-special-pulsar' },
+    source: { name: 'NASA — Pulsars', url: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/' } }),
+  note({ id: 'note-cluster', name: '散開星団', art: { tier: 8 },
+    description: '散開星団は、同じガスとちりの雲から生まれた星の集まりです。星が集まった場所を調べると、星がどのように生まれ育つのかを知る手がかりになります。',
+    requirement: '初めて5連鎖を出す', condition: { kind: 'codex', id: 'feat-chain-5' },
+    source: { name: 'NASA — Hubble’s Star Clusters', url: 'https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-star-clusters/' } }),
+  note({ id: 'note-comet', name: '彗星の尾', art: { special: 'comet' },
+    description: '彗星が太陽に近づくと氷が気体になり、ガスとちりが広がります。太陽の光や太陽風に押されてできる尾は、太陽から遠ざかる方へ伸びます。',
+    requirement: '合計' + number(600) + '投で読む', condition: { kind: 'launches', target: 600 },
+    source: { name: 'NASA — Comet Facts', url: 'https://science.nasa.gov/solar-system/comets/facts/' } }),
+  note({ id: 'note-black-hole', name: 'ブラックホールの境界', art: { special: 'blackHole' },
+    description: 'ブラックホールには、内側から光さえ外へ届かない境界があります。この「事象の地平面」は固い表面ではなく、脱出できるかどうかを分ける境目です。',
+    requirement: '合計' + number(6000) + '投で読む', condition: { kind: 'launches', target: 6000 },
+    source: { name: 'NASA — Black Hole Anatomy', url: 'https://science.nasa.gov/universe/black-holes/anatomy/' } }),
 ];
 
 export type LockedView = Readonly<{ entry: UnlockEntry; progress: number }>;
 export type UnlockSummary = Readonly<{
-  unlocked: readonly UnlockEntry[];
-  locked: readonly LockedView[];
-  unlockedCount: number;
-  total: number;
+  unlocked: readonly UnlockEntry[]; locked: readonly LockedView[]; unlockedCount: number; total: number;
 }>;
-
 export function evaluateUnlocks(ctx: UnlockContext): UnlockSummary {
   const unlocked = UNLOCKS.filter(entry => entry.unlocked(ctx));
   const locked = UNLOCKS.filter(entry => !entry.unlocked(ctx))
@@ -50,17 +70,17 @@ export function evaluateUnlocks(ctx: UnlockContext): UnlockSummary {
   return { unlocked, locked, unlockedCount: unlocked.length, total: UNLOCKS.length };
 }
 
-/**
- * 完了分は呼出側の累計を受け取る。上限付きの履歴を足し直す用途ではない。
- * 現在のプレイを完了分へ移した後は current を渡さず、二重計上しない。
- */
+/** 図鑑の発見を値として写す。以前のcontextが同じstoreの更新で変わらないようにする。 */
 export function unlockContextFrom(sources: {
-  completedLaunches: number;
-  current?: Pick<GameSnapshot, 'stats'>;
+  completedLaunches: number; current?: Pick<GameSnapshot, 'stats'>;
+  codex?: Pick<CodexStore, 'isFound'>; foundIds?: readonly string[];
 }): UnlockContext {
-  return { launches: count(count(sources.completedLaunches) + count(sources.current?.stats.launches ?? 0)) };
+  const ids = UNLOCKS.flatMap(entry => entry.condition.kind === 'codex' ? [entry.condition.id] : []);
+  return {
+    launches: count(count(sources.completedLaunches) + count(sources.current?.stats.launches ?? 0)),
+    foundIds: ids.filter(id => sources.codex?.isFound(id) || sources.foundIds?.includes(id)),
+  };
 }
-
 export function newlyUnlocked(before: UnlockContext, after: UnlockContext): readonly UnlockEntry[] {
   return UNLOCKS.filter(entry => !entry.unlocked(before) && entry.unlocked(after));
 }

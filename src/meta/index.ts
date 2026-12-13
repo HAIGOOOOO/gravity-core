@@ -37,6 +37,7 @@ export { mountUnlocks } from './unlocks-view';
 export type {
   LockedView,
   UnlockContext,
+  UnlockCondition,
   UnlockEntry,
   UnlockMeasure,
   UnlockSummary,
