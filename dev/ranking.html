@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>見本: ランキング（担当D）</title>
+    <style>
+      #ranking-demo-tools { max-width: 960px; margin: 0 auto; padding: 16px 24px; }
+      #demo-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      #demo-controls button { min-height: 44px; padding: 8px 12px; font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+      #demo-controls button[aria-pressed="true"] { border-color: var(--text-sub); }
+    </style>
+  </head>
+  <body>
+    <details id="ranking-demo-tools" open>
+      <summary>見本の操作（表示用の記録）</summary>
+      <div id="demo-controls"></div>
+    </details>
+    <main id="ranking-root"></main>
+    <script type="module" src="/src/dev/ranking-demo.ts"></script>
+  </body>
+</html>
