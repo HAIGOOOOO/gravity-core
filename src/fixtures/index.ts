@@ -96,6 +96,8 @@ export function sampleEvent(kind: GameEventKind, tier: Tier = 0, x = 160, y = -1
     case 'overLimitEnd':
     case 'gameOver':
       return { sequence: fakeSequence++, tick: 0, kind };
+    case 'special':
+      return { ...base, bodyIds: [1], special: 'blackHole', specialPhase: 'open' };
   }
 }
 

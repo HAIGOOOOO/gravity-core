@@ -9,6 +9,10 @@ export default defineConfig({
       input: {
         main: 'index.html',
         ranking: 'ranking.html',
+        'play-history': 'history.html',
+        'codex-page': 'codex.html',
+        // 履歴から開く再生（担当 B の再生ページ）。本番にも入れる
+        replay: 'dev/replay.html',
       },
     },
   },

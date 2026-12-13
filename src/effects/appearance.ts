@@ -7,13 +7,14 @@ export const PARTICLE_BOOST = 5;
 export const VISUAL = {
   launchSeconds: 0.18, launchSpread: 30,
   shrinkSeconds: 0.08, novaShrinkSeconds: 0.1, flashSeconds: 0.18,
-  textSize: 26, chainTextSize: 34, novaTextSize: 36, textGap: 38,
+  // 盤面は 960 の論理で描く。スマホ（盤面 370px 前後）で 26 は 10px になり読めなかったので、16px 以上になる大きさに
+  textSize: 40, chainTextSize: 50, novaTextSize: 64, textGap: 48,
   warningSeconds: 0.85, recoverySeconds: 0.5,
   particleSize: 3.5, particleSizeSpread: 4.5, tailSeconds: 0.045,
   // 小さい天体の合体でも、ゲーム本体の盤面ではっきり見える大きさを下限にする
   minMergeRadius: 120, minRingWidth: 7, minSparkSpeed: 560, minSeconds: 0.5, minParticleSeconds: 0.6,
   glowScale: 2.6, minGlowRadius: 70,
-  outlineWidth: 5, turn: Math.PI * 2,
+  outlineWidth: 8, turn: Math.PI * 2,
 };
 
 export function mergeProfile(tier: Tier, chain: number, nova = false) {

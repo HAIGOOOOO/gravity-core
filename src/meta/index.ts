@@ -18,7 +18,10 @@ export type {
   DailyRun,
 } from './daily';
 export { CODEX_ENTRIES, createCodexStore, evaluateCodex } from './codex';
+export { mountCodex } from './codex-view';
+export { mountCodexWithReplays } from './codex-replay-view';
 export type {
+  CodexArt,
   CodexCategory,
   CodexCategoryProgress,
   CodexContext,
@@ -30,6 +33,7 @@ export type {
   CodexStore,
 } from './codex';
 export { evaluateUnlocks, newlyUnlocked, unlockContextFrom, UNLOCKS } from './unlocks';
+export { mountUnlocks } from './unlocks-view';
 export type {
   LockedView,
   UnlockContext,

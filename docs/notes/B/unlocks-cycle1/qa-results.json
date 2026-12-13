@@ -1,0 +1,4587 @@
+{
+  "sourceCode": "88be8f54a7447a26899654d9db06106a37f764af",
+  "source": {
+    "at": "2026-12-11T08:34:47.548Z",
+    "path": "dev/unlocks.html",
+    "status": 200,
+    "expected": [
+      "codex-demo-m35TsfpH.css",
+      "constants-DQg8kCkm.js",
+      "fixtures-B4K8qYHC.js",
+      "simulation-DNu2nzVW.js",
+      "unlocks-C7tv5PJn.js",
+      "unlocks-Dj3PGeav.css",
+      "unlocks-view-BwP2pvDz.js"
+    ],
+    "actual": [
+      "codex-demo-m35TsfpH.css",
+      "constants-DQg8kCkm.js",
+      "fixtures-B4K8qYHC.js",
+      "simulation-DNu2nzVW.js",
+      "unlocks-C7tv5PJn.js",
+      "unlocks-Dj3PGeav.css",
+      "unlocks-view-BwP2pvDz.js"
+    ],
+    "matched": true
+  },
+  "public": {
+    "at": "2026-12-11T08:35:16.560Z",
+    "base": "https://haigooooo.github.io/gravity-core/team-b",
+    "errors": [],
+    "widths": [
+      {
+        "width": 320,
+        "scroll": 320,
+        "minHeight": 44
+      },
+      {
+        "width": 390,
+        "scroll": 390,
+        "minHeight": 44
+      },
+      {
+        "width": 768,
+        "scroll": 768,
+        "minHeight": 44
+      },
+      {
+        "width": 1440,
+        "scroll": 1440,
+        "minHeight": 44
+      }
+    ],
+    "storageBefore": {
+      "local": {
+        "gravity-core:codex:v1": "{\"version\":1,\"found\":{}}",
+        "gravity-core:save:v1": "unlock-qa-sentinel"
+      },
+      "session": {}
+    },
+    "first": "実際の自動プレイ · 1投 · 計算上のプレイ時間0.5秒（実時間の待ち時間とは異なります）。保存は使いません。",
+    "readNewInOneAction": true,
+    "openedText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。",
+    "storageAfter": {
+      "local": {
+        "gravity-core:codex:v1": "{\"version\":1,\"found\":{}}",
+        "gravity-core:save:v1": "unlock-qa-sentinel"
+      },
+      "session": {}
+    },
+    "explicitNoPersistence": true
+  },
+  "review": {
+    "method": "Fresh contexts. Normal demo UI for 99/100 launches. Independent component harness uses explicitly synthetic mutable counters for decrease/NaN/Infinity. Existing-storage markers are private test data.",
+    "matrix": [
+      {
+        "width": 320,
+        "initial": {
+          "count": "読めるノート 0 / 6",
+          "status": "",
+          "jump": {
+            "hidden": true,
+            "text": "",
+            "box": null
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 820.515625,
+              "w": 288,
+              "h": 134.046875,
+              "bottom": 954.5625,
+              "right": 304,
+              "inside": false
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BODY",
+            "text": "\n  ゲーム本体 · 図鑑の見本\n  解放・1周目 / 自動プレイの見本。本体への接続と累計の保存はまだありません。通常の記録には触れません。\n  \n    最初の1投\n    99投まで進める\n  ",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 320,
+              "h": 844,
+              "bottom": 844,
+              "right": 320,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "almost": {
+          "count": "読めるノート 2 / 6",
+          "status": "読めるようになりました: 重なって育つ",
+          "jump": {
+            "hidden": false,
+            "text": "「重なって育つ」を読む",
+            "box": {
+              "x": 16,
+              "y": 592.921875,
+              "w": 158.359375,
+              "h": 47.5,
+              "bottom": 640.421875,
+              "right": 174.359375,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 1014.515625,
+              "w": 288,
+              "h": 134.046875,
+              "bottom": 1148.5625,
+              "right": 304,
+              "inside": false
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "99投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 119.328125,
+              "y": 142.5,
+              "w": 123.1875,
+              "h": 44,
+              "bottom": 186.5,
+              "right": 242.515625,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "hundred": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": 592.921875,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": 640.421875,
+              "right": 156.796875,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 1077.515625,
+              "w": 288,
+              "h": 179.546875,
+              "bottom": 1257.0625,
+              "right": 304,
+              "inside": false
+            },
+            "summary": {
+              "x": 16,
+              "y": 1193.5625,
+              "w": 288,
+              "h": 45.5,
+              "bottom": 1239.0625,
+              "right": 304,
+              "inside": false
+            },
+            "body": {
+              "x": 16,
+              "y": 1245.0625,
+              "w": 288,
+              "h": 76.5,
+              "bottom": 1321.5625,
+              "right": 304,
+              "inside": false
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "次の1投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 194.5,
+              "w": 142.34375,
+              "h": 44,
+              "bottom": 238.5,
+              "right": 158.34375,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "activation": {
+          "kind": "native Enter",
+          "count": 1
+        },
+        "opened": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": -342.078125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -294.578125,
+              "right": 156.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 142.515625,
+              "w": 288,
+              "h": 268.046875,
+              "bottom": 410.5625,
+              "right": 304,
+              "inside": true
+            },
+            "summary": {
+              "x": 16,
+              "y": 258.5625,
+              "w": 288,
+              "h": 45.5,
+              "bottom": 304.0625,
+              "right": 304,
+              "inside": true
+            },
+            "body": {
+              "x": 16,
+              "y": 310.0625,
+              "w": 288,
+              "h": 76.5,
+              "bottom": 386.5625,
+              "right": 304,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 258.5625,
+              "w": 288,
+              "h": 45.5,
+              "bottom": 304.0625,
+              "right": 304,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "closed": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": -253.078125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -205.578125,
+              "right": 156.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 231.515625,
+              "w": 288,
+              "h": 179.546875,
+              "bottom": 411.0625,
+              "right": 304,
+              "inside": true
+            },
+            "summary": {
+              "x": 16,
+              "y": 347.5625,
+              "w": 288,
+              "h": 45.5,
+              "bottom": 393.0625,
+              "right": 304,
+              "inside": true
+            },
+            "body": {
+              "x": 16,
+              "y": 399.0625,
+              "w": 288,
+              "h": 76.5,
+              "bottom": 475.5625,
+              "right": 304,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 347.5625,
+              "w": 288,
+              "h": 45.5,
+              "bottom": 393.0625,
+              "right": 304,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "reopened": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": -342.078125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -294.578125,
+              "right": 156.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 142.515625,
+              "w": 288,
+              "h": 268.046875,
+              "bottom": 410.5625,
+              "right": 304,
+              "inside": true
+            },
+            "summary": {
+              "x": 16,
+              "y": 258.5625,
+              "w": 288,
+              "h": 45.5,
+              "bottom": 304.0625,
+              "right": 304,
+              "inside": true
+            },
+            "body": {
+              "x": 16,
+              "y": 310.0625,
+              "w": 288,
+              "h": 76.5,
+              "bottom": 386.5625,
+              "right": 304,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 258.5625,
+              "w": 288,
+              "h": 45.5,
+              "bottom": 304.0625,
+              "right": 304,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "refreshed": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": 592.921875,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": 640.421875,
+              "right": 156.796875,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 1077.515625,
+              "w": 288,
+              "h": 268.046875,
+              "bottom": 1345.5625,
+              "right": 304,
+              "inside": false
+            },
+            "summary": {
+              "x": 16,
+              "y": 1193.5625,
+              "w": 288,
+              "h": 45.5,
+              "bottom": 1239.0625,
+              "right": 304,
+              "inside": false
+            },
+            "body": {
+              "x": 16,
+              "y": 1245.0625,
+              "w": 288,
+              "h": 76.5,
+              "bottom": 1321.5625,
+              "right": 304,
+              "inside": false
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "次の1投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 194.5,
+              "w": 142.34375,
+              "h": 44,
+              "bottom": 238.5,
+              "right": 158.34375,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "reset": {
+          "count": "読めるノート 0 / 6",
+          "status": "",
+          "jump": {
+            "hidden": true,
+            "text": "「次の一投」を読む",
+            "box": null
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 820.515625,
+              "w": 288,
+              "h": 134.046875,
+              "bottom": 954.5625,
+              "right": 304,
+              "inside": false
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "見本を空にする",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 166.34375,
+              "y": 194.5,
+              "w": 121.65625,
+              "h": 44,
+              "bottom": 238.5,
+              "right": 288,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        }
+      },
+      {
+        "width": 390,
+        "initial": {
+          "count": "読めるノート 0 / 6",
+          "status": "",
+          "jump": {
+            "hidden": true,
+            "text": "",
+            "box": null
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 769.515625,
+              "w": 358,
+              "h": 134.046875,
+              "bottom": 903.5625,
+              "right": 374,
+              "inside": false
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BODY",
+            "text": "\n  ゲーム本体 · 図鑑の見本\n  解放・1周目 / 自動プレイの見本。本体への接続と累計の保存はまだありません。通常の記録には触れません。\n  \n    最初の1投\n    99投まで進める\n  ",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 844,
+              "bottom": 844,
+              "right": 390,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "almost": {
+          "count": "読めるノート 2 / 6",
+          "status": "読めるようになりました: 重なって育つ",
+          "jump": {
+            "hidden": false,
+            "text": "「重なって育つ」を読む",
+            "box": {
+              "x": 16,
+              "y": 541.921875,
+              "w": 158.359375,
+              "h": 47.5,
+              "bottom": 589.421875,
+              "right": 174.359375,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 963.515625,
+              "w": 358,
+              "h": 134.046875,
+              "bottom": 1097.5625,
+              "right": 374,
+              "inside": false
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "99投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 119.328125,
+              "y": 117,
+              "w": 123.1875,
+              "h": 44,
+              "bottom": 161,
+              "right": 242.515625,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "hundred": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": 541.921875,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": 589.421875,
+              "right": 156.796875,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 1026.515625,
+              "w": 358,
+              "h": 179.546875,
+              "bottom": 1206.0625,
+              "right": 374,
+              "inside": false
+            },
+            "summary": {
+              "x": 16,
+              "y": 1142.5625,
+              "w": 358,
+              "h": 45.5,
+              "bottom": 1188.0625,
+              "right": 374,
+              "inside": false
+            },
+            "body": {
+              "x": 16,
+              "y": 1194.0625,
+              "w": 358,
+              "h": 51,
+              "bottom": 1245.0625,
+              "right": 374,
+              "inside": false
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "次の1投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 169,
+              "w": 142.34375,
+              "h": 44,
+              "bottom": 213,
+              "right": 158.34375,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "activation": {
+          "kind": "native Enter",
+          "count": 1
+        },
+        "opened": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": -316.078125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -268.578125,
+              "right": 156.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 168.515625,
+              "w": 358,
+              "h": 242.546875,
+              "bottom": 411.0625,
+              "right": 374,
+              "inside": true
+            },
+            "summary": {
+              "x": 16,
+              "y": 284.5625,
+              "w": 358,
+              "h": 45.5,
+              "bottom": 330.0625,
+              "right": 374,
+              "inside": true
+            },
+            "body": {
+              "x": 16,
+              "y": 336.0625,
+              "w": 358,
+              "h": 51,
+              "bottom": 387.0625,
+              "right": 374,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 284.5625,
+              "w": 358,
+              "h": 45.5,
+              "bottom": 330.0625,
+              "right": 374,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "closed": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": -253.078125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -205.578125,
+              "right": 156.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 231.515625,
+              "w": 358,
+              "h": 179.546875,
+              "bottom": 411.0625,
+              "right": 374,
+              "inside": true
+            },
+            "summary": {
+              "x": 16,
+              "y": 347.5625,
+              "w": 358,
+              "h": 45.5,
+              "bottom": 393.0625,
+              "right": 374,
+              "inside": true
+            },
+            "body": {
+              "x": 16,
+              "y": 399.0625,
+              "w": 358,
+              "h": 51,
+              "bottom": 450.0625,
+              "right": 374,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 347.5625,
+              "w": 358,
+              "h": 45.5,
+              "bottom": 393.0625,
+              "right": 374,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "reopened": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": -316.078125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -268.578125,
+              "right": 156.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 168.515625,
+              "w": 358,
+              "h": 242.546875,
+              "bottom": 411.0625,
+              "right": 374,
+              "inside": true
+            },
+            "summary": {
+              "x": 16,
+              "y": 284.5625,
+              "w": 358,
+              "h": 45.5,
+              "bottom": 330.0625,
+              "right": 374,
+              "inside": true
+            },
+            "body": {
+              "x": 16,
+              "y": 336.0625,
+              "w": 358,
+              "h": 51,
+              "bottom": 387.0625,
+              "right": 374,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 284.5625,
+              "w": 358,
+              "h": 45.5,
+              "bottom": 330.0625,
+              "right": 374,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "refreshed": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 16,
+              "y": 541.921875,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": 589.421875,
+              "right": 156.796875,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 1026.515625,
+              "w": 358,
+              "h": 242.546875,
+              "bottom": 1269.0625,
+              "right": 374,
+              "inside": false
+            },
+            "summary": {
+              "x": 16,
+              "y": 1142.5625,
+              "w": 358,
+              "h": 45.5,
+              "bottom": 1188.0625,
+              "right": 374,
+              "inside": false
+            },
+            "body": {
+              "x": 16,
+              "y": 1194.0625,
+              "w": 358,
+              "h": 51,
+              "bottom": 1245.0625,
+              "right": 374,
+              "inside": false
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "次の1投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 16,
+              "y": 169,
+              "w": 142.34375,
+              "h": 44,
+              "bottom": 213,
+              "right": 158.34375,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "reset": {
+          "count": "読めるノート 0 / 6",
+          "status": "",
+          "jump": {
+            "hidden": true,
+            "text": "「次の一投」を読む",
+            "box": null
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 16,
+              "y": 769.515625,
+              "w": 358,
+              "h": 134.046875,
+              "bottom": 903.5625,
+              "right": 374,
+              "inside": false
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "見本を空にする",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 166.34375,
+              "y": 169,
+              "w": 121.65625,
+              "h": 44,
+              "bottom": 213,
+              "right": 288,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        }
+      },
+      {
+        "width": 768,
+        "initial": {
+          "count": "読めるノート 0 / 6",
+          "status": "",
+          "jump": {
+            "hidden": true,
+            "text": "",
+            "box": null
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 24,
+              "y": 649.015625,
+              "w": 720,
+              "h": 134.046875,
+              "bottom": 783.0625,
+              "right": 744,
+              "inside": true
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BODY",
+            "text": "\n  ゲーム本体 · 図鑑の見本\n  解放・1周目 / 自動プレイの見本。本体への接続と累計の保存はまだありません。通常の記録には触れません。\n  \n    最初の1投\n    99投まで進める\n  ",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 768,
+              "h": 844,
+              "bottom": 844,
+              "right": 768,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "almost": {
+          "count": "読めるノート 2 / 6",
+          "status": "読めるようになりました: 重なって育つ",
+          "jump": {
+            "hidden": false,
+            "text": "「重なって育つ」を読む",
+            "box": {
+              "x": 24,
+              "y": 421.421875,
+              "w": 158.359375,
+              "h": 47.5,
+              "bottom": 468.921875,
+              "right": 182.359375,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 24,
+              "y": 843.015625,
+              "w": 720,
+              "h": 134.046875,
+              "bottom": 977.0625,
+              "right": 744,
+              "inside": false
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "99投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 127.328125,
+              "y": 99.5,
+              "w": 123.1875,
+              "h": 44,
+              "bottom": 143.5,
+              "right": 250.515625,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "hundred": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 24,
+              "y": 421.421875,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": 468.921875,
+              "right": 164.796875,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 24,
+              "y": 880.515625,
+              "w": 720,
+              "h": 179.546875,
+              "bottom": 1060.0625,
+              "right": 744,
+              "inside": false
+            },
+            "summary": {
+              "x": 24,
+              "y": 996.5625,
+              "w": 720,
+              "h": 45.5,
+              "bottom": 1042.0625,
+              "right": 744,
+              "inside": false
+            },
+            "body": {
+              "x": 24,
+              "y": 1048.0625,
+              "w": 720,
+              "h": 25.5,
+              "bottom": 1073.5625,
+              "right": 744,
+              "inside": false
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "次の1投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 258.515625,
+              "y": 99.5,
+              "w": 142.34375,
+              "h": 44,
+              "bottom": 143.5,
+              "right": 400.859375,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "activation": {
+          "kind": "native Enter",
+          "count": 1
+        },
+        "opened": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 24,
+              "y": -273.578125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -226.078125,
+              "right": 164.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 24,
+              "y": 185.515625,
+              "w": 720,
+              "h": 217.046875,
+              "bottom": 402.5625,
+              "right": 744,
+              "inside": true
+            },
+            "summary": {
+              "x": 24,
+              "y": 301.5625,
+              "w": 720,
+              "h": 45.5,
+              "bottom": 347.0625,
+              "right": 744,
+              "inside": true
+            },
+            "body": {
+              "x": 24,
+              "y": 353.0625,
+              "w": 720,
+              "h": 25.5,
+              "bottom": 378.5625,
+              "right": 744,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 24,
+              "y": 301.5625,
+              "w": 720,
+              "h": 45.5,
+              "bottom": 347.0625,
+              "right": 744,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "closed": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 24,
+              "y": -235.578125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -188.078125,
+              "right": 164.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 24,
+              "y": 223.515625,
+              "w": 720,
+              "h": 179.546875,
+              "bottom": 403.0625,
+              "right": 744,
+              "inside": true
+            },
+            "summary": {
+              "x": 24,
+              "y": 339.5625,
+              "w": 720,
+              "h": 45.5,
+              "bottom": 385.0625,
+              "right": 744,
+              "inside": true
+            },
+            "body": {
+              "x": 24,
+              "y": 391.0625,
+              "w": 720,
+              "h": 25.5,
+              "bottom": 416.5625,
+              "right": 744,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 24,
+              "y": 339.5625,
+              "w": 720,
+              "h": 45.5,
+              "bottom": 385.0625,
+              "right": 744,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "reopened": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 24,
+              "y": -273.578125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -226.078125,
+              "right": 164.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 24,
+              "y": 185.515625,
+              "w": 720,
+              "h": 217.046875,
+              "bottom": 402.5625,
+              "right": 744,
+              "inside": true
+            },
+            "summary": {
+              "x": 24,
+              "y": 301.5625,
+              "w": 720,
+              "h": 45.5,
+              "bottom": 347.0625,
+              "right": 744,
+              "inside": true
+            },
+            "body": {
+              "x": 24,
+              "y": 353.0625,
+              "w": 720,
+              "h": 25.5,
+              "bottom": 378.5625,
+              "right": 744,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 24,
+              "y": 301.5625,
+              "w": 720,
+              "h": 45.5,
+              "bottom": 347.0625,
+              "right": 744,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "refreshed": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 24,
+              "y": 421.421875,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": 468.921875,
+              "right": 164.796875,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 24,
+              "y": 880.515625,
+              "w": 720,
+              "h": 217.046875,
+              "bottom": 1097.5625,
+              "right": 744,
+              "inside": false
+            },
+            "summary": {
+              "x": 24,
+              "y": 996.5625,
+              "w": 720,
+              "h": 45.5,
+              "bottom": 1042.0625,
+              "right": 744,
+              "inside": false
+            },
+            "body": {
+              "x": 24,
+              "y": 1048.0625,
+              "w": 720,
+              "h": 25.5,
+              "bottom": 1073.5625,
+              "right": 744,
+              "inside": false
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "次の1投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 258.515625,
+              "y": 99.5,
+              "w": 142.34375,
+              "h": 44,
+              "bottom": 143.5,
+              "right": 400.859375,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "reset": {
+          "count": "読めるノート 0 / 6",
+          "status": "",
+          "jump": {
+            "hidden": true,
+            "text": "「次の一投」を読む",
+            "box": null
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 24,
+              "y": 649.015625,
+              "w": 720,
+              "h": 134.046875,
+              "bottom": 783.0625,
+              "right": 744,
+              "inside": true
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "見本を空にする",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 408.859375,
+              "y": 99.5,
+              "w": 121.65625,
+              "h": 44,
+              "bottom": 143.5,
+              "right": 530.515625,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        }
+      },
+      {
+        "width": 1440,
+        "initial": {
+          "count": "読めるノート 0 / 6",
+          "status": "",
+          "jump": {
+            "hidden": true,
+            "text": "",
+            "box": null
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 340,
+              "y": 649.015625,
+              "w": 760,
+              "h": 134.046875,
+              "bottom": 783.0625,
+              "right": 1100,
+              "inside": true
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BODY",
+            "text": "\n  ゲーム本体 · 図鑑の見本\n  解放・1周目 / 自動プレイの見本。本体への接続と累計の保存はまだありません。通常の記録には触れません。\n  \n    最初の1投\n    99投まで進める\n  ",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 844,
+              "bottom": 844,
+              "right": 1440,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "almost": {
+          "count": "読めるノート 2 / 6",
+          "status": "読めるようになりました: 重なって育つ",
+          "jump": {
+            "hidden": false,
+            "text": "「重なって育つ」を読む",
+            "box": {
+              "x": 340,
+              "y": 421.421875,
+              "w": 158.359375,
+              "h": 47.5,
+              "bottom": 468.921875,
+              "right": 498.359375,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 340,
+              "y": 843.015625,
+              "w": 760,
+              "h": 134.046875,
+              "bottom": 977.0625,
+              "right": 1100,
+              "inside": false
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "99投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 443.328125,
+              "y": 99.5,
+              "w": 123.1875,
+              "h": 44,
+              "bottom": 143.5,
+              "right": 566.515625,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "hundred": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 340,
+              "y": 421.421875,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": 468.921875,
+              "right": 480.796875,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 340,
+              "y": 880.515625,
+              "w": 760,
+              "h": 179.546875,
+              "bottom": 1060.0625,
+              "right": 1100,
+              "inside": false
+            },
+            "summary": {
+              "x": 340,
+              "y": 996.5625,
+              "w": 760,
+              "h": 45.5,
+              "bottom": 1042.0625,
+              "right": 1100,
+              "inside": false
+            },
+            "body": {
+              "x": 340,
+              "y": 1048.0625,
+              "w": 760,
+              "h": 25.5,
+              "bottom": 1073.5625,
+              "right": 1100,
+              "inside": false
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "次の1投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 574.515625,
+              "y": 99.5,
+              "w": 142.34375,
+              "h": 44,
+              "bottom": 143.5,
+              "right": 716.859375,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "activation": {
+          "kind": "native Enter",
+          "count": 1
+        },
+        "opened": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 340,
+              "y": -273.578125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -226.078125,
+              "right": 480.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 340,
+              "y": 185.515625,
+              "w": 760,
+              "h": 217.046875,
+              "bottom": 402.5625,
+              "right": 1100,
+              "inside": true
+            },
+            "summary": {
+              "x": 340,
+              "y": 301.5625,
+              "w": 760,
+              "h": 45.5,
+              "bottom": 347.0625,
+              "right": 1100,
+              "inside": true
+            },
+            "body": {
+              "x": 340,
+              "y": 353.0625,
+              "w": 760,
+              "h": 25.5,
+              "bottom": 378.5625,
+              "right": 1100,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 340,
+              "y": 301.5625,
+              "w": 760,
+              "h": 45.5,
+              "bottom": 347.0625,
+              "right": 1100,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "closed": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 340,
+              "y": -235.578125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -188.078125,
+              "right": 480.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 340,
+              "y": 223.515625,
+              "w": 760,
+              "h": 179.546875,
+              "bottom": 403.0625,
+              "right": 1100,
+              "inside": true
+            },
+            "summary": {
+              "x": 340,
+              "y": 339.5625,
+              "w": 760,
+              "h": 45.5,
+              "bottom": 385.0625,
+              "right": 1100,
+              "inside": true
+            },
+            "body": {
+              "x": 340,
+              "y": 391.0625,
+              "w": 760,
+              "h": 25.5,
+              "bottom": 416.5625,
+              "right": 1100,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 340,
+              "y": 339.5625,
+              "w": 760,
+              "h": 45.5,
+              "bottom": 385.0625,
+              "right": 1100,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "reopened": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 340,
+              "y": -273.578125,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": -226.078125,
+              "right": 480.796875,
+              "inside": false
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 340,
+              "y": 185.515625,
+              "w": 760,
+              "h": 217.046875,
+              "bottom": 402.5625,
+              "right": 1100,
+              "inside": true
+            },
+            "summary": {
+              "x": 340,
+              "y": 301.5625,
+              "w": 760,
+              "h": 45.5,
+              "bottom": 347.0625,
+              "right": 1100,
+              "inside": true
+            },
+            "body": {
+              "x": 340,
+              "y": 353.0625,
+              "w": 760,
+              "h": 25.5,
+              "bottom": 378.5625,
+              "right": 1100,
+              "inside": true
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "SUMMARY",
+            "text": "ノートを読む",
+            "isQueueSummary": true,
+            "isHeading": false,
+            "box": {
+              "x": 340,
+              "y": 301.5625,
+              "w": 760,
+              "h": 45.5,
+              "bottom": 347.0625,
+              "right": 1100,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "refreshed": {
+          "count": "読めるノート 3 / 6",
+          "status": "読めるようになりました: 次の一投",
+          "jump": {
+            "hidden": false,
+            "text": "「次の一投」を読む",
+            "box": {
+              "x": 340,
+              "y": 421.421875,
+              "w": 140.796875,
+              "h": 47.5,
+              "bottom": 468.921875,
+              "right": 480.796875,
+              "inside": true
+            }
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "true",
+              "open": false,
+              "hidden": false
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "true",
+              "open": true,
+              "hidden": false
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 340,
+              "y": 880.515625,
+              "w": 760,
+              "h": 217.046875,
+              "bottom": 1097.5625,
+              "right": 1100,
+              "inside": false
+            },
+            "summary": {
+              "x": 340,
+              "y": 996.5625,
+              "w": 760,
+              "h": 45.5,
+              "bottom": 1042.0625,
+              "right": 1100,
+              "inside": false
+            },
+            "body": {
+              "x": 340,
+              "y": 1048.0625,
+              "w": 760,
+              "h": 25.5,
+              "bottom": 1073.5625,
+              "right": 1100,
+              "inside": false
+            },
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "次の1投まで進める",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 574.515625,
+              "y": 99.5,
+              "w": 142.34375,
+              "h": 44,
+              "bottom": 143.5,
+              "right": 716.859375,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        },
+        "reset": {
+          "count": "読めるノート 0 / 6",
+          "status": "",
+          "jump": {
+            "hidden": true,
+            "text": "「次の一投」を読む",
+            "box": null
+          },
+          "notes": [
+            {
+              "id": "note-core",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-merge",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-queue",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-limit",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-special",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            },
+            {
+              "id": "note-return",
+              "unlocked": "false",
+              "open": false,
+              "hidden": true
+            }
+          ],
+          "queue": {
+            "row": {
+              "x": 340,
+              "y": 649.015625,
+              "w": 760,
+              "h": 134.046875,
+              "bottom": 783.0625,
+              "right": 1100,
+              "inside": true
+            },
+            "summary": null,
+            "body": null,
+            "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+          },
+          "focus": {
+            "tag": "BUTTON",
+            "text": "見本を空にする",
+            "isQueueSummary": false,
+            "isHeading": false,
+            "box": {
+              "x": 724.859375,
+              "y": 99.5,
+              "w": 121.65625,
+              "h": 44,
+              "bottom": 143.5,
+              "right": 846.515625,
+              "inside": true
+            }
+          },
+          "overflow": 0,
+          "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        }
+      }
+    ],
+    "boundary": [
+      {
+        "label": "100 before decrease",
+        "count": "読めるノート 3 / 6",
+        "status": "読めるようになりました: 次の一投",
+        "jump": {
+          "hidden": false,
+          "text": "「次の一投」を読む",
+          "box": {
+            "x": 16,
+            "y": 541.921875,
+            "w": 140.796875,
+            "h": 47.5,
+            "bottom": 589.421875,
+            "right": 156.796875,
+            "inside": true
+          }
+        },
+        "notes": [
+          {
+            "id": "note-core",
+            "unlocked": "true",
+            "open": true,
+            "hidden": false
+          },
+          {
+            "id": "note-merge",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-queue",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-limit",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-special",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-return",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          }
+        ],
+        "queue": {
+          "row": {
+            "x": 16,
+            "y": 1026.515625,
+            "w": 358,
+            "h": 179.546875,
+            "bottom": 1206.0625,
+            "right": 374,
+            "inside": false
+          },
+          "summary": {
+            "x": 16,
+            "y": 1142.5625,
+            "w": 358,
+            "h": 45.5,
+            "bottom": 1188.0625,
+            "right": 374,
+            "inside": false
+          },
+          "body": {
+            "x": 16,
+            "y": 1194.0625,
+            "w": 358,
+            "h": 51,
+            "bottom": 1245.0625,
+            "right": 374,
+            "inside": false
+          },
+          "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+        },
+        "focus": {
+          "tag": "BODY",
+          "text": "\n  ゲーム本体 · 図鑑の見本\n  解放・1周目 / 自動プレイの見本。本体への接続と累計の保存はまだありません。通常の記録には触れません。\n  \n    最初の1投\n    99投まで進める\n  ",
+          "isQueueSummary": false,
+          "isHeading": false,
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844,
+            "bottom": 844,
+            "right": 390,
+            "inside": true
+          }
+        },
+        "overflow": 0,
+        "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+        "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+      },
+      {
+        "label": "99 decrease with summary focused",
+        "count": "読めるノート 2 / 6",
+        "status": "",
+        "jump": {
+          "hidden": true,
+          "text": "「次の一投」を読む",
+          "box": null
+        },
+        "notes": [
+          {
+            "id": "note-core",
+            "unlocked": "true",
+            "open": true,
+            "hidden": false
+          },
+          {
+            "id": "note-merge",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-queue",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-limit",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-special",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-return",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          }
+        ],
+        "queue": {
+          "row": {
+            "x": 16,
+            "y": 923.515625,
+            "w": 358,
+            "h": 134.046875,
+            "bottom": 1057.5625,
+            "right": 374,
+            "inside": false
+          },
+          "summary": null,
+          "body": null,
+          "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+        },
+        "focus": {
+          "tag": "H1",
+          "text": "観測ノート",
+          "isQueueSummary": false,
+          "isHeading": true,
+          "box": {
+            "x": 16,
+            "y": 296.078125,
+            "w": 358,
+            "h": 43.34375,
+            "bottom": 339.421875,
+            "right": 374,
+            "inside": true
+          }
+        },
+        "overflow": 0,
+        "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+        "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+      },
+      {
+        "label": "100 before NaN",
+        "count": "読めるノート 3 / 6",
+        "status": "読めるようになりました: 次の一投",
+        "jump": {
+          "hidden": false,
+          "text": "「次の一投」を読む",
+          "box": {
+            "x": 16,
+            "y": 541.921875,
+            "w": 140.796875,
+            "h": 47.5,
+            "bottom": 589.421875,
+            "right": 156.796875,
+            "inside": true
+          }
+        },
+        "notes": [
+          {
+            "id": "note-core",
+            "unlocked": "true",
+            "open": true,
+            "hidden": false
+          },
+          {
+            "id": "note-merge",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-queue",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-limit",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-special",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-return",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          }
+        ],
+        "queue": {
+          "row": {
+            "x": 16,
+            "y": 1026.515625,
+            "w": 358,
+            "h": 179.546875,
+            "bottom": 1206.0625,
+            "right": 374,
+            "inside": false
+          },
+          "summary": {
+            "x": 16,
+            "y": 1142.5625,
+            "w": 358,
+            "h": 45.5,
+            "bottom": 1188.0625,
+            "right": 374,
+            "inside": false
+          },
+          "body": {
+            "x": 16,
+            "y": 1194.0625,
+            "w": 358,
+            "h": 51,
+            "bottom": 1245.0625,
+            "right": 374,
+            "inside": false
+          },
+          "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+        },
+        "focus": {
+          "tag": "H1",
+          "text": "観測ノート",
+          "isQueueSummary": false,
+          "isHeading": true,
+          "box": {
+            "x": 16,
+            "y": 296.078125,
+            "w": 358,
+            "h": 43.34375,
+            "bottom": 339.421875,
+            "right": 374,
+            "inside": true
+          }
+        },
+        "overflow": 0,
+        "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+        "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+      },
+      {
+        "label": "NaN",
+        "count": "読めるノート 0 / 6",
+        "status": "",
+        "jump": {
+          "hidden": true,
+          "text": "「次の一投」を読む",
+          "box": null
+        },
+        "notes": [
+          {
+            "id": "note-core",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-merge",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-queue",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-limit",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-special",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-return",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          }
+        ],
+        "queue": {
+          "row": {
+            "x": 16,
+            "y": 769.515625,
+            "w": 358,
+            "h": 134.046875,
+            "bottom": 903.5625,
+            "right": 374,
+            "inside": false
+          },
+          "summary": null,
+          "body": null,
+          "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+        },
+        "focus": {
+          "tag": "H1",
+          "text": "観測ノート",
+          "isQueueSummary": false,
+          "isHeading": true,
+          "box": {
+            "x": 16,
+            "y": 296.078125,
+            "w": 358,
+            "h": 43.34375,
+            "bottom": 339.421875,
+            "right": 374,
+            "inside": true
+          }
+        },
+        "overflow": 0,
+        "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+        "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+      },
+      {
+        "label": "100 restored from NaN",
+        "count": "読めるノート 3 / 6",
+        "status": "読めるようになりました: 核へ向かう、重なって育つ、次の一投",
+        "jump": {
+          "hidden": false,
+          "text": "「次の一投」を読む",
+          "box": {
+            "x": 16,
+            "y": 541.921875,
+            "w": 140.796875,
+            "h": 47.5,
+            "bottom": 589.421875,
+            "right": 156.796875,
+            "inside": true
+          }
+        },
+        "notes": [
+          {
+            "id": "note-core",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-merge",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-queue",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-limit",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-special",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-return",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          }
+        ],
+        "queue": {
+          "row": {
+            "x": 16,
+            "y": 963.515625,
+            "w": 358,
+            "h": 179.546875,
+            "bottom": 1143.0625,
+            "right": 374,
+            "inside": false
+          },
+          "summary": {
+            "x": 16,
+            "y": 1079.5625,
+            "w": 358,
+            "h": 45.5,
+            "bottom": 1125.0625,
+            "right": 374,
+            "inside": false
+          },
+          "body": {
+            "x": 16,
+            "y": 1131.0625,
+            "w": 358,
+            "h": 51,
+            "bottom": 1182.0625,
+            "right": 374,
+            "inside": false
+          },
+          "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+        },
+        "focus": {
+          "tag": "H1",
+          "text": "観測ノート",
+          "isQueueSummary": false,
+          "isHeading": true,
+          "box": {
+            "x": 16,
+            "y": 296.078125,
+            "w": 358,
+            "h": 43.34375,
+            "bottom": 339.421875,
+            "right": 374,
+            "inside": true
+          }
+        },
+        "overflow": 0,
+        "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+        "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+      },
+      {
+        "label": "Infinity",
+        "count": "読めるノート 0 / 6",
+        "status": "",
+        "jump": {
+          "hidden": true,
+          "text": "「次の一投」を読む",
+          "box": null
+        },
+        "notes": [
+          {
+            "id": "note-core",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-merge",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-queue",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-limit",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-special",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-return",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          }
+        ],
+        "queue": {
+          "row": {
+            "x": 16,
+            "y": 769.515625,
+            "w": 358,
+            "h": 134.046875,
+            "bottom": 903.5625,
+            "right": 374,
+            "inside": false
+          },
+          "summary": null,
+          "body": null,
+          "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+        },
+        "focus": {
+          "tag": "H1",
+          "text": "観測ノート",
+          "isQueueSummary": false,
+          "isHeading": true,
+          "box": {
+            "x": 16,
+            "y": 296.078125,
+            "w": 358,
+            "h": 43.34375,
+            "bottom": 339.421875,
+            "right": 374,
+            "inside": true
+          }
+        },
+        "overflow": 0,
+        "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+        "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+      },
+      {
+        "label": "0 after Infinity",
+        "count": "読めるノート 0 / 6",
+        "status": "",
+        "jump": {
+          "hidden": true,
+          "text": "「次の一投」を読む",
+          "box": null
+        },
+        "notes": [
+          {
+            "id": "note-core",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-merge",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-queue",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-limit",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-special",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-return",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          }
+        ],
+        "queue": {
+          "row": {
+            "x": 16,
+            "y": 769.515625,
+            "w": 358,
+            "h": 134.046875,
+            "bottom": 903.5625,
+            "right": 374,
+            "inside": false
+          },
+          "summary": null,
+          "body": null,
+          "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+        },
+        "focus": {
+          "tag": "H1",
+          "text": "観測ノート",
+          "isQueueSummary": false,
+          "isHeading": true,
+          "box": {
+            "x": 16,
+            "y": 296.078125,
+            "w": 358,
+            "h": 43.34375,
+            "bottom": 339.421875,
+            "right": 374,
+            "inside": true
+          }
+        },
+        "overflow": 0,
+        "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+        "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+      },
+      {
+        "label": "100 before focused action reset",
+        "count": "読めるノート 3 / 6",
+        "status": "読めるようになりました: 核へ向かう、重なって育つ、次の一投",
+        "jump": {
+          "hidden": false,
+          "text": "「次の一投」を読む",
+          "box": {
+            "x": 16,
+            "y": 541.921875,
+            "w": 140.796875,
+            "h": 47.5,
+            "bottom": 589.421875,
+            "right": 156.796875,
+            "inside": true
+          }
+        },
+        "notes": [
+          {
+            "id": "note-core",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-merge",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-queue",
+            "unlocked": "true",
+            "open": false,
+            "hidden": false
+          },
+          {
+            "id": "note-limit",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-special",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-return",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          }
+        ],
+        "queue": {
+          "row": {
+            "x": 16,
+            "y": 963.515625,
+            "w": 358,
+            "h": 179.546875,
+            "bottom": 1143.0625,
+            "right": 374,
+            "inside": false
+          },
+          "summary": {
+            "x": 16,
+            "y": 1079.5625,
+            "w": 358,
+            "h": 45.5,
+            "bottom": 1125.0625,
+            "right": 374,
+            "inside": false
+          },
+          "body": {
+            "x": 16,
+            "y": 1131.0625,
+            "w": 358,
+            "h": 51,
+            "bottom": 1182.0625,
+            "right": 374,
+            "inside": false
+          },
+          "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+        },
+        "focus": {
+          "tag": "H1",
+          "text": "観測ノート",
+          "isQueueSummary": false,
+          "isHeading": true,
+          "box": {
+            "x": 16,
+            "y": 296.078125,
+            "w": 358,
+            "h": 43.34375,
+            "bottom": 339.421875,
+            "right": 374,
+            "inside": true
+          }
+        },
+        "overflow": 0,
+        "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+        "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+      },
+      {
+        "label": "0 reset with action focused",
+        "count": "読めるノート 0 / 6",
+        "status": "",
+        "jump": {
+          "hidden": true,
+          "text": "「次の一投」を読む",
+          "box": null
+        },
+        "notes": [
+          {
+            "id": "note-core",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-merge",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-queue",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-limit",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-special",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          },
+          {
+            "id": "note-return",
+            "unlocked": "false",
+            "open": false,
+            "hidden": true
+          }
+        ],
+        "queue": {
+          "row": {
+            "x": 16,
+            "y": 769.515625,
+            "w": 358,
+            "h": 134.046875,
+            "bottom": 903.5625,
+            "right": 374,
+            "inside": false
+          },
+          "summary": null,
+          "body": null,
+          "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+        },
+        "focus": {
+          "tag": "H1",
+          "text": "観測ノート",
+          "isQueueSummary": false,
+          "isHeading": true,
+          "box": {
+            "x": 16,
+            "y": 296.078125,
+            "w": 358,
+            "h": 43.34375,
+            "bottom": 339.421875,
+            "right": 374,
+            "inside": true
+          }
+        },
+        "overflow": 0,
+        "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+        "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+      }
+    ],
+    "checks": [
+      {
+        "name": "320 opens queue in one activation",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "320 queue focus",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "320 queue row and body inside",
+        "actual": [
+          true,
+          true,
+          true
+        ],
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "name": "320 old core stays open",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "320 targets44",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "320 overflow",
+        "actual": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "320 Space closes queue",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "name": "320 Space reopens queue",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "320 old opens after refresh",
+        "actual": [
+          "note-core",
+          "note-queue"
+        ],
+        "expected": [
+          "note-core",
+          "note-queue"
+        ],
+        "pass": true
+      },
+      {
+        "name": "320 reset clears action and notice",
+        "actual": [
+          true,
+          "",
+          "読めるノート 0 / 6"
+        ],
+        "expected": [
+          true,
+          "",
+          "読めるノート 0 / 6"
+        ],
+        "pass": true
+      },
+      {
+        "name": "320 storage raw preserved",
+        "actual": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "expected": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "pass": true
+      },
+      {
+        "name": "390 opens queue in one activation",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "390 queue focus",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "390 queue row and body inside",
+        "actual": [
+          true,
+          true,
+          true
+        ],
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "name": "390 old core stays open",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "390 targets44",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "390 overflow",
+        "actual": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "390 Space closes queue",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "name": "390 Space reopens queue",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "390 old opens after refresh",
+        "actual": [
+          "note-core",
+          "note-queue"
+        ],
+        "expected": [
+          "note-core",
+          "note-queue"
+        ],
+        "pass": true
+      },
+      {
+        "name": "390 reset clears action and notice",
+        "actual": [
+          true,
+          "",
+          "読めるノート 0 / 6"
+        ],
+        "expected": [
+          true,
+          "",
+          "読めるノート 0 / 6"
+        ],
+        "pass": true
+      },
+      {
+        "name": "390 storage raw preserved",
+        "actual": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "expected": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "pass": true
+      },
+      {
+        "name": "768 opens queue in one activation",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "768 queue focus",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "768 queue row and body inside",
+        "actual": [
+          true,
+          true,
+          true
+        ],
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "name": "768 old core stays open",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "768 targets44",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "768 overflow",
+        "actual": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "768 Space closes queue",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "name": "768 Space reopens queue",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "768 old opens after refresh",
+        "actual": [
+          "note-core",
+          "note-queue"
+        ],
+        "expected": [
+          "note-core",
+          "note-queue"
+        ],
+        "pass": true
+      },
+      {
+        "name": "768 reset clears action and notice",
+        "actual": [
+          true,
+          "",
+          "読めるノート 0 / 6"
+        ],
+        "expected": [
+          true,
+          "",
+          "読めるノート 0 / 6"
+        ],
+        "pass": true
+      },
+      {
+        "name": "768 storage raw preserved",
+        "actual": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "expected": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "pass": true
+      },
+      {
+        "name": "1440 opens queue in one activation",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "1440 queue focus",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "1440 queue row and body inside",
+        "actual": [
+          true,
+          true,
+          true
+        ],
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "name": "1440 old core stays open",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "1440 targets44",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "1440 overflow",
+        "actual": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "1440 Space closes queue",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "name": "1440 Space reopens queue",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "1440 old opens after refresh",
+        "actual": [
+          "note-core",
+          "note-queue"
+        ],
+        "expected": [
+          "note-core",
+          "note-queue"
+        ],
+        "pass": true
+      },
+      {
+        "name": "1440 reset clears action and notice",
+        "actual": [
+          true,
+          "",
+          "読めるノート 0 / 6"
+        ],
+        "expected": [
+          true,
+          "",
+          "読めるノート 0 / 6"
+        ],
+        "pass": true
+      },
+      {
+        "name": "1440 storage raw preserved",
+        "actual": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "expected": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "pass": true
+      },
+      {
+        "name": "decrease hides unlocked action and summary",
+        "actual": [
+          true,
+          "",
+          true,
+          true
+        ],
+        "expected": [
+          true,
+          "",
+          true,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "name": "decrease heading focus is in viewport",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "NaN clears stale reward",
+        "actual": [
+          "読めるノート 0 / 6",
+          "",
+          true,
+          0,
+          true
+        ],
+        "expected": [
+          "読めるノート 0 / 6",
+          "",
+          true,
+          0,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "name": "NaN heading focus is in viewport",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "100 restores reward",
+        "actual": [
+          "読めるノート 3 / 6",
+          false,
+          "「次の一投」を読む"
+        ],
+        "expected": [
+          "読めるノート 3 / 6",
+          false,
+          "「次の一投」を読む"
+        ],
+        "pass": true
+      },
+      {
+        "name": "Infinity hides focused action safely",
+        "actual": [
+          "読めるノート 0 / 6",
+          "",
+          true,
+          true
+        ],
+        "expected": [
+          "読めるノート 0 / 6",
+          "",
+          true,
+          true
+        ],
+        "pass": true
+      },
+      {
+        "name": "Infinity heading focus is in viewport",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "zero remains clear",
+        "actual": [
+          "",
+          true,
+          0
+        ],
+        "expected": [
+          "",
+          true,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "focused hidden button retreats to heading",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "reset heading focus is in viewport",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "name": "harness storage raw preserved",
+        "actual": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "expected": [
+          "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+          "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+        ],
+        "pass": true
+      }
+    ],
+    "errors": [],
+    "harnessStorage": {
+      "count": "読めるノート 0 / 6",
+      "status": "",
+      "jump": {
+        "hidden": true,
+        "text": "",
+        "box": null
+      },
+      "notes": [
+        {
+          "id": "note-core",
+          "unlocked": "false",
+          "open": false,
+          "hidden": true
+        },
+        {
+          "id": "note-merge",
+          "unlocked": "false",
+          "open": false,
+          "hidden": true
+        },
+        {
+          "id": "note-queue",
+          "unlocked": "false",
+          "open": false,
+          "hidden": true
+        },
+        {
+          "id": "note-limit",
+          "unlocked": "false",
+          "open": false,
+          "hidden": true
+        },
+        {
+          "id": "note-special",
+          "unlocked": "false",
+          "open": false,
+          "hidden": true
+        },
+        {
+          "id": "note-return",
+          "unlocked": "false",
+          "open": false,
+          "hidden": true
+        }
+      ],
+      "queue": {
+        "row": {
+          "x": 16,
+          "y": 769.515625,
+          "w": 358,
+          "h": 134.046875,
+          "bottom": 903.5625,
+          "right": 374,
+          "inside": false
+        },
+        "summary": null,
+        "body": null,
+        "bodyText": "待ち行列には、次に撃つ天体が並んでいます。今の一投が落ち着く前でも、次に重ねたい場所を探せます。"
+      },
+      "focus": {
+        "tag": "BODY",
+        "text": "\n  ゲーム本体 · 図鑑の見本\n  解放・1周目 / 自動プレイの見本。本体への接続と累計の保存はまだありません。通常の記録には触れません。\n  \n    最初の1投\n    99投まで進める\n  ",
+        "isQueueSummary": false,
+        "isHeading": false,
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844,
+          "bottom": 844,
+          "right": 390,
+          "inside": true
+        }
+      },
+      "overflow": 0,
+      "local": "{\"gravity-core:review-unlocks-preserve\":\"{\\\"version\\\":1,\\\"value\\\":\\\"既存の検査保存\\\"}\"}",
+      "session": "{\"gravity-core:review-unlocks-preserve\":\"session-original\"}"
+    },
+    "failed": [],
+    "pass": true
+  },
+  "perf": {
+    "method": "synthetic 0..1019 progress values; DOM refresh measurement, not game fps or human play",
+    "median": 0.699999988079071,
+    "p95": 1.100000023841858,
+    "max": 5.200000047683716,
+    "stableFocus": true,
+    "all": {
+      "count": "読めるノート 6 / 6",
+      "visible": 6,
+      "next": "すべての観測ノートが読めます。"
+    },
+    "empty": {
+      "count": "読めるノート 0 / 6",
+      "visible": 0
+    },
+    "removed": true
+  },
+  "engine": {
+    "engine": "v22.23.3",
+    "measuredEngine": "v20.20.2 (Volta default before selecting installed Node22)",
+    "samples": [
+      {
+        "seed": 1001,
+        "ticks": 9844,
+        "score": 78210,
+        "launches": 87,
+        "allLaunchTicksMatched": true
+      },
+      {
+        "seed": 1100,
+        "ticks": 17466,
+        "score": 166230,
+        "launches": 156,
+        "allLaunchTicksMatched": true
+      },
+      {
+        "seed": 1200,
+        "ticks": 22291,
+        "score": 322290,
+        "launches": 198,
+        "allLaunchTicksMatched": true
+      }
+    ]
+  }
+}

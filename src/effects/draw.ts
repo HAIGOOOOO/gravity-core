@@ -1,5 +1,5 @@
 import { VISUAL } from './appearance';
-import { fade, floatOffset, lifeProgress, ringRadius } from './motion';
+import { fade, floatOffset, lifeProgress, ringRadius, textAlpha, textScale } from './motion';
 import type { EffectPool } from './pool';
 import type { EffectTheme } from './theme';
 
@@ -34,6 +34,11 @@ export function drawPool(ctx: CanvasRenderingContext2D, pool: EffectPool, theme:
     ctx.fillRect(particle.x - 1, particle.y - 1, 2, 2);
   }
   ctx.globalCompositeOperation = 'source-over';
+  drawTexts(ctx, pool, theme);
+}
+
+/** 得点と連鎖の文字だけを描く（本番の盤面は点の絵なので、線の輪と火花は重ねない） */
+export function drawTexts(ctx: CanvasRenderingContext2D, pool: EffectPool, theme: EffectTheme): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -41,8 +46,8 @@ export function drawPool(ctx: CanvasRenderingContext2D, pool: EffectPool, theme:
   ctx.strokeStyle = theme.bg;
   for (const text of pool.texts) {
     if (!text.active) continue;
-    ctx.globalAlpha = 1 - lifeProgress(text.age, text.lifetime);
-    ctx.font = `700 ${text.size}px ${theme.font}`;
+    ctx.globalAlpha = textAlpha(text.age, text.lifetime);
+    ctx.font = `700 ${Math.round(text.size * textScale(text.age))}px ${theme.font}`;
     const y = text.y + floatOffset(text.age);
     ctx.fillStyle = text.color;
     ctx.strokeText(text.text, text.x, y);

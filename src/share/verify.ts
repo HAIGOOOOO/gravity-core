@@ -115,9 +115,10 @@ function recompute(text: string, options?: VerifyOptions, collectHighlights = fa
       const surfaced = sim.stepFixed();
       snap = sim.getSnapshot();
       if (!collectHighlights) return;
-      // 見どころに使う出来事だけ残し、長い共有記録でも着地などは蓄えない。
+      // 見どころに使う出来事だけ残す。特殊の開始/脈動もプレイヤーと同じ索引へ渡す。
       for (const event of surfaced) {
-        if (event.kind === 'merge' || event.kind === 'supernova' || event.kind === 'gameOver') {
+        if (event.kind === 'merge' || event.kind === 'supernova' || event.kind === 'gameOver'
+          || (event.kind === 'special' && (event.specialPhase === 'open' || event.specialPhase === 'pulse'))) {
           events.push({ at: snap.tick, event });
         }
       }

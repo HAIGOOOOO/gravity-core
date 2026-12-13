@@ -19,6 +19,12 @@ export const LIMIT_RADIUS = 320;
 export const LAUNCH_RADIUS = 425;
 /** これより内側の押下は照準にしない（角度が不安定なため） */
 export const AIM_MIN_RADIUS = 60;
+/**
+ * 撃つ位置の角度を、目に見えないだけ（425px の輪で約 0.04px）ずらす。
+ * 角度がちょうど 0（真右）だと出る位置も速さも y がぴったり 0 になり、天体が x 軸の一列に並んだまま崩れず
+ * 12〜16 秒で限界を越えた（ほかの向きは sin・cos の小さな誤差で崩れる）。どの向きから撃っても同じ遊びにするため。
+ */
+export const LAUNCH_SYMMETRY_NUDGE = 1e-4;
 
 // 重力と動き
 /** 核へ向かう加速度。距離によらず一定（積もった山が安定するように） */
@@ -239,3 +245,59 @@ export const COLLAPSE_COOL_PER_SECOND = 30;
 
 /** 重力操作で山が動いている間、限界の判定に持たせる幅（判定がちらつかないように） */
 export const LIMIT_HYSTERESIS = 5;
+
+// ───────── 特殊天体（2026-12-05。docs/RULES.md 「特殊天体」）─────────
+// 待ち行列に混ざって来る。撃つ操作は普通の天体と同じ（ワンポチ）。
+/** この投数（それまでに撃った数）以上で、待ち行列の最後に足す時だけ抽選する。最初の特殊は早くて 9 投目 */
+export const SPECIAL_FIRST_DRAW = 5;
+/** 前の特殊天体を足してから、この数だけ普通の天体を足すまで次を出さない（待ち行列に 2 つ並ばない） */
+export const SPECIAL_MIN_GAP = 6;
+/** 足すたびに特殊天体になる確率 */
+export const SPECIAL_CHANCE = 0.1;
+/** この連鎖数以上を出すと、次に足せる時は必ず特殊天体（ごほうび） */
+export const SPECIAL_REWARD_CHAIN = 4;
+/** 種類の重み（ブラックホール・彗星・パルサー） */
+export const SPECIAL_WEIGHTS = { blackHole: 40, comet: 35, pulsar: 25 } as const;
+/** 熱量がこの値以上なら、パルサーの重みを SPECIAL_PULSAR_HOT_FACTOR 倍 */
+export const SPECIAL_PULSAR_HOT_HEAT = 50;
+export const SPECIAL_PULSAR_HOT_FACTOR = 2;
+/** 当たりの大きさ（TIER_RADIUS の添字）。見た目の大きさもこれ */
+export const SPECIAL_TIER = { blackHole: 2, comet: 0, pulsar: 1 } as const;
+
+/** ブラックホール: 着いてから開いている秒数 */
+export const BLACK_HOLE_SECONDS = 2.4;
+/** 開いたブラックホールを動かさない直し（2026-12-05）。ルールの指紋を変え、直す前の記録を「ルールが違う」にするための版 */
+export const BLACK_HOLE_ANCHOR_REVISION = 1;
+/** 吸い寄せる範囲（中心からの距離） */
+export const BLACK_HOLE_RANGE = 250;
+/** 中心近くの吸い寄せの強さ（px/秒²）。範囲の端では BLACK_HOLE_EDGE_FACTOR 倍に弱まる */
+export const BLACK_HOLE_ACCEL = 2600;
+export const BLACK_HOLE_EDGE_FACTOR = 0.3;
+/** 触れたらこの Tier 以下を飲み込む（得点なし） */
+export const BLACK_HOLE_SWALLOW_MAX_TIER = 1;
+
+/** パルサー: 着いてから脈を打つまでの秒数 */
+export const PULSAR_FUSE_SECONDS = 0.35;
+/** 脈で下がる熱量 */
+export const PULSAR_HEAT = 30;
+/** 脈の後、山が締まっている秒数。この間は撃てない（代償） */
+export const PULSAR_SQUEEZE_SECONDS = 0.9;
+/** 締まっている間の核の重力の倍率 */
+export const PULSAR_SQUEEZE_GRAVITY = 2.6;
+/** 締まっている間、同じ Tier どうしがこの隙間まで引き合う */
+export const PULSAR_PULL_RANGE = 110;
+export const PULSAR_PULL_ACCEL = 2400;
+
+// ───────── 圧と逆転（2026-12-05 見直し。docs/RULES.md「圧と逆転」）─────────
+// 測ると、上手い打ち方は 10 分たっても半分以上が終わらず、山場（危ない→持ち直す）が少なかった。
+// そこで投げるほど核が熱くなりやすくし（圧）、連鎖で核が冷えるようにした（逆転の手段）。
+/** この投数ごとに圧が 1 段上がる */
+export const PRESSURE_STEP_LAUNCHES = 60;
+/** 圧の段の上限 */
+export const PRESSURE_MAX_STAGE = 6;
+/** 圧 1 段ごとに、限界を越えている間の上がり方に足す熱量（毎秒） */
+export const PRESSURE_RISE_PER_STAGE = 3;
+/** 圧 1 段ごとに、越えていない間の冷え方から引く熱量（毎秒） */
+export const PRESSURE_COOL_PER_STAGE = 1.5;
+/** 連鎖の合体で下がる熱量 = これ × (連鎖 − 1)。連鎖 1（ただの合体）では下がらない */
+export const HEAT_CHAIN_COOL = 4;

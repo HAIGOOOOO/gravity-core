@@ -2,7 +2,7 @@
 
 import type { GameEvent, GameSnapshot, Tick } from '../contracts/game';
 import { TICK_HZ } from '../game/constants';
-import { runReplay, type ReplayFailure, type ReplayRun } from './engine';
+import { runReplay, type IndexedEvent, type ReplayFailure, type ReplayRun } from './engine';
 import type { ReplayRecord } from './record';
 import { createReplayCursor } from './cursor';
 import { highlightsFromRun, type ReplayHighlight } from './highlights';
@@ -44,6 +44,8 @@ export type ReplayPlayer = {
   readonly tick: Tick;
   /** 直前の seek / step で通った区間に起きた出来事（起きた順） */
   readonly events: readonly GameEvent[];
+  /** 検証で得た全出来事。射出の入力時刻と、画面へ反映された時刻を取り違えないために使う。 */
+  readonly eventIndex: readonly IndexedEvent[];
   /**
    * 好きな tick の盤面へ飛ぶ。範囲外は 0〜endTick に収める。
    * キーフレーム・キャッシュに無い tick では、手前にいるカーソルを進める。
@@ -214,6 +216,7 @@ export function playerFromRun(record: ReplayRecord, run: ReplayRun): ReplayStart
     ok: true,
     player: {
       record,
+      eventIndex: run.events,
       endTick,
       highlights: highlightsFromRun(run),
       cause: causeFromRun(run),

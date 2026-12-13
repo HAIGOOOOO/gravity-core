@@ -28,9 +28,12 @@ import { createPointerInput } from '../input';
 import { createBoardRenderer } from '../render';
 import { createReplayCapture, type CapturedReplay, type ReplayRecord } from '../replay';
 import { encodeReplayShare } from '../share';
-import { createRankingStore, createSaveStore } from '../storage';
+import { createSpecialHints } from './special-hints';
+import { bestRunForRules, createRankingStore, createRunRecorder, createRunStore, createSaveStore, runsForRules } from '../storage';
 import { createHud, createLayout, createOverlays } from '../ui';
-import { STRINGS, resultText } from '../ui/strings';
+import { SPECIAL_HINTS, STRINGS, resultText } from '../ui/strings';
+import { resultGoal } from './result-goal';
+import { createCodexStore } from '../meta/codex';
 
 const GAME_VERSION = '0.1.0';
 
@@ -71,8 +74,45 @@ export function startApp(): AppHandle {
   let lastReplay: ReplayRecord | null = null;
   // 遊んでいる間に出来事と保存点を貯め、結果の時に物理を回し直さない（担当 B の createReplayCapture）
   let capture: ReturnType<typeof createReplayCapture> | null = null;
+  // 担当 B の記録 11: 履歴・詳しい統計・再生を同じ ID で 1 件に保存する。終了の直後に 1 回だけ add する
+  const runStore = createRunStore();
+  // 方針 版12 ⓪: 自己ベストと次の目標は今のルールの記録だけで比べる（担当 B の rule-scores）。
+  // 全期間の save.bestScore と過去の記録は書き換えない。読み込み前は null で、0 点と決めつけない
+  let ruleBest: { score: number; records: RunRecord[] } | null = null;
+  function refreshRuleBest(): void {
+    const runs = runStore.load().runs;
+    ruleBest = {
+      score: bestRunForRules(runs)?.detail.score ?? 0,
+      records: runsForRules(runs).flatMap((entry) => (entry.record ? [entry.record] : [])),
+    };
+  }
+  void runStore.ready().then(refreshRuleBest, refreshRuleBest).then(() => {
+    // 入口が出ていればその「最高」だけ書き直す（遊び方や設定を開いている時は閉じない）
+    if (overlays.current() === 'title') overlays.show('title', overlayData());
+  }).catch(() => undefined);
+  // 読み込みが済むまでは前と同じ全期間の値を見せる（版の無い値を 0 にしない）
+  const shownBest = (): number => ruleBest?.score ?? save.bestScore;
+  const runRecorder = createRunRecorder();
+  // 図鑑（担当 B の題目 3）: 1 プレイの出来事をためて、盤面と一緒に渡す。
+  // 発見の tick は出来事の tick なので、渡すのは 0.5 秒ごとと終わりの時でよい
+  const codex = createCodexStore((() => { try { return window.localStorage; } catch { return null; } })());
+  let codexEvents: GameEvent[] = [];
+  let codexFedTick = -Infinity;
+  // 図鑑の「初めて出会ったプレイ」と、結果の記録 ID を同じにする（再生へ飛ぶ入口に使う）
+  let runId = '';
+  let runIndex = 1;
+  function feedCodex(force: boolean, announce = true): void {
+    const snap = sim.getSnapshot();
+    if (!force && snap.tick - codexFedTick < TICK_HZ / 2) return;
+    codexFedTick = snap.tick;
+    const found = codex.feed(codexEvents, snap, { runIndex, nowMs: Date.now(), recordId: runId });
+    const bodies = found.filter((entry) => entry.category === 'body');
+    if (announce && bodies.length > 0) hud.showToast(STRINGS.codexFound(bodies.map((entry) => entry.name).join('・')), 3);
+  }
   let lastCapture: CapturedReplay | null = null;
   let acc = 0;
+  // 特殊天体の説明は種類ごとに 1 回だけ（担当 B の save.hints とは別の保存）
+  const specialHints = createSpecialHints();
   const timeGovernor = createTimeGovernor();
   let last = performance.now();
   let timeSeconds = 0;
@@ -85,7 +125,7 @@ export function startApp(): AppHandle {
     save.settings.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const overlayData = (): OverlayData => ({
-    bestScore: save.bestScore,
+    bestScore: shownBest(),
     settings: save.settings,
     playerName: save.playerName,
     ...(result ? { result } : {}),
@@ -141,7 +181,14 @@ export function startApp(): AppHandle {
 
   function startRun(): void {
     capture = createReplayCapture(newSeed());
+    runRecorder.reset();
     sim = capture.simulation;
+    runId = crypto.randomUUID();
+    runIndex = runStore.load().runs.filter((entry) => !entry.sample).length + 1;
+    codexEvents = [];
+    codexFedTick = -Infinity;
+    // 始まりの盤面（小さい天体）は知らせない。始め方の案内と重ねない
+    feedCodex(true, false);
     prev = sim.getSnapshot();
     aim = null;
     pendingLaunch = null;
@@ -156,7 +203,7 @@ export function startApp(): AppHandle {
   function finishRun(): void {
     const snap = sim.getSnapshot();
     const record: RunRecord = {
-      id: crypto.randomUUID(),
+      id: runId || crypto.randomUUID(),
       name: save.playerName,
       score: snap.score,
       bestTier: snap.bestTierThisRun,
@@ -169,10 +216,20 @@ export function startApp(): AppHandle {
       playedAt: new Date().toISOString(),
       gameVersion: GAME_VERSION,
     };
-    const isBest = record.score > save.bestScore;
-    result = { record, isBest, rank: null };
+    // 今回の分を足す前の、同じルールの最高と記録で比べる（読み込み前だけ前と同じ全期間の値）
+    const before = ruleBest ?? { score: save.bestScore, records: save.records };
+    const isBest = record.score > before.score;
+    feedCodex(true, false);
+    result = { record, isBest, rank: null, goal: resultGoal(record, before.score, before.records) };
     lastCapture = capture ? capture.finish() : null;
     lastReplay = lastCapture ? lastCapture.record : null;
+    if (lastReplay) {
+      const detail = runRecorder.finish(snap, { id: record.id, playedAt: record.playedAt, gameVersion: record.gameVersion });
+      // 保存に失敗しても遊びは止めない（store は失敗をページ内に持ち、次の保存で書き直す）
+      void runStore.add({ record, detail, replay: lastReplay, final: snap })
+        .then(() => { if (ruleBest) refreshRuleBest(); })
+        .catch(() => undefined);
+    }
     void ranking.submit(record, sim.getInputLog()).then(({ rank }) => {
       const hints = save.hints;
       save = saveStore.load();
@@ -188,6 +245,7 @@ export function startApp(): AppHandle {
     if (events.length === 0) return;
     const snap = sim.getSnapshot();
     effects.handleEvents(events, snap);
+    renderer.handleEvents?.(events);
     audio.handleEvents(events, snap);
     for (const e of events) {
       if (e.kind === 'merge' || e.kind === 'supernova') {
@@ -242,12 +300,20 @@ export function startApp(): AppHandle {
         prev = sim.getSnapshot();
         const events = sim.stepFixed();
         // タイトルの後ろで動かしている盤面は見せるだけ（演出も記録もしない）
-        if (state === 'playing') handleEvents(events, prev);
+        if (state === 'playing') {
+          // 終了の出来事は handleEvents の中で finishRun を呼ぶので、先に数えておく
+          runRecorder.feed(events);
+          for (const event of events) codexEvents.push(event);
+          handleEvents(events, prev);
+        }
         acc -= DT;
         steps++;
       }
       if (steps === MAX_STEPS_PER_FRAME) acc = 0;
-      if (state === 'playing') effects.update(delta);
+      if (state === 'playing') {
+        effects.update(delta);
+        feedCodex(false);
+      }
     } else if (state === 'ending') {
       timeSeconds += delta;
       effects.update(delta);
@@ -256,6 +322,10 @@ export function startApp(): AppHandle {
     }
 
     const curr = sim.getSnapshot();
+    if (state === 'playing') {
+      const fresh = specialHints.take(curr.nextKinds);
+      if (fresh.length > 0) hud.showToast(fresh.map((kind) => SPECIAL_HINTS[kind]).join('　'), 5);
+    }
     renderer.draw({
       prev,
       curr,
@@ -267,7 +337,7 @@ export function startApp(): AppHandle {
       dimmed: state === 'paused' || state === 'result',
     });
     effects.draw();
-    hud.update(curr, save.bestScore);
+    hud.update(curr, shownBest());
     requestAnimationFrame(frame);
   }
 
@@ -297,6 +367,13 @@ export function startApp(): AppHandle {
         break;
       case 'openRanking':
         location.href = state === 'result' ? 'ranking.html?from=result' : 'ranking.html';
+        break;
+      case 'openHistory':
+        // 担当 B の履歴の部品（src/meta/history.ts）を別ページで開く。終了直後の保存は add の中で順に待たれる
+        location.href = 'history.html';
+        break;
+      case 'openCodex':
+        location.href = 'codex.html';
         break;
       case 'toggleSfx':
         save.settings = { ...save.settings, sfx: !save.settings.sfx };
