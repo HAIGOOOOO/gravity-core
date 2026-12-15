@@ -34,6 +34,9 @@ html:root {
 .ranking-tier { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .ranking-tier .body-icon { width: 36px; height: 36px; flex: 0 0 auto; }
 .record-date { font-size: 12px; }
+/* 順位の列幅を変えず、見返したときにも直前の行をたどれるようにする。 */
+.last-record { background-color: rgba(207, 220, 255, 0.07); }
+.last-record .rank-number { box-shadow: inset 3px 0 var(--cool); }
 .last-record .record-score, .last-record .rank-number { color: var(--cool); }
 .latest-label { display: block; margin-top: 4px; color: var(--cool); font-size: 12px; }
 .ranking-empty { margin: 48px 0; padding: 32px 24px; border-block: 1px solid var(--line); }
