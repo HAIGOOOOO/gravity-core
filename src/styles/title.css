@@ -1,0 +1,101 @@
+/* 入口では盤面の空を画面の端まで続ける。開始後の HUD や他の画面には色を渡さない。 */
+#overlay-root:has(> .screen-title) {
+  --bg: #05060a;
+  --text: #eeede8;
+  --text-sub: #a8a79f;
+  --core: #ffd88a;
+  --cool: #cfdcff;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.card.screen-title {
+  width: min(100%, 540px);
+  max-width: none;
+  max-height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) 24px max(16px, env(safe-area-inset-bottom));
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 1.5dvh, 16px);
+}
+
+.screen-title .title-art {
+  pointer-events: none;
+  width: calc(100% + 48px);
+  margin-inline: -24px;
+  height: min(44dvh, 94vw);
+}
+.screen-title .eyebrow { color: var(--core); font-size: 12px; letter-spacing: .22em; }
+.card.screen-title h1 { font-size: clamp(30px, 10vw, 56px); line-height: 1; letter-spacing: -.035em; }
+.screen-title .title-tagline { text-wrap: balance; font-size: clamp(15px, 3vw, 18px); }
+.screen-title .title-best { color: var(--text-sub); font: 14px ui-monospace, "Cascadia Mono", "Consolas", monospace; }
+
+.screen-title .overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 0;
+  margin-top: 12px;
+}
+.screen-title .overlay-actions button {
+  width: auto;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  font-size: clamp(13px, 3.6vw, 16px);
+  font-weight: 400;
+}
+.screen-title .overlay-actions button.primary {
+  width: 100%;
+  height: 56px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.screen-title .overlay-actions button.primary:focus-visible { outline: 2px solid var(--cool); }
+.screen-title .overlay-actions button.primary:hover { background: #fff1d0; }
+.screen-title .overlay-actions button:not(.primary):is(:hover, :focus-visible) {
+  color: var(--core);
+  text-decoration: underline dotted;
+  text-underline-offset: 6px;
+}
+
+/* 広い画面は絵を独立した左列に置き、右の操作で核を隠さない。 */
+@media (min-width: 960px), (orientation: landscape) and (min-width: 560px) {
+  .card.screen-title {
+    width: min(100%, 1320px);
+    min-height: min(78dvh, 740px);
+    grid-template-columns: minmax(0, 1fr) minmax(296px, 39%);
+    column-gap: 4vw;
+    align-content: center;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(4vw, env(safe-area-inset-right));
+  }
+  .screen-title .title-art {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    /* 絶対配置の終端を省くと絵が操作欄まで伸びる。 */
+    grid-column: 1 / 2;
+    inset: 0;
+  }
+  .screen-title > :not(.title-art) { grid-column: 2; }
+  .card.screen-title h1 { font-size: clamp(48px, 7.5vw, 100px); line-height: .95; }
+  .screen-title .title-tagline { margin-top: 12px; }
+}
+
+@media (max-height: 540px) {
+  .card.screen-title { gap: 6px 20px; }
+  .card.screen-title h1 { font-size: clamp(28px, 5.2vw, 42px); }
+  .screen-title .title-tagline { font-size: 14px; margin: 0; }
+  .screen-title .overlay-actions { margin-top: 6px; }
+  .screen-title .overlay-actions button { font-size: 13px; }
+  .screen-title .overlay-actions button.primary { height: 44px; }
+}

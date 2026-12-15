@@ -1,0 +1,256 @@
+{
+  "screens": [
+    {
+      "art": {
+        "bottom": 320.3958549499512,
+        "right": 298.40625,
+        "x": 16,
+        "y": 39.60416793823242
+      },
+      "buttons": [
+        "はじめる",
+        "遊び方",
+        "ランキング",
+        "記録",
+        "図鑑",
+        "設定"
+      ],
+      "card": {
+        "clientHeight": 281,
+        "height": 280.79168701171875,
+        "scrollHeight": 281,
+        "width": 640,
+        "x": 0,
+        "y": 39.60416793823242
+      },
+      "height": 360,
+      "overflowX": 0,
+      "start": {
+        "bottom": 222.6041717529297,
+        "hit": true,
+        "inViewport": true,
+        "right": 614.40625,
+        "x": 318.40625,
+        "y": 178.6041717529297
+      },
+      "width": 640
+    },
+    {
+      "art": {
+        "bottom": 340.0104179382324,
+        "right": 360,
+        "x": 0,
+        "y": 58.41666793823242
+      },
+      "buttons": [
+        "はじめる",
+        "遊び方",
+        "ランキング",
+        "記録",
+        "図鑑",
+        "設定"
+      ],
+      "card": {
+        "clientHeight": 547,
+        "height": 547.1666870117188,
+        "scrollHeight": 547,
+        "width": 360,
+        "x": 0,
+        "y": 46.41666793823242
+      },
+      "height": 640,
+      "overflowX": 0,
+      "start": {
+        "bottom": 525.5833435058594,
+        "hit": true,
+        "inViewport": true,
+        "right": 336,
+        "x": 24,
+        "y": 469.5833435058594
+      },
+      "width": 360
+    },
+    {
+      "art": {
+        "bottom": 534,
+        "right": 497.28125,
+        "x": 16,
+        "y": 66
+      },
+      "buttons": [
+        "はじめる",
+        "遊び方",
+        "ランキング",
+        "記録",
+        "図鑑",
+        "設定"
+      ],
+      "card": {
+        "clientHeight": 468,
+        "height": 468,
+        "scrollHeight": 468,
+        "width": 900,
+        "x": 0,
+        "y": 66
+      },
+      "height": 600,
+      "overflowX": 0,
+      "start": {
+        "bottom": 428.0104370117187,
+        "hit": true,
+        "inViewport": true,
+        "right": 864,
+        "x": 533.28125,
+        "y": 372.0104370117187
+      },
+      "width": 900
+    },
+    {
+      "art": {
+        "bottom": 640.7916717529297,
+        "right": 704.6146240234375,
+        "x": 16,
+        "y": 79.19792175292969
+      },
+      "buttons": [
+        "はじめる",
+        "遊び方",
+        "ランキング",
+        "記録",
+        "図鑑",
+        "設定"
+      ],
+      "card": {
+        "clientHeight": 562,
+        "height": 561.59375,
+        "scrollHeight": 562,
+        "width": 1280,
+        "x": 0,
+        "y": 79.19792175292969
+      },
+      "height": 720,
+      "overflowX": 0,
+      "start": {
+        "bottom": 503.375,
+        "hit": true,
+        "inViewport": true,
+        "right": 1228.8020935058594,
+        "x": 755.8125,
+        "y": 447.375
+      },
+      "width": 1280
+    },
+    {
+      "art": {
+        "bottom": 801,
+        "right": 778.71875,
+        "x": 76,
+        "y": 99
+      },
+      "buttons": [
+        "はじめる",
+        "遊び方",
+        "ランキング",
+        "記録",
+        "図鑑",
+        "設定"
+      ],
+      "card": {
+        "clientHeight": 702,
+        "height": 702,
+        "scrollHeight": 702,
+        "width": 1320,
+        "x": 60,
+        "y": 99
+      },
+      "height": 900,
+      "overflowX": 0,
+      "start": {
+        "bottom": 601.2396240234375,
+        "hit": true,
+        "inViewport": true,
+        "right": 1322.40625,
+        "x": 836.3125,
+        "y": 545.2396240234375
+      },
+      "width": 1440
+    },
+    {
+      "art": {
+        "bottom": 507,
+        "right": 654,
+        "x": 114,
+        "y": 111
+      },
+      "buttons": [
+        "はじめる",
+        "遊び方",
+        "ランキング",
+        "記録",
+        "図鑑",
+        "設定"
+      ],
+      "card": {
+        "clientHeight": 702,
+        "height": 701.9896240234375,
+        "scrollHeight": 702,
+        "width": 540,
+        "x": 114,
+        "y": 99
+      },
+      "height": 900,
+      "overflowX": 0,
+      "start": {
+        "bottom": 732.9896240234375,
+        "hit": true,
+        "inViewport": true,
+        "right": 630,
+        "x": 138,
+        "y": 676.9896240234375
+      },
+      "width": 768
+    },
+    {
+      "art": {
+        "bottom": 476.8854217529297,
+        "right": 390,
+        "x": 0,
+        "y": 110.29167175292967
+      },
+      "buttons": [
+        "はじめる",
+        "遊び方",
+        "ランキング",
+        "記録",
+        "図鑑",
+        "設定"
+      ],
+      "card": {
+        "clientHeight": 647,
+        "height": 647.4166870117188,
+        "scrollHeight": 647,
+        "width": 390,
+        "x": 0,
+        "y": 98.29167175292967
+      },
+      "height": 844,
+      "overflowX": 0,
+      "start": {
+        "bottom": 677.7083740234375,
+        "hit": true,
+        "inViewport": true,
+        "right": 366,
+        "x": 24,
+        "y": 621.7083740234375
+      },
+      "width": 390
+    }
+  ],
+  "keys": {
+    "backward": "設定",
+    "forward": "はじめる"
+  },
+  "howtoOpened": true,
+  "settingsOpened": true,
+  "startEntered": true
+}

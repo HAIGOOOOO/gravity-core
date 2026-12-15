@@ -62,7 +62,7 @@ export function createOverlays(root: HTMLElement, onIntent: (intent: UiIntent) =
     card.append(heading);
     if (screen === 'title') {
       card.prepend(titleArt(data.settings.reducedMotion), element('p', 'eyebrow', STRINGS.observatory));
-      card.append(element('p', 'title-tagline', STRINGS.tagline), element('p', 'title-note', STRINGS.titleNote));
+      card.append(element('p', 'title-tagline', STRINGS.tagline));
       // 初めての人に「ベスト 0」は意味が無いので、記録ができるまで出さない
       bestLabel = element('p', 'title-best', `${STRINGS.best} ${data.bestScore.toLocaleString('ja-JP')}`); bestLabel.hidden = data.bestScore <= 0; card.append(bestLabel);
       const buttons = element('div', 'overlay-actions');
