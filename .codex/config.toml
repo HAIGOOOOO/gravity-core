@@ -1,0 +1,4 @@
+# GRAVITY CORE のサブエージェントの設定（2026-12-15 リーダー）
+# 担当の AI（Sol）→ astra（Astra 6.3・中）→ hojo（Sol・高、2 体まで）の 2 段にするため、深さを 2 にする。
+[agents]
+max_depth = 2
