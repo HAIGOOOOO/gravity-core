@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { impactStrength, mergeProfile, PARTICLE_BOOST, signedNumber } from './appearance';
+import { EFFECT_TEXT, impactStrength, mergeProfile, PARTICLE_BOOST, signedNumber } from './appearance';
 
 describe('出来事ごとの強さ', () => {
   it('基準の粒子量を 5 倍にし、Tier・連鎖で輪と火花を増やす', () => {
@@ -20,8 +20,14 @@ describe('出来事ごとの強さ', () => {
     expect(impactStrength(200)).toBeLessThan(impactStrength(600));
     expect(impactStrength(100000)).toBe(1);
   });
-  it('イベントから受け取った得点・熱量の符号を表示する', () => {
-    expect(signedNumber(45000)).toBe('＋45,000');
-    expect(signedNumber(-40)).toBe('−40');
+  it('イベントから受け取った得点・熱量の符号を観測計器形式で表示する', () => {
+    expect(signedNumber(45000)).toBe('+45,000');
+    expect(signedNumber(-40)).toBe('-40');
+    expect(EFFECT_TEXT).toEqual({
+      chain: 'CHAIN',
+      nova: 'SUPERNOVA',
+      heat: 'HEAT',
+      corePulse: 'CORE PULSE',
+    });
   });
 });

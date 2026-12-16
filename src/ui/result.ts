@@ -1,6 +1,7 @@
 import type { OverlayData, UiIntent } from '../contracts/app';
 import type { Tier } from '../contracts/game';
 import { TIER_NAMES } from '../game/constants';
+import { MODE_SPECS, normalizeGameMode } from '../game/modes';
 import { STELLAR } from '../render/dots/palette';
 import { bodyIcon, paintBodyIcon } from './body-icon';
 import { element, action } from './dom';
@@ -14,11 +15,12 @@ export function appendResult(card: HTMLElement, data: OverlayData, onIntent: (in
   const hero = element('div', 'result-hero');
   const score = element('strong', 'result-score');
   const meta = element('div', 'result-meta');
+  const modePill = element('span', 'result-mode');
   const best = element('span', 'result-best', STRINGS.bestUpdated);
   const rank = element('span', 'result-rank');
   rank.setAttribute('aria-live', 'polite');
   const gap = element('span', 'result-gap');
-  meta.append(best, rank, gap);
+  meta.append(modePill, best, rank, gap);
 
   const meter = element('div', 'result-best-meter');
   meter.setAttribute('aria-hidden', 'true');
@@ -86,6 +88,11 @@ export function appendResult(card: HTMLElement, data: OverlayData, onIntent: (in
     if (!next.result) return;
     const { record, isBest, rank: position } = next.result;
     score.textContent = record.score.toLocaleString('ja-JP');
+
+    // プレイしたモードのラベルを結果メタ行に表示する
+    const mode = normalizeGameMode(record.mode);
+    modePill.textContent = MODE_SPECS[mode].label;
+    modePill.dataset.mode = mode;
 
     const g = next.result.goal;
     const delta = g ? g.bestDelta : null;
