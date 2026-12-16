@@ -155,8 +155,8 @@ export function createEventEffects(pool: EffectPool, theme: EffectTheme) {
       pool.text(fusion.x, fusion.y - TIER_RADIUS[fusion.result] - VISUAL.textGap,
         label, theme.text, fusion.nova ? VISUAL.novaTextSize : VISUAL.textSize);
     }
-    // 連鎖の 2 段目と 3 段目がほぼ同じ所で同時に起きると、同じ「連鎖 ×n」が二重に出ていたので、見えている間は足さない
-    const chainLabel = `${EFFECT_TEXT.chain} ×${fusion.chain}`;
+    // 同じ位置で同一の「×n CHAIN」が重複表示されないよう抑止する
+    const chainLabel = `×${fusion.chain} ${EFFECT_TEXT.chain}`;
     const shown = pool.texts.some((t) => t.active && t.text === chainLabel && Math.hypot(t.x - fusion.x, t.y - fusion.y) < LIMIT_RADIUS);
     if (fusion.chain > 1 && !fusion.nova && !shown) {
       pool.text(fusion.x, fusion.y - TIER_RADIUS[fusion.result] - VISUAL.textGap * 2,
@@ -196,6 +196,8 @@ export function createEventEffects(pool: EffectPool, theme: EffectTheme) {
             ring(0, 0, CORE_RADIUS * 0.8, 340, 7, STELLAR[3], 0.58);
             ring(0, 0, CORE_RADIUS * 0.6, 230, 4.5, STELLAR[8], 0.46);
             triggerFlash(0, 0, BOARD_SIZE * 0.62, STELLAR[3], 0.45, 0.34);
+            // コアパルス発動ラベルを核の上側に表示し、冷却量は下側へ分けて表示する
+            pool.text(0, -(CORE_RADIUS + VISUAL.textGap), EFFECT_TEXT.corePulse, STELLAR[4], VISUAL.chainTextSize);
             if (event.heatDelta !== undefined && event.heatDelta < 0) {
               heatText(0, CORE_RADIUS + VISUAL.textGap, event.heatDelta);
             }

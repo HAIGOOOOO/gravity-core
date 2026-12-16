@@ -20,19 +20,38 @@ export function dottedRing(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.fill();
 }
 
-/** 限界リング。越えている間は赤く、点が脈を打つ */
+/** 限界リング。安全時は澄んだ点線境界、越えている間は赤く脈打ち外周警告ティックを出す */
 export function drawLimitRing(ctx: CanvasRenderingContext2D, over: boolean, t: number): void {
+  const beat = over ? 0.5 + 0.5 * Math.sin(t * 9) : 0;
+
+  // 各境界点の真裏に宇宙黒の縁取りを敷き、天体や格子の上でも境界線をくっきり分離する
   ctx.globalAlpha = 1;
   ctx.fillStyle = BACKGROUND;
-  dottedRing(ctx, 0, 0, LIMIT_RADIUS, 24, 5.5);
-  const beat = over ? 0.5 + 0.5 * Math.sin(t * 9) : 0;
-  ctx.fillStyle = over ? STELLAR[0] : DUST;
-  // 負ける線なので、盤面でいちばん目立つ「線」にする（点の間を詰める）
-  ctx.globalAlpha = over ? 0.75 + beat * 0.25 : 0.8;
-  dottedRing(ctx, 0, 0, LIMIT_RADIUS, 13, over ? 2.8 + beat * 1.4 : 2.3);
-  ctx.globalAlpha = 0.3;
+  dottedRing(ctx, 0, 0, LIMIT_RADIUS, 13, over ? 5.2 + beat * 1.4 : 4.4);
+
+  if (over) {
+    // 越境警告: 大きく脈打つ赤い点リング＋外側の警告ティック点
+    ctx.fillStyle = STELLAR[0];
+    ctx.globalAlpha = 0.82 + beat * 0.18;
+    dottedRing(ctx, 0, 0, LIMIT_RADIUS, 13, 3.1 + beat * 1.6);
+
+    const tickRadius = LIMIT_RADIUS + 11;
+    const tickTurn = t * 0.45;
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = BACKGROUND;
+    dottedRing(ctx, 0, 0, tickRadius, 26, 3.6 + beat * 0.8, tickTurn);
+    ctx.fillStyle = STELLAR[0];
+    ctx.globalAlpha = 0.58 + beat * 0.42;
+    dottedRing(ctx, 0, 0, tickRadius, 26, 1.9 + beat * 0.95, tickTurn);
+  } else {
+    ctx.fillStyle = DUST;
+    ctx.globalAlpha = 0.65;
+    dottedRing(ctx, 0, 0, LIMIT_RADIUS, 13, 2.3);
+  }
+
+  ctx.globalAlpha = 0.26;
   ctx.fillStyle = DUST;
-  dottedRing(ctx, 0, 0, LAUNCH_RADIUS, 16, 1.6);
+  dottedRing(ctx, 0, 0, LAUNCH_RADIUS, 16, 1.5);
   ctx.globalAlpha = 1;
 }
 
@@ -241,7 +260,8 @@ export function drawCore(
 export function drawAimPath(ctx: CanvasRenderingContext2D, aim: AimView, t: number): void {
   const p = aim.prediction;
   if (!p || p.points.length < 2) return;
-  const color = aim.invalid ? STELLAR[0] : p.willMerge ? STELLAR[7] : INK;
+  const willMerge = p.willMerge && !aim.invalid;
+  const color = aim.invalid ? STELLAR[0] : willMerge ? STELLAR[7] : INK;
   const gap = 15;
   // 点が射出点から着く所へ流れる（どちらへ飛ぶかが止まっていても分かる）
   let carry = gap - ((t * 40) % gap);
@@ -257,18 +277,52 @@ export function drawAimPath(ctx: CanvasRenderingContext2D, aim: AimView, t: numb
     }
     carry = s - len;
   }
-  ctx.fillStyle = color;
+
   const total = pts.length / 2;
+  // 明るい天体の上でも軌道が埋もれないよう、各点の裏に暗い縁取りを敷く
+  ctx.fillStyle = BACKGROUND;
+  for (let k = 0; k < pts.length; k += 2) {
+    const f = k / 2 / Math.max(1, total);
+    ctx.globalAlpha = 0.82 - f * 0.35;
+    ctx.beginPath();
+    dot(ctx, pts[k]!, pts[k + 1]!, 4.5 - f * 1.2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = color;
   for (let k = 0; k < pts.length; k += 2) {
     // 先へ行くほど少し小さく薄く（手前が今の向き、先は予想）
     const f = k / 2 / Math.max(1, total);
-    ctx.globalAlpha = 0.95 - f * 0.45;
+    ctx.globalAlpha = 0.96 - f * 0.42;
     ctx.beginPath();
     dot(ctx, pts[k]!, pts[k + 1]!, 2.8 - f * 1.1);
     ctx.fill();
   }
+
   const last = p.points[p.points.length - 1]!;
+  const ringR = TIER_RADIUS[aim.tier] + 4;
+  const turn = t * 1.5;
+
+  // 着弾予測リングの裏にも暗い縁取りを敷いて視認性を確保
   ctx.globalAlpha = 0.9;
-  dottedRing(ctx, last.x, last.y, TIER_RADIUS[aim.tier] + 4, 9, 2, t * 1.5);
+  ctx.fillStyle = BACKGROUND;
+  dottedRing(ctx, last.x, last.y, ringR, 9, 3.8, turn);
+
+  ctx.globalAlpha = 0.95;
+  ctx.fillStyle = color;
+  dottedRing(ctx, last.x, last.y, ringR, 9, 2.2, turn);
+
+  // 合体予測時は STELLAR[7] の二重ターゲット脈動リングで即座に知らせる
+  if (willMerge) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 10);
+    const outerR = ringR + 6 + pulse * 3;
+    const outerTurn = -t * 1.8;
+    ctx.globalAlpha = 0.78;
+    ctx.fillStyle = BACKGROUND;
+    dottedRing(ctx, last.x, last.y, outerR, 12, 3.4 + pulse * 0.7, outerTurn);
+    ctx.globalAlpha = 0.72 + pulse * 0.28;
+    ctx.fillStyle = STELLAR[7];
+    dottedRing(ctx, last.x, last.y, outerR, 12, 1.8 + pulse * 0.9, outerTurn);
+  }
   ctx.globalAlpha = 1;
 }

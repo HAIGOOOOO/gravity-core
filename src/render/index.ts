@@ -329,9 +329,15 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
         drawBody(ctx, body.tier, x, y, r, { seed: body.id, timeSeconds: time });
       }
       if (body.overLimit) {
-        ctx.globalAlpha = reduced ? 0.85 : 0.6 + 0.4 * Math.sin(t * 9);
+        // 密集した山の中でも越境天体がすぐ判別できるよう、暗い縁取りの上に点滅リングを重ねる
+        const beat = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * 10);
+        const warnR = body.radius + 6;
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = BACKGROUND;
+        dottedRing(ctx, x, y, warnR, 9, 4.0);
+        ctx.globalAlpha = reduced ? 0.92 : 0.75 + 0.25 * beat;
         ctx.fillStyle = STELLAR[0];
-        dottedRing(ctx, x, y, body.radius + 6, 9, 2.2);
+        dottedRing(ctx, x, y, warnR, 9, reduced ? 2.4 : 2.2 + beat * 0.7);
         ctx.globalAlpha = 1;
       }
     }

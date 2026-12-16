@@ -34,8 +34,9 @@ const HOLE_VISUAL_RANGE2 = HOLE_VISUAL_RANGE * HOLE_VISUAL_RANGE;
 const WAVE_LEVELS = 6;
 const WAVE_RADIUS = [2.0, 2.9, 3.8, 4.7, 5.7, 6.8] as const;
 const WAVE_ALPHA = [0.42, 0.56, 0.7, 0.84, 0.94, 1.0] as const;
-const DUST_ALPHA = [0.2, 0.3, 0.42, 0.6] as const;
-const DUST_SIZE = [1.5, 1.7, 2, 2.4] as const;
+/** 平常時の背景ちり格子は控えめに抑え、天体とイベント波のコントラストを際立たせる */
+const DUST_ALPHA = [0.09, 0.15, 0.23, 0.34] as const;
+const DUST_SIZE = [1.3, 1.5, 1.8, 2.2] as const;
 
 type LevelBuckets = Map<string, number[][]>;
 
@@ -201,8 +202,8 @@ export function drawField(ctx: CanvasRenderingContext2D, input: FieldInput): voi
   for (let level = 0; level < 4; level++) {
     const list = dust[level]!;
     if (!list.length) continue;
-    const s = DUST_SIZE[level]! * (1 + flash * 0.8);
-    ctx.globalAlpha = Math.min(1, DUST_ALPHA[level]! + flash * 0.25);
+    const s = DUST_SIZE[level]! * (1 + flash * 0.85);
+    ctx.globalAlpha = Math.min(1, DUST_ALPHA[level]! + flash * 0.48);
     ctx.beginPath();
     for (let k = 0; k < list.length; k += 2) ctx.rect(list[k]! - s / 2, list[k + 1]! - s / 2, s, s);
     ctx.fill();

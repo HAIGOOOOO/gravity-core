@@ -1294,8 +1294,16 @@ dl.result-stats {
   border: 1px solid var(--line-strong);
 }
 
+.card:focus {
+  outline: none;
+}
+
+.card button.primary:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .card button.primary:focus-visible {
-  outline: 1px solid rgba(238, 237, 232, 0.72);
+  outline: 1px solid var(--cool);
   outline-offset: 4px;
 }
 
@@ -1308,6 +1316,370 @@ body:has(#screen-demo-tools) #demo-log {
   color: var(--text-sub);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-button);
+}
+
+/* ── タイトル モード切替（テキスト＋下端ドット線） ── */
+.mode-selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+}
+
+.card button.mode-tab {
+  position: relative;
+  width: auto;
+  height: auto;
+  min-height: 36px;
+  padding: 4px 2px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  transition: color 160ms var(--ease);
+}
+
+.card button.mode-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-bottom: 2px dotted var(--text);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.card button.mode-tab:hover {
+  border-color: transparent;
+  color: var(--text-sub);
+}
+
+.card button.mode-tab[aria-selected='true'],
+.card button.mode-tab[data-active='true'] {
+  color: var(--text);
+}
+
+.card button.mode-tab[aria-selected='true']::after,
+.card button.mode-tab[data-active='true']::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.card button.mode-tab:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.card button.mode-tab:focus-visible {
+  outline: 1px solid var(--cool);
+  outline-offset: 3px;
+}
+
+.mode-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--text-sub);
+  min-height: 1.4em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── HUD モードバッジ ── */
+.hud-score-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hud-mode {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hud-mode[data-mode='sprint'] {
+  color: var(--warn);
+}
+
+.hud-mode[data-mode='daily'] {
+  color: var(--cool);
+}
+
+/* ── HUD SPRINT 90s カウントダウンバー（18点） ── */
+.hud-sprint {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hud-sprint[hidden] {
+  display: none;
+}
+
+.hud-sprint-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sprint-clock {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  line-height: 1;
+}
+
+.sprint-dots {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+  width: 100%;
+}
+
+.sprint-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dot-off);
+  justify-self: center;
+  transition: background-color 140ms var(--ease);
+}
+
+.sprint-dot[data-lit='true'] {
+  background: var(--text);
+}
+
+.hud-sprint[data-urgent='true'] .sprint-clock {
+  color: var(--danger);
+}
+
+.hud-sprint[data-urgent='true'] .sprint-dot[data-lit='true'] {
+  background: var(--danger);
+  animation: heat-critical-blink 480ms var(--ease) infinite;
+}
+
+#app[data-layout='landscape'] .sprint-dots {
+  gap: 2px;
+}
+
+#app[data-layout='landscape'] .sprint-dot {
+  width: 4px;
+  height: 4px;
+}
+
+#app[data-layout='landscape'] .sprint-clock {
+  font-size: 14px;
+}
+
+#app[data-layout='portrait'] .hud-sprint {
+  grid-area: 1 / 1;
+  justify-self: center;
+  align-self: end;
+  padding-bottom: 6px;
+  width: 176px;
+  gap: 4px;
+}
+
+#app[data-layout='portrait'] .sprint-dots {
+  gap: 2px;
+}
+
+#app[data-layout='portrait'] .sprint-dot {
+  width: 4px;
+  height: 4px;
+}
+
+#app[data-layout='portrait'] .sprint-clock {
+  font-size: 13px;
+}
+
+@media (max-width: 559px) {
+  #app[data-layout='portrait'] .hud-sprint {
+    justify-self: stretch;
+    align-self: start;
+    width: 100%;
+    padding: 6px 0 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+  #app[data-layout='portrait'] .hud-sprint-head {
+    gap: 6px;
+  }
+}
+
+/* ── HUD 進化ストリップ（Tier 0〜8 常時表示） ── */
+.hud-evo {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.evo-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 14px;
+}
+
+.evo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  opacity: 0.18;
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.evo-dot[data-tier='0'] { background: var(--tier-0); }
+.evo-dot[data-tier='1'] { background: var(--tier-1); }
+.evo-dot[data-tier='2'] { background: var(--tier-2); }
+.evo-dot[data-tier='3'] { background: var(--tier-3); }
+.evo-dot[data-tier='4'] { background: var(--tier-4); }
+.evo-dot[data-tier='5'] { background: var(--tier-5); }
+.evo-dot[data-tier='6'] { background: var(--tier-6); }
+.evo-dot[data-tier='7'] { background: var(--tier-7); }
+.evo-dot[data-tier='8'] { background: var(--tier-8); }
+
+.evo-dot[data-reached='true'] {
+  opacity: 0.88;
+}
+
+.evo-dot[data-present='true'] {
+  opacity: 1;
+  transform: scale(1.22);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+#app[data-layout='landscape'] .evo-strip {
+  gap: 5px;
+}
+
+#app[data-layout='landscape'] .evo-dot {
+  width: 6px;
+  height: 6px;
+}
+
+#app[data-layout='portrait'] .hud-evo {
+  grid-area: 3 / 1;
+  justify-self: center;
+  align-self: start;
+  padding-top: 10px;
+  gap: 4px;
+  justify-items: center;
+}
+
+#app[data-layout='portrait'] .evo-strip {
+  gap: 4px;
+  justify-content: center;
+}
+
+#app[data-layout='portrait'] .evo-dot {
+  width: 6px;
+  height: 6px;
+}
+
+/* ── ミッション達成計器トースト ── */
+@keyframes mission-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mission-toast {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 7px 12px;
+  background: rgba(5, 6, 10, 0.92);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-button);
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: mission-toast-in 240ms var(--ease);
+}
+
+.mission-toast[hidden] {
+  display: none;
+}
+
+.mission-toast-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--mission-accent, var(--cool));
+}
+
+.mission-toast-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-sub);
+  flex-shrink: 0;
+}
+
+.mission-toast-title {
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 結果画面 モードラベル ── */
+.result-mode {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-sub);
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-button);
+}
+
+.result-mode[data-mode='sprint'] {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.result-mode[data-mode='daily'] {
+  color: var(--cool);
+  border-color: var(--cool);
 }
 
 /* ── 動きを減らす設定 ── */
