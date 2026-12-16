@@ -2,6 +2,7 @@
 import type { GameSnapshot, SpecialKind } from '../contracts/game';
 
 export const SPECIAL_HINTS_KEY = 'gravity-core:special-hints-v1';
+export const CORE_PULSE_HINT_KEY = 'gravity-core:core-pulse-hint-v1';
 const KINDS: readonly SpecialKind[] = ['blackHole', 'comet', 'pulsar'];
 
 /** 待ち行列にいる種類のうち、まだ見ていない物（並びは固定） */
@@ -43,6 +44,8 @@ function defaultStorage(): StorageLike | null {
 export function createSpecialHints(storage: StorageLike | null = defaultStorage()) {
   let seen = new Set<SpecialKind>();
   try { seen = parseSeenKinds(storage?.getItem(SPECIAL_HINTS_KEY) ?? null); } catch { /* 読めなくても続ける */ }
+  let corePulseSeen = false;
+  try { corePulseSeen = storage?.getItem(CORE_PULSE_HINT_KEY) === '1'; } catch { /* 読めなくても続ける */ }
   return {
     /** 初めて見る種類を返し、見た事にして保存する */
     take(nextKinds: GameSnapshot['nextKinds']): SpecialKind[] {
@@ -51,6 +54,13 @@ export function createSpecialHints(storage: StorageLike | null = defaultStorage(
       fresh.forEach((kind) => seen.add(kind));
       try { storage?.setItem(SPECIAL_HINTS_KEY, JSON.stringify([...seen])); } catch { /* 保存できなくても落とさない */ }
       return fresh;
+    },
+    /** コア・パルスが初めて発動可能（ready）になった 1 回だけ true を返し、保存する */
+    takeCorePulseReady(ready: boolean): boolean {
+      if (!ready || corePulseSeen) return false;
+      corePulseSeen = true;
+      try { storage?.setItem(CORE_PULSE_HINT_KEY, '1'); } catch { /* 保存できなくても落とさない */ }
+      return true;
     },
   };
 }

@@ -19,14 +19,19 @@ export const VISUAL = {
 
 export function mergeProfile(tier: Tier, chain: number, nova = false) {
   const extra = Math.min(4, Math.max(0, chain - 1));
+  const highChainBoost = chain >= 4 ? chain - 3 : 0;
   return {
-    particles: nova ? 240 : PARTICLE_BOOST * (8 + 2 * tier) + extra * 10,
-    radius: nova ? BOARD_SIZE * 0.56 : Math.max(VISUAL.minMergeRadius, TIER_RADIUS[tier] * (3.2 + extra * 0.2)),
+    particles: nova ? 240 : PARTICLE_BOOST * (8 + 2 * tier) + extra * 18,
+    radius: nova
+      ? BOARD_SIZE * 0.56
+      : Math.max(VISUAL.minMergeRadius, TIER_RADIUS[tier] * (3.2 + extra * 0.35)) + highChainBoost * 65,
     rings: nova ? 4 : 2 + Math.min(2, extra),
-    width: nova ? 10 : Math.max(VISUAL.minRingWidth, 4 + tier * 0.7 + extra * 0.5),
-    speed: nova ? 1100 : Math.max(VISUAL.minSparkSpeed, 400 + tier * 60 + extra * 30),
-    seconds: nova ? 0.85 : Math.max(VISUAL.minSeconds, 0.35 + tier * 0.04 + extra * 0.03) + tier * 0.01,
-    particleSeconds: nova ? 1 : Math.max(VISUAL.minParticleSeconds, 0.45 + tier * 0.04),
+    width: nova ? 10 : Math.max(VISUAL.minRingWidth, 4 + tier * 0.7 + extra * 0.6),
+    speed: nova
+      ? 1200
+      : Math.max(VISUAL.minSparkSpeed, 400 + tier * 60 + extra * 130) + highChainBoost * 200,
+    seconds: nova ? 0.85 : Math.max(VISUAL.minSeconds, 0.35 + tier * 0.04 + extra * 0.04) + tier * 0.01,
+    particleSeconds: nova ? 1 : Math.max(VISUAL.minParticleSeconds, 0.45 + tier * 0.04 + extra * 0.06),
   };
 }
 
