@@ -28,14 +28,15 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
   const header = element('header', '', 'gc-history-header');
   const heading = element('h2', t.title); heading.id = `${prefix}-title`; heading.tabIndex = -1;
   section.setAttribute('aria-labelledby', heading.id);
-  const refreshButton = element('button', t.refresh), closeButton = element('button', t.close);
+  const refreshButton = element('button', t.refresh, 'gc-history-refresh');
+  const closeButton = element('button', t.close, 'gc-history-close');
   refreshButton.type = closeButton.type = 'button'; header.append(heading, refreshButton, closeButton);
   const status = element('p', '', 'gc-history-status'); status.setAttribute('role', 'status');
   const playStatus = element('p', '', 'gc-history-status gc-history-play-status'); playStatus.setAttribute('role', 'status'); playStatus.hidden = true;
-  const retry = element('button', t.retry); retry.type = 'button'; retry.hidden = true;
+  const retry = element('button', t.retry, 'gc-history-retry'); retry.type = 'button'; retry.hidden = true;
   const list = element('div', '', 'gc-history-list');
   const pages = element('nav', '', 'gc-history-pages'); pages.setAttribute('aria-label', t.title);
-  const previous = element('button', t.previous), next = element('button', t.next), pageLabel = element('span');
+  const previous = element('button', t.previous), next = element('button', t.next), pageLabel = element('span', '', 'gc-history-page-label');
   previous.type = next.type = 'button'; pages.append(previous, pageLabel, next); pages.hidden = true;
   section.append(header, status, playStatus, retry, list, pages); root.append(section);
   let disposed = false, generation = 0, page = 0, replaying = false;
@@ -102,6 +103,7 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
       if (returnIndex >= 0) page = Math.floor(returnIndex / PAGE_SIZE);
       returnRecord = null;
       const currentRules = rulesVersion(), best = bestRunsByRules(entries);
+      const maxScore = entries.reduce((max, entry) => Math.max(max, entry.detail.score), 0);
       page = Math.max(0, Math.min(page, Math.max(0, Math.ceil(entries.length / PAGE_SIZE) - 1)));
       list.replaceChildren();
       const first = entries.length ? page * PAGE_SIZE + 1 : 0, last = Math.min((page + 1) * PAGE_SIZE, entries.length);
@@ -113,12 +115,16 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions): Histor
         const source = entry.replay ? options.store.replay(entry.id) : null;
         const version = runRulesVersion(entry);
         const incompatible = source !== null && source.rulesVersion !== currentRules;
-        list.append(historyRow(entry, { text: t, date, time,
+        list.append(historyRow(entry, {
+          text: t, date, time,
           highest: version !== null && entry.id === best.get(version)?.id,
           rules: version === null ? 'unknown' : version === currentRules ? 'current' : 'previous',
           replayable: source !== null && !incompatible, incompatible, busy: replaying,
           panelId: `${prefix}-detail-${index}`, expanded: expanded.has(entry.id),
-          onReplay: () => replay(entry.id), onExpand: open => { if (open) expanded.add(entry.id); else expanded.delete(entry.id); } }));
+          maxScore,
+          onReplay: () => replay(entry.id),
+          onExpand: open => { if (open) expanded.add(entry.id); else expanded.delete(entry.id); },
+        }));
       }
       pages.hidden = entries.length <= PAGE_SIZE;
       previous.disabled = page === 0; next.disabled = last >= entries.length;
