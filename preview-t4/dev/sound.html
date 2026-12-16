@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOUND LAB — GRAVITY CORE</title>
+  <style>:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}body{background:var(--bg,#05060a);min-height:100%;color:var(--text,#eeede8);font-family:var(--font,"Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;margin:0;font-size:14px;line-height:1.5}a{color:var(--text-sub,#a8a79f);border-bottom:1px solid var(--line-strong,#ecebe63d);transition:color .14s var(--ease,cubic-bezier(.23, 1, .32, 1)), border-color .14s var(--ease,cubic-bezier(.23, 1, .32, 1));padding-bottom:2px;text-decoration:none}a:hover,a:focus-visible{color:var(--text,#eeede8);border-bottom-color:var(--text,#eeede8)}button,input{font:inherit}button{min-height:var(--button-height,44px);color:var(--text,#eeede8);border:1px solid var(--line-strong,#ecebe63d);border-radius:var(--radius-button,2px);cursor:pointer;white-space:nowrap;transition:border-color .14s var(--ease,cubic-bezier(.23, 1, .32, 1)), background-color .14s var(--ease,cubic-bezier(.23, 1, .32, 1)), color .14s var(--ease,cubic-bezier(.23, 1, .32, 1));background:0 0;justify-content:center;align-items:center;gap:8px;padding:0 14px;display:inline-flex}button:hover{border-color:var(--text,#eeede8);background:#ecebe60d}button:active{background:#ecebe61a}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--tier-3,#ffd88a);outline-offset:2px}button:disabled{opacity:.45;cursor:wait}button[data-active=true],button[aria-pressed=true]{border-color:var(--accent,var(--text,#eeede8));background:#ecebe614}.dot{background:var(--dot-off,#c8d2eb1f);width:6px;height:6px;transition:background-color .14s var(--ease,cubic-bezier(.23, 1, .32, 1)), transform .14s var(--ease,cubic-bezier(.23, 1, .32, 1));border-radius:50%;flex-shrink:0;display:inline-block}.dot-lg{width:8px;height:8px}button[aria-pressed=true] .dot,button[data-active=true] .dot{background:var(--accent,var(--text,#eeede8))}#demo-controls{z-index:10;background:var(--bg,#05060a);border-bottom:1px solid var(--line,#ecebe612);position:sticky;top:0}.bar-inner{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px;max-width:1280px;margin:0 auto;padding:12px 24px;display:flex}.bar-left{flex-wrap:wrap;align-items:center;gap:10px 18px;min-width:0;display:flex}.brand{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.22em;color:var(--text,#eeede8);text-transform:uppercase;font-size:11px}.bar-links{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.12em;align-items:center;gap:14px;font-size:11px;display:inline-flex}.bar-actions{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.vol-control{min-height:var(--button-height,44px);font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.12em;color:var(--text-sub,#a8a79f);align-items:center;gap:8px;padding:0 8px 0 4px;font-size:11px;display:inline-flex}.vol-control input[type=range]{width:92px;accent-color:var(--text,#eeede8);cursor:pointer}.vol-control output{text-align:right;min-width:34px;color:var(--text,#eeede8)}.ctrl-btn{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.12em;padding:0 12px;font-size:11px}.lab-main{max-width:1280px;margin:0 auto;padding:0 24px 56px}.scope-section{border-bottom:1px solid var(--line,#ecebe612);grid-template-columns:minmax(0,1fr) 264px;display:grid}.scope-stage{flex-direction:column;gap:6px;min-width:0;padding:20px 24px 20px 0;display:flex}.scope-header{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.18em;color:var(--text-dim,#6c6b65);justify-content:space-between;align-items:center;font-size:10px;display:flex}#scope-canvas{background:var(--bg,#05060a);width:100%;height:224px;display:block}.meter-panel{border-left:1px solid var(--line,#ecebe612);flex-direction:column;justify-content:space-between;gap:16px;min-width:0;padding:20px 0 20px 24px;display:flex}.meter-event{align-items:center;gap:10px;min-height:24px;display:flex}.meter-name{color:var(--text,#eeede8);text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;overflow:hidden}.meter-stats{border-top:1px solid var(--line,#ecebe612);border-bottom:1px solid var(--line,#ecebe612);grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;padding:12px 0;display:grid}.stat-cell{flex-direction:column;gap:2px;min-width:0;display:flex}.stat-label{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.14em;color:var(--text-dim,#6c6b65);font-size:10px}.stat-value{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);color:var(--text,#eeede8);font-size:15px}.stat-value[data-warn=true]{color:var(--tier-0,#ff5a3c)}.meter-layers{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;display:grid}.layer-item{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.1em;color:var(--text-dim,#6c6b65);align-items:center;gap:5px;font-size:10px;display:flex}.layer-item[data-lit=true]{color:var(--text,#eeede8)}.layer-item[data-lit=true] .dot{background:var(--accent,var(--text,#eeede8))}.meter-meta{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.14em;color:var(--text-dim,#6c6b65);justify-content:space-between;align-items:center;font-size:10px;display:flex}.meter-meta strong{color:var(--text-sub,#a8a79f);font-weight:400}.triggers-section{flex-direction:column;display:flex}.trigger-group{border-bottom:1px solid var(--line,#ecebe612);grid-template-columns:168px minmax(0,1fr);align-items:start;gap:12px 24px;padding:18px 0;display:grid}.group-label{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.16em;color:var(--text-sub,#a8a79f);text-transform:uppercase;padding-top:12px;font-size:11px}.btn-row{flex-wrap:wrap;align-items:center;gap:10px;min-width:0;display:flex}.tier-grid{grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;min-width:0;display:grid}.tier-btn{flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;min-width:0;min-height:52px;padding:8px 10px}.tier-btn-top{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);color:var(--text-sub,#a8a79f);align-items:center;gap:6px;font-size:11px;display:flex}.tier-btn-name{color:var(--text,#eeede8);text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:12px;overflow:hidden}.seq-wrap{align-items:center;gap:10px;display:inline-flex}.step-dots{align-items:center;gap:6px;display:inline-flex}.step-dots .dot[data-lit=true]{background:var(--step-color,var(--text,#eeede8));transform:scale(1.25)}.audit-section{padding-top:22px}.audit-header{border-bottom:1px solid var(--line,#ecebe612);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-bottom:12px;display:flex}.audit-header .group-label{padding-top:0}.audit-summary{font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);letter-spacing:.1em;color:var(--text-sub,#a8a79f);align-items:center;gap:8px;font-size:11px;display:inline-flex}.audit-summary[data-pass=true] .dot{background:var(--tier-6,#cfdcff)}.audit-summary[data-pass=false] .dot{background:var(--tier-0,#ff5a3c)}.audit-table{border-collapse:collapse;table-layout:fixed;width:100%;font-family:var(--font-mono,ui-monospace, "Cascadia Mono", "Consolas", monospace);font-size:12px}.audit-table th{text-align:left;letter-spacing:.14em;color:var(--text-dim,#6c6b65);border-bottom:1px solid var(--line,#ecebe612);padding:10px 6px;font-size:10px;font-weight:400}.audit-table td{border-bottom:1px solid var(--line,#ecebe612);color:var(--text-sub,#a8a79f);text-overflow:ellipsis;white-space:nowrap;padding:9px 6px;overflow:hidden}.audit-table tbody tr{cursor:pointer;transition:background-color .12s var(--ease,cubic-bezier(.23, 1, .32, 1))}.audit-table tbody tr:hover{background:#ecebe60a}.audit-table tbody tr:hover td{color:var(--text,#eeede8)}.audit-table .col-event{width:auto}.audit-table .col-layers{width:52px}.audit-table .col-peak,.audit-table .col-rms{width:60px}.audit-table .col-clip{width:44px}.audit-table .col-lead{width:52px}.audit-table .num{text-align:right}.audit-event-cell{font-family:var(--font,"Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif);color:var(--text,#eeede8);align-items:center;gap:8px;max-width:100%;display:inline-flex}.audit-event-cell span:last-child{text-overflow:ellipsis;overflow:hidden}.mini-layers{align-items:center;gap:4px;display:inline-flex}.mini-layers .dot{width:5px;height:5px}.mini-layers .dot[data-lit=true]{background:var(--text,#eeede8)}.cell-warn{color:var(--tier-0,#ff5a3c)!important}.cell-ok{color:var(--text,#eeede8)}@media (width<=1040px){.tier-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (width<=860px){.scope-section{grid-template-columns:minmax(0,1fr)}.scope-stage{padding:16px 0 14px}.meter-panel{border-left:none;border-top:1px solid var(--line,#ecebe612);padding:14px 0 18px}.trigger-group{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px 0}.group-label{padding-top:0}}@media (width<=520px){.bar-inner{gap:8px;padding:10px 14px}.lab-main{padding:0 14px 40px}.vol-control input[type=range]{width:78px}.ctrl-btn{padding:0 10px}#scope-canvas{height:184px}.audit-table{font-size:11px}.audit-table th,.audit-table td{padding:8px 3px}.audit-table .col-layers{width:40px}.audit-table .col-peak,.audit-table .col-rms{width:48px}.audit-table .col-clip{width:34px}.audit-table .col-lead{width:42px}}</style>
+  <script type="module" crossorigin src="../assets/sound-BuLLz9Dp.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/constants-Dk9EXLI0.js">
+  <link rel="modulepreload" crossorigin href="../assets/strings-B_0oiVXP.js">
+  <link rel="modulepreload" crossorigin href="../assets/appearance-TBtn2eR8.js">
+  <link rel="modulepreload" crossorigin href="../assets/audio-CiZtpova.js">
+  <link rel="modulepreload" crossorigin href="../assets/simulation-Buuk8WfT.js">
+  <link rel="modulepreload" crossorigin href="../assets/fixtures-BeUpRwHn.js">
+  <link rel="stylesheet" crossorigin href="../assets/tokens-3ypcIwm-.css">
+</head>
+<body>
+  <header id="demo-controls">
+    <div class="bar-inner">
+      <div class="bar-left">
+        <span class="brand">GRAVITY CORE / SOUND LAB</span>
+        <nav class="bar-links" aria-label="移動">
+          <a href="../index.html">TOP</a>
+          <a href="./effects.html">EFFECTS</a>
+        </nav>
+      </div>
+      <div class="bar-actions">
+        <label class="vol-control">
+          <span>VOL</span>
+          <input id="volume" type="range" min="0" max="100" value="70" aria-label="音量" />
+          <output id="volume-value" for="volume">70%</output>
+        </label>
+        <button id="mute" type="button" class="ctrl-btn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="mute-label">SOUND</span>
+        </button>
+        <button id="reduced-motion" type="button" class="ctrl-btn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span>REDUCED</span>
+        </button>
+        <button id="stop" type="button" class="ctrl-btn">STOP</button>
+        <button id="audit-all" type="button" class="ctrl-btn">AUDIT</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="lab-main">
+    <section class="scope-section" aria-label="波形とスペクトル観測">
+      <div class="scope-stage">
+        <div class="scope-header">
+          <span>WAVE / SPECTRUM</span>
+          <span id="scope-mode">IDLE</span>
+        </div>
+        <canvas id="scope-canvas" role="img" aria-label="リアルタイム ドット波形とスペクトル"></canvas>
+      </div>
+      <aside class="meter-panel" aria-label="数値計器">
+        <div class="meter-event">
+          <span id="meter-dot" class="dot dot-lg" aria-hidden="true"></span>
+          <span id="meter-name" class="meter-name">STANDBY</span>
+        </div>
+        <div class="meter-stats">
+          <div class="stat-cell">
+            <span class="stat-label">PEAK</span>
+            <span id="m-peak" class="stat-value">0.000</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">RMS</span>
+            <span id="m-rms" class="stat-value">0.000</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">CLIP</span>
+            <span id="m-clip" class="stat-value">0</span>
+          </div>
+        </div>
+        <div class="meter-layers" aria-label="4層内訳">
+          <div class="layer-item" data-layer="sub"><span class="dot" aria-hidden="true"></span><span>SUB</span></div>
+          <div class="layer-item" data-layer="body"><span class="dot" aria-hidden="true"></span><span>BODY</span></div>
+          <div class="layer-item" data-layer="detail"><span class="dot" aria-hidden="true"></span><span>DETAIL</span></div>
+          <div class="layer-item" data-layer="tail"><span class="dot" aria-hidden="true"></span><span>TAIL</span></div>
+        </div>
+        <div class="meter-meta">
+          <span id="m-state">LOCKED</span>
+          <span>VOICES <strong id="m-voices">0</strong></span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="triggers-section" aria-label="試聴トリガー">
+      <div class="trigger-group">
+        <span class="group-label">BASIC</span>
+        <div class="btn-row">
+          <button type="button" data-trigger="launch"><span class="dot" style="background: var(--tier-5)" aria-hidden="true"></span><span>射出</span></button>
+          <button type="button" data-trigger="land"><span class="dot" style="background: var(--tier-3)" aria-hidden="true"></span><span>着地</span></button>
+        </div>
+      </div>
+
+      <div class="trigger-group">
+        <span class="group-label">MERGE / TIER 0–8</span>
+        <div id="tier-grid" class="tier-grid"></div>
+      </div>
+
+      <div class="trigger-group">
+        <span class="group-label">CHAIN</span>
+        <div class="btn-row">
+          <div class="seq-wrap">
+            <button type="button" data-trigger="chain-5"><span class="dot" style="background: var(--tier-7)" aria-hidden="true"></span><span>5連鎖シーケンス</span></button>
+            <span id="chain-dots" class="step-dots" aria-label="連鎖ステップ">
+              <span class="dot" data-step="0" style="--step-color: var(--tier-1)"></span>
+              <span class="dot" data-step="1" style="--step-color: var(--tier-2)"></span>
+              <span class="dot" data-step="2" style="--step-color: var(--tier-3)"></span>
+              <span class="dot" data-step="3" style="--step-color: var(--tier-5)"></span>
+              <span class="dot" data-step="4" style="--step-color: var(--tier-8)"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="trigger-group">
+        <span class="group-label">SUPERNOVA</span>
+        <div class="btn-row">
+          <button type="button" data-trigger="supernova"><span class="dot" style="background: var(--tier-4)" aria-hidden="true"></span><span>超新星</span></button>
+        </div>
+      </div>
+
+      <div class="trigger-group">
+        <span class="group-label">SPECIAL</span>
+        <div class="btn-row">
+          <div class="seq-wrap">
+            <button type="button" data-trigger="bh-seq"><span class="dot" style="background: var(--tier-8)" aria-hidden="true"></span><span>ブラックホール</span></button>
+            <span id="bh-dots" class="step-dots" aria-label="ブラックホール進行">
+              <span class="dot" data-step="0" style="--step-color: var(--tier-6)"></span>
+              <span class="dot" data-step="1" style="--step-color: var(--tier-7)"></span>
+              <span class="dot" data-step="2" style="--step-color: var(--tier-8)"></span>
+            </span>
+          </div>
+          <button type="button" data-trigger="comet"><span class="dot" style="background: var(--tier-6)" aria-hidden="true"></span><span>虹の彗星</span></button>
+          <div class="seq-wrap">
+            <button type="button" data-trigger="pulsar-seq"><span class="dot" style="background: var(--tier-3)" aria-hidden="true"></span><span>パルサー</span></button>
+            <span id="pulsar-dots" class="step-dots" aria-label="パルサー進行">
+              <span class="dot" data-step="0" style="--step-color: var(--tier-2)"></span>
+              <span class="dot" data-step="1" style="--step-color: var(--tier-4)"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="trigger-group">
+        <span class="group-label">CORE PULSE</span>
+        <div class="btn-row">
+          <button type="button" data-trigger="cp-ready"><span class="dot" style="background: var(--tier-3)" aria-hidden="true"></span><span>満タン通知</span></button>
+          <button type="button" data-trigger="cp-activate"><span class="dot" style="background: var(--tier-4)" aria-hidden="true"></span><span>発動</span></button>
+          <button type="button" data-trigger="cp-resonance"><span class="dot" style="background: var(--tier-7)" aria-hidden="true"></span><span>共鳴合体</span></button>
+        </div>
+      </div>
+
+      <div class="trigger-group">
+        <span class="group-label">UI &amp; ALERT</span>
+        <div class="btn-row">
+          <button type="button" data-trigger="ui-button"><span class="dot" style="background: var(--tier-5)" aria-hidden="true"></span><span>ボタン</span></button>
+          <button type="button" data-trigger="ui-best"><span class="dot" style="background: var(--tier-4)" aria-hidden="true"></span><span>ベスト更新</span></button>
+          <button type="button" id="critical-toggle" aria-pressed="false" style="--accent: var(--tier-0)"><span class="dot" aria-hidden="true"></span><span>臨界警告</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="audit-section" class="audit-section" aria-label="全音自動検品">
+      <div class="audit-header">
+        <span class="group-label">AUDIT / OFFLINE</span>
+        <span id="audit-summary" class="audit-summary" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="audit-summary-text">READY</span>
+        </span>
+      </div>
+      <table class="audit-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-event">EVENT</th>
+            <th scope="col" class="col-layers">4L</th>
+            <th scope="col" class="col-peak num">PEAK</th>
+            <th scope="col" class="col-rms num">RMS</th>
+            <th scope="col" class="col-clip num">CLIP</th>
+            <th scope="col" class="col-lead num">LEAD</th>
+          </tr>
+        </thead>
+        <tbody id="audit-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+</body>
+</html>
