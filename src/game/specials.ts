@@ -6,6 +6,8 @@ import {
   BLACK_HOLE_ACCEL,
   BLACK_HOLE_EDGE_FACTOR,
   BLACK_HOLE_RANGE,
+  BLACK_HOLE_SWIRL_ACCEL,
+  CORE_PULSE_GRAVITY_MULT,
   DT,
   GRAVITY,
   PULSAR_PULL_ACCEL,
@@ -53,8 +55,9 @@ export function pickSpecialKind(x: number, heat: number): SpecialKind {
 }
 
 type Moving = { x: number; y: number; vx: number; vy: number };
+type Shockable = Moving & { anchored?: boolean; dead?: boolean };
 
-/** 開いたブラックホール (hx, hy) へ吸い寄せる。中心に近いほど強い */
+/** 開いたブラックホール (hx, hy) へ渦を巻きながら吸い寄せる。中心に近いほど強い */
 export function pullToBlackHole(b: Moving, hx: number, hy: number): void {
   const dx = hx - b.x;
   const dy = hy - b.y;
@@ -62,8 +65,32 @@ export function pullToBlackHole(b: Moving, hx: number, hy: number): void {
   if (d >= BLACK_HOLE_RANGE || d < 1e-6) return;
   const near = 1 - d / BLACK_HOLE_RANGE;
   const accel = BLACK_HOLE_ACCEL * (BLACK_HOLE_EDGE_FACTOR + (1 - BLACK_HOLE_EDGE_FACTOR) * near);
-  b.vx += (dx / d) * accel * DT;
-  b.vy += (dy / d) * accel * DT;
+  const ux = dx / d;
+  const uy = dy / d;
+  const swirl = BLACK_HOLE_SWIRL_ACCEL * near;
+  b.vx += (ux * accel - uy * swirl) * DT;
+  b.vy += (uy * accel + ux * swirl) * DT;
+}
+
+/** (cx, cy) から radius 以内の固定されていない天体を外向きに押し出す（距離で線形減衰） */
+export function applyRadialShock<T extends Shockable>(
+  bodies: readonly T[],
+  cx: number,
+  cy: number,
+  radius: number,
+  impulse: number,
+  exclude?: T,
+): void {
+  for (const b of bodies) {
+    if (b === exclude || b.anchored || b.dead) continue;
+    const dx = b.x - cx;
+    const dy = b.y - cy;
+    const d = Math.hypot(dx, dy);
+    if (d >= radius || d < 1e-6) continue;
+    const dv = impulse * (1 - d / radius);
+    b.vx += (dx / d) * dv;
+    b.vy += (dy / d) * dv;
+  }
 }
 
 /** パルサーの脈で締まっている間に足す、核への重力（普段の重力に上乗せする分） */
@@ -75,20 +102,34 @@ export function squeezeTowardCore(b: Moving): void {
   b.vy -= (extra * b.y * DT) / r;
 }
 
+/** コア・パルス発動中に足す、核への重力（普段の重力に上乗せする分） */
+export function squeezeCorePulse(b: Moving): void {
+  const r = Math.hypot(b.x, b.y);
+  if (r < 1e-6) return;
+  const extra = GRAVITY * (CORE_PULSE_GRAVITY_MULT - 1);
+  b.vx -= (extra * b.x * DT) / r;
+  b.vy -= (extra * b.y * DT) / r;
+}
+
 type Pullable = Moving & { radius: number; tier: number };
 
-/** 締まっている間、同じ Tier どうしを隙間 PULSAR_PULL_RANGE まで引き合わせる（合体を起こす） */
-export function pullSameTier(a: Pullable, b: Pullable): void {
+/** 同じ Tier どうしを隙間 range まで加速度 accel で引き合わせる */
+export function pullSameTierWith(a: Pullable, b: Pullable, range: number, accel: number): void {
   if (a.tier !== b.tier) return;
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const d = Math.hypot(dx, dy);
-  if (d < 1e-6 || d - a.radius - b.radius > PULSAR_PULL_RANGE) return;
+  if (d < 1e-6 || d - a.radius - b.radius > range) return;
   const ux = dx / d;
   const uy = dy / d;
-  const dv = PULSAR_PULL_ACCEL * DT;
+  const dv = accel * DT;
   a.vx += ux * dv;
   a.vy += uy * dv;
   b.vx -= ux * dv;
   b.vy -= uy * dv;
+}
+
+/** 締まっている間、同じ Tier どうしを隙間 PULSAR_PULL_RANGE まで引き合わせる（合体を起こす） */
+export function pullSameTier(a: Pullable, b: Pullable): void {
+  pullSameTierWith(a, b, PULSAR_PULL_RANGE, PULSAR_PULL_ACCEL);
 }

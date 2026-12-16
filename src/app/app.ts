@@ -14,6 +14,7 @@ import type { GameEvent, GameSnapshot, LaunchCommand, SimulationPort } from '../
 import { createAudioManager } from '../audio';
 import { createEffectsLayer } from '../effects';
 import {
+  CORE_PULSE_TAP_RADIUS,
   DT,
   GAMEOVER_SECONDS,
   HEAT_STATE_LIMITS,
@@ -23,6 +24,7 @@ import {
   TIER_NAMES,
 } from '../game/constants';
 import { chainMultiplier, createSimulation } from '../game/simulation';
+import { clientToLogical } from '../shared/coords';
 import { createTimeGovernor } from '../shared/time';
 import { createPointerInput } from '../input';
 import { createBoardRenderer } from '../render';
@@ -153,6 +155,15 @@ export function startApp(): AppHandle {
       // 待ち時間中に離した場合は、待ち時間が明けた瞬間に撃つ（先行入力は 1 件まで）
       if (!res.accepted && res.reason === 'cooldown') pendingLaunch = command;
     },
+  });
+
+  // 核タップで重力崩壊コア・パルスを発動（CORE_PULSE_TAP_RADIUS < AIM_MIN_RADIUS のため照準と競合しない）
+  boardCanvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing' || e.button !== 0) return;
+    const p = clientToLogical(boardCanvas, e.clientX, e.clientY);
+    if (Math.hypot(p.x, p.y) <= CORE_PULSE_TAP_RADIUS) {
+      sim.triggerCorePulse?.();
+    }
   });
 
   createLayout(appRoot, (size) => {
@@ -325,6 +336,9 @@ export function startApp(): AppHandle {
     if (state === 'playing') {
       const fresh = specialHints.take(curr.nextKinds);
       if (fresh.length > 0) hud.showToast(fresh.map((kind) => SPECIAL_HINTS[kind]).join('　'), 5);
+      if (specialHints.takeCorePulseReady(curr.corePulse?.ready === true)) {
+        hud.showToast('核タップ / Space で重力崩壊パルス', 4.5);
+      }
     }
     renderer.draw({
       prev,
@@ -428,6 +442,9 @@ ${new URL(`./dev/share.html#code=${code}`, location.href).href}` : '';
       else if (state === 'paused') onIntent({ kind: 'resume' });
     } else if (e.key === 'm' || e.key === 'M') {
       onIntent({ kind: 'toggleSfx' });
+    } else if (e.key === ' ' && state === 'playing' && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      sim.triggerCorePulse?.();
     } else if ((e.key === ' ' || e.key === 'Enter') && !(e.target instanceof HTMLButtonElement)) {
       if (state === 'paused') onIntent({ kind: 'resume' });
       else if (state === 'result') onIntent({ kind: 'restart' });

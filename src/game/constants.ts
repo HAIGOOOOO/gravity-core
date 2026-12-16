@@ -273,13 +273,22 @@ export const BLACK_HOLE_RANGE = 250;
 /** 中心近くの吸い寄せの強さ（px/秒²）。範囲の端では BLACK_HOLE_EDGE_FACTOR 倍に弱まる */
 export const BLACK_HOLE_ACCEL = 2600;
 export const BLACK_HOLE_EDGE_FACTOR = 0.3;
+/** ブラックホールの渦巻き接線加速度（中心に近いほど強く渦を巻いて吸い込む） */
+export const BLACK_HOLE_SWIRL_ACCEL = 680;
 /** 触れたらこの Tier 以下を飲み込む（得点なし） */
 export const BLACK_HOLE_SWALLOW_MAX_TIER = 1;
+
+/** 虹の彗星: 着弾合体時の連鎖誘発衝撃波の届く半径と速度補正 */
+export const COMET_SHOCK_RADIUS = 190;
+export const COMET_SHOCK_IMPULSE = 140;
 
 /** パルサー: 着いてから脈を打つまでの秒数 */
 export const PULSAR_FUSE_SECONDS = 0.35;
 /** 脈で下がる熱量 */
 export const PULSAR_HEAT = 30;
+/** 脈の瞬間に周囲の天体をリズムよく押し出してから再衝突させる半径と初速 */
+export const PULSAR_KICK_RADIUS = 240;
+export const PULSAR_KICK_IMPULSE = 135;
 /** 脈の後、山が締まっている秒数。この間は撃てない（代償） */
 export const PULSAR_SQUEEZE_SECONDS = 0.9;
 /** 締まっている間の核の重力の倍率 */
@@ -287,6 +296,36 @@ export const PULSAR_SQUEEZE_GRAVITY = 2.6;
 /** 締まっている間、同じ Tier どうしがこの隙間まで引き合う */
 export const PULSAR_PULL_RANGE = 110;
 export const PULSAR_PULL_ACCEL = 2400;
+
+/** 超新星の余波: 周囲の天体を揺さぶって連鎖を誘う衝撃半径と初速 */
+export const SUPERNOVA_SHOCK_RADIUS = 320;
+export const SUPERNOVA_SHOCK_IMPULSE = 210;
+
+// ───────── ワンポチ新ギミック「重力崩壊コア・パルス」（2026-12-16）─────────
+// 合体・連鎖で核へチャージが溜まり、満タンで核タップ／Space 発動。
+// 短時間スロー＋強力な重力パルスで盤面を一気に締め、ドミノ連鎖合体と大幅な熱量低下を起こす。
+/** 発動に必要なチャージ量（合体 +1、連鎖 n 段目で +n、超新星 +5、特殊天体発動 +2） */
+export const CORE_PULSE_MAX_CHARGE = 10;
+/** 発動している秒数 */
+export const CORE_PULSE_SECONDS = 1.15;
+/** 発動瞬間に一気に下がる核熱量 */
+export const CORE_PULSE_HEAT_DROP = 35;
+/** 発動中に毎秒追加で冷える核熱量 */
+export const CORE_PULSE_COOL_PER_SECOND = 16;
+/** 発動中の共鳴合体 1 回ごとの追加熱量低下 */
+export const CORE_PULSE_RESONANCE_HEAT = 4;
+/** 発動中の核への重力倍率 */
+export const CORE_PULSE_GRAVITY_MULT = 3.2;
+/** 発動中、同じ Tier どうしが引き合う隙間の最大（論理 px） */
+export const CORE_PULSE_PULL_RANGE = 175;
+/** 発動中、同じ Tier どうしが引き合う加速度（px/秒²） */
+export const CORE_PULSE_PULL_ACCEL = 3200;
+/** 核タップで発動する判定半径（AIM_MIN_RADIUS = 60 より内側なので照準と競合しない） */
+export const CORE_PULSE_TAP_RADIUS = 58;
+/** 特殊天体の発動で溜まるチャージ量 */
+export const CORE_PULSE_SPECIAL_CHARGE = 2;
+/** 超新星で溜まるチャージ量 */
+export const CORE_PULSE_SUPERNOVA_CHARGE = 5;
 
 // ───────── 圧と逆転（2026-12-05 見直し。docs/RULES.md「圧と逆転」）─────────
 // 測ると、上手い打ち方は 10 分たっても半分以上が終わらず、山場（危ない→持ち直す）が少なかった。

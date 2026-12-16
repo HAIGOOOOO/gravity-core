@@ -19,6 +19,7 @@ export function endProgress(age: number): number {
 export function createPresentation(target: HTMLElement, theme: EffectTheme) {
   let originalTransform: string | null = null;
   let shakeLeft = 0;
+  let shakeDuration = SHAKE_SECONDS;
   let shakePower = 0;
   let endingAge = Infinity;
   let reduced = false;
@@ -27,17 +28,30 @@ export function createPresentation(target: HTMLElement, theme: EffectTheme) {
     if (originalTransform !== null) target.style.transform = originalTransform;
     originalTransform = null;
     shakeLeft = 0;
+    shakeDuration = SHAKE_SECONDS;
     shakePower = 0;
+  }
+
+  function applyShake(power: number, seconds: number): void {
+    if (reduced || power <= 0 || seconds <= 0) return;
+    // 連打の途中で現在の揺れを基準にすると位置がずれるため、最初の値だけ保存する。
+    if (originalTransform === null) originalTransform = target.style.transform;
+    shakePower = Math.max(shakePower, power);
+    shakeLeft = Math.max(shakeLeft, seconds);
+    shakeDuration = Math.max(shakeDuration, shakeLeft);
   }
 
   return {
     shake(tier: Tier, nova: boolean): void {
       const power = shakeSize(tier, nova);
       if (reduced || power === 0) return;
-      // 連打の途中で現在の揺れを基準にすると位置がずれるため、最初の値だけ保存する。
       if (originalTransform === null) originalTransform = target.style.transform;
       shakePower = Math.max(shakePower, power);
-      shakeLeft = SHAKE_SECONDS;
+      shakeLeft = Math.max(shakeLeft, SHAKE_SECONDS);
+      shakeDuration = Math.max(shakeDuration, shakeLeft);
+    },
+    shakeImpulse(power: number, seconds = SHAKE_SECONDS): void {
+      applyShake(power, seconds);
     },
     gameOver(): void { endingAge = reduced ? Infinity : 0; },
     update(seconds: number): void {
@@ -46,7 +60,7 @@ export function createPresentation(target: HTMLElement, theme: EffectTheme) {
       if (shakeLeft <= 0) return;
       shakeLeft = Math.max(0, shakeLeft - dt);
       if (shakeLeft === 0) { restore(); return; }
-      const power = shakePower * (shakeLeft / SHAKE_SECONDS);
+      const power = shakePower * (shakeLeft / shakeDuration);
       const x = (Math.random() * 2 - 1) * power;
       const y = (Math.random() * 2 - 1) * power;
       target.style.transform = `translate(${x}px, ${y}px) ${originalTransform ?? ''}`.trim();
