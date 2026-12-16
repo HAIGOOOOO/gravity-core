@@ -3,75 +3,794 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>音の比較室 | GRAVITY CORE</title>
+  <title>SOUND LAB | GRAVITY CORE</title>
   <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0b111b; color: #e9f1f6; }
-    body { margin: 0; padding: 24px; max-width: 1450px; margin-inline: auto; }
-    h1 { margin: 8px 0; font-size: clamp(24px, 4vw, 38px); letter-spacing: .04em; }
-    h2 { font-size: 18px; margin: 0 0 12px; }
-    p { line-height: 1.7; color: #b7c8d8; max-width: 75ch; }
-    a { color: #8fe6d3; }
-    button, select, input { font: inherit; }
-    button, select { color: #e9f1f6; background: #1d3043; border: 1px solid #476277; padding: 9px 13px; border-radius: 7px; cursor: pointer; }
-    button:hover { background: #2e4a60; }
-    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #ffd58c; outline-offset: 3px; }
-    button:disabled { opacity: .5; cursor: wait; }
-    #demo-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; position: sticky; top: 0; z-index: 2; background: #0b111bf5; padding: 14px 0; border-bottom: 1px solid #3a4b5e; }
-    #status { min-height: 1.7em; color: #ffdb9c; }
-    .row { margin-block: 28px 40px; scroll-margin-top: 190px; }
-    [hidden] { display: none !important; }
-    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    article { border: 1px solid #334557; border-radius: 12px; background: #111c2a; padding: 16px; }
-    article.playing { border-color: #ffda85; box-shadow: 0 0 0 2px #ffda85; }
-    article h3 { margin: 0 0 8px; font-size: 17px; }
-    article p { margin: 8px 0; font-size: 13px; }
-    canvas { display: block; width: 100%; height: auto; margin: 14px 0 10px; }
-    pre { white-space: pre-wrap; font: 12px/1.8 ui-monospace, monospace; color: #c4d7e6; margin-bottom: 0; }
-    .eyebrow { font: 12px ui-monospace, monospace; letter-spacing: .18em; color: #8fe6d3; }
-    .plot { position: relative; display: flow-root; }
-    .playhead { position: absolute; top: 14px; bottom: 10px; width: 2px; background: #ffefb5; pointer-events: none; }
-    #cue-strip { display: flex; gap: 8px; flex-wrap: wrap; padding: 0; list-style: none; }
-    #cue-strip li { font-size: 12px; padding: 6px 8px; border: 1px solid #334557; border-radius: 5px; }
-    #cue-strip li[aria-current="step"] { border-color: #ffda85; color: #ffda85; }
-    #sequence .cards { grid-template-columns: 1fr; }
-    .sequence-mode #scene-preview { max-width: 280px !important; }
-    .sequence-mode .intro { display: none; }
-    details { margin-block: 18px; color: #b7c8d8; }
-    #quick { display: flex; gap: 8px; }
-    #runtime-study { scroll-margin-top: var(--controls-height, 200px); }
-    #runtime-preview { max-width: 420px; }
-    @media(max-width: 760px) { body { padding: 16px; } .cards { grid-template-columns: 1fr; } #demo-controls { gap: 8px; padding: 8px 0; } #demo-controls button { padding: 7px 10px; } #scene-preview { max-height: 120px; width: auto; max-width: 100%; } }
+    :root {
+      color-scheme: dark;
+      --bg: #05060a;
+      --dot-bg: rgba(200, 210, 235, 0.07);
+      --hairline: rgba(236, 235, 230, 0.07);
+      --btn-border: rgba(236, 235, 230, 0.16);
+      --text-bright: #eeede8;
+      --text-label: #a8a79f;
+      --text-dim: #6c6b65;
+      --star-0: #ff5a3c;
+      --star-1: #ff8a45;
+      --star-2: #ffb35c;
+      --star-3: #ffd88a;
+      --star-4: #fff1d0;
+      --star-5: #f2f4ff;
+      --star-6: #cfdcff;
+      --star-7: #a9c2ff;
+      --star-8: #8fb0ff;
+      --font-sans: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+      --ease: cubic-bezier(.23, 1, .32, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-bright);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-image: radial-gradient(circle, var(--dot-bg) 1px, transparent 1.15px);
+      background-size: 14px 14px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1320px;
+      margin-inline: auto;
+      padding: 0 24px 56px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Interactive buttons: hairline border only, transparent ground */
+    button {
+      appearance: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-bright);
+      background: transparent;
+      border: 1px solid var(--btn-border);
+      border-radius: 2px;
+      padding: 6px 10px;
+      min-height: 30px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: border-color 180ms var(--ease), color 180ms var(--ease), opacity 180ms var(--ease);
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--text-bright);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 1px solid var(--star-3);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: wait;
+    }
+
+    /* Circular indicator dots */
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      background-color: rgba(236, 235, 230, 0.25);
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+    }
+
+    .dot-hollow {
+      background-color: transparent;
+      border: 1.5px solid var(--text-dim);
+    }
+
+    .dot-sample {
+      background-color: var(--star-8);
+    }
+
+    .dot-custom {
+      background-color: var(--star-2);
+    }
+
+    .dot-alert {
+      background-color: var(--star-0);
+    }
+
+    .dot-warm {
+      background-color: var(--star-3);
+    }
+
+    .dot-bright {
+      background-color: var(--star-4);
+    }
+
+    /* Top Control Bar */
+    #demo-controls {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: rgba(5, 6, 10, 0.94);
+      border-bottom: 1px solid var(--hairline);
+      padding: 16px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--text-dim);
+    }
+
+    .brand-sep {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--text-bright);
+    }
+
+    .control-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .volume-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 4px;
+      min-width: 0;
+    }
+
+    .control-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-label);
+    }
+
+    #volume {
+      appearance: none;
+      width: 96px;
+      max-width: 100%;
+      height: 18px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    #volume::-webkit-slider-runnable-track {
+      height: 1px;
+      background: rgba(236, 235, 230, 0.24);
+    }
+
+    #volume::-webkit-slider-thumb {
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-bright);
+      margin-top: -4.5px;
+      transition: transform 160ms var(--ease);
+    }
+
+    #volume:hover::-webkit-slider-thumb {
+      transform: scale(1.2);
+    }
+
+    #volume::-moz-range-track {
+      height: 1px;
+      background: rgba(236, 235, 230, 0.24);
+    }
+
+    #volume::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--text-bright);
+    }
+
+    #volume-value {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-bright);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      border-color: var(--text-bright);
+    }
+
+    .mode-val {
+      color: var(--text-label);
+    }
+
+    /* Audit Telemetry Strip */
+    #audit-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .audit-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      min-width: 0;
+    }
+
+    .metric-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .metric-k {
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    .metric-v {
+      color: var(--text-bright);
+      letter-spacing: 0.04em;
+    }
+
+    .metric-v.pass {
+      color: var(--star-8);
+    }
+
+    .metric-v.fail {
+      color: var(--star-0);
+    }
+
+    #audit-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .audit-slot-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: rgba(200, 210, 235, 0.14);
+      transition: background-color 200ms var(--ease);
+    }
+
+    .audit-slot-dot.pass {
+      background-color: var(--star-8);
+    }
+
+    .audit-slot-dot.fail {
+      background-color: var(--star-0);
+    }
+
+    /* Visualizer Section */
+    #viz-section {
+      padding: 20px 0 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .viz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .viz-labels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+    }
+
+    .viz-frame {
+      width: 100%;
+      position: relative;
+    }
+
+    #dot-viz {
+      display: block;
+      width: 100%;
+      height: 196px;
+      background-color: var(--bg);
+    }
+
+    #telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 18px;
+      padding: 12px 0 14px;
+      border-top: 1px solid var(--hairline);
+      margin-top: 10px;
+    }
+
+    .telemetry-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 20px;
+      min-width: 0;
+    }
+
+    #lab-notice {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--star-0);
+      min-height: 1em;
+    }
+
+    /* Slot Groups */
+    #slot-groups {
+      padding-top: 8px;
+    }
+
+    .slot-group {
+      padding: 24px 0 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .slot-group:last-child {
+      border-bottom: 0;
+    }
+
+    .group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      margin-bottom: 12px;
+    }
+
+    .group-title-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .group-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--text-label);
+    }
+
+    .group-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .chain-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chain-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chain-step-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: rgba(200, 210, 235, 0.16);
+      transition: background-color 140ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .chain-step-dot.active {
+      background-color: var(--star-3);
+      transform: scale(1.35);
+    }
+
+    .slot-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+      row-gap: 0;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 4px;
+      border-top: 1px solid var(--hairline);
+      min-width: 0;
+      transition: border-color 160ms var(--ease);
+    }
+
+    .slot-row.drag-over {
+      border-top-color: var(--star-2);
+      outline: 1px solid var(--star-2);
+      outline-offset: -1px;
+    }
+
+    .slot-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .slot-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 10px;
+      min-width: 0;
+      max-width: 100%;
+      flex: 0 1 auto;
+      text-align: left;
+    }
+
+    .slot-trigger.hit {
+      border-color: var(--star-3);
+    }
+
+    .slot-name {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text-bright);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .slot-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hit-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: rgba(200, 210, 235, 0.07);
+      flex-shrink: 0;
+      transition: background-color 220ms var(--ease), transform 220ms var(--ease);
+    }
+
+    .hit-dot.flash {
+      background-color: var(--star-4);
+      transform: scale(1.4);
+    }
+
+    .slot-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 1;
+    }
+
+    .slot-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .slot-tag.is-sample {
+      color: var(--star-8);
+    }
+
+    .slot-tag.is-custom {
+      color: var(--star-2);
+    }
+
+    .custom-name {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--star-2);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-icon {
+      padding: 4px 8px;
+      min-height: 26px;
+      font-size: 11px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .btn-clear {
+      color: var(--text-label);
+      border-color: var(--hairline);
+    }
+
+    .btn-clear:hover:not(:disabled) {
+      color: var(--star-0);
+      border-color: var(--star-0);
+    }
+
+    .slot-file-input {
+      display: none;
+    }
+
+    /* Legend footer */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 900px) {
+      .slot-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        padding: 0 14px 40px;
+      }
+
+      #demo-controls {
+        padding: 12px 0;
+        gap: 10px 12px;
+      }
+
+      .control-cluster {
+        width: 100%;
+        gap: 6px 8px;
+      }
+
+      button {
+        padding: 5px 8px;
+        font-size: 10px;
+        min-height: 28px;
+        gap: 5px;
+      }
+
+      #volume {
+        width: 76px;
+      }
+
+      .viz-labels {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      #dot-viz {
+        height: 240px;
+      }
+
+      .slot-row {
+        gap: 6px;
+        padding: 9px 2px;
+      }
+
+      .slot-left {
+        gap: 7px;
+      }
+
+      .slot-code {
+        display: none;
+      }
+
+      .custom-name {
+        max-width: 72px;
+      }
+    }
   </style>
 </head>
 <body>
-  <span class="eyebrow">GRAVITY CORE / SOUND STUDY 01</span>
-  <h1>同じ出来事、3つの響き。</h1>
-  <p class="intro">場面ごとに A → B → C の順で聴き比べられます。A は鉱石の共鳴、B は圧力と粒、C は星を弾く音。ゲームに採用する前の試作です。</p>
-  <nav><a href="./effects.html">演出の見本へ</a></nav>
-  <p class="intro">おすすめは A「鉱石の共鳴」。2つの響きが1つへ寄る動きで、合体したことを伝えます。</p>
-  <div id="demo-controls">
-    <button id="compare" disabled>この場面を A → B → C で再生</button>
-    <button id="timeline" disabled>連続場面を A → B → C で再生</button>
-    <button id="runtime-verify" disabled>本番の落とす音を測る</button>
-    <button id="runtime-live">本番の一投（動きと音）</button>
-    <button id="runtime-repeat">本番の3投（通常間隔）</button>
-    <label>場面 <select id="scene"></select></label>
-    <span id="quick"><button data-direction="mineral" disabled>A 共鳴</button><button data-direction="pressure" disabled>B 粒</button><button data-direction="musical" disabled>C 音階</button></span>
-    <button id="stop">停止</button>
-    <label>試聴音量 <input id="volume" type="range" min="0" max="100" value="50" /> <output id="volume-value">50%</output></label>
-    <label><input id="equal-level" type="checkbox" checked /> 平均レベルを揃える</label>
+  <div class="shell">
+    <header id="demo-controls" aria-label="Sound Lab Controls">
+      <div class="brand">
+        <span class="brand-eyebrow">GRAVITY CORE</span>
+        <span class="brand-sep">/</span>
+        <h1 class="brand-title">SOUND LAB</h1>
+      </div>
+
+      <div class="control-cluster">
+        <label class="volume-control" for="volume">
+          <span class="control-label">VOL</span>
+          <input id="volume" type="range" min="0" max="100" value="70" aria-label="Master Volume" />
+          <output id="volume-value" for="volume">70%</output>
+        </label>
+
+        <button id="btn-mute" class="toggle-btn" type="button" aria-pressed="false">
+          <span id="dot-mute" class="dot"></span>
+          <span>MUTE</span>
+        </button>
+
+        <button id="btn-reduced" class="toggle-btn" type="button" aria-pressed="false">
+          <span id="dot-reduced" class="dot"></span>
+          <span>REDUCED</span>
+        </button>
+
+        <button id="btn-fallback" type="button">
+          <span id="dot-fallback" class="dot dot-sample"></span>
+          <span>FALLBACK</span>
+          <span id="fallback-mode-label" class="mode-val">SOFT</span>
+        </button>
+
+        <button id="btn-stop" type="button">
+          <span>STOP</span>
+        </button>
+
+        <button id="btn-audit" type="button">
+          <span id="dot-audit" class="dot"></span>
+          <span>AUDIT</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="audit-strip" aria-label="Offline Audit Telemetry">
+      <div class="audit-metrics">
+        <span class="metric-pair">
+          <span id="audit-status-dot" class="dot"></span>
+          <span class="metric-k">AUDIT</span>
+          <span id="audit-status" class="metric-v">IDLE</span>
+        </span>
+        <span class="metric-pair">
+          <span class="metric-k">MAX PEAK</span>
+          <span id="audit-peak" class="metric-v">--</span>
+        </span>
+        <span class="metric-pair">
+          <span class="metric-k">STRESS</span>
+          <span id="audit-stress" class="metric-v">--</span>
+        </span>
+        <span class="metric-pair">
+          <span class="metric-k">CLIP</span>
+          <span id="audit-clip" class="metric-v">--</span>
+        </span>
+      </div>
+      <div id="audit-dots" aria-label="Per-slot audit status"></div>
+    </section>
+
+    <section id="viz-section" aria-label="Real-Time Dot Matrix Visualizer">
+      <div class="viz-header">
+        <div class="viz-labels">
+          <span>WAVEFORM</span>
+          <span>SPECTRUM</span>
+        </div>
+      </div>
+      <div class="viz-frame">
+        <canvas id="dot-viz" role="img" aria-label="Real-time circular-dot waveform and spectrum visualizer"></canvas>
+      </div>
+      <div id="telemetry-bar" aria-live="polite">
+        <div class="telemetry-items">
+          <span class="metric-pair">
+            <span class="metric-k">PEAK</span>
+            <span id="tel-peak" class="metric-v">0.000</span>
+          </span>
+          <span class="metric-pair">
+            <span class="metric-k">VOICES</span>
+            <span id="tel-voices" class="metric-v">0/8</span>
+          </span>
+          <span class="metric-pair">
+            <span class="metric-k">DUCK</span>
+            <span id="tel-duck" class="metric-v">0.0 dB</span>
+          </span>
+          <span class="metric-pair">
+            <span class="metric-k">SOURCE</span>
+            <span id="tel-source" class="metric-v">--</span>
+          </span>
+          <span class="metric-pair">
+            <span class="metric-k">RATE</span>
+            <span id="tel-rate" class="metric-v">1.00×</span>
+          </span>
+          <span class="metric-pair">
+            <span class="metric-k">LAST</span>
+            <span id="tel-last" class="metric-v">--</span>
+          </span>
+        </div>
+        <span id="lab-notice" role="status"></span>
+      </div>
+    </section>
+
+    <main id="slot-groups" aria-label="Audio Event Slots"></main>
+
+    <footer class="legend-bar" aria-label="Status Legend">
+      <span class="legend-item"><span class="dot dot-sample"></span>SAMPLE</span>
+      <span class="legend-item"><span class="dot dot-custom"></span>CUSTOM (.WAV / .OGG DROP OR +)</span>
+      <span class="legend-item"><span class="dot dot-hollow"></span>FALLBACK</span>
+    </footer>
   </div>
-  <p id="status" role="status" aria-live="polite">18個の音と測定画像を準備しています…</p>
-  <canvas id="scene-preview" width="420" height="180" style="max-width:420px" aria-label="再生中の出来事の場面図" role="img"></canvas>
-  <div id="sequence-guide" hidden><p>単発と同じ基本音量で比べるには「平均レベルを揃える」をオフ。警告と終了を聞き分けられるか比べてください。</p><ol id="cue-strip"></ol></div>
-  <details><summary>図と測定値の読み方</summary>
-    <p>音源は48kHz・単発2.4秒、連続5.45秒。図の表示時間は場面ごとに3案共通です。上は振幅±1の波形、下は時間×周波数（40Hz〜12kHz）の図です。明るいほど強い音。色の基準は全カード共通です。図と測定値は「平均レベルを揃える」の状態に従い、試聴音量スライダーを掛ける前の音を示します。最大90%到達は開始から最大振幅の90%へ初めて届く時間、減衰は−60dBFS以上の最後のサンプルまで。帯域は250Hz未満 / 250〜2000Hz / 2000Hz以上のエネルギー比です。数字だけでは聞き心地や聞き分けの良さは確定できません。</p>
-    <p>「平均レベルを揃える」は同じ場面の全区間RMSを合わせます。知覚音量の完全な一致ではありません。補正後もピークは0.8以下です。「最大90%到達」は音形の指標で、操作から発音までの遅延ではありません。</p>
-    <p>連続場面は0秒に落下、0.4秒に衝突、0.54/0.95秒に小合体、1.35秒に大合体、2.2秒に警告、3.05秒に終了。重要な次の音が出ると、古い余韻を25msかけて下げます。全3案で同じ処理です。</p>
-  </details>
-  <p><label><input id="all-scenes" type="checkbox" /> 全場面の図を並べる</label>　<label><input id="zoom" type="checkbox" /> 冒頭0.3秒を拡大</label></p>
-  <main id="comparisons"></main>
-  <section id="runtime-study" hidden><h2>本番の落とす音</h2><p>測定値は音量100%・比較補正なし。試聴には上の試聴音量だけを掛けます。単発RMSは無音を含む0.6秒、連射RMSは2.4秒全体です。波形は全カード共通±0.25、単発は冒頭0.15秒を表示します。Tier 0・4・連投は音量が安定した状態、最後は有効にした直後の一投です。</p><p id="runtime-live-report" role="status" style="white-space:pre-line"></p><canvas id="runtime-preview" hidden></canvas><p id="runtime-report" role="status" style="white-space: pre-line"></p><div id="runtime-samples" class="cards"></div></section>
+
   <script type="module" src="../src/dev/sound-demo.ts"></script>
 </body>
 </html>
