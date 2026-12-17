@@ -1,0 +1,274 @@
+[
+  {
+    "at": "2026-12-17T17:44:53.839Z",
+    "injection": "normal-save sentinel values only in fresh test context",
+    "checks": [
+      {
+        "name": "screen starts with zero and describes dedicated persistence",
+        "ok": true
+      },
+      {
+        "name": "guide available at zero",
+        "ok": true
+      },
+      {
+        "name": "first encounter unlocked and saved in visible state",
+        "ok": true
+      },
+      {
+        "name": "screen duplicate delivery does not double count",
+        "ok": true
+      },
+      {
+        "name": "notification opens matching reading and focuses summary",
+        "ok": true
+      },
+      {
+        "name": "reload restores progress without stale new notification",
+        "ok": true
+      },
+      {
+        "name": "second tab loads saved progress",
+        "ok": true
+      },
+      {
+        "name": "storage event updates other tab total",
+        "ok": true
+      },
+      {
+        "name": "other-tab reset closes reading restores heading clears notice",
+        "ok": true
+      },
+      {
+        "name": "reset persists zero across reload",
+        "ok": true
+      },
+      {
+        "name": "normal save local and session raw values unchanged",
+        "ok": true
+      },
+      {
+        "name": "reset layout 390",
+        "ok": true
+      },
+      {
+        "name": "reset layout 1440",
+        "ok": true
+      }
+    ],
+    "errors": [],
+    "browserClosed": true
+  },
+  {
+    "at": "2026-12-17T17:48:02.708Z",
+    "injection": "All stores/storage failures in this probe are test-only Map-backed storage and fake lock implementations in a fresh browser context. No normal saves are changed.",
+    "checks": [
+      {
+        "name": "two stores same/different IDs, duplicates and old snapshots",
+        "ok": true
+      },
+      {
+        "name": "zero, equal and older counts do not rewrite or decrement",
+        "ok": true
+      },
+      {
+        "name": "count and discoveries copied before asynchronous lock",
+        "ok": true
+      },
+      {
+        "name": "returned context does not expose internal discovery array",
+        "ok": true
+      },
+      {
+        "name": "invalid values and zero-only submissions create no storage",
+        "ok": true
+      },
+      {
+        "name": "zero-count discovery persists only a known discovery",
+        "ok": true
+      },
+      {
+        "name": "safe large count saturates at final reading threshold",
+        "ok": true
+      },
+      {
+        "name": "reading boundary 599",
+        "ok": true
+      },
+      {
+        "name": "reading boundary 600",
+        "ok": true
+      },
+      {
+        "name": "reading boundary 5999",
+        "ok": true
+      },
+      {
+        "name": "reading boundary 6000",
+        "ok": true
+      },
+      {
+        "name": "different mode runs contribute once to aggregate",
+        "ok": true
+      },
+      {
+        "name": "game and demo have distinct counters and discovery behavior",
+        "ok": true
+      },
+      {
+        "name": "demo reset preserves game ledger and normal raw saves",
+        "ok": true
+      },
+      {
+        "name": "own reset removes queued old run and rejects delayed old closure",
+        "ok": true
+      },
+      {
+        "name": "old store reuse after another-store reset never resurrects or clears",
+        "ok": true
+      },
+      {
+        "name": "new store after reset can continue from current generation",
+        "ok": true
+      },
+      {
+        "name": "mid-session read failure retains local max and protects saved raw",
+        "ok": true
+      },
+      {
+        "name": "reset after read failure remains memory-only",
+        "ok": true
+      },
+      {
+        "name": "mid-session write failure retains local max and protects saved raw",
+        "ok": true
+      },
+      {
+        "name": "reset after write failure remains memory-only",
+        "ok": true
+      },
+      {
+        "name": "mid-session lock failure retains local max and protects saved raw",
+        "ok": true
+      },
+      {
+        "name": "reset after lock failure remains memory-only",
+        "ok": true
+      },
+      {
+        "name": "initial read failure is diagnosed and counts only in memory",
+        "ok": true
+      },
+      {
+        "name": "initial write failure is diagnosed and counts only in memory",
+        "ok": true
+      },
+      {
+        "name": "initial lock failure is diagnosed and counts only in memory",
+        "ok": true
+      },
+      {
+        "name": "no storage degrades to diagnosed memory-only store",
+        "ok": true
+      },
+      {
+        "name": "no lock degrades to diagnosed memory-only store",
+        "ok": true
+      },
+      {
+        "name": "protects syntax raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects null raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects old version raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects future version raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects unknown shape raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects duplicate run raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects unknown discovery raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects duplicate discovery raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects negative generation raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects fractional generation raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects unsafe generation raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects zero stored run raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects negative run raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects fractional run raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects oversized run raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects uncollapsed total raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects full with runs raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "protects invalid run ID raw after feed/reset",
+        "ok": true
+      },
+      {
+        "name": "generation overflow refuses persistent reset",
+        "ok": true
+      },
+      {
+        "name": "near maximum distinct-run ledger remains readable",
+        "ok": true
+      },
+      {
+        "name": "6000th distinct launch compacts ID ledger without forgetting total",
+        "ok": true
+      },
+      {
+        "name": "full ledger persists later zero-count discoveries and all six readings",
+        "ok": true
+      },
+      {
+        "name": "reset after compaction clears all notes and advances generation",
+        "ok": true
+      }
+    ],
+    "errors": [],
+    "browserClosed": true
+  }
+]

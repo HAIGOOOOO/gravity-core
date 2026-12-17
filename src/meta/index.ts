@@ -34,6 +34,8 @@ export type {
 } from './codex';
 export { evaluateUnlocks, newlyUnlocked, unlockContextFrom, UNLOCKS } from './unlocks';
 export { mountUnlocks } from './unlocks-view';
+export { createUnlockStore, UNLOCK_LIMIT } from './unlocks-store';
+export type { UnlockSaveStatus } from './unlocks-store';
 export type {
   LockedView,
   UnlockContext,

@@ -1,15 +1,22 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>宇宙の読み物 — GRAVITY CORE</title></head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>宇宙の読み物 — GRAVITY CORE</title>
+</head>
 <body><main>
   <nav><a href="../index.html">ゲーム本体</a> · <a href="./codex-progress.html">図鑑の見本</a></nav>
-  <p>CLASSIC の自動プレイ見本です。本体の観測ミッションとは別に集めます。記録や図鑑には保存しません。</p>
+  <p>CLASSIC の自動プレイ見本です。本体の記録・図鑑・観測ミッションとは別に、発見と6,000投までの進み具合を保存します。</p>
   <div id="demo-controls">
     <button id="first" type="button">小惑星まで進める</button>
     <button id="pulsar" type="button">パルサーまで進める</button>
     <button id="three-minutes" type="button">3分まで進める</button>
+    <button id="repeat" type="button">同じ投数を再送</button>
     <button id="reset" type="button">見本を空にする</button>
   </div>
-  <p id="demo-status" role="status"></p><div id="unlock-root"></div>
+  <p id="demo-status" role="status"></p>
+  <p id="demo-save"></p><div id="unlock-root"></div>
 </main><script type="module" src="/src/dev/unlocks-demo.ts"></script></body>
 </html>
