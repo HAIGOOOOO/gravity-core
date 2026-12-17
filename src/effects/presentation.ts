@@ -1,11 +1,11 @@
 import type { Tier } from '../contracts/game';
-import { BOARD_SIZE, CORE_RADIUS, GAMEOVER_SECONDS, LIMIT_RADIUS } from '../game/constants';
+import { BOARD_SIZE, CORE_RADIUS, GAMEOVER_SECONDS } from '../game/constants';
 import { VISUAL } from './appearance';
 import { lifeProgress, safeDelta } from './motion';
 import type { EffectTheme } from './theme';
 
 const SHAKE_SECONDS = 0.1;
-const END_RADIUS = LIMIT_RADIUS * 0.85;
+const END_RADIUS = 120;
 const END_DIM = 0.6;
 
 export function shakeSize(tier: Tier, nova: boolean): number {
@@ -19,8 +19,8 @@ export function endProgress(age: number): number {
 export function createPresentation(target: HTMLElement, theme: EffectTheme) {
   let originalTransform: string | null = null;
   let shakeLeft = 0;
-  let shakePower = 0;
   let shakeDuration = SHAKE_SECONDS;
+  let shakePower = 0;
   let endingAge = Infinity;
   let reduced = false;
 
@@ -28,18 +28,30 @@ export function createPresentation(target: HTMLElement, theme: EffectTheme) {
     if (originalTransform !== null) target.style.transform = originalTransform;
     originalTransform = null;
     shakeLeft = 0;
+    shakeDuration = SHAKE_SECONDS;
     shakePower = 0;
   }
 
+  function applyShake(power: number, seconds: number): void {
+    if (reduced || power <= 0 || seconds <= 0) return;
+    // 連打の途中で現在の揺れを基準にすると位置がずれるため、最初の値だけ保存する。
+    if (originalTransform === null) originalTransform = target.style.transform;
+    shakePower = Math.max(shakePower, power);
+    shakeLeft = Math.max(shakeLeft, seconds);
+    shakeDuration = Math.max(shakeDuration, shakeLeft);
+  }
+
   return {
-    shake(tier: Tier, nova: boolean, chain?: number): void {
-      const power = chain === undefined ? shakeSize(tier, nova) : nova ? 23 : 3 + Math.min(5, chain) * 2.6 + tier * .6;
+    shake(tier: Tier, nova: boolean): void {
+      const power = shakeSize(tier, nova);
       if (reduced || power === 0) return;
-      // 連打の途中で現在の揺れを基準にすると位置がずれるため、最初の値だけ保存する。
       if (originalTransform === null) originalTransform = target.style.transform;
       shakePower = Math.max(shakePower, power);
-      shakeDuration = chain === undefined ? SHAKE_SECONDS : nova ? .55 : .18 + Math.min(5, chain) * .035;
-      shakeLeft = shakeDuration;
+      shakeLeft = Math.max(shakeLeft, SHAKE_SECONDS);
+      shakeDuration = Math.max(shakeDuration, shakeLeft);
+    },
+    shakeImpulse(power: number, seconds = SHAKE_SECONDS): void {
+      applyShake(power, seconds);
     },
     gameOver(): void { endingAge = reduced ? Infinity : 0; },
     update(seconds: number): void {

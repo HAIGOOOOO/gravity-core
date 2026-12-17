@@ -4,6 +4,7 @@ import { aimVelocity } from '../shared/launch';
 import {
   CORE_RADIUS,
   DROP_SPEED,
+  HEAT_CHAIN_COOL,
   HEAT_COOL_PER_SECOND,
   HEAT_RISE_PER_SECOND,
   LAUNCH_RADIUS,
@@ -137,6 +138,16 @@ describe('合体', () => {
     expect(sim.getSnapshot().bestTierThisRun).toBe(2);
   });
 
+  it('連鎖 2 段目からは合体のたびに熱量が下がり、1 段目では下がらない', () => {
+    const sim = createSimulation(1, {
+      bodies: [at(0, CORE_RADIUS + 14, UP), at(0, CORE_RADIUS + 42, UP), at(1, CORE_RADIUS + 19, UP + 0.58)],
+      heat: 80,
+    });
+    const merges = run(sim, 3 * TICK_HZ).filter((e) => e.kind === 'merge');
+    expect(merges[0]!.heatDelta).toBeUndefined();
+    expect(merges[1]!.heatDelta).toBe(-HEAT_CHAIN_COOL);
+  });
+
   it('倍率は 1.0 から 0.5 ずつ上がり 3.0 で止まる', () => {
     expect([1, 2, 3, 4, 5, 9].map(chainMultiplier)).toEqual([1, 1.5, 2, 2.5, 3, 3]);
   });
@@ -148,6 +159,24 @@ describe('合体', () => {
     expect(sim.getSnapshot().score).toBe(45000);
     expect(events.find((e) => e.kind === 'supernova')?.heatDelta).toBe(-40);
     expect(sim.getSnapshot().heat).toBeLessThan(21);
+  });
+
+  it('熱量が低い時の超新星は、実際に下がった分だけを出来事に載せる', () => {
+    const sim = createSimulation(1, { bodies: [at(8, 150, 0), at(8, 350, 0)], heat: 10 });
+    const events = run(sim, 1);
+    expect(events.find((e) => e.kind === 'supernova')?.heatDelta).toBe(-10);
+    expect(sim.getSnapshot().heat).toBe(0);
+  });
+
+  it('熱量 0 での連鎖は冷えず、heatDelta も付かない', () => {
+    const sim = createSimulation(1, {
+      bodies: [at(0, CORE_RADIUS + 14, UP), at(0, CORE_RADIUS + 42, UP), at(1, CORE_RADIUS + 19, UP + 0.58)],
+      heat: 0,
+    });
+    const merges = run(sim, 3 * TICK_HZ).filter((e) => e.kind === 'merge');
+    expect(merges.map((e) => e.chain)).toEqual([1, 2]);
+    expect(merges.every((e) => e.heatDelta === undefined)).toBe(true);
+    expect(sim.getSnapshot().heat).toBe(0);
   });
 });
 
@@ -220,6 +249,20 @@ describe('射出', () => {
     sim.submitLaunch(drop(UP));
     const events = run(sim, 2 * TICK_HZ);
     expect(events.some((e) => e.kind === 'merge')).toBe(true);
+  });
+
+  it('真右（角度ちょうど 0）だけから落としても、一列に並ばず、ほかの向きと同じように長く遊べる', () => {
+    // 直す前は x 軸の一列に並んだまま崩れず、20 秒前後で終わっていた
+    for (const seed of [1000, 8919, 16838]) {
+      const sim = createSimulation(seed);
+      for (let s = 0; s < 45 && sim.getSnapshot().phase !== 'over'; s++) {
+        sim.submitLaunch(drop(0));
+        run(sim, TICK_HZ);
+      }
+      const snap = sim.getSnapshot();
+      expect(snap.phase).toBe('active');
+      expect(snap.bodies.some((b) => Math.abs(b.y) > 1)).toBe(true);
+    }
   });
 
   it('ドラッグが短ければまっすぐ落とし、長ければその向きへ投げる。外向きには投げない', () => {

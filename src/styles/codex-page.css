@@ -1,0 +1,199 @@
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #05060a;
+  color: #eeede8;
+  font-family: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+#codex-root {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+}
+
+.codex-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(236, 235, 230, 0.07);
+}
+
+.codex-logo {
+  font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: #a8a79f;
+  white-space: nowrap;
+}
+
+.codex-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  color: #eeede8;
+  background: transparent;
+  text-decoration: none;
+  font-size: 13px;
+  border: 1px solid rgba(236, 235, 230, 0.24);
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: border-color 180ms cubic-bezier(.23, 1, .32, 1), background-color 180ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.codex-back:hover {
+  border-color: rgba(236, 235, 230, 0.55);
+  background: rgba(236, 235, 230, 0.04);
+}
+
+.codex-back:focus-visible {
+  outline: 2px solid #a9c2ff;
+  outline-offset: 2px;
+}
+
+/* 点線アンダーラインタブバー（DESIGN.md §6） */
+.codex-tabs {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 28px;
+  margin-top: 6px;
+  border-bottom: 1px solid var(--line, rgba(236, 235, 230, 0.07));
+}
+
+.codex-tab {
+  position: relative;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 0 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-dim, #6c6b65);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 220ms cubic-bezier(.23, 1, .32, 1);
+}
+
+/* 非選択タブ下の消灯ドット列 */
+.codex-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 4px;
+  background-image: radial-gradient(circle, rgba(200, 210, 235, 0.14) 1.3px, transparent 1.6px);
+  background-size: 7px 4px;
+  background-repeat: repeat-x;
+  background-position: left center;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.codex-tab:hover {
+  color: var(--text-sub, #a8a79f);
+}
+
+.codex-tab[aria-selected='true'] {
+  color: var(--text, #eeede8);
+}
+
+.codex-tab:focus-visible {
+  outline: 2px solid #a9c2ff;
+  outline-offset: 2px;
+}
+
+.codex-tab-badge {
+  font-family: var(--font-mono, ui-monospace, 'Cascadia Mono', 'Consolas', monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-dim, #6c6b65);
+  transition: color 220ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.codex-tab[aria-selected='true'] .codex-tab-badge {
+  color: var(--text-sub, #a8a79f);
+}
+
+/* 選択タブ下へ滑らかに移動して点灯するドット列 */
+.codex-tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  height: 4px;
+  width: 0;
+  opacity: 0;
+  background-image: radial-gradient(circle, var(--text, #eeede8) 1.5px, transparent 1.8px);
+  background-size: 7px 4px;
+  background-repeat: repeat-x;
+  background-position: left center;
+  pointer-events: none;
+  transition:
+    transform 260ms cubic-bezier(.23, 1, .32, 1),
+    width 260ms cubic-bezier(.23, 1, .32, 1),
+    opacity 180ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.codex-tab-indicator[data-ready='true'] {
+  opacity: 1;
+}
+
+.codex-panel {
+  min-width: 0;
+}
+
+.codex-panel[hidden] {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  #codex-root {
+    padding: 16px 16px 40px;
+  }
+
+  .codex-logo {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+
+  .codex-back {
+    font-size: 12px;
+    padding: 0 12px;
+  }
+
+  .codex-tabs {
+    gap: 18px;
+  }
+
+  .codex-tab {
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-back,
+  .codex-tab,
+  .codex-tab::after,
+  .codex-tab-badge,
+  .codex-tab-indicator {
+    transition: none;
+  }
+}

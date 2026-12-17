@@ -3,15 +3,15 @@
 
 import type { GameSnapshot, RunStats, SimulationPort, Tier } from '../contracts/game';
 import { HEAT_STATE_LIMITS } from '../game/constants';
+import { createSimulation } from '../game/simulation';
 import type { IndexedEvent } from '../replay/engine';
 import { highlightsFromRun, type ReplayHighlight } from '../replay/highlights';
 import { MAX_REPLAY_TICKS } from '../replay/limits';
-import { createReplayRecord, createReplaySimulation, type ReplayRecord } from '../replay/record';
-import { replayFormatForRules, type ReplayFormat } from '../replay/rules';
-import { expandLaunchInputs } from '../shared/input-timeline';
+import { createReplayRecord, type ReplayRecord } from '../replay/record';
 import {
   decodePlay,
   encodePlay,
+  SHARE_RULES_VERSION,
   type DecodeFailReason,
   type DecodePlayResult,
   type SharePlay,
@@ -70,15 +70,15 @@ export function decodeReplayShare(
   text: string,
 ): DecodePlayResult | { ok: false; reason: 'rulesMismatch' } {
   const decoded = decodePlay(text);
-  if (decoded.ok && replayFormatForRules(decoded.play.rulesVersion) === null) {
+  if (decoded.ok && decoded.play.rulesVersion !== SHARE_RULES_VERSION) {
     return { ok: false, reason: 'rulesMismatch' };
   }
   return decoded;
 }
 
-/** 端末保存の記録から、通常開始で対応するルールの入力を共有する。 */
+/** 端末保存の記録から、通常開始の現行ルールで再生できる入力だけを共有する。 */
 export function encodeReplayShare(record: ReplayRecord): string {
-  if (record.setup !== undefined || replayFormatForRules(record.rulesVersion) !== record.format) return '';
+  if (record.setup !== undefined || record.rulesVersion !== SHARE_RULES_VERSION) return '';
   return encodePlay(record);
 }
 
@@ -93,21 +93,19 @@ export function shareToReplay(text: string, options?: VerifyOptions): ShareRepla
   if (run.result.inputsApplied !== run.play.inputs.length || run.result.ticks !== run.play.endTick) {
     return { ok: false, reason: 'invalidRun' };
   }
-  return { ok: true, record: createReplayRecord(run.sim, { format: run.format }), final: run.sim.getSnapshot(), highlights: run.highlights };
+  return { ok: true, record: createReplayRecord(run.sim), final: run.sim.getSnapshot(), highlights: run.highlights };
 }
 
 function recompute(text: string, options?: VerifyOptions, collectHighlights = false):
-  | { ok: true; play: SharePlay; result: VerifiedPlay; sim: SimulationPort; format: ReplayFormat; highlights: readonly ReplayHighlight[] }
+  | { ok: true; play: SharePlay; result: VerifiedPlay; sim: SimulationPort; highlights: readonly ReplayHighlight[] }
   | { ok: false; reason: VerifyFailReason } {
-  const decoded = decodePlay(text);
+  const decoded = decodeReplayShare(text);
   if (!decoded.ok) return decoded;
   const { play } = decoded;
-  const format = replayFormatForRules(play.rulesVersion);
-  if (format === null) return { ok: false, reason: 'rulesMismatch' };
 
   try {
     const maxTicks = toMaxTicks(options?.maxTicks);
-    const sim = createReplaySimulation(format, play.seed);
+    const sim = createSimulation(play.seed);
     let applied = 0;
     const initial = sim.getSnapshot();
     let snap = initial;
@@ -117,9 +115,10 @@ function recompute(text: string, options?: VerifyOptions, collectHighlights = fa
       const surfaced = sim.stepFixed();
       snap = sim.getSnapshot();
       if (!collectHighlights) return;
-      // 見どころに使う出来事だけ残し、長い共有記録でも着地などは蓄えない。
+      // 見どころに使う出来事だけ残す。特殊の開始/脈動もプレイヤーと同じ索引へ渡す。
       for (const event of surfaced) {
-        if (event.kind === 'merge' || event.kind === 'supernova' || event.kind === 'gameOver') {
+        if (event.kind === 'merge' || event.kind === 'supernova' || event.kind === 'gameOver'
+          || (event.kind === 'special' && (event.specialPhase === 'open' || event.specialPhase === 'pulse'))) {
           events.push({ at: snap.tick, event });
         }
       }
@@ -127,9 +126,7 @@ function recompute(text: string, options?: VerifyOptions, collectHighlights = fa
     };
     // stepFixed は tick を 1 ずつ進めるので、ループは snap.tick === 目標 tick で必ず止まる
     const canStep = (): boolean => snap.phase === 'active' && snap.tick < maxTicks;
-    const actions = expandLaunchInputs(play.inputs, play.endTick);
-    if (!actions) return { ok: false, reason: 'badData' };
-    for (const input of actions) {
+    for (const input of play.inputs) {
       while (snap.tick < input.tick && canStep()) {
         advance();
       }
@@ -140,10 +137,8 @@ function recompute(text: string, options?: VerifyOptions, collectHighlights = fa
         if (snap.phase === 'active') return { ok: false, reason: 'tooLongToVerify' };
         break;
       }
-      if (input.kind === 'launch') {
-        const r = sim.submitLaunch(input.input);
-        if (r.accepted) applied++;
-      } else if (!sim.submitGravity({ kind: 'collapse' }).accepted) return { ok: false, reason: 'badData' };
+      const r = sim.submitLaunch(input);
+      if (r.accepted) applied++;
       // 射出のあとも最新を取り直す。いまのルールでは射出は phase を変えないが、変わりうる将来に備える
       // （古い snap の 'active' を信じて進め続けると、終了済みの sim に stepFixed を呼ぶ無限ループになりうる）
       snap = sim.getSnapshot();
@@ -159,7 +154,6 @@ function recompute(text: string, options?: VerifyOptions, collectHighlights = fa
       ok: true,
       play,
       sim,
-      format,
       highlights: collectHighlights ? highlightsFromRun({ checkpoints: [initial], critical, events }) : [],
       result: {
         score: snap.score,

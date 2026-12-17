@@ -17,10 +17,8 @@
 
 import type { GameEvent, GameSnapshot, Tick } from '../contracts/game';
 import { HEAT_STATE_LIMITS } from '../game/constants';
-import type { SimulationState } from '../game/simulation';
-import { expandLaunchInputs } from '../shared/input-timeline';
-import { createReplaySimulation, rulesVersion, snapshotHash, type ReplayRecord } from './record';
-import { replayFormatForRules } from './rules';
+import { createSimulation, type SimulationState } from '../game/simulation';
+import { rulesVersion, snapshotHash, type ReplayRecord } from './record';
 import { MAX_REPLAY_TICKS } from './limits';
 export { MAX_REPLAY_TICKS } from './limits';
 
@@ -77,7 +75,7 @@ export type RunOptions = {
  */
 export function runReplay(record: ReplayRecord, options: RunOptions = {}): ReplayRun | ReplayFailure {
   const expected = rulesVersion();
-  if (replayFormatForRules(record.rulesVersion) !== record.format) {
+  if (record.rulesVersion !== expected) {
     return { ok: false, reason: 'rulesMismatch', expected, actual: record.rulesVersion };
   }
   const limit = options.maxTicks ?? MAX_REPLAY_TICKS;
@@ -88,7 +86,7 @@ export function runReplay(record: ReplayRecord, options: RunOptions = {}): Repla
   }
 
   const every = options.checkpointEvery ?? CHECKPOINT_EVERY;
-  const sim = createReplaySimulation(record.format, record.seed, record.setup);
+  const sim = createSimulation(record.seed, record.setup);
   // 開始の盤面（入力を反映する前の tick 0）が記録と違う = seed / setup / 初期キューが
   // 書き換えられた。熱量のように終わる頃には同じ状態へ収束して最終照合を
   // すり抜ける細工も、ここで「合わない」と分かる。
@@ -102,8 +100,7 @@ export function runReplay(record: ReplayRecord, options: RunOptions = {}): Repla
         'seed・setup・初期キューのどれかが元の開始を再現していない',
     };
   }
-  const inputs = expandLaunchInputs(record.inputs, record.endTick);
-  if (!inputs) return { ok: false, reason: 'diverged', detail: '介入の時刻が射出の窓と合わない' };
+  const inputs = record.inputs;
   let nextInput = 0;
   const events: IndexedEvent[] = [];
   const checkpoints: GameSnapshot[] = [];
@@ -128,7 +125,7 @@ export function runReplay(record: ReplayRecord, options: RunOptions = {}): Repla
       const idx = nextInput;
       const input = inputs[idx]!;
       nextInput++;
-      const res = input.kind === 'launch' ? sim.submitLaunch(input.input) : sim.submitGravity({ kind: 'collapse' });
+      const res = sim.submitLaunch(input);
       if (!res.accepted) return `入力 #${idx}（tick ${tick}）が受理されなかった: ${res.reason}`;
     }
     if (nextInput < inputs.length && inputs[nextInput]!.tick < tick) {
@@ -164,12 +161,6 @@ export function runReplay(record: ReplayRecord, options: RunOptions = {}): Repla
   if (badEnd) return { ok: false, reason: 'diverged', detail: badEnd };
 
   const final = sim.getSnapshot();
-  // 射出時の加熱で終了した場合、終端の入力が持つ終了イベントも失わない。
-  if (final.phase === 'over') {
-    const trailing = sim.stepFixed();
-    for (const event of trailing) events.push({ at: final.tick, event });
-    if (trailing.length > 0) observe(final, trailing);
-  }
   const diverged = (detail: string): ReplayFailure => ({ ok: false, reason: 'diverged', detail });
   if (nextInput < inputs.length) {
     return diverged(

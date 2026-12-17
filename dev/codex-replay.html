@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>図鑑から場面へ — GRAVITY CORE</title></head>
+<body><main>
+  <nav><a href="./codex.html">発見の見本</a> · <a href="../codex.html">本体の図鑑</a></nav>
+  <p>図鑑・2周目 / 自動プレイ90秒の見本。通常の図鑑と記録には触れません。</p>
+  <div id="demo-controls">
+    <button id="sample" type="button" disabled>発見と再生記録を作る</button>
+    <button id="missing" type="button" disabled>記録が残っていない場合</button>
+    <button id="no-replay" type="button" disabled>再生だけが残っていない場合</button>
+    <button id="restore" type="button" disabled>保存した見本に戻す</button>
+  </div>
+  <p id="demo-status" role="status">準備中</p><div id="codex-root"></div>
+</main><script type="module" src="/src/dev/codex-replay-demo.ts"></script></body>
+</html>

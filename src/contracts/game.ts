@@ -3,10 +3,32 @@
 
 export type Tier = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type BodyId = number;
+/**
+ * 特殊天体（2026-12-05 から）。待ち行列に混ざって来て、撃つだけで効く。
+ * blackHole: 着いた所に 2 つ目の核ができ、周りを吸い寄せて小さい天体を飲み込む
+ * comet: 最初に触れた天体と、階級に関係なく合体する（相手の 1 つ上になる）
+ * pulsar: 着いて少し後に脈を打ち、熱を下げ、山全体を締めて同じ天体を寄せる
+ */
+export type SpecialKind = 'blackHole' | 'comet' | 'pulsar';
 /** 1 tick = 1/120 秒 */
 export type Tick = number;
-/** 連鎖の演出段階。5で上限、連鎖数そのものは上限を付けない。 */
-export type ChainStage = 1 | 2 | 3 | 4 | 5;
+
+/** ワンポチ新ギミック「重力崩壊コア・パルス」の状態 */
+export type CorePulseView = Readonly<{
+  /** 現在のチャージ量（0 〜 max） */
+  charge: number;
+  /** 発動に必要なチャージ量 */
+  max: number;
+  /** 満タンで発動可能か（発動中は false） */
+  ready: boolean;
+  /** 発動中の残り秒数（0 なら未発動） */
+  activeLeftSeconds: number;
+  /** 発動中に起きた共鳴合体の回数 */
+  resonanceCount: number;
+}>;
+
+export type CorePulseRejectReason = 'gameOver' | 'noCharge' | 'active';
+export type CorePulseResult = { accepted: true } | { accepted: false; reason: CorePulseRejectReason };
 
 export type BodyView = Readonly<{
   id: BodyId;
@@ -22,6 +44,10 @@ export type BodyView = Readonly<{
   chainUntilTick: Tick;
   /** 外側の端が限界リングを越えていて、熱量を上げている */
   overLimit: boolean;
+  /** 特殊天体なら、その種類。普通の天体には付かない */
+  kind?: SpecialKind;
+  /** ブラックホール: 開いている残り秒数 / パルサー: 脈を打つまでの残り秒数。まだ着いていなければ付かない */
+  specialLeftSeconds?: number;
 }>;
 
 export type RunStats = Readonly<{
@@ -30,16 +56,6 @@ export type RunStats = Readonly<{
   supernovas: number;
   maxChain: number;
 }>;
-
-/** 敗北の原因は判定側で確定する。近い相手は距離の事実で、勝てたという保証ではない。 */
-export type LossSummary = Readonly<
-  | { kind: 'overLimit'; tick: Tick;
-      culprit: Readonly<{ id: BodyId; tier: Tier; x: number; y: number; radius: number }>;
-      overflowPx: number;
-      nearFusion?: Readonly<{ bodyIds: readonly [BodyId, BodyId]; tier: Tier; gapPx: number; chain: number }> }
-  | { kind: 'repeatLaunch'; tick: Tick; angleRadians: number; heatAdded: number }
-  | { kind: 'gravity'; tick: Tick; heatPerSecond: number }
->;
 
 export type GameSnapshot = Readonly<{
   tick: Tick;
@@ -51,20 +67,15 @@ export type GameSnapshot = Readonly<{
   score: number;
   bestTierThisRun: Tier;
   nextQueue: readonly [Tier, Tier, Tier];
+  /** 待ち行列の各枠が特殊天体なら、その種類。普通なら null（nextQueue と同じ並び）。古い記録の再生などでは付かない */
+  nextKinds?: readonly [SpecialKind | null, SpecialKind | null, SpecialKind | null];
+  /** パルサーの脈で、山が締まっている残り秒数（0 なら締まっていない） */
+  squeezeLeftSeconds?: number;
+  /** ワンポチ新ギミック「重力崩壊コア・パルス」のチャージ・発動状態 */
+  corePulse?: CorePulseView;
   launchCooldownLeftSeconds: number;
   seed: number;
   stats: RunStats;
-  /** 終了したときだけ付く。表示側が位置や熱から敗因を推測し直さない。 */
-  loss?: LossSummary;
-  /** 照準が連投の加熱を見積もるための、直近の受理済み射出だけ。 */
-  recentLaunches?: readonly Readonly<Pick<LaunchInput, 'tick' | 'originAngleRadians'>>[];
-  /** 本番の「撃った後に一度だけ使う崩壊」。試作の連続操作とは分ける。 */
-  intervention?: Readonly<{
-    unlocked: boolean; charge: number; max: number; ready: boolean;
-    windowLeftSeconds: number; activeLeftSeconds: number; used: boolean;
-    /** 直前のtickで崩壊が実際に冷やした量。熱0以下を架空の冷却にしない。 */
-    coolingThisTick: number;
-  }>;
   /** 重力操作の今の状態。重力操作が無効の計算では付かない（試作: dev/gravity-lab.html） */
   gravity?: GravityView;
 }>;
@@ -97,9 +108,11 @@ export type GameEventKind =
   | 'overLimitStart'
   /** 越えた天体がなくなった（熱量が下がり始めた） */
   | 'overLimitEnd'
-  /** 撃った後に崩壊を使った。冷却は続くtickの実熱量へ反映される。 */
-  | 'collapse'
-  | 'gameOver';
+  | 'gameOver'
+  /** 特殊天体が効いた。何が起きたかは specialPhase */
+  | 'special'
+  /** 重力崩壊コア・パルス（チャージ満タン・発動・共鳴合体・終了） */
+  | 'corePulse';
 
 export type GameEvent = Readonly<{
   sequence: number;
@@ -113,38 +126,36 @@ export type GameEvent = Readonly<{
   scoreDelta?: number;
   heatDelta?: number;
   chain?: number;
-  /** merge / supernova: 判定側が確定した演出段階。表示側で連鎖を数え直さない。 */
-  chainStage?: ChainStage;
-  /** この合体で次の段へ進んだ。5段目を越えて繋いだ場合はfalse。 */
-  stageAdvanced?: boolean;
   /** land のとき: ぶつかった速さ（音や演出の強さに使う） */
   impactSpeed?: number;
-  /** gameOver: 終了した瞬間に確定した代表的な原因。 */
-  loss?: LossSummary;
+  /** 特殊天体が関わるイベント（launch・land・merge・supernova・special）で、その種類 */
+  special?: SpecialKind;
+  /**
+   * special のとき: open = ブラックホールが開いた / close = 閉じた / swallow = 天体を飲み込んだ
+   * pulse = パルサーが脈を打った / ignite = パルサーが着いて点火した
+   */
+  specialPhase?: 'open' | 'close' | 'swallow' | 'pulse' | 'ignite';
+  /**
+   * corePulse のとき: ready = チャージ満タン / activate = 発動 / resonance = 発動中の共鳴合体 / end = 終了
+   */
+  corePulsePhase?: 'ready' | 'activate' | 'resonance' | 'end';
 }>;
 
 export type PathPoint = Readonly<{ x: number; y: number; t: number }>;
 
-/** 他の天体の相対配置を固定し、全体の回転を含めて最初の接触まで描く道すじ。 */
+/** いまの盤面が止まっていると仮定して、撃った天体が最初に何かへ触れるまでの道すじ。 */
 export type Prediction = Readonly<{
   valid: boolean;
-  /** この一投で実際に加算される熱量の見積もり（上限100で止める）。 */
-  launchHeat?: number;
   rejectReason?: LaunchRejectReason;
   points: readonly PathPoint[];
-  /** core: 核に着く / body: 天体に当たる / timeLimit: 時間内にどこにも着かない / overheat: 飛ぶ前に熱100で終了 */
-  end: 'core' | 'body' | 'timeLimit' | 'overheat';
+  /** core: 核に着く / body: 天体に当たる / timeLimit: 時間内にどこにも着かない */
+  end: 'core' | 'body' | 'timeLimit';
   /** 最初に当たる天体。当たらなければ null */
   hitBodyId: BodyId | null;
   /** 最初に当たる天体が同じ Tier（当たれば合体する） */
   willMerge: boolean;
   /** 重力操作で山が動いていて、当たり先を言い切れない。このとき hitBodyId は null（道すじは全長） */
   uncertain?: boolean;
-  /** 相対配置を固定した山での成長後の目安。全体の回転以外の運動・連鎖・限界猶予は含まない。 */
-  mergePreview?: Readonly<{
-    x: number; y: number; radius: number; tier: Tier; mayCrossLimit: boolean;
-    pushed: readonly Readonly<{ id: BodyId; x: number; y: number; radius: number }>[];
-  }>;
 }>;
 
 export type LaunchInput = Readonly<{
@@ -154,12 +165,10 @@ export type LaunchInput = Readonly<{
   vy: number;
   /** 重力弾（試作）。共有の文字列にはまだ入らない */
   charged?: boolean;
-  /** この射出の後に崩壊を受け付けたtick。次の射出より前（同tickなら崩壊が先）。 */
-  collapseTick?: Tick;
 }>;
 
 // ───────── 重力操作（試作）─────────
-// 試作の連続操作はGravityInputに残す。通常の崩壊はLaunchInput.collapseTickで再生する。
+// 射出とは別の入力。射出の記録（LaunchInput）の形は変えず、別の記録（GravityInput）に残す。
 
 export type GravityCommand =
   /** 握る: on で握り始め、off で離す */
@@ -175,10 +184,6 @@ export type GravityRejectReason =
   /** 重力操作が無効の計算 */
   | 'disabled'
   | 'gameOver'
-  | 'locked'
-  | 'noShot'
-  | 'expired'
-  | 'alreadyUsed'
   /** すでにその状態（握っている最中にもう一度握る、など）。記録には残さない */
   | 'noChange'
   /** 握り: 締まっている途中 / 井戸: 前の井戸がまだある */
@@ -232,4 +237,6 @@ export interface SimulationPort {
   /** 重力操作を入れる。受け付けた物は、今の tick を付けて記録に残る */
   submitGravity(command: GravityCommand): GravityResult;
   getGravityLog(): readonly GravityInput[];
+  /** ワンポチ新ギミック「重力崩壊コア・パルス」を発動する */
+  triggerCorePulse?(): CorePulseResult;
 }

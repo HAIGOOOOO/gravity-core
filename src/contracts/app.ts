@@ -24,6 +24,7 @@ import type {
 
 export type AppState = 'title' | 'playing' | 'paused' | 'ending' | 'result';
 export type HeatState = 'stable' | 'rising' | 'overheat' | 'critical';
+export type GameMode = 'classic' | 'sprint' | 'daily';
 
 export type Settings = {
   sfx: boolean;
@@ -71,6 +72,8 @@ export interface BoardRenderer {
   /** 表示サイズ（CSS px の一辺）が変わったときに呼ばれる */
   resize(cssSize: number): void;
   draw(frame: BoardFrame): void;
+  /** 盤面に波を走らせる出来事を渡す（合体・超新星・特殊天体）。渡さなくても描画はできる */
+  handleEvents?(events: readonly GameEvent[]): void;
 }
 
 export type DrawBodyOptions = {
@@ -153,6 +156,8 @@ export type RunRecord = {
   /** ISO 8601 */
   playedAt: string;
   gameVersion: string;
+  /** プレイしたゲームモード（古い記録は未設定で classic 扱い） */
+  mode?: GameMode;
 };
 
 export type SaveDataV1 = {
@@ -195,38 +200,81 @@ export interface Layout {
   dispose(): void;
 }
 
+/** モード別の追加 HUD 表示情報（省略時は CLASSIC 扱い） */
+export type HudMeta = Readonly<{
+  mode: GameMode;
+  /** SPRINT 90s の残り秒数 */
+  timeLeftSeconds?: number;
+  /** SPRINT 90s の制限秒数 */
+  timeLimitSeconds?: number;
+  /** DAILY の日付キー (YYYY-MM-DD) */
+  dailyDateKey?: string;
+}>;
+
 export interface Hud {
-  update(snapshot: GameSnapshot, bestScore: number): void;
+  update(snapshot: GameSnapshot, bestScore: number, meta?: HudMeta): void;
   /** 盤面の下側に 1 行のヒントを出す。既に出ていたら置き換える */
   showToast(text: string, seconds?: number): void;
   /** 連鎖 2 以上が起きたときに呼ばれる（2 秒表示） */
   showChain(chain: number): void;
+  /** 観測ミッション達成時の計器風トースト */
+  showMissionToast?(code: string, title: string, accentTier?: Tier): void;
   setSfxOn(on: boolean): void;
 }
 
 export type OverlayScreen = 'title' | 'howto' | 'settings' | 'paused' | 'result';
 
+/** 結果画面で「もう一回」と思える材料。前のベストと、次に狙う物（2026-12-05 見直し） */
+export type ResultGoal = {
+  /** このプレイの前の自己ベスト。初めてのプレイは null */
+  previousBest: number | null;
+  /** このプレイの点 − 前の自己ベスト。正なら更新した分、負なら足りなかった分 */
+  bestDelta: number | null;
+  /** 次に狙う物。届いた次の Tier → 超新星 → 連鎖の記録の順に上がる */
+  next: { kind: 'tier'; tier: number } | { kind: 'supernova' } | { kind: 'chain'; chain: number };
+};
+
 export type ResultView = {
   record: RunRecord;
   isBest: boolean;
   rank: number | null;
+  /** 無ければ結果画面は前と同じに出る */
+  goal?: ResultGoal;
+  /** SPRINT 90s 完走（タイムアップ終了）なら true */
+  sprintCompleted?: boolean;
 };
+
+export type DailyOverlaySummary = Readonly<{
+  dateKey: string;
+  streak: number;
+  officialDone: boolean;
+  todayScore: number | null;
+}>;
 
 export type OverlayData = {
   bestScore: number;
   settings: Settings;
   playerName: string;
   result?: ResultView;
+  /** 現在選択中のモード（省略時は classic） */
+  mode?: GameMode;
+  /** モード別ベストスコア */
+  modeBestScores?: Partial<Record<GameMode, number>>;
+  /** 日替わりモードの状態 */
+  daily?: DailyOverlaySummary;
 };
 
 /** 画面のボタンなどから、アプリへ伝える意図。状態を変えるのはアプリだけ。 */
 export type UiIntent =
   | { kind: 'start' }
+  | { kind: 'selectMode'; mode: GameMode }
   | { kind: 'pause' }
   | { kind: 'resume' }
   | { kind: 'restart' }
   | { kind: 'backToTitle' }
   | { kind: 'openRanking' }
+  | { kind: 'openHistory' }
+  | { kind: 'openCodex' }
   | { kind: 'toggleSfx' }
   | { kind: 'settingsChanged'; settings: Settings }
   | { kind: 'rename'; name: string }

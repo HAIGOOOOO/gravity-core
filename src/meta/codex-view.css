@@ -1,0 +1,243 @@
+.codex {
+  color: #eeede8;
+  background: #05060a;
+  font-family: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', sans-serif;
+  max-width: 840px;
+  margin: 0 auto;
+}
+
+.codex h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 28px 0 10px;
+  color: #eeede8;
+}
+
+.codex-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0 0 8px;
+}
+
+.codex-count {
+  font: 18px/1.3 ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  color: #eeede8;
+}
+
+.codex-meter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.codex-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(200, 210, 235, 0.14);
+  flex: 0 0 auto;
+}
+
+.codex-rule {
+  color: #6c6b65;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 20px;
+}
+
+.codex-filters {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(236, 235, 230, 0.07);
+}
+
+.codex-filters button {
+  appearance: none;
+  border: 0;
+  border-bottom: 2px dotted transparent;
+  border-radius: 0;
+  padding: 8px 0 10px;
+  min-height: 44px;
+  min-width: 44px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: #6c6b65;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 200ms cubic-bezier(.23, 1, .32, 1), border-bottom-color 200ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.codex-filters button:hover {
+  color: #a8a79f;
+  border-bottom-color: rgba(236, 235, 230, 0.35);
+}
+
+.codex-filters button[aria-pressed='true'] {
+  color: #eeede8;
+  border-bottom-color: #eeede8;
+}
+
+.codex-filters button:focus-visible {
+  outline: 2px solid #a9c2ff;
+  outline-offset: 2px;
+}
+
+.codex-filter-count {
+  font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.codex-empty {
+  line-height: 1.7;
+  color: #a8a79f;
+  padding: 24px 0;
+}
+
+.codex-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.codex-list li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(236, 235, 230, 0.07);
+}
+
+.codex-list canvas {
+  width: 72px;
+  height: 72px;
+  display: block;
+}
+
+.codex-list [data-found='false'] canvas {
+  opacity: 0.22;
+}
+
+.codex-info {
+  min-width: 0;
+}
+
+.codex-list h2 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  line-height: 1.4;
+  color: #eeede8;
+}
+
+.codex-list [data-found='false'] h2 {
+  color: #a8a79f;
+}
+
+.codex-list p {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.codex-desc {
+  font-size: 13px;
+  color: #a8a79f;
+}
+
+.codex-list [data-found='false'] .codex-desc {
+  color: #6c6b65;
+}
+
+.codex-state {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: #6c6b65;
+  white-space: nowrap;
+}
+
+.codex-list [data-found='true'] .codex-state {
+  color: #a8a79f;
+}
+
+.codex-list .codex-origin {
+  font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  font-variant-numeric: tabular-nums;
+  color: #6c6b65;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.codex-replay {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 12px;
+  color: #eeede8;
+  font-size: 12px;
+  text-decoration: none;
+  border: 1px solid rgba(236, 235, 230, 0.24);
+  border-radius: 2px;
+  transition: border-color 180ms cubic-bezier(.23, 1, .32, 1), background-color 180ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.codex-replay:hover {
+  border-color: rgba(236, 235, 230, 0.55);
+  background: rgba(236, 235, 230, 0.04);
+}
+
+.codex-replay:focus-visible {
+  outline: 2px solid #a9c2ff;
+  outline-offset: 2px;
+}
+
+.codex-list .codex-replay-notice {
+  margin-top: 6px;
+  color: #6c6b65;
+  font-size: 12px;
+}
+
+.codex-list li:focus-visible {
+  outline: 2px solid #a9c2ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+  .codex h1 {
+    font-size: 22px;
+    margin-top: 22px;
+  }
+
+  .codex-list li {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  .codex-list canvas {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-filters button,
+  .codex-replay {
+    transition: none;
+  }
+}

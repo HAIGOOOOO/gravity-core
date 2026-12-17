@@ -28,11 +28,10 @@ export async function verifyLaunch() {
   voices.setVolume(AUDIO.master);
   let maxVoices = 0, accepted = 0, silentEvents = 0, partialEvents = 0;
   const play = (index: number) => {
-    const tones = eventTones({ kind: 'launch', sourceTier: (index % 5) as Tier, sequence: index + 100, tick: 0 });
-    const count = voices.play(tones);
+    const count = voices.play(eventTones({ kind: 'launch', sourceTier: (index % 5) as Tier, sequence: index + 100, tick: 0 }));
     accepted += count;
     if (count === 0) silentEvents++;
-    else if (count < tones.length) partialEvents++;
+    else if (count < 3) partialEvents++;
     maxVoices = Math.max(maxVoices, voices.count);
   };
   play(0);

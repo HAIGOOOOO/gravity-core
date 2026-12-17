@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05060a" />
+    <title>見本: T3 視認性・モード HUD・ミッション検証</title>
+    <style>
+      html,
+      body.t3-clarity-page {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: #05060a;
+      }
+
+      #demo-controls {
+        background: rgba(5, 6, 10, 0.94);
+        border-bottom: 1px solid var(--line-strong);
+      }
+
+      #demo-controls button {
+        border-radius: var(--radius-button);
+        border: 1px solid var(--line-strong);
+        background: #05060a;
+        color: var(--text);
+        transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
+      }
+
+      #demo-controls button:hover {
+        border-color: var(--text);
+      }
+
+      #demo-controls button.is-active {
+        border-color: var(--core);
+        color: var(--core);
+        background: rgba(255, 241, 208, 0.08);
+      }
+
+      .t3-main {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 76px 16px 128px;
+        display: grid;
+        gap: 20px;
+      }
+
+      .t3-workspace {
+        display: grid;
+        grid-template-columns: minmax(0, auto) minmax(240px, 280px);
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        width: 100%;
+      }
+
+      .t3-workspace #board-wrap {
+        position: relative;
+        flex: 0 0 auto;
+        border: 1px solid var(--line);
+        background: #05060a;
+      }
+
+      .t3-workspace #board-wrap canvas {
+        position: absolute;
+        inset: 0;
+        display: block;
+      }
+
+      .t3-workspace #hud {
+        width: 100%;
+        max-width: 280px;
+        padding: 12px 0 12px 20px;
+        border-left: 1px solid var(--line);
+        gap: 16px;
+      }
+
+      .t3-tier-section {
+        width: 100%;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .t3-tier-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px 12px;
+      }
+
+      .t3-tier-title {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        color: var(--text);
+      }
+
+      .t3-tier-sub {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: var(--text-dim);
+      }
+
+      .t3-tier-strip {
+        display: grid;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+
+      .t3-tier-card {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        padding: 8px 4px 6px;
+        border: 1px solid var(--line);
+        background: rgba(200, 210, 235, 0.02);
+        min-width: 0;
+      }
+
+      .t3-tier-canvas {
+        display: block;
+        width: 72px;
+        height: 72px;
+        max-width: 100%;
+      }
+
+      .t3-tier-code {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      .t3-tier-name {
+        font-size: 10px;
+        color: var(--text-sub);
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
+      #demo-log {
+        max-width: calc(100vw - 16px);
+        background: rgba(5, 6, 10, 0.86);
+      }
+
+      @media (max-width: 960px) {
+        .t3-tier-strip {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 767px) {
+        .t3-main {
+          padding: 112px 10px 40px;
+          gap: 16px;
+        }
+
+        .t3-workspace {
+          grid-template-columns: minmax(0, 1fr);
+          justify-items: center;
+          gap: 16px;
+        }
+
+        .t3-workspace #hud {
+          max-width: 100%;
+          padding: 12px 0 0;
+          border-left: 0;
+          border-top: 1px solid var(--line);
+          gap: 12px;
+        }
+
+        .t3-tier-strip {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 6px;
+        }
+
+        #demo-log {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="t3-clarity-page">
+    <div id="demo-controls"></div>
+    <main id="t3-main" class="t3-main">
+      <section class="t3-workspace" aria-label="盤面と HUD の視認性プレビュー">
+        <div id="board-wrap">
+          <canvas id="board"></canvas>
+          <canvas id="effects"></canvas>
+        </div>
+        <div id="hud"></div>
+      </section>
+
+      <section class="t3-tier-section" aria-label="Tier 0〜8 識別パターン一覧">
+        <div class="t3-tier-head">
+          <h1 class="t3-tier-title">TIER 0–8 識別パターン一覧</h1>
+          <span class="t3-tier-sub">TEMPERATURE · DOT PATTERN · RIM CONTRAST</span>
+        </div>
+        <div id="tier-strip" class="t3-tier-strip"></div>
+      </section>
+    </main>
+    <pre id="demo-log"></pre>
+    <script type="module" src="/src/dev/t3-clarity-demo.ts"></script>
+  </body>
+</html>

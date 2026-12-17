@@ -17,10 +17,14 @@ export const CORE_RADIUS = 44;
 export const LIMIT_RADIUS = 320;
 /** 射出リング。撃つ天体の中心が置かれる半径 */
 export const LAUNCH_RADIUS = 425;
-/** 画面の同じ方角が山の同じ場所になり続けないよう、盤面全体を時計回りに毎秒30度流す。 */
-export const BOARD_ROTATION_RADIANS_PER_SECOND = Math.PI / 6;
 /** これより内側の押下は照準にしない（角度が不安定なため） */
 export const AIM_MIN_RADIUS = 60;
+/**
+ * 撃つ位置の角度を、目に見えないだけ（425px の輪で約 0.04px）ずらす。
+ * 角度がちょうど 0（真右）だと出る位置も速さも y がぴったり 0 になり、天体が x 軸の一列に並んだまま崩れず
+ * 12〜16 秒で限界を越えた（ほかの向きは sin・cos の小さな誤差で崩れる）。どの向きから撃っても同じ遊びにするため。
+ */
+export const LAUNCH_SYMMETRY_NUDGE = 1e-4;
 
 // 重力と動き
 /** 核へ向かう加速度。距離によらず一定（積もった山が安定するように） */
@@ -90,19 +94,6 @@ export const HEAT_COOL_PER_SECOND = 14;
 export const LIMIT_GRACE_SECONDS = 1.2;
 /** 超新星で下がる熱量 */
 export const HEAT_SUPERNOVA = 40;
-/** 合体した瞬間の冷却。連鎖は最初の合体を1と数える。 */
-export const HEAT_MERGE_COOL = 2;
-export const HEAT_CHAIN_COOL_STEP = 3;
-export const HEAT_CHAIN_COOL_MAX_STEPS = 4;
-/** 衛星を作るまでは連投で加熱しない。最初の2投も同じ方向へ狙える。 */
-export const REPEAT_LAUNCH_UNLOCK_TIER = 3;
-export const REPEAT_LAUNCH_MEMORY = 8;
-export const REPEAT_LAUNCH_ANGLE = Math.PI / 12;
-export const REPEAT_LAUNCH_FREE_PREVIOUS = 1;
-export const REPEAT_LAUNCH_HEAT_STEP = 2;
-/** 敗北時の「近い合体相手」は、育ち切った衛星以上・実際の隙間4px以内だけ。 */
-export const LOSS_NEAR_FUSION_GAP = 4;
-export const LOSS_NEAR_FUSION_MIN_TIER = 3;
 /** 安定 | 上昇 | 過熱 | 臨界 の境目 */
 export const HEAT_STATE_LIMITS = [25, 50, 75] as const;
 
@@ -116,13 +107,9 @@ export const CHAIN_WINDOW_SECONDS = 2.5;
 export const CHAIN_GRACE_SECONDS = 0.085;
 export const CHAIN_STEP = 0.5;
 export const CHAIN_MULT_MAX = 3.0;
-/** 名前・音・動きを増やす演出段階の上限。連鎖数自体には上限を設けない。 */
-export const CHAIN_STAGE_MAX = 5;
 
 // 次の天体（到達した最高 Tier が minBest 以上のときの確率。下の行が優先）
 export const QUEUE_SIZE = 3;
-/** 現在の確率表の最小単位5%を、整数個の天体にする。 */
-export const QUEUE_BAG_SIZE = 20;
 export const QUEUE_TABLE = [
   { minBest: 0, weights: [0.7, 0.3] },
   { minBest: 2, weights: [0.45, 0.35, 0.2] },
@@ -245,13 +232,9 @@ export const CHARGED_PULL_RANGE = 200;
 export const CHARGED_PULL_ACCEL = 3000;
 /** 重力弾が引き寄せ続ける秒数 */
 export const CHARGED_PULL_SECONDS = 0.9;
-// 崩壊: 合体でため、満タンなら射出後の窓で使う。山全体が締まり、同じ天体が寄り、熱量が下がる。
+// 崩壊: 合体でためて、満タンなら核をタップ。山全体が締まり、同じ天体が寄り、熱量が下がる。
 /** 崩壊がたまる量。合体 1 回で 1、連鎖 n の合体で n たまる */
 export const BURST_MAX = 12;
-/** 本番で崩壊を知る段階。最初からすべての操作を並べない。 */
-export const INTERVENTION_UNLOCK_TIER = 3;
-/** 直前の射出からこの秒数以内に一度だけ介入できる。次の射出で窓を更新する。 */
-export const INTERVENTION_WINDOW_SECONDS = 1.2;
 export const COLLAPSE_SECONDS = 1.2;
 /** 崩壊の間、同じ天体が引き合う隙間の上限 */
 export const COLLAPSE_PULL_RANGE = 160;
@@ -262,3 +245,98 @@ export const COLLAPSE_COOL_PER_SECOND = 30;
 
 /** 重力操作で山が動いている間、限界の判定に持たせる幅（判定がちらつかないように） */
 export const LIMIT_HYSTERESIS = 5;
+
+// ───────── 特殊天体（2026-12-05。docs/RULES.md 「特殊天体」）─────────
+// 待ち行列に混ざって来る。撃つ操作は普通の天体と同じ（ワンポチ）。
+/** この投数（それまでに撃った数）以上で、待ち行列の最後に足す時だけ抽選する。最初の特殊は早くて 9 投目 */
+export const SPECIAL_FIRST_DRAW = 5;
+/** 前の特殊天体を足してから、この数だけ普通の天体を足すまで次を出さない（待ち行列に 2 つ並ばない） */
+export const SPECIAL_MIN_GAP = 6;
+/** 足すたびに特殊天体になる確率 */
+export const SPECIAL_CHANCE = 0.1;
+/** この連鎖数以上を出すと、次に足せる時は必ず特殊天体（ごほうび） */
+export const SPECIAL_REWARD_CHAIN = 4;
+/** 種類の重み（ブラックホール・彗星・パルサー） */
+export const SPECIAL_WEIGHTS = { blackHole: 40, comet: 35, pulsar: 25 } as const;
+/** 熱量がこの値以上なら、パルサーの重みを SPECIAL_PULSAR_HOT_FACTOR 倍 */
+export const SPECIAL_PULSAR_HOT_HEAT = 50;
+export const SPECIAL_PULSAR_HOT_FACTOR = 2;
+/** 当たりの大きさ（TIER_RADIUS の添字）。見た目の大きさもこれ */
+export const SPECIAL_TIER = { blackHole: 2, comet: 0, pulsar: 1 } as const;
+
+/** ブラックホール: 着いてから開いている秒数 */
+export const BLACK_HOLE_SECONDS = 2.4;
+/** 開いたブラックホールを動かさない直し（2026-12-05）。ルールの指紋を変え、直す前の記録を「ルールが違う」にするための版 */
+export const BLACK_HOLE_ANCHOR_REVISION = 1;
+/** 吸い寄せる範囲（中心からの距離） */
+export const BLACK_HOLE_RANGE = 250;
+/** 中心近くの吸い寄せの強さ（px/秒²）。範囲の端では BLACK_HOLE_EDGE_FACTOR 倍に弱まる */
+export const BLACK_HOLE_ACCEL = 2600;
+export const BLACK_HOLE_EDGE_FACTOR = 0.3;
+/** ブラックホールの渦巻き接線加速度（中心に近いほど強く渦を巻いて吸い込む） */
+export const BLACK_HOLE_SWIRL_ACCEL = 680;
+/** 触れたらこの Tier 以下を飲み込む（得点なし） */
+export const BLACK_HOLE_SWALLOW_MAX_TIER = 1;
+
+/** 虹の彗星: 着弾合体時の連鎖誘発衝撃波の届く半径と速度補正 */
+export const COMET_SHOCK_RADIUS = 190;
+export const COMET_SHOCK_IMPULSE = 140;
+
+/** パルサー: 着いてから脈を打つまでの秒数 */
+export const PULSAR_FUSE_SECONDS = 0.35;
+/** 脈で下がる熱量 */
+export const PULSAR_HEAT = 30;
+/** 脈の瞬間に周囲の天体をリズムよく押し出してから再衝突させる半径と初速 */
+export const PULSAR_KICK_RADIUS = 240;
+export const PULSAR_KICK_IMPULSE = 135;
+/** 脈の後、山が締まっている秒数。この間は撃てない（代償） */
+export const PULSAR_SQUEEZE_SECONDS = 0.9;
+/** 締まっている間の核の重力の倍率 */
+export const PULSAR_SQUEEZE_GRAVITY = 2.6;
+/** 締まっている間、同じ Tier どうしがこの隙間まで引き合う */
+export const PULSAR_PULL_RANGE = 110;
+export const PULSAR_PULL_ACCEL = 2400;
+
+/** 超新星の余波: 周囲の天体を揺さぶって連鎖を誘う衝撃半径と初速 */
+export const SUPERNOVA_SHOCK_RADIUS = 320;
+export const SUPERNOVA_SHOCK_IMPULSE = 210;
+
+// ───────── ワンポチ新ギミック「重力崩壊コア・パルス」（2026-12-16）─────────
+// 合体・連鎖で核へチャージが溜まり、満タンで核タップ／Space 発動。
+// 短時間スロー＋強力な重力パルスで盤面を一気に締め、ドミノ連鎖合体と大幅な熱量低下を起こす。
+/** 発動に必要なチャージ量（合体 +1、連鎖 n 段目で +n、超新星 +5、特殊天体発動 +2） */
+export const CORE_PULSE_MAX_CHARGE = 10;
+/** 発動している秒数 */
+export const CORE_PULSE_SECONDS = 1.15;
+/** 発動瞬間に一気に下がる核熱量 */
+export const CORE_PULSE_HEAT_DROP = 35;
+/** 発動中に毎秒追加で冷える核熱量 */
+export const CORE_PULSE_COOL_PER_SECOND = 16;
+/** 発動中の共鳴合体 1 回ごとの追加熱量低下 */
+export const CORE_PULSE_RESONANCE_HEAT = 4;
+/** 発動中の核への重力倍率 */
+export const CORE_PULSE_GRAVITY_MULT = 3.2;
+/** 発動中、同じ Tier どうしが引き合う隙間の最大（論理 px） */
+export const CORE_PULSE_PULL_RANGE = 175;
+/** 発動中、同じ Tier どうしが引き合う加速度（px/秒²） */
+export const CORE_PULSE_PULL_ACCEL = 3200;
+/** 核タップで発動する判定半径（AIM_MIN_RADIUS = 60 より内側なので照準と競合しない） */
+export const CORE_PULSE_TAP_RADIUS = 58;
+/** 特殊天体の発動で溜まるチャージ量 */
+export const CORE_PULSE_SPECIAL_CHARGE = 2;
+/** 超新星で溜まるチャージ量 */
+export const CORE_PULSE_SUPERNOVA_CHARGE = 5;
+
+// ───────── 圧と逆転（2026-12-05 見直し。docs/RULES.md「圧と逆転」）─────────
+// 測ると、上手い打ち方は 10 分たっても半分以上が終わらず、山場（危ない→持ち直す）が少なかった。
+// そこで投げるほど核が熱くなりやすくし（圧）、連鎖で核が冷えるようにした（逆転の手段）。
+/** この投数ごとに圧が 1 段上がる */
+export const PRESSURE_STEP_LAUNCHES = 60;
+/** 圧の段の上限 */
+export const PRESSURE_MAX_STAGE = 6;
+/** 圧 1 段ごとに、限界を越えている間の上がり方に足す熱量（毎秒） */
+export const PRESSURE_RISE_PER_STAGE = 3;
+/** 圧 1 段ごとに、越えていない間の冷え方から引く熱量（毎秒） */
+export const PRESSURE_COOL_PER_STAGE = 1.5;
+/** 連鎖の合体で下がる熱量 = これ × (連鎖 − 1)。連鎖 1（ただの合体）では下がらない */
+export const HEAT_CHAIN_COOL = 4;
