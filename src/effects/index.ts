@@ -1,6 +1,6 @@
 import type { EffectsLayer } from '../contracts/app';
 import type { GameEvent } from '../contracts/game';
-import { BOARD_SIZE, CORE_RADIUS } from '../game/constants';
+import { BLACK_HOLE_COOL_COUNT, BOARD_SIZE, CORE_RADIUS } from '../game/constants';
 import { applyLogicalTransform, fitCanvas } from '../shared/coords';
 import { VISUAL } from './appearance';
 import { drawDotJuice, drawTexts } from './draw';
@@ -79,9 +79,10 @@ export function createEffectsLayer(canvas: HTMLCanvasElement, shakeTarget: HTMLE
         const tier = event.resultTier ?? event.sourceTier ?? 0;
         const chain = event.chain ?? 1;
         if (event.special === 'comet') {
-          triggerHitstop(0.045);
-          triggerSlowmo(0.18, 0.6);
-          presentation.shakeImpulse(9, 0.16);
+          // 虹の尾を一拍残す。連鎖・上位の停止は下の長い方が勝つ。
+          triggerHitstop(0.033);
+          triggerSlowmo(0.2, 0.68);
+          presentation.shakeImpulse(6, 0.13);
         }
         if (tier >= 8 || chain >= 5) {
           triggerHitstop(0.065);
@@ -111,15 +112,20 @@ export function createEffectsLayer(canvas: HTMLCanvasElement, shakeTarget: HTMLE
             triggerHitstop(0.06);
             presentation.shakeImpulse(8, 0.16);
           } else if (event.specialPhase === 'swallow') {
-            triggerHitstop(0.02);
+            if (event.swallowed === BLACK_HOLE_COOL_COUNT) {
+              triggerHitstop(0.033);
+              presentation.shakeImpulse(5, 0.12);
+            }
           } else if (event.specialPhase === 'close') {
-            triggerHitstop(0.035);
-            presentation.shakeImpulse(6, 0.12);
+            const cooled = (event.heatDelta ?? 0) < 0;
+            triggerHitstop(cooled ? 0.05 : 0.017);
+            if (cooled) triggerSlowmo(0.22, 0.58);
+            presentation.shakeImpulse(cooled ? 8 : 3, 0.14);
           }
         } else if (event.special === 'pulsar' && event.specialPhase === 'pulse') {
-          triggerHitstop(0.055);
-          triggerSlowmo(0.25, 0.52);
-          presentation.shakeImpulse(12, 0.2);
+          triggerHitstop(0.05);
+          triggerSlowmo(0.28, 0.56);
+          presentation.shakeImpulse(10, 0.18);
         }
         break;
       case 'corePulse':
@@ -203,6 +209,7 @@ export function createEffectsLayer(canvas: HTMLCanvasElement, shakeTarget: HTMLE
       applyLogicalTransform(ctx);
       drawDotJuice(ctx, pool, theme);
       events.drawFlashVeil(ctx);
+      events.drawCharges(ctx);
       drawTexts(ctx, pool, theme);
       presentation.draw(ctx);
       ctx.restore();

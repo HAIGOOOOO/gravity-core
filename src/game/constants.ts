@@ -277,6 +277,9 @@ export const BLACK_HOLE_EDGE_FACTOR = 0.3;
 export const BLACK_HOLE_SWIRL_ACCEL = 680;
 /** 触れたらこの Tier 以下を飲み込む（得点なし） */
 export const BLACK_HOLE_SWALLOW_MAX_TIER = 1;
+/** 同じ穴に小天体を 3 個集めると、閉じる瞬間に 1 回だけ核を冷やす */
+export const BLACK_HOLE_COOL_COUNT = 3;
+export const BLACK_HOLE_COOL_HEAT = 18;
 
 /** 虹の彗星: 着弾合体時の連鎖誘発衝撃波の届く半径と速度補正 */
 export const COMET_SHOCK_RADIUS = 190;

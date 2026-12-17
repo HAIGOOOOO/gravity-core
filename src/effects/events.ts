@@ -1,5 +1,5 @@
 import type { GameEvent, SpecialKind, Tier } from '../contracts/game';
-import { BLACK_HOLE_RANGE, BOARD_SIZE, CORE_RADIUS, LIMIT_RADIUS, TIER_RADIUS } from '../game/constants';
+import { BLACK_HOLE_COOL_COUNT, BLACK_HOLE_RANGE, BOARD_SIZE, CORE_RADIUS, LIMIT_RADIUS, TIER_RADIUS } from '../game/constants';
 import { drawBody } from '../render/bodies';
 import { RAINBOW, STELLAR } from '../render/dots/palette';
 import { EFFECT_TEXT, impactStrength, mergeProfile, signedNumber, VISUAL } from './appearance';
@@ -33,6 +33,8 @@ export function createEventEffects(pool: EffectPool, theme: EffectTheme) {
   const flashes: FlashVeil[] = Array.from({ length: FLASH_CAP }, () => ({
     active: false, age: 0, lifetime: 0, x: 0, y: 0, radius: 0, color: '', peakAlpha: 0,
   }));
+  // 穴は開いた位置から動かない。吸収の判定・個数はゲーム側の通知だけを使う。
+  const holes = new Map<number, { x: number; y: number; count: number }>();
   let reduced = false;
   let limitAge = Infinity;
   let recovering = false;
@@ -240,18 +242,32 @@ export function createEventEffects(pool: EffectPool, theme: EffectTheme) {
         }
         case 'special':
           if (event.special === 'blackHole') {
+            const id = event.bodyIds?.[0];
+            const hole = id === undefined ? undefined : holes.get(id);
             switch (event.specialPhase) {
               case 'open':
+                if (id !== undefined) holes.set(id, { x, y, count: 0 });
                 triggerFlash(x, y, BLACK_HOLE_RANGE * 1.1, STELLAR[8], 0.28, 0.24);
                 ring(x, y, BLACK_HOLE_RANGE, TIER_RADIUS[2] * 0.7, 6.5, STELLAR[7], 0.34);
                 ring(x, y, 18, 76, 4, STELLAR[8], 0.24);
                 inwardSparks(x, y, BLACK_HOLE_RANGE, 48, 42, 920, 0.22, BLACK_HOLE_COLORS, 0.45);
                 break;
               case 'swallow':
+                if (hole && event.swallowed !== undefined) {
+                  hole.count = event.swallowed;
+                  if (hole.count === BLACK_HOLE_COOL_COUNT) {
+                    ring(hole.x, hole.y, 110, 28, 6, theme.cool, 0.26);
+                  }
+                }
                 ring(x, y, 64, 8, 4, STELLAR[7], 0.18);
                 inwardSparks(x, y, 54, 24, 16, 460, 0.18, BLACK_HOLE_COLORS, 0.25);
                 break;
               case 'close':
+                if (id !== undefined) holes.delete(id);
+                if (event.heatDelta !== undefined && event.heatDelta < 0) {
+                  heatText(x, y + VISUAL.textGap, event.heatDelta);
+                  ring(x, y, 24, BLACK_HOLE_RANGE, 7, theme.cool, 0.46);
+                }
                 ring(x, y, 16, 185, 6.5, STELLAR[8], 0.42);
                 ring(x, y, 10, 130, 3.5, STELLAR[6], 0.32);
                 sparks(x, y, 36, 720, BLACK_HOLE_COLORS, 0.55);
@@ -299,6 +315,32 @@ export function createEventEffects(pool: EffectPool, theme: EffectTheme) {
         flash.age += dt;
         if (flash.age >= flash.lifetime) flash.active = false;
       }
+    },
+    drawCharges(ctx: CanvasRenderingContext2D): void {
+      if (!holes.size) return;
+      ctx.save();
+      for (const hole of holes.values()) {
+        // 核から離れた側に並べ、色を見分けにくくても中抜きと塗りで区別する。
+        const angle = Math.atan2(hole.y, hole.x);
+        for (let i = 0; i < BLACK_HOLE_COOL_COUNT; i++) {
+          const a = angle + (i - (BLACK_HOLE_COOL_COUNT - 1) / 2) * 0.47;
+          const x = hole.x + Math.cos(a) * 58;
+          const y = hole.y + Math.sin(a) * 58;
+          ctx.fillStyle = theme.bg;
+          ctx.beginPath();
+          ctx.arc(x, y, 12, 0, VISUAL.turn);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y, 8, 0, VISUAL.turn);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = theme.text;
+          if (i < hole.count) {
+            ctx.fillStyle = hole.count >= BLACK_HOLE_COOL_COUNT ? theme.cool : theme.text;
+            ctx.fill();
+          } else ctx.stroke();
+        }
+      }
+      ctx.restore();
     },
     drawFlashVeil(ctx: CanvasRenderingContext2D): void {
       if (reduced) return;
@@ -399,6 +441,7 @@ export function createEventEffects(pool: EffectPool, theme: EffectTheme) {
       }
     },
     clear(): void {
+      holes.clear();
       for (const fusion of fusions) fusion.active = false;
       for (const flash of flashes) flash.active = false;
       limitAge = Infinity;
