@@ -1,0 +1,344 @@
+{
+  "at": "2026-12-17T10:20:29.458Z",
+  "base": "http://127.0.0.1:5173",
+  "policy": 13,
+  "scope": "independent narrow functional review",
+  "checks": [
+    {
+      "name": "zero notes and explicit demo separation",
+      "ok": true,
+      "data": {
+        "count": "読めるノート 0 / 6",
+        "visibleNotes": 0,
+        "explanation": "CLASSIC の自動プレイ見本です。本体の観測ミッションとは別に集めます。記録や図鑑には保存しません。",
+        "title": "宇宙の読み物",
+        "noteRows": 6
+      }
+    },
+    {
+      "name": "guide available at zero using keyboard",
+      "ok": true,
+      "data": {
+        "open": "",
+        "text": "遊び方（最初から読めます）\n押して離すと、その方角から落下\n同じ天体で合体。引っぱると曲げて投げられる\n限界リング超過で過熱。100 で終了\n点線枠は特殊天体。吸収・進化・冷却の 1 回効果",
+        "count": "読めるノート 0 / 6"
+      }
+    },
+    {
+      "name": "real demo advance retains launch control focus",
+      "ok": true,
+      "data": {
+        "focus": "first",
+        "notice": "読めるようになりました: 小惑星帯"
+      }
+    },
+    {
+      "name": "real notice opens matching body and focuses its summary",
+      "ok": true,
+      "data": {
+        "id": "note-asteroid",
+        "open": true,
+        "body": "小惑星は、太陽系ができたころに残った岩石質の天体です。火星と木星の間の小惑星帯には、たくさんの小惑星が集まっています。"
+      }
+    },
+    {
+      "name": "actual demo reset while reading closes notes and clears notification",
+      "ok": true,
+      "data": {
+        "count": "読めるノート 0 / 6",
+        "focus": "H1",
+        "notice": "",
+        "buttonHidden": true,
+        "visibleNotes": 0,
+        "openNotes": 0,
+        "guideOpen": true
+      }
+    },
+    {
+      "name": "notification body viewport and focus at 390",
+      "ok": true,
+      "data": {
+        "width": 390,
+        "overflow": 0,
+        "focus": "note-black-hole",
+        "open": true,
+        "summary": {
+          "top": 642.234375,
+          "bottom": 686.984375
+        },
+        "content": {
+          "top": 692.984375,
+          "bottom": 767.234375
+        },
+        "count": "読めるノート 6 / 6",
+        "minControlHeight": 44
+      }
+    },
+    {
+      "name": "unchanged refresh preserves reading and notification at 390",
+      "ok": true,
+      "data": {
+        "focused": "note-black-hole",
+        "open": true,
+        "notice": "読めるようになりました: 小惑星帯、生まれつつある星、パルサーの光、散開星団、彗星の尾、ブラックホールの境界"
+      }
+    },
+    {
+      "name": "relocking refresh from source link restores heading and clears at 390",
+      "ok": true,
+      "data": {
+        "focus": "H1",
+        "notice": "",
+        "buttonHidden": true,
+        "anyOpen": false,
+        "anyVisible": false
+      }
+    },
+    {
+      "name": "notification body viewport and focus at 1440",
+      "ok": true,
+      "data": {
+        "width": 1440,
+        "overflow": 0,
+        "focus": "note-black-hole",
+        "open": true,
+        "summary": {
+          "top": 658.734375,
+          "bottom": 703.484375
+        },
+        "content": {
+          "top": 709.484375,
+          "bottom": 758.984375
+        },
+        "count": "読めるノート 6 / 6",
+        "minControlHeight": 44
+      }
+    },
+    {
+      "name": "unchanged refresh preserves reading and notification at 1440",
+      "ok": true,
+      "data": {
+        "focused": "note-black-hole",
+        "open": true,
+        "notice": "読めるようになりました: 小惑星帯、生まれつつある星、パルサーの光、散開星団、彗星の尾、ブラックホールの境界"
+      }
+    },
+    {
+      "name": "relocking refresh from source link restores heading and clears at 1440",
+      "ok": true,
+      "data": {
+        "focus": "H1",
+        "notice": "",
+        "buttonHidden": true,
+        "anyOpen": false,
+        "anyVisible": false
+      }
+    },
+    {
+      "name": "relocking refresh while notification focused restores heading",
+      "ok": true,
+      "data": {
+        "focused": "H1",
+        "hidden": true,
+        "notice": ""
+      }
+    },
+    {
+      "name": "six NASA source links",
+      "ok": true,
+      "data": [
+        {
+          "href": "https://science.nasa.gov/solar-system/asteroids/facts/",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://science.nasa.gov/universe/stars/",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-star-clusters/",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://science.nasa.gov/solar-system/comets/facts/",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://science.nasa.gov/universe/black-holes/anatomy/",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "demo and direct view preserve all local/session raw values",
+      "ok": true,
+      "data": {
+        "local": {
+          "gravity-core:codex:v1": "{ \"version\": 1, \"found\": {} }",
+          "gravity-core:v1": "{ \"version\": 1, \"bestScore\": 12345, \"review\": \"保存の原文\" }",
+          "gravity-core:missions:v1": "{ \"version\": 1, \"items\": {}, \"review\": \"通常保存原文\" }",
+          "shinsa-unrelated": "  原文\n保持  "
+        },
+        "session": {
+          "shinsa-unrelated": "  session\n保持  ",
+          "gravity-core:replay-return:v1": "{ \"review\": \"session原文\" }"
+        }
+      }
+    },
+    {
+      "name": "reload starts unsaved demo without stale notice",
+      "ok": true,
+      "data": {
+        "count": "読めるノート 0 / 6",
+        "notice": "",
+        "buttonHidden": true
+      }
+    },
+    {
+      "name": "reload preserves raw storage",
+      "ok": true,
+      "data": {
+        "local": {
+          "gravity-core:codex:v1": "{ \"version\": 1, \"found\": {} }",
+          "gravity-core:v1": "{ \"version\": 1, \"bestScore\": 12345, \"review\": \"保存の原文\" }",
+          "gravity-core:missions:v1": "{ \"version\": 1, \"items\": {}, \"review\": \"通常保存原文\" }",
+          "shinsa-unrelated": "  原文\n保持  "
+        },
+        "session": {
+          "shinsa-unrelated": "  session\n保持  ",
+          "gravity-core:replay-return:v1": "{ \"review\": \"session原文\" }"
+        }
+      }
+    },
+    {
+      "name": "main 14 missions distinct and viewport at 390",
+      "ok": true,
+      "data": {
+        "width": 390,
+        "rows": 14,
+        "count": "00 / 14",
+        "title": "観測ミッション・実績\n00/14",
+        "hasReadings": 0,
+        "overflow": 0,
+        "focused": "tab-missions"
+      }
+    },
+    {
+      "name": "main keyboard tab focus at 390",
+      "ok": true,
+      "data": {
+        "selected": "true",
+        "focused": "tab-codex",
+        "missionsHidden": true
+      }
+    },
+    {
+      "name": "main 14 missions distinct and viewport at 1440",
+      "ok": true,
+      "data": {
+        "width": 1440,
+        "rows": 14,
+        "count": "00 / 14",
+        "title": "観測ミッション・実績\n00/14",
+        "hasReadings": 0,
+        "overflow": 0,
+        "focused": "tab-missions"
+      }
+    },
+    {
+      "name": "main keyboard tab focus at 1440",
+      "ok": true,
+      "data": {
+        "selected": "true",
+        "focused": "tab-codex",
+        "missionsHidden": true
+      }
+    },
+    {
+      "name": "no browser page errors",
+      "ok": true,
+      "data": []
+    }
+  ],
+  "errors": [],
+  "storageBefore": {
+    "local": {
+      "gravity-core:codex:v1": "{ \"version\": 1, \"found\": {} }",
+      "gravity-core:v1": "{ \"version\": 1, \"bestScore\": 12345, \"review\": \"保存の原文\" }",
+      "gravity-core:missions:v1": "{ \"version\": 1, \"items\": {}, \"review\": \"通常保存原文\" }",
+      "shinsa-unrelated": "  原文\n保持  "
+    },
+    "session": {
+      "shinsa-unrelated": "  session\n保持  ",
+      "gravity-core:replay-return:v1": "{ \"review\": \"session原文\" }"
+    }
+  },
+  "storageAfter": {
+    "local": {
+      "gravity-core:codex:v1": "{ \"version\": 1, \"found\": {} }",
+      "gravity-core:v1": "{ \"version\": 1, \"bestScore\": 12345, \"review\": \"保存の原文\" }",
+      "gravity-core:missions:v1": "{ \"version\": 1, \"items\": {}, \"review\": \"通常保存原文\" }",
+      "shinsa-unrelated": "  原文\n保持  "
+    },
+    "session": {
+      "shinsa-unrelated": "  session\n保持  ",
+      "gravity-core:replay-return:v1": "{ \"review\": \"session原文\" }"
+    }
+  },
+  "branch": "team-b",
+  "headAtStart": "7c54becdc696498caa0efa890dd6bbd1d0e62a40",
+  "findings": [],
+  "demonstratedDefectCount": 0,
+  "starredDefectCount": 0,
+  "independentCheckCount": 21,
+  "oldPolicy12ChecksIncluded": false,
+  "visualVerdict": "unconfirmed; human judgment not obtained",
+  "aiAppearance": {
+    "status": "unconfirmed",
+    "humanJudgmentObtained": false,
+    "rankedReasons": []
+  },
+  "reviewedArtifacts": [
+    ".git/b13/qa.json",
+    ".git/b13/game.json",
+    ".git/b13/guide.png",
+    ".git/b13/opened.png",
+    ".git/b13/read-390.png",
+    ".git/b13/read-1440.png"
+  ],
+  "comparison": {
+    "work": "Hades Codex",
+    "source": "https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/",
+    "supportedFeatures": [
+      "back-fills previously unlocked entries",
+      "Codex alert deferred until after combat"
+    ],
+    "gap": "Connection between actual main-game progress and reading these six notes is not implemented; currently explicitly out of scope in review/B.md."
+  },
+  "excluded": [
+    "200-condition measurement",
+    "full test suite",
+    "video encoding",
+    "human experience claims",
+    "visual design proposals or verdicts"
+  ],
+  "browserClosed": true,
+  "sourceHashes": {
+    "src/meta/unlocks.ts": "53f51fd99d06c0e203747971575f8b493714b6da3ad79db90f7b0415e00d6989",
+    "src/meta/unlocks-view.ts": "803dde8c84cd31f1f2e8f92817a0b9e20f61d65beb7f215433efca5daae7b0d7",
+    "src/meta/unlocks-view.css": "1f60c9412550299d32de738322afe12b728227ba071b202175e312639d807bbc",
+    "src/dev/unlocks-demo.ts": "01083865718cd4679fe76a0d7a58863659acc61028667c07965196fbf7258e31",
+    "dev/unlocks.html": "293c223610ae802ee2aa04b96695836b9fd3c797c022b57935816a1423836cbf",
+    "src/codex.ts": "3bac9a9fd29d843ba145d8c9dfdb4499d7403b6c514c8a305a5968d8ee151ffb"
+  }
+}
