@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05060a" />
+    <title>見本: T3 視認性・モード HUD・ミッション検証</title>
+    <style>html,body.t3-clarity-page{background:#05060a;height:auto;min-height:100%;overflow:hidden auto}#demo-controls{border-bottom:1px solid var(--line-strong);background:#05060af0}#demo-controls button{border-radius:var(--radius-button);border:1px solid var(--line-strong);color:var(--text);transition:border-color .14s var(--ease), color .14s var(--ease), background-color .14s var(--ease);background:#05060a}#demo-controls button:hover{border-color:var(--text)}#demo-controls button.is-active{border-color:var(--core);color:var(--core);background:#fff1d014}.t3-main{gap:20px;width:100%;max-width:1120px;margin:0 auto;padding:76px 16px 128px;display:grid}.t3-workspace{grid-template-columns:minmax(0,auto) minmax(240px,280px);justify-content:center;align-items:center;gap:24px;width:100%;display:grid}.t3-workspace #board-wrap{border:1px solid var(--line);background:#05060a;flex:none;position:relative}.t3-workspace #board-wrap canvas{display:block;position:absolute;inset:0}.t3-workspace #hud{border-left:1px solid var(--line);gap:16px;width:100%;max-width:280px;padding:12px 0 12px 20px}.t3-tier-section{border-top:1px solid var(--line);gap:10px;width:100%;padding-top:14px;display:grid}.t3-tier-head{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;display:flex}.t3-tier-title{font-family:var(--font-mono);letter-spacing:.16em;color:var(--text);margin:0;font-size:12px;font-weight:600}.t3-tier-sub{font-family:var(--font-mono);letter-spacing:.1em;color:var(--text-dim);font-size:11px}.t3-tier-strip{grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;width:100%;display:grid}.t3-tier-card{border:1px solid var(--line);background:#c8d2eb05;justify-items:center;gap:4px;min-width:0;padding:8px 4px 6px;display:grid}.t3-tier-canvas{width:72px;max-width:100%;height:72px;display:block}.t3-tier-code{font-family:var(--font-mono);letter-spacing:.08em;font-size:12px;font-weight:700}.t3-tier-name{color:var(--text-sub);text-align:center;white-space:nowrap;text-overflow:ellipsis;max-width:100%;font-size:10px;overflow:hidden}#demo-log{background:#05060adb;max-width:calc(100vw - 16px)}@media (width<=960px){.t3-tier-strip{grid-template-columns:repeat(5,minmax(0,1fr))}}@media (width<=767px){.t3-main{gap:16px;padding:112px 10px 40px}.t3-workspace{grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px}.t3-workspace #hud{border-left:0;border-top:1px solid var(--line);gap:12px;max-width:100%;padding:12px 0 0}.t3-tier-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#demo-log{display:none}}</style>
+    <script type="module" crossorigin src="../assets/t3-clarity-YcEtlbfi.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/constants-Dph7vNXL.js">
+    <link rel="modulepreload" crossorigin href="../assets/modes-xtWrc9W0.js">
+    <link rel="modulepreload" crossorigin href="../assets/heat-BLbz9e7X.js">
+    <link rel="modulepreload" crossorigin href="../assets/bodies-D0tiy7Kz.js">
+    <link rel="modulepreload" crossorigin href="../assets/special-art-CH8YuFfo.js">
+    <link rel="modulepreload" crossorigin href="../assets/strings-B0Uje1-u.js">
+    <link rel="modulepreload" crossorigin href="../assets/body-icon-Bg2bUs2Y.js">
+    <link rel="modulepreload" crossorigin href="../assets/hud-CPASuwhu.js">
+    <link rel="modulepreload" crossorigin href="../assets/render-fZHaY9LV.js">
+    <link rel="modulepreload" crossorigin href="../assets/appearance-B8J9PLSJ.js">
+    <link rel="modulepreload" crossorigin href="../assets/juice-shapes-D1IVWb4A.js">
+    <link rel="modulepreload" crossorigin href="../assets/effects-C078og9r.js">
+    <link rel="modulepreload" crossorigin href="../assets/simulation-DeMe0CNY.js">
+    <link rel="modulepreload" crossorigin href="../assets/daily-BVpn0_x6.js">
+    <link rel="modulepreload" crossorigin href="../assets/missions-BjXT4rHW.js">
+    <link rel="modulepreload" crossorigin href="../assets/fixtures-lJg00WI_.js">
+    <link rel="modulepreload" crossorigin href="../assets/demo-kit-4HxTNKE3.js">
+    <link rel="stylesheet" crossorigin href="../assets/hud-Bz1a2zKE.css">
+    <link rel="stylesheet" crossorigin href="../assets/demo-kit-Czj6Mwet.css">
+    <link rel="stylesheet" crossorigin href="../assets/tokens-3ypcIwm-.css">
+  </head>
+  <body class="t3-clarity-page">
+    <div id="demo-controls"></div>
+    <main id="t3-main" class="t3-main">
+      <section class="t3-workspace" aria-label="盤面と HUD の視認性プレビュー">
+        <div id="board-wrap">
+          <canvas id="board"></canvas>
+          <canvas id="effects"></canvas>
+        </div>
+        <div id="hud"></div>
+      </section>
+
+      <section class="t3-tier-section" aria-label="Tier 0〜8 識別パターン一覧">
+        <div class="t3-tier-head">
+          <h1 class="t3-tier-title">TIER 0–8 識別パターン一覧</h1>
+          <span class="t3-tier-sub">TEMPERATURE · DOT PATTERN · RIM CONTRAST</span>
+        </div>
+        <div id="tier-strip" class="t3-tier-strip"></div>
+      </section>
+    </main>
+    <pre id="demo-log"></pre>
+  </body>
+</html>

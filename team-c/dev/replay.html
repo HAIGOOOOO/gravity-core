@@ -4,28 +4,34 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>プレイを見返す — GRAVITY CORE</title>
-    <script type="module" crossorigin src="../assets/modulepreload-polyfill-P2Xu9kJm.js"></script>
-    <script type="module" crossorigin src="../assets/constants-zhQ2uErb.js"></script>
-    <script type="module" crossorigin src="../assets/strings-CcrHMmRt.js"></script>
-    <script type="module" crossorigin src="../assets/bodies-iryyAgm0.js"></script>
-    <script type="module" crossorigin src="../assets/heat-DOV8-2V_.js"></script>
-    <script type="module" crossorigin src="../assets/render-A14B_AIG.js"></script>
-    <script type="module" crossorigin src="../assets/highlights-eBOhkkz4.js"></script>
-    <script type="module" crossorigin src="../assets/capture-BJOET70T.js"></script>
-    <script type="module" crossorigin src="../assets/replay-CT3G0Nif.js"></script>
-    <script type="module" crossorigin src="../assets/replay-long-sample-CMBIQ5i1.js"></script>
-    <script type="module" crossorigin src="../assets/fixtures-Cjasbto8.js"></script>
-    <script type="module" crossorigin src="../assets/replay-handoff-rapcaWKM.js"></script>
-    <script type="module" crossorigin src="../assets/replay-demo-Co_cacAc.js"></script>
-    <link rel="stylesheet" crossorigin href="../assets/replay-demo-B9C60M15.css">
+    <script type="module" crossorigin src="../assets/constants-Dph7vNXL.js"></script>
+    <script type="module" crossorigin src="../assets/bodies-D0tiy7Kz.js"></script>
+    <script type="module" crossorigin src="../assets/special-art-CH8YuFfo.js"></script>
+    <script type="module" crossorigin src="../assets/render-fZHaY9LV.js"></script>
+    <script type="module" crossorigin src="../assets/simulation-DeMe0CNY.js"></script>
+    <script type="module" crossorigin src="../assets/highlights-DmjX-DUM.js"></script>
+    <script type="module" crossorigin src="../assets/capture-C6b6O88V.js"></script>
+    <script type="module" crossorigin src="../assets/replay-Br8TsLJX.js"></script>
+    <script type="module" crossorigin src="../assets/verify-bGzvJz5c.js"></script>
+    <script type="module" crossorigin src="../assets/replay-long-sample-BvWXoX4j.js"></script>
+    <script type="module" crossorigin src="../assets/strings-B0Uje1-u.js"></script>
+    <script type="module" crossorigin src="../assets/daily-BVpn0_x6.js"></script>
+    <script type="module" crossorigin src="../assets/codex-Bg2SLFUa.js"></script>
+    <script type="module" crossorigin src="../assets/history-navigation-D1AScYjR.js"></script>
+    <script type="module" crossorigin src="../assets/codex-replay-CUjWIq_A.js"></script>
+    <script type="module" crossorigin src="../assets/fixtures-lJg00WI_.js"></script>
+    <script type="module" crossorigin src="../assets/replay-handoff-Dc6OSdPY.js"></script>
+    <script type="module" crossorigin src="../assets/replay-demo-BudmZFCl.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/replay-demo-DAq5dbZg.css">
   </head>
   <body>
     <main class="replay-page">
-      <header><p class="eyebrow">担当 B・再生の見本</p><h1>プレイを見返す</h1></header>
+      <header><p class="eyebrow" data-demo-only>担当 B・再生の見本</p><a href="../history.html" data-history-only hidden>記録へ戻る</a><h1>プレイを見返す</h1></header>
       <div id="demo-controls" aria-label="見本の操作">
-        <div><p class="control-label">記録を選ぶ</p><div id="sample-controls"></div></div>
+        <div data-demo-only><p class="control-label">記録を選ぶ</p><div id="sample-controls"></div></div>
         <div><p class="control-label">選んだ記録を見返す</p><div id="record-jumps"></div><p id="cause-availability"></p></div>
         <div id="preparation-controls"></div>
+        <div id="history-preview-controls" data-demo-only></div>
       </div>
       <p id="preparation-note" role="status"></p>
       <div class="replay-layout">
@@ -42,11 +48,12 @@
           <p id="selected-highlight"></p>
           <div id="transport" aria-label="再生操作"></div><div id="highlight-nav"></div>
           <p id="status"></p>
+          <a href="../history.html" data-history-only hidden>記録へ戻る</a>
         </section>
         <aside>
           <h2>見返す場所</h2><div id="highlights"></div>
           <h2>熱が上がった理由</h2><p id="cause"></p>
-          <details>
+          <details data-demo-only>
             <summary>このプレイを残す・記録を開く</summary>
             <section><h3>表示中のプレイを端末に残す</h3>
               <p>見本用の保存は1件です。次に保存すると置き換わります。</p>
