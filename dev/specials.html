@@ -3,14 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>見本: 特殊天体と盤面の波（リーダー）</title>
+    <title>見本: 特殊天体と盤面の波</title>
   </head>
   <body>
     <div id="demo-controls"></div>
     <div id="stage" class="demo-stage">
       <canvas id="board"></canvas>
+      <canvas id="fx"></canvas>
     </div>
-    <pre id="demo-log"></pre>
+    <output id="status"></output>
+    <pre id="demo-log" hidden></pre>
+    <style>
+      body { margin: 0; }
+      #status { display: block; text-align: center; font-size: 14px; color: var(--text); }
+      #demo-controls { background: var(--bg); }
+    </style>
     <script type="module" src="/src/dev/specials-demo.ts"></script>
   </body>
 </html>
