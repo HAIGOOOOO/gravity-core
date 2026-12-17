@@ -6,6 +6,7 @@
 
 import type {
   BodyId,
+  CorePulseResult,
   GameEvent,
   GameSnapshot,
   GravityCommand,
@@ -21,12 +22,23 @@ import type {
 import {
   BLACK_HOLE_SECONDS,
   BLACK_HOLE_SWALLOW_MAX_TIER,
+  CHAIN_GRACE_SECONDS,
   CHAIN_MULT_MAX,
   CHAIN_STEP,
-  CHAIN_GRACE_SECONDS,
   CHAIN_WINDOW_SECONDS,
+  COMET_SHOCK_IMPULSE,
+  COMET_SHOCK_RADIUS,
   CONTACT_DAMPING,
   CONTACT_SLOP,
+  CORE_PULSE_COOL_PER_SECOND,
+  CORE_PULSE_HEAT_DROP,
+  CORE_PULSE_MAX_CHARGE,
+  CORE_PULSE_PULL_ACCEL,
+  CORE_PULSE_PULL_RANGE,
+  CORE_PULSE_RESONANCE_HEAT,
+  CORE_PULSE_SECONDS,
+  CORE_PULSE_SPECIAL_CHARGE,
+  CORE_PULSE_SUPERNOVA_CHARGE,
   CORE_RADIUS,
   DT,
   GROW_SECONDS,
@@ -39,13 +51,17 @@ import {
   LIMIT_RADIUS,
   PULSAR_FUSE_SECONDS,
   PULSAR_HEAT,
+  PULSAR_KICK_IMPULSE,
+  PULSAR_KICK_RADIUS,
   PULSAR_SQUEEZE_SECONDS,
   SLEEP_SPEED,
+  SOLVER_ITERATIONS,
   SPECIAL_MIN_GAP,
   SPECIAL_REWARD_CHAIN,
   SPECIAL_TIER,
-  SOLVER_ITERATIONS,
   START_BODY,
+  SUPERNOVA_SHOCK_IMPULSE,
+  SUPERNOVA_SHOCK_RADIUS,
   TICK_HZ,
   TIER_BASE_SCORE,
   TIER_RADIUS,
@@ -53,12 +69,21 @@ import {
 import { createGravity, type GravityState, type GravityTuning } from './gravity';
 import { applyGravity } from './physics';
 import { launchOrigin, launchRejectReason, predictLaunch, quantizeLaunch } from './predictor';
+import { chainCooling, heatRate, pressureStage } from './pressure';
 import { createRng, createRngFromState } from './rng';
 import { drawTier } from './spawner';
-import { chainCooling, heatRate, pressureStage } from './pressure';
-import { pullSameTier, pullToBlackHole, rollSpecial, squeezeTowardCore } from './specials';
+import {
+  applyRadialShock,
+  pullSameTier,
+  pullSameTierWith,
+  pullToBlackHole,
+  rollSpecial,
+  squeezeCorePulse,
+  squeezeTowardCore,
+} from './specials';
 
 type Kinds = [SpecialKind | null, SpecialKind | null, SpecialKind | null];
+type PendingShock = { cx: number; cy: number; radius: number; impulse: number };
 
 type Body = {
   id: BodyId;
@@ -99,6 +124,7 @@ export type SimulationSetup = {
   /** 待ち行列の特殊天体（queue と同じ並び）。特殊天体の Tier は SPECIAL_TIER に置き換わる */
   queueKinds?: readonly [SpecialKind | null, SpecialKind | null, SpecialKind | null];
   bestTier?: Tier;
+  corePulseCharge?: number;
 };
 
 /**
@@ -130,6 +156,9 @@ export type SimulationState = Readonly<{
   sinceSpecial: number;
   specialReward: boolean;
   squeezeTicks: number;
+  corePulseCharge: number;
+  corePulseTicks: number;
+  corePulseResonance: number;
 }>;
 
 /** createSimulation が返す物。SimulationPort に、途中の盤面の書き出しを足した物。 */
@@ -149,6 +178,7 @@ const LIMIT_GRACE_TICKS = Math.round(LIMIT_GRACE_SECONDS * TICK_HZ);
 const BLACK_HOLE_TICKS = Math.round(BLACK_HOLE_SECONDS * TICK_HZ);
 const PULSAR_FUSE_TICKS = Math.round(PULSAR_FUSE_SECONDS * TICK_HZ);
 const SQUEEZE_TICKS = Math.round(PULSAR_SQUEEZE_SECONDS * TICK_HZ);
+const CORE_PULSE_TICKS = Math.round(CORE_PULSE_SECONDS * TICK_HZ);
 const MAX_SPEED = 1600;
 
 /** 連鎖数から得点の倍率を求める。 */
@@ -212,6 +242,10 @@ function build(
   let sinceSpecial = saved?.sinceSpecial ?? SPECIAL_MIN_GAP;
   let specialReward = saved?.specialReward ?? false;
   let squeezeTicks = saved?.squeezeTicks ?? 0;
+  let corePulseCharge =
+    saved?.corePulseCharge ?? Math.max(0, Math.min(CORE_PULSE_MAX_CHARGE, setup?.corePulseCharge ?? 0));
+  let corePulseTicks = saved?.corePulseTicks ?? 0;
+  let corePulseResonance = saved?.corePulseResonance ?? 0;
   const inputLog: LaunchInput[] = saved ? saved.inputLog.map((i) => ({ ...i })) : [];
   const stats = saved ? { ...saved.stats } : { launches: 0, merges: 0, supernovas: 0, maxChain: 0 };
 
@@ -242,6 +276,15 @@ function build(
 
   function emit(event: Omit<GameEvent, 'sequence' | 'tick'>): void {
     pendingEvents.push({ sequence: sequence++, tick, ...event });
+  }
+
+  function addCorePulseCharge(amount: number): void {
+    if (corePulseTicks > 0) return;
+    const wasReady = corePulseCharge >= CORE_PULSE_MAX_CHARGE;
+    corePulseCharge = Math.min(CORE_PULSE_MAX_CHARGE, corePulseCharge + amount);
+    if (!wasReady && corePulseCharge >= CORE_PULSE_MAX_CHARGE) {
+      emit({ kind: 'corePulse', corePulsePhase: 'ready', x: 0, y: 0 });
+    }
   }
 
   if (saved) {
@@ -280,12 +323,33 @@ function build(
       nextQueue: [queue[0], queue[1], queue[2]],
       nextKinds: [queueKinds[0], queueKinds[1], queueKinds[2]],
       squeezeLeftSeconds: squeezeTicks * DT,
+      corePulse: {
+        charge: corePulseCharge,
+        max: CORE_PULSE_MAX_CHARGE,
+        ready: corePulseCharge >= CORE_PULSE_MAX_CHARGE && corePulseTicks === 0,
+        activeLeftSeconds: corePulseTicks * DT,
+        resonanceCount: corePulseResonance,
+      },
       launchCooldownLeftSeconds: Math.max(0, cooldown),
       seed,
       stats: { ...stats },
       ...(gravity ? { gravity: gravity.view() } : {}),
     };
     return snapshotCache;
+  }
+
+  function triggerCorePulse(): CorePulseResult {
+    if (over) return { accepted: false, reason: 'gameOver' };
+    if (corePulseTicks > 0) return { accepted: false, reason: 'active' };
+    if (corePulseCharge < CORE_PULSE_MAX_CHARGE) return { accepted: false, reason: 'noCharge' };
+    corePulseCharge = 0;
+    corePulseTicks = CORE_PULSE_TICKS;
+    corePulseResonance = 0;
+    const drop = Math.min(heat, CORE_PULSE_HEAT_DROP);
+    heat -= drop;
+    emit({ kind: 'corePulse', corePulsePhase: 'activate', x: 0, y: 0, heatDelta: drop > 0 ? -drop : 0 });
+    snapshotCache = null;
+    return { accepted: true };
   }
 
   function submitLaunch(raw: LaunchCommand): LaunchResult {
@@ -335,7 +399,14 @@ function build(
   }
 
   /** a と b を合体させる。from は合体する階級（普通は a.tier。彗星は相手の階級） */
-  function merge(a: Body, b: Body, born: Body[], from: Tier = a.tier, special?: SpecialKind): void {
+  function merge(
+    a: Body,
+    b: Body,
+    born: Body[],
+    shocks: PendingShock[],
+    from: Tier = a.tier,
+    special?: SpecialKind,
+  ): void {
     a.dead = true;
     b.dead = true;
     const ma = a.radius * a.radius;
@@ -359,7 +430,9 @@ function build(
       // 出来事の heatDelta は実際に下がった分（熱が低い時に -40 と出すと、表示が実際より大きく冷えて見える）
       const dropped = Math.min(heat, HEAT_SUPERNOVA);
       heat -= dropped;
+      shocks.push({ cx: x, cy: y, radius: SUPERNOVA_SHOCK_RADIUS, impulse: SUPERNOVA_SHOCK_IMPULSE });
       emit({ kind: 'supernova', x, y, bodyIds: [a.id, b.id], sourceTier: 8, scoreDelta: gained, heatDelta: -dropped, chain, ...tag });
+      addCorePulseCharge(CORE_PULSE_SUPERNOVA_CHARGE);
       return;
     }
 
@@ -391,23 +464,54 @@ function build(
       dead: false,
     };
     born.push(child);
+    if (special === 'comet') {
+      shocks.push({ cx: x, cy: y, radius: COMET_SHOCK_RADIUS, impulse: COMET_SHOCK_IMPULSE });
+    }
     emit({ kind: 'merge', x, y, bodyIds: [a.id, b.id, child.id], sourceTier: from, resultTier: tier, scoreDelta: gained, chain, ...(cooled > 0 ? { heatDelta: -cooled } : {}), ...tag });
+    if (corePulseTicks > 0) {
+      corePulseResonance++;
+      const extraCooled = Math.min(heat, CORE_PULSE_RESONANCE_HEAT);
+      heat -= extraCooled;
+      emit({
+        kind: 'corePulse',
+        corePulsePhase: 'resonance',
+        x,
+        y,
+        chain,
+        resultTier: tier,
+        heatDelta: extraCooled > 0 ? -extraCooled : 0,
+      });
+    } else {
+      addCorePulseCharge(Math.max(1, chain));
+    }
   }
 
-  /** ブラックホールの吸い寄せと、パルサーの締め付けを速度に足す */
+  /** ブラックホールの吸い寄せ・パルサーの締め付け・コアパルスの締め付けを速度に足す */
   function applySpecialForces(): void {
     for (const h of bodies) {
       if (!h.anchored) continue;
       for (const b of bodies) if (b !== h && !b.anchored) pullToBlackHole(b, h.x, h.y);
     }
-    if (squeezeTicks <= 0) return;
-    for (const b of bodies) if (!b.anchored) squeezeTowardCore(b);
-    for (let i = 0; i < bodies.length; i++) {
-      const a = bodies[i]!;
-      if (a.kind) continue;
-      for (let j = i + 1; j < bodies.length; j++) {
-        const b = bodies[j]!;
-        if (!b.kind) pullSameTier(a, b);
+    if (squeezeTicks > 0) {
+      for (const b of bodies) if (!b.anchored) squeezeTowardCore(b);
+      for (let i = 0; i < bodies.length; i++) {
+        const a = bodies[i]!;
+        if (a.kind) continue;
+        for (let j = i + 1; j < bodies.length; j++) {
+          const b = bodies[j]!;
+          if (!b.kind) pullSameTier(a, b);
+        }
+      }
+    }
+    if (corePulseTicks > 0) {
+      for (const b of bodies) if (!b.anchored) squeezeCorePulse(b);
+      for (let i = 0; i < bodies.length; i++) {
+        const a = bodies[i]!;
+        if (a.kind) continue;
+        for (let j = i + 1; j < bodies.length; j++) {
+          const b = bodies[j]!;
+          if (!b.kind) pullSameTierWith(a, b, CORE_PULSE_PULL_RANGE, CORE_PULSE_PULL_ACCEL);
+        }
       }
     }
   }
@@ -420,7 +524,7 @@ function build(
   }
 
   /** 彗星の合体と、ブラックホールの飲み込み（ID の小さい順） */
-  function resolveSpecialContacts(born: Body[]): void {
+  function resolveSpecialContacts(born: Body[], shocks: PendingShock[]): void {
     for (const c of bodies) {
       if (c.dead) continue;
       if (c.kind === 'comet') {
@@ -430,7 +534,7 @@ function build(
           if (b === c || b.dead || b.kind || !inContact(c, b)) continue;
           if (!target || b.tier > target.tier) target = b;
         }
-        if (target) merge(target, c, born, target.tier, 'comet');
+        if (target) merge(target, c, born, shocks, target.tier, 'comet');
       } else if (c.anchored) {
         for (const b of bodies) {
           if (b === c || b.dead || b.kind || b.tier > BLACK_HOLE_SWALLOW_MAX_TIER || !inContact(c, b)) continue;
@@ -449,6 +553,7 @@ function build(
       b.vy = 0;
       b.specialTicks = BLACK_HOLE_TICKS;
       emit({ kind: 'special', special: 'blackHole', specialPhase: 'open', x: b.x, y: b.y, bodyIds: [b.id] });
+      addCorePulseCharge(CORE_PULSE_SPECIAL_CHARGE);
     } else if (b.kind === 'pulsar') {
       b.specialTicks = PULSAR_FUSE_TICKS;
       emit({ kind: 'special', special: 'pulsar', specialPhase: 'ignite', x: b.x, y: b.y, bodyIds: [b.id] });
@@ -470,9 +575,11 @@ function build(
         const drop = Math.min(heat, PULSAR_HEAT);
         heat -= drop;
         squeezeTicks = SQUEEZE_TICKS;
+        applyRadialShock(bodies, b.x, b.y, PULSAR_KICK_RADIUS, PULSAR_KICK_IMPULSE);
         // 代償: 締まっている間は撃てない
         cooldown = Math.max(cooldown, PULSAR_SQUEEZE_SECONDS);
         emit({ kind: 'special', special: 'pulsar', specialPhase: 'pulse', x: b.x, y: b.y, bodyIds: [b.id], heatDelta: -drop });
+        addCorePulseCharge(CORE_PULSE_SPECIAL_CHARGE);
       }
     }
     if (!removed) return;
@@ -518,7 +625,8 @@ function build(
     // 3. 合体（ID の小さい順。1 体が 1 tick に参加できる合体は 1 回まで）
     //    特殊天体（彗星・ブラックホールの飲み込み）を先に済ませる
     const born: Body[] = [];
-    resolveSpecialContacts(born);
+    const shocks: PendingShock[] = [];
+    resolveSpecialContacts(born, shocks);
     for (let i = 0; i < bodies.length; i++) {
       const a = bodies[i]!;
       if (a.dead || a.kind) continue;
@@ -529,7 +637,7 @@ function build(
         const dx = b.px - a.px;
         const dy = b.py - a.py;
         if (dx * dx + dy * dy > reach * reach) continue;
-        merge(a, b, born);
+        merge(a, b, born, shocks);
         break;
       }
     }
@@ -620,6 +728,8 @@ function build(
       }
     }
 
+    // 彗星・超新星の衝撃波は、速度確定後に乗せて次の tick の動きへ効かせる
+    for (const s of shocks) applyRadialShock(bodies, s.cx, s.cy, s.radius, s.impulse);
     advanceSpecialTimers();
 
     // 6. 限界リングと熱量
@@ -642,6 +752,13 @@ function build(
       // 重力操作の代償: 効いている間は冷めず、操作ごとの熱量が足される
       if (!anyOver && gravity.coolingBlocked()) rate = 0;
       rate += gravity.heatPerSecond();
+    }
+    if (corePulseTicks > 0) {
+      rate -= CORE_PULSE_COOL_PER_SECOND;
+      corePulseTicks--;
+      if (corePulseTicks === 0) {
+        emit({ kind: 'corePulse', corePulsePhase: 'end', x: 0, y: 0 });
+      }
     }
     heat = Math.min(HEAT_MAX, Math.max(0, heat + rate * DT));
 
@@ -694,6 +811,9 @@ function build(
       sinceSpecial,
       specialReward,
       squeezeTicks,
+      corePulseCharge,
+      corePulseTicks,
+      corePulseResonance,
     };
   }
 
@@ -705,6 +825,7 @@ function build(
     getInputLog: () => inputLog,
     submitGravity,
     getGravityLog: () => gravity?.log ?? [],
+    triggerCorePulse,
     exportState,
   };
 }

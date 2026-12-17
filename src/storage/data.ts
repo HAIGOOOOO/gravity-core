@@ -1,5 +1,6 @@
 import type { RunRecord, SaveDataV1 } from '../contracts/app';
 import { TIER_NAMES } from '../game/constants';
+import { isGameMode } from '../game/modes';
 
 export const MAX_RECORDS = 10;
 const NAME_LENGTH = 12;
@@ -25,10 +26,12 @@ export function readRecord(value: unknown): RunRecord | null {
   const fields = ['score','bestTier','maxChain','seconds','launches','merges','supernovas','seed'] as const;
   if (fields.some(key => typeof item[key] !== 'number' || !Number.isFinite(item[key]) || (item[key] as number) < 0)) return null;
   if (fields.some(key => key !== 'seconds' && !Number.isInteger(item[key])) || (item.bestTier as number) >= TIER_NAMES.length) return null;
+  // 古い記録の互換性を保つため、有効なゲームモードが保存されている場合のみ復元する
+  const mode = isGameMode(item.mode) ? item.mode : undefined;
   return { id: item.id, name: playerName(item.name), score: item.score as number, bestTier: item.bestTier as number,
     maxChain: item.maxChain as number, seconds: item.seconds as number, launches: item.launches as number,
     merges: item.merges as number, supernovas: item.supernovas as number, seed: item.seed as number,
-    playedAt: item.playedAt, gameVersion: item.gameVersion };
+    playedAt: item.playedAt, gameVersion: item.gameVersion, ...(mode ? { mode } : {}) };
 }
 export function sortRecords(records: readonly RunRecord[]): RunRecord[] {
   return [...records].sort((a,b) => b.score - a.score || Date.parse(a.playedAt) - Date.parse(b.playedAt));

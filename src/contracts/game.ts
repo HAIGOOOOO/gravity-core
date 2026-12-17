@@ -13,6 +13,23 @@ export type SpecialKind = 'blackHole' | 'comet' | 'pulsar';
 /** 1 tick = 1/120 秒 */
 export type Tick = number;
 
+/** ワンポチ新ギミック「重力崩壊コア・パルス」の状態 */
+export type CorePulseView = Readonly<{
+  /** 現在のチャージ量（0 〜 max） */
+  charge: number;
+  /** 発動に必要なチャージ量 */
+  max: number;
+  /** 満タンで発動可能か（発動中は false） */
+  ready: boolean;
+  /** 発動中の残り秒数（0 なら未発動） */
+  activeLeftSeconds: number;
+  /** 発動中に起きた共鳴合体の回数 */
+  resonanceCount: number;
+}>;
+
+export type CorePulseRejectReason = 'gameOver' | 'noCharge' | 'active';
+export type CorePulseResult = { accepted: true } | { accepted: false; reason: CorePulseRejectReason };
+
 export type BodyView = Readonly<{
   id: BodyId;
   tier: Tier;
@@ -54,6 +71,8 @@ export type GameSnapshot = Readonly<{
   nextKinds?: readonly [SpecialKind | null, SpecialKind | null, SpecialKind | null];
   /** パルサーの脈で、山が締まっている残り秒数（0 なら締まっていない） */
   squeezeLeftSeconds?: number;
+  /** ワンポチ新ギミック「重力崩壊コア・パルス」のチャージ・発動状態 */
+  corePulse?: CorePulseView;
   launchCooldownLeftSeconds: number;
   seed: number;
   stats: RunStats;
@@ -91,7 +110,9 @@ export type GameEventKind =
   | 'overLimitEnd'
   | 'gameOver'
   /** 特殊天体が効いた。何が起きたかは specialPhase */
-  | 'special';
+  | 'special'
+  /** 重力崩壊コア・パルス（チャージ満タン・発動・共鳴合体・終了） */
+  | 'corePulse';
 
 export type GameEvent = Readonly<{
   sequence: number;
@@ -114,6 +135,10 @@ export type GameEvent = Readonly<{
    * pulse = パルサーが脈を打った / ignite = パルサーが着いて点火した
    */
   specialPhase?: 'open' | 'close' | 'swallow' | 'pulse' | 'ignite';
+  /**
+   * corePulse のとき: ready = チャージ満タン / activate = 発動 / resonance = 発動中の共鳴合体 / end = 終了
+   */
+  corePulsePhase?: 'ready' | 'activate' | 'resonance' | 'end';
 }>;
 
 export type PathPoint = Readonly<{ x: number; y: number; t: number }>;
@@ -212,4 +237,6 @@ export interface SimulationPort {
   /** 重力操作を入れる。受け付けた物は、今の tick を付けて記録に残る */
   submitGravity(command: GravityCommand): GravityResult;
   getGravityLog(): readonly GravityInput[];
+  /** ワンポチ新ギミック「重力崩壊コア・パルス」を発動する */
+  triggerCorePulse?(): CorePulseResult;
 }

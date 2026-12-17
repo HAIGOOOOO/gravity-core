@@ -1,3 +1,95 @@
-/* 履歴のページの外枠だけ。中身の見た目は src/meta/history.css（担当 B） */
-body { margin: 0; background: var(--bg); color: var(--text); }
-#history-root { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #05060a;
+  color: #eeede8;
+  font-family: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+#history-root {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(236, 235, 230, 0.07);
+}
+
+.history-logo {
+  font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: #a8a79f;
+  white-space: nowrap;
+}
+
+.history-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  color: #eeede8;
+  background: transparent;
+  text-decoration: none;
+  font-size: 13px;
+  border: 1px solid rgba(236, 235, 230, 0.24);
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: border-color 180ms cubic-bezier(.23, 1, .32, 1), background-color 180ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.history-back:hover {
+  border-color: rgba(236, 235, 230, 0.55);
+  background: rgba(236, 235, 230, 0.04);
+}
+
+.history-back:focus-visible {
+  outline: 2px solid #a9c2ff;
+  outline-offset: 2px;
+}
+
+#history-root .gc-history {
+  max-inline-size: none;
+  padding: 28px 0 0;
+}
+
+#history-root .gc-history-close {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  #history-root {
+    padding: 16px 16px 40px;
+  }
+
+  .history-logo {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+
+  .history-back {
+    font-size: 12px;
+    padding: 0 12px;
+  }
+
+  #history-root .gc-history {
+    padding-top: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-back {
+    transition: none;
+  }
+}
