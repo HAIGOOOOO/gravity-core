@@ -26,8 +26,8 @@ function describe(): void {
 }
 async function advance(done: () => boolean): Promise<void> {
   if (busy) return;
-  busy = true; buttons.forEach(button => { button.disabled = true; });
   const focused = document.activeElement;
+  busy = true; buttons.forEach(button => { button.disabled = true; });
   try {
     while (!done() && elapsed() < LIMIT_SECONDS) {
       for (let tick = 0; tick < TICK_HZ * 2 && elapsed() < LIMIT_SECONDS; tick++) {

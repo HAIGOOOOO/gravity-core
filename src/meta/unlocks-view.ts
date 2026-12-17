@@ -3,16 +3,16 @@ import { unlockArt } from './unlocks-art';
 import { STRINGS } from '../ui/strings';
 
 const TEXT = {
-  title: '観測ノート',
-  rule: '出会った天体や出来事に応じて、実際の宇宙の話が読めます。絵はゲーム内の天体です。',
+  title: '宇宙の読み物',
+  rule: '図鑑の発見や投数で開く、NASAの資料に基づいた6冊です。絵はゲーム内の天体です。',
   howto: '遊び方（最初から読めます）',
   achieved: '達成',
   notYet: '未達成',
   source: '出典',
   newTab: '新しいタブ',
   total: '読めるノート',
-  next: '次に読めるノート',
-  done: 'すべての観測ノートが読めます。',
+  next: 'まだ読めない一冊',
+  done: 'すべての読み物が開きました。',
   opened: '読めるようになりました',
   read: 'ノートを読む',
   readNew: 'を読む',
