@@ -1,0 +1,76 @@
+{
+  "legacySource": "2585cf606f01d495f3f71c4f78b67785ab372377",
+  "testJstStart": "2026-12-20",
+  "sameKeyExperiment": {
+    "v2": {
+      "version": 2,
+      "official": {
+        "2026-12-18": {
+          "score": 10,
+          "playedAtMs": 1797519600000
+        }
+      },
+      "started": {
+        "2026-12-20": {
+          "reservationId": "8aa813f9-51ac-4ccf-b55b-61807d6dbe57",
+          "startedAtMs": 1797692400000,
+          "recordId": "run"
+        }
+      }
+    },
+    "oldReaderHistory": [],
+    "afterOldWrite": {
+      "version": 1,
+      "official": {
+        "2026-12-19": {
+          "score": 20,
+          "playedAtMs": 1797606000000
+        }
+      }
+    }
+  },
+  "separateKeys": {
+    "before": {
+      "version": 1,
+      "official": {
+        "2026-12-18": {
+          "score": 10,
+          "playedAtMs": 1797519600000
+        }
+      }
+    },
+    "legacyAfterOldWrite": {
+      "version": 1,
+      "official": {
+        "2026-12-18": {
+          "score": 10,
+          "playedAtMs": 1797519600000
+        },
+        "2026-12-19": {
+          "score": 20,
+          "playedAtMs": 1797606000000
+        }
+      }
+    },
+    "oldOriginalUnchangedByNew": true,
+    "v2UnchangedByOld": true,
+    "newHistory": [
+      {
+        "dateKey": "2026-12-20",
+        "score": 30,
+        "playedAtMs": 1797692400000,
+        "recordId": "run"
+      },
+      {
+        "dateKey": "2026-12-19",
+        "score": 20,
+        "playedAtMs": 1797606000000
+      },
+      {
+        "dateKey": "2026-12-18",
+        "score": 10,
+        "playedAtMs": 1797519600000
+      }
+    ]
+  }
+}

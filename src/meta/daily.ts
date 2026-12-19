@@ -1,16 +1,14 @@
 // 日替わり勝負。日本時間（JST = UTC+9、夏時間なし）の日付から、その日のシードを作る。
-// 見るのは呼び出し側が渡した時刻だけなので、端末のタイムゾーンや時計のずれに左右されない。
+// 見るのは呼び出し側が渡した時刻だけなので、端末のタイムゾーンに依存しない。端末の時計そのものの変更は防げない。
 // ずるの余地（端末の時計そのものをずらす等）は docs/notes/B/swe-meta.md に記録してある。
 
-import { asObject, readStoredJson, writeStoredJson, type MetaStorage } from './storage';
+import type { MetaStorage } from './storage';
+import { dailyLedger, validId, type DailyAccess, type DailyStatus } from './daily-ledger';
 
 /** 日本時間（UTC+9、夏時間なし）のオフセット。時刻で判定する meta の各部品で共有する */
 export const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const DAY_MS = 86_400_000;
 const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
-const STORAGE_KEY = 'gravity-core:daily:v1';
-/** 本番の履歴は約 3 年ぶんだけ残し、古い物から捨てる */
-const HISTORY_CAP = 1100;
 
 export type DailyMode = 'official' | 'practice';
 
@@ -20,6 +18,8 @@ export type DailyRun = Readonly<{
   /** 'YYYY-MM-DD'（JST） */
   dateKey: string;
   seed: number;
+  reservationId?: string;
+  recordId?: string;
 }>;
 
 export type DailyInfo = Readonly<{
@@ -28,6 +28,7 @@ export type DailyInfo = Readonly<{
   seed: number;
   /** 今日の本番を済ませたか */
   officialDone: boolean;
+  officialStarted: boolean;
   /** 今日の本番の記録。済ませていなければ null */
   official: DailyRecord | null;
   /** 次の日替わり（日本時間の 0 時）までの残り ms */
@@ -41,19 +42,25 @@ export type DailyRecord = Readonly<{
   score: number;
   /** 記録した実時刻（ms） */
   playedAtMs: number;
+  recordId?: string;
 }>;
 
 /** 本番ランの結果。時刻は呼び出し側が渡す */
 export type DailyResult = Readonly<{
   score: number;
   endedAtMs: number;
+  recordId?: string;
 }>;
 
 export interface DailyChallenge {
   /** その時刻での今日の情報 */
   info(nowMs: number): DailyInfo;
   /** その時刻で本番を始める。今日済ませていれば null */
-  beginOfficial(nowMs: number): DailyRun | null;
+  beginOfficial(nowMs: number, recordId?: string): DailyRun | null;
+  reserve(nowMs: number, recordId: string): Promise<DailyRun | null>;
+  finish(run: DailyRun, result: DailyResult): Promise<boolean>;
+  refresh(): void;
+  status(): DailyStatus;
   /**
    * 練習を始める。呼ぶたびに次の盤面になる。
    * 本番と同じ盤面で練習すると先読みできてしまうので、シードは別系列にする。
@@ -140,31 +147,6 @@ export function practiceSeed(dateKey: string, attempt: number): number {
   return mix32(Math.imul(n, 4_000_003) + Math.imul((attempt | 0) + 1, 7919) + 1);
 }
 
-type DayRecord = { score: number; playedAtMs: number };
-type DailySave = { version: 1; official: Record<string, DayRecord> };
-
-/** 壊れた・古い形の保存を捨て、使える分だけ復元する。 */
-function restoreSave(value: unknown): DailySave {
-  const official: Record<string, DayRecord> = {};
-  const data = asObject(value);
-  if (data.version === 1) {
-    for (const [key, raw] of Object.entries(asObject(data.official))) {
-      if (dayNumberOf(key) === null) continue;
-      const item = asObject(raw);
-      const { score, playedAtMs } = item;
-      if (typeof score !== 'number' || !Number.isFinite(score) || score < 0) continue;
-      if (typeof playedAtMs !== 'number' || !Number.isFinite(playedAtMs)) continue;
-      official[key] = { score, playedAtMs };
-    }
-  }
-  return { version: 1, official };
-}
-
-function trimHistory(official: Record<string, DayRecord>): void {
-  const keys = Object.keys(official).sort();
-  for (const key of keys.slice(0, Math.max(0, keys.length - HISTORY_CAP))) delete official[key];
-}
-
 function streakOf(doneDays: ReadonlySet<number>, todayNum: number): number {
   let cursor = doneDays.has(todayNum) ? todayNum : todayNum - 1;
   let streak = 0;
@@ -175,82 +157,89 @@ function streakOf(doneDays: ReadonlySet<number>, todayNum: number): number {
   return streak;
 }
 
-export function createDailyChallenge(storage: MetaStorage | null = null): DailyChallenge {
-  const memory = restoreSave(readStoredJson(storage, STORAGE_KEY));
+export function createDailyChallenge(storage: MetaStorage | null = null, options: DailyAccess = {}): DailyChallenge {
+  const ledger = dailyLedger(storage, options, dayNumberOf);
   let practiceCount = 0;
-  // 「済ませた日」の集合は、履歴が増えても info() のたびに全件の日付検証を
-  // 繰り返さないよう遅延で作り、記録が変わる completeOfficial でだけ捨てる
-  let doneDaysCache: ReadonlySet<number> | null = null;
-  const doneDays = (): ReadonlySet<number> => {
-    if (doneDaysCache === null) {
-      const days = new Set<number>();
-      for (const key of Object.keys(memory.official)) {
-        const n = dayNumberOf(key);
-        if (n !== null) days.add(n);
-      }
-      doneDaysCache = days;
-    }
-    return doneDaysCache;
-  };
+  let cache: { source: object; days: Set<number> } | undefined;
 
-  const persist = (): void => writeStoredJson(storage, STORAGE_KEY, memory);
+  function reserve(now: number, recordId?: string, strict = false): DailyRun | null {
+    if (!Number.isSafeInteger(now) || (recordId !== undefined && !validId(recordId))) return null;
+    const dateKey = jstDateKey(now);
+    if (dayNumberOf(dateKey) !== Math.floor((now + JST_OFFSET_MS) / DAY_MS)) return null;
+    ledger.refresh();
+    if (strict && ledger.status() !== 'ready') return null;
+    const data = ledger.value();
+    if (data.official[dateKey] || data.started[dateKey]) return null;
+    if (Object.keys(data.started).filter(day => day > dateKey).length >= 1100) return null;
+    if (recordId && [...Object.values(data.started), ...Object.values(data.official)]
+      .some(item => item.recordId === recordId)) return null;
+    const reservationId = ledger.token();
+    if (!reservationId) return null;
+    const entry = { reservationId, startedAtMs: now, recordId };
+    const next = { ...data, started: { ...data.started, [dateKey]: entry } };
+    if (!ledger.commit(next, strict)) return null;
+    return { mode: 'official', dateKey, seed: dailySeed(dateKey), reservationId, recordId };
+  }
+
+  function complete(run: DailyRun, result: DailyResult, strict = false): boolean {
+    if (!run || run.mode !== 'official' || dayNumberOf(run.dateKey) === null
+      || run.seed !== dailySeed(run.dateKey) || !validId(run.reservationId)) return false;
+    ledger.refresh();
+    if (strict && ledger.status() !== 'ready') return false;
+    const data = ledger.value(), entry = data.started[run.dateKey];
+    if (!entry || entry.reservationId !== run.reservationId || entry.recordId !== run.recordId
+      || data.official[run.dateKey] || (result.recordId !== undefined && result.recordId !== entry.recordId)) return false;
+    if ((strict || entry.recordId) && (!entry.recordId || result.recordId !== entry.recordId
+      || !Number.isSafeInteger(result.endedAtMs) || !Number.isSafeInteger(result.score) || result.score < 0)) return false;
+    if (Number.isFinite(result.endedAtMs) && result.endedAtMs < entry.startedAtMs) return false;
+    if (Object.keys(data.official).filter(day => day > run.dateKey).length >= 1100) return false;
+    const record = {
+      score: Math.max(0, Math.floor(Number.isFinite(result.score) ? result.score : 0)),
+      playedAtMs: Number.isFinite(result.endedAtMs) ? result.endedAtMs : 0,
+      ...(entry.recordId ? { recordId: entry.recordId } : {}),
+    };
+    const started = { ...data.started };
+    delete started[run.dateKey];
+    return ledger.commit({ ...data, started, official: { ...data.official, [run.dateKey]: record } }, strict);
+  }
 
   const api: DailyChallenge = {
+    status: ledger.status,
+    refresh: ledger.refresh,
     info(nowMs) {
-      const dateKey = jstDateKey(nowMs);
+      const dateKey = jstDateKey(nowMs), data = ledger.value();
+      if (cache?.source !== data.official) {
+        cache = { source: data.official, days: new Set(Object.keys(data.official).map(key => dayNumberOf(key)!)) };
+      }
       return {
-        dateKey,
-        seed: dailySeed(dateKey),
-        officialDone: Object.hasOwn(memory.official, dateKey),
+        dateKey, seed: dailySeed(dateKey),
+        officialStarted: !!(data.started[dateKey] || data.official[dateKey]),
+        officialDone: !!data.official[dateKey],
         official: api.recordAt(dateKey),
         msUntilReset: msUntilNextJstDay(nowMs),
-        streak: streakOf(doneDays(), dayNumberOf(dateKey) ?? 0),
+        streak: streakOf(cache.days, dayNumberOf(dateKey) ?? 0),
       };
     },
-    beginOfficial(nowMs) {
-      const dateKey = jstDateKey(nowMs);
-      if (Object.hasOwn(memory.official, dateKey)) return null;
-      return { mode: 'official', dateKey, seed: dailySeed(dateKey) };
-    },
+    beginOfficial: (now, id) => reserve(now, id),
     beginPractice(nowMs) {
       const dateKey = jstDateKey(nowMs);
       return { mode: 'practice', dateKey, seed: practiceSeed(dateKey, practiceCount++) };
     },
-    begin(nowMs) {
-      return api.beginOfficial(nowMs) ?? api.beginPractice(nowMs);
-    },
-    completeOfficial(run, result) {
-      if (run.mode !== 'official') return false;
-      const day = dayNumberOf(run.dateKey);
-      if (day === null) return false;
-      // 本番ランとして成立しない物は記録しない。シードがその日の本番と違う物
-      // （練習ランの張り替え・別系列の盤面の成りすまし）と、終了時刻（JST）より
-      // 後の日付を名乗る物（未来日へ記録するとその日の本番を消してしまう）を除く。
-      if (run.seed !== dailySeed(run.dateKey)) return false;
-      if (Number.isFinite(result.endedAtMs)) {
-        const endDay = dayNumberOf(jstDateKey(result.endedAtMs));
-        if (endDay !== null && day > endDay) return false;
-      }
-      if (Object.hasOwn(memory.official, run.dateKey)) return false;
-      memory.official[run.dateKey] = {
-        score: Math.max(0, Math.floor(Number.isFinite(result.score) ? result.score : 0)),
-        playedAtMs: Number.isFinite(result.endedAtMs) ? result.endedAtMs : 0,
-      };
-      trimHistory(memory.official);
-      doneDaysCache = null;
-      persist();
-      return true;
+    begin: now => reserve(now, undefined, true) ?? api.beginPractice(now),
+    completeOfficial: (run, result) => complete(run, result),
+    reserve: (now, id) => ledger.exclusive(() => validId(id) ? reserve(now, id, true) : null, null),
+    finish(run, result) {
+      const copy = { ...run }, end = { ...result };
+      return ledger.exclusive(() => complete(copy, end, true), false);
     },
     recordAt(dateKey) {
-      // hasOwn で見るので '__proto__' のような継承された名前を拾わない
-      if (!Object.hasOwn(memory.official, dateKey)) return null;
-      const { score, playedAtMs } = memory.official[dateKey];
-      return { dateKey, score, playedAtMs };
+      const { official } = ledger.value();
+      return Object.hasOwn(official, dateKey) ? { dateKey, ...official[dateKey] } : null;
     },
     history() {
-      return Object.entries(memory.official)
-        .map(([dateKey, r]) => ({ dateKey, score: r.score, playedAtMs: r.playedAtMs }))
-        .sort((a, b) => (a.dateKey < b.dateKey ? 1 : -1));
+      return Object.entries(ledger.value().official)
+        .map(([dateKey, record]) => ({ dateKey, ...record }))
+        .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
     },
   };
   return api;

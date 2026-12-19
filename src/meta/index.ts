@@ -1,3 +1,4 @@
+export type { DailyStatus, DailyAccess } from "./daily-ledger";
 export { asObject, readStoredJson, writeStoredJson } from './storage';
 export type { MetaStorage } from './storage';
 export {
