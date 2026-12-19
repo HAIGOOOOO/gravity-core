@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>日替わり勝負の見本 ｜ GRAVITY CORE</title>
+  <script type="module" crossorigin src="../assets/daily-BPg707Yg.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/constants-Dk9EXLI0.js">
+  <link rel="modulepreload" crossorigin href="../assets/bodies-Cfy5htzt.js">
+  <link rel="modulepreload" crossorigin href="../assets/special-art-DTahwXEq.js">
+  <link rel="modulepreload" crossorigin href="../assets/render-B4sS-RF2.js">
+  <link rel="modulepreload" crossorigin href="../assets/simulation-Buuk8WfT.js">
+  <link rel="modulepreload" crossorigin href="../assets/highlights-CIIaGOxX.js">
+  <link rel="modulepreload" crossorigin href="../assets/capture-TCsWbvef.js">
+  <link rel="modulepreload" crossorigin href="../assets/replay-B-tP_A1z.js">
+  <link rel="modulepreload" crossorigin href="../assets/daily-CAmQSqZo.js">
+  <link rel="modulepreload" crossorigin href="../assets/fixtures-BeUpRwHn.js">
+  <link rel="stylesheet" crossorigin href="../assets/daily--30BFwy7.css">
+</head>
+<body>
+<main>
+  <header><b>GRAVITY CORE　/　DAILY</b><span>自動プレイの見本</span></header>
+  <div class="layout">
+    <section id="demo-controls" aria-label="日替わりの操作">
+      <p id="date"></p>
+      <h1 id="state" aria-live="polite"></h1>
+      <p id="guide"></p>
+      <div class="actions">
+        <button id="start">本番を始める</button>
+        <button id="finish" hidden>終了まで自動で進める</button>
+        <button id="practice">練習する</button>
+      </div>
+      <p role="status" id="notice"></p>
+      <p id="streak"></p>
+      <h2>本番の記録</h2>
+      <div id="history"></div>
+    </section>
+    <section aria-label="今日の盤面">
+      <div id="frame"><canvas aria-label="プレイの盤面"></canvas></div>
+      <p id="caption"></p>
+      <input type="range" id="timeline" aria-label="再生位置" min="0" value="0" hidden>
+    </section>
+  </div>
+  <footer>日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。</footer>
+</main>
+</body>
+</html>
