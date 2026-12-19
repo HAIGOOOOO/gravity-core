@@ -1,0 +1,46 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "errors": [],
+  "consoleErrors": [
+    {
+      "url": "http://127.0.0.1:5173/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:5173/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:5173/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "runs": [
+    {
+      "width": 390,
+      "status": {
+        "text": "×2 · 1.5x\n図鑑に記録: 小惑星\nスコア\nCLASSIC\n844\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪",
+        "overflow": 0,
+        "keys": [
+          "gravity-core:codex:v1",
+          "gravity-core:v1",
+          "gravity-core:missions:v1"
+        ]
+      },
+      "pause": "×2 · 1.5x\n図鑑に記録: 小惑星\nスコア\nCLASSIC\n1,060\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪\n一時停止中\nつづける\n最初から\n設定\nタイトルへ"
+    },
+    {
+      "width": 1440,
+      "status": {
+        "text": "×2 · 1.5x\n図鑑に記録: 小惑星\nGRAVITY CORE\nスコア\nCLASSIC\n911\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪\nランキング",
+        "overflow": 0,
+        "keys": [
+          "gravity-core:codex:v1",
+          "gravity-core:v1",
+          "gravity-core:missions:v1"
+        ]
+      },
+      "pause": "×2 · 1.5x\n図鑑に記録: 小惑星\nGRAVITY CORE\nスコア\nCLASSIC\n1,060\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪\nランキング\n一時停止中\nつづける\n最初から\n設定\nタイトルへ"
+    }
+  ]
+}
