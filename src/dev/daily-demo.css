@@ -26,3 +26,6 @@ footer { border-top: 1px solid #303743 }
   .layout { grid-template-columns: 1fr; margin: 22px 0; gap: 14px }
   header { gap: 4px }
 }
+.retention, .row small { font-size: 14px; color: #b6c8db }
+.retention { margin: 0 0 12px }
+.row { font-variant-numeric: tabular-nums }

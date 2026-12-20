@@ -3,9 +3,10 @@ import type { GameSnapshot } from '../contracts/game';
 import { TICK_HZ } from '../game/constants';
 import { createAutoPlay } from '../fixtures';
 import { createBoardRenderer } from '../render';
-import { createReplayPlayerAsync, createReplayRecord, parseReplay, serializeReplay, type ReplayPlayer } from '../replay';
-import { createDailyChallenge, dailySeed, type DailyRecord, type DailyRun } from '../meta/daily';
+import { createReplayPlayerAsync, createReplayRecord, type ReplayPlayer } from '../replay';
+import { createDailyChallenge, type DailyRecord, type DailyRun } from '../meta/daily';
 import type { DailyStatus } from '../meta/daily-ledger';
+import { DEMO_LEDGER, DEMO_REPLAY, RECENT_RESULTS, demoReplays } from '../meta/daily-demo-replays';
 
 const byId = (id: string) => document.getElementById(id)!;
 const start = byId('start') as HTMLButtonElement, finish = byId('finish') as HTMLButtonElement;
@@ -20,9 +21,18 @@ const failure: Record<DailyStatus, string> = {
   future: '新しい版の記録を保護しています。', invalid: '読み取れない記録を保護しています。',
   locked: 'タブ間で開始を確認できません。', identity: 'プレイの番号を作れません。',
 };
-const replayKey = (id: string) => 'gravity-core:demo:daily:replay:' + id;
+const replays = demoReplays({
+  getItem: key => localStorage.getItem(key),
+  setItem: (key, text) => localStorage.setItem(key, text),
+  keys: () => Object.keys(localStorage),
+  removeItem: key => localStorage.removeItem(key),
+});
+const reason = {
+  missing: '再生なし', rules: '以前のルールのため再生できません',
+  invalid: '再生データが記録と合いません', read: '再生を読み取れません',
+};
 let active: DailyRun | null = null, player: ReplayPlayer | null = null;
-let busy = false, displayedDay = '';
+let busy = false, changed = false, displayedDay = '';
 let snap = createAutoPlay(daily.info(Date.now()).seed).sim.getSnapshot();
 let label = '今日の盤面';
 
@@ -59,11 +69,16 @@ function render(note = '') {
     ? focused.dataset.replay : undefined;
   let restore: HTMLButtonElement | undefined;
   history.replaceChildren();
-  for (const entry of daily.history().slice(0, 7)) {
+  for (const entry of daily.history().slice(0, RECENT_RESULTS)) {
     const row = document.createElement('div');
     row.className = 'row';
     row.textContent = entry.dateKey + '　' + entry.score.toLocaleString('ja') + ' 点';
-    if (entry.recordId) {
+    const replayState = replays.read(entry).state;
+    if (replayState !== 'ready') {
+      const missing = document.createElement('small');
+      missing.textContent = reason[replayState];
+      row.append(missing);
+    } else {
       const replay = document.createElement('button');
       replay.textContent = '再生';
       replay.dataset.replay = entry.dateKey + '/' + entry.recordId;
@@ -91,6 +106,7 @@ async function work(action: () => Promise<string>) {
   try { note = await action(); }
   catch { note = '処理できませんでした。記録と保存の設定をご確認ください。'; }
   busy = false;
+  if (changed) { daily.refresh(); changed = false; }
   render(note);
   document.querySelectorAll('button').forEach(b => b.disabled = false);
   if (!slider.hidden) slider.focus();
@@ -102,6 +118,7 @@ async function work(action: () => Promise<string>) {
 start.onclick = () => void work(async () => {
   let id;
   try { id = crypto.randomUUID(); } catch { return '番号を作れないため、練習をご利用ください。'; }
+  await replays.tidy();
   active = await daily.reserve(Date.now(), id);
   if (!active) return daily.status() === 'ready' ? '本番はすでに始まっています。' : '';
   draw(createAutoPlay(active.seed).sim.getSnapshot(), '本番');
@@ -121,16 +138,17 @@ async function simulate(run: DailyRun) {
   }
   if (!official || !run.recordId) return '練習の得点は本番には残りません。';
   const record = createReplayRecord(auto.sim);
-  const key = replayKey(run.recordId), text = serializeReplay(record);
-  try {
-    localStorage.setItem(key, text);
-    if (localStorage.getItem(key) !== text) throw Error();
-  } catch { return '再生を保存できません。空き容量を確認してもう一度お試しください。'; }
   if (!await daily.finish(run, { recordId: run.recordId, score: record.finalScore, endedAtMs: Date.now() })) {
     if (daily.recordAt(run.dateKey)) active = null;
     return '今回の結果を確定できませんでした。';
   }
   active = null;
+  const entry = daily.recordAt(run.dateKey);
+  if (!entry || entry.recordId !== run.recordId) return '今回の結果を確認できませんでした。';
+  if (!await replays.save(entry, record)) {
+    return run.dateKey + ' の得点は保存しました。' + (replays.read(entry).state === 'missing'
+      ? '再生は保存できませんでした。' : '再生の保存・整理は確認できません。');
+  }
   return run.dateKey + ' の得点と再生を保存しました。';
 }
 finish.onclick = () => { if (active) void work(() => simulate(active!)); };
@@ -138,13 +156,14 @@ practice.onclick = () => void work(() => simulate(daily.beginPractice(Date.now()
 
 async function replayEntry(entry: DailyRecord) {
   byId('notice').textContent = '再生を照合中…';
-  const text = localStorage.getItem(replayKey(entry.recordId!));
-  const record = text && parseReplay(text);
-  const unavailable = 'この日の再生は確認できません。得点は残っています。';
-  if (!record || record.phase !== 'over' || record.seed !== dailySeed(entry.dateKey)
-    || record.finalScore !== entry.score || record.setup) return unavailable;
-  const check = await createReplayPlayerAsync(record);
-  if (!check.ok) return unavailable;
+  const source = replays.read(entry);
+  if (source.state !== 'ready') return reason[source.state] + '。得点は残っています。';
+  const check = await createReplayPlayerAsync(source.record);
+  if (!check.ok) return '再生の計算結果が記録と合いません。得点は残っています。';
+  daily.refresh();
+  const latest = daily.recordAt(entry.dateKey);
+  if (daily.status() !== 'ready' || latest?.recordId !== entry.recordId || latest?.score !== entry.score
+    || latest.playedAtMs !== entry.playedAtMs) return '記録が変わりました。もう一度お選びください。';
   player = check.player;
   slider.max = String(player.endTick);
   slider.value = String(player.endTick);
@@ -154,11 +173,13 @@ async function replayEntry(entry: DailyRecord) {
 }
 slider.oninput = () => { if (player) draw(player.seek(slider.valueAsNumber), '再生'); };
 function refresh() {
-  if (busy) return;
+  if (busy) { changed = true; return; }
   daily.refresh();
   render();
 }
-window.addEventListener('storage', event => { if (event.key === 'gravity-core:demo:daily:v2') refresh(); });
+window.addEventListener('storage', ({ key }) => {
+  if (key === null || key === DEMO_LEDGER || key.startsWith(DEMO_REPLAY)) refresh();
+});
 setInterval(() => {
   if (!busy && displayedDay !== daily.info(Date.now()).dateKey) refresh();
 }, 1000);

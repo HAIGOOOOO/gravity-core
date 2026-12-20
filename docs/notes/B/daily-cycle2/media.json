@@ -1,0 +1,31 @@
+{
+  "before": {
+    "count": 75,
+    "sum": 11259259
+  },
+  "added": [
+    {
+      "file": "before.webm",
+      "bytes": 208202
+    },
+    {
+      "file": "after.webm",
+      "bytes": 218548
+    },
+    {
+      "file": "main390.png",
+      "bytes": 30866
+    },
+    {
+      "file": "main1440.png",
+      "bytes": 77845
+    },
+    {
+      "file": "replay390.png",
+      "bytes": 132904
+    }
+  ],
+  "total": 11927624,
+  "count": 80,
+  "remaining": 72376
+}
