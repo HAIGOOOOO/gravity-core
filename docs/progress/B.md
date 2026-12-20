@@ -36,12 +36,17 @@
 - 文字の共通化候補はunlocks-view.tsのTEXT、unlocks.tsの6冊、見本の保存状態を本体へ表示するときの案内です。本体の/favicon.icoが手元で404になる件も確認をお願いします。
 
 ## 記録
+### 2026-12-20 題目5・日替わり1周目の公開確認
+- 12/20 02:49 JST の[公開検査](../notes/B/daily-cycle1/public-qa.json)で、見本4幅は再読込後も練習のみ。通常保存v1・v2の検査用文字列は不変。390・1440pxで各本番の記録IDから再生し、同時2タブの本番は1回。時計を0時に切り替えた結果は前日分に入り、破損・未来版は原文を保持。検査用履歴を追加・削除した[焦点4条件](../notes/B/daily-cycle1/public-focus.json)も成功。本体2幅で予約原文不変、ページ例外0、faviconの404が3件。
+- e4e3ac7 の[GitHub check](https://github.com/HAIGOOOOO/gravity-core/actions/runs/50518574560) は92ファイル・1,004件すべて成功（13.07秒）。コミット後の担当範囲は69件全て許可内。[GitHub preview](https://github.com/HAIGOOOOO/gravity-core/actions/runs/50518569598) も成功。[変更素材7件](../notes/B/daily-cycle1/remote-media.json)は全件HTTP 200・SHA-256一致。
+- 2026-12-21 00:47 JST に資料を仕上げる際、見本と本体の両ページでHTTP 200を再確認。両ページが直接参照するJS・CSSは見本12件、本体30件、重複を除く33件の名前とSHA-256が[12/20の記録](../notes/B/daily-cycle1/assets.json)・手元のビルドと一致した。
+
 ### 2026-12-20 題目5・日替わり1周目　突き返し12の部品修正
 - [3案・接続・検査](../notes/B/daily-cycle1/checks.md)。[前](../notes/B/daily-cycle1/before.webm)の公開本体では開始保存なし、旧部品で2回とも本番。[後](../notes/B/daily-cycle1/after.webm)の独立見本では再読込後に本番が戻らず、得点なし・連続0。見本の同時2タブで本番1。同期APIと非同期APIの混在は排他保証なし。
 - [旧版との往復](../notes/B/daily-cycle1/migration.json)で同じキーに保存すると旧版が予約を消すことを再現し、新版を別キーへ分離。型と対象63件成功。手元の見本4幅で横はみ出し0px、ボタンの高さは最低46px、再生位置は44px。390/1440はどちらも自動終了289秒・653,530点、同じ記録IDで再生。時計を入れ替えた検査でJST 0時後の結果は開始日の19日へ。本体390/1440は再読込後の予約不変、ページ例外0、faviconの404が3件。人の外観・操作感は未確認。
 - 別タブから前日の結果が届くと再生の焦点が失われたため、同じ日付・記録IDに戻すよう修正。[更新後の焦点4件](../notes/B/daily-cycle1/focus.json)が成功。
-- [独立審査](../notes/B/daily-cycle1/review.md)は画面13・追加7・API21・修正後3の計44項目。当初の焦点消失1件を修正し、再確認3/3成功、未解決0・★0。手元の全体試験は1,003/1,004成功（32.24秒）。既存の盤面復元1件だけ5秒で時間切れ、日替わり失敗0。
-- [素材](../notes/B/daily-cycle1/CREDITS.md)は75件11,259,259 B。作成・検品は astra（gpt-6.3-astra、medium）、hojo 0体。
+- [独立審査](../notes/B/daily-cycle1/review.md)は画面13・追加7・API21・修正後3の計44項目。当初の焦点消失1件を修正し、再確認3/3成功、未解決0・★0。手元の全体試験は1,003/1,004成功（32.24秒）。既存の盤面復元1件だけ5秒で時間切れ、日替わり失敗0。復元の単独再検査11/11成功（8.30秒）。本番・見本ビルドと担当範囲の検査は成功。
+- [素材](../notes/B/daily-cycle1/CREDITS.md)は75件11,259,259 B。[e4e3ac7の変更素材7件](../notes/B/daily-cycle1/remote-media.json)は全てHTTP 200、SHA-256一致。作成・検品は astra（gpt-6.3-astra、medium）、hojo 0体。
 
 ### 2026-12-19 題目4・解放・3周目の公開確認
 - f00c8bd の[GitHub check](https://github.com/HAIGOOOOO/gravity-core/actions/runs/50119629416)は91ファイル・992件全成功（13.85秒）。[preview](https://github.com/HAIGOOOOO/gravity-core/actions/runs/50119602538)成功。配信のJS・CSSは見本12件と本体30件でファイル名とSHA-256が一致した。

@@ -14,3 +14,5 @@
 画像は無編集。撮影後に本体用保存を旧版と別キーに分けた。見本用の保存先や画面は変更していない。最終結果の qa.json は分離後に再検査したもの。動画は各原本全編をVP9（crf35、b:v 0、cpu-used3、音声なし）で非可逆圧縮。切り出し・拡縮・速度変更なし。原本と圧縮版の各寸法、長さ、全フレーム時刻が一致し、4本ともEdgeで最後まで再生した。[照合記録](local-before-after.json)。前は公開本体、後は独立見本で、比較対象は開始後に枠が戻るかだけ。人の操作時間や外観の比較には使わない。
 
 担当Bの素材集計は docs/notes/B 配下の全png・webm。変更前69件11,939,792 B、[旧動画の再圧縮](../flow-cycle16/CREDITS.md)で1,229,988 B減、新規6件549,455 B、変更後75件11,259,259 B。上限12,000,000 Bまで740,741 B。
+
+[e4e3ac7の公開素材の照合](remote-media.json)。新規の動画2本、画像4枚と[既存の再圧縮動画](https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/e4e3ac7b859f43222fef87a417e742053dd64152/docs/notes/B/flow-cycle16/before-flow.webm)の計7件をGitHubから取得し、すべてHTTP 200、手元のSHA-256と一致した。
