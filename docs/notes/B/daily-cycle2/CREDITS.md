@@ -13,3 +13,5 @@
 動画は新規Edgeで撮影。再生の書き込みだけを拒否し、時計・履歴・点数は注入していない。両方とも自動プレイの実時間収録。ページの読み込み時間が違うため所要時間は比較しない。原本全編をVP9（crf35、b:v 0、cpu-used3、音声なし）に非可逆圧縮。切り出し・拡縮・速度変更なし。原本と圧縮版で寸法・長さ・全フレームの時刻が一致し、4本ともEdgeで最後まで再生した。[全編検査](local-before-after.json)。画像は無編集。
 
 [事前集計](media.json)は docs/notes/B の全PNG・WebM。75件11,259,259 Bに5件668,365 Bを追加。計80件11,927,624 B、12,000,000 Bまで72,376 B。
+
+[変更素材5件](remote-media.json)はすべてHTTP 200で手元のSHA-256と一致。f971df6に固定した[前の動画](https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/f971df630c144b7a3e446a6d451de193649112ad/docs/notes/B/daily-cycle2/before.webm)と[後の動画](https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/f971df630c144b7a3e446a6d451de193649112ad/docs/notes/B/daily-cycle2/after.webm)。

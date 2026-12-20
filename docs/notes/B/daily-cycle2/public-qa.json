@@ -1,0 +1,164 @@
+{
+  "at": "2026-12-20T19:30:24.374Z",
+  "mainKey": "gravity-core:daily:v2",
+  "base": "https://haigooooo.github.io/gravity-core/team-b",
+  "errors": [],
+  "consoleErrors": [],
+  "widths": [
+    {
+      "width": 320,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    },
+    {
+      "width": 390,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    },
+    {
+      "width": 768,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    },
+    {
+      "width": 1440,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    }
+  ],
+  "games": [
+    {
+      "width": 390,
+      "replay": {
+        "state": "本番を終えました",
+        "overflow": 0,
+        "focus": "timeline",
+        "min": 44,
+        "start": false,
+        "streak": "本番完了　1 日連続"
+      },
+      "entry": {
+        "score": 193820,
+        "playedAtMs": 1797795033382,
+        "recordId": "8fb07187-90ed-4429-8c13-e01d63110a14"
+      },
+      "caption": "再生　151秒　193,820 点",
+      "first": "再生　0秒　0 点",
+      "sameId": true
+    }
+  ],
+  "injected": [
+    {
+      "condition": "missing replay",
+      "row": "2026-12-21　193,820 点\n再生なし",
+      "unchanged": true
+    }
+  ],
+  "tabs": null,
+  "replay": {
+    "recordId": "8fb07187-90ed-4429-8c13-e01d63110a14",
+    "score": 193820,
+    "rules": "r3.2838f111",
+    "phase": "over"
+  }
+}

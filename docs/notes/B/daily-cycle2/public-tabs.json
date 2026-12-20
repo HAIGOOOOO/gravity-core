@@ -1,0 +1,177 @@
+{
+  "original": {
+    "source": "qa.mjs:60, assertion output from the first public check",
+    "delayMs": 600,
+    "state": "本番プレイ中",
+    "expected": 1,
+    "actual": 2,
+    "ledgerAndNoticesCaptured": false,
+    "completedScoresTested": false
+  },
+  "runs": [
+    {
+      "at": "2026-12-20T19:31:10.144Z",
+      "condition": "Start both tabs with Promise.all. Observe storage events.",
+      "runs": [
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "d9667820-0163-4fcb-b9c6-a695912842f2",
+          "notifications": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "a865e95c-b67e-429e-93cb-d93ee01fa000",
+          "notifications": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "4437b96d-57af-407e-8a9a-05040a343f5a",
+          "notifications": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "6e0e3bc0-fc51-42b7-9825-1d4db6152288",
+          "notifications": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "e4963d61-ef11-443a-98f0-12041c3e989b",
+          "notifications": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "54cea1d5-d573-472a-a844-ce44c57554c0",
+          "notifications": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "28a9449e-0f9b-4a4f-af39-26a8db1ff8f2",
+          "notifications": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "631d8463-0bfe-45a6-9562-e55697d71f9b",
+          "notifications": 1
+        }
+      ]
+    },
+    {
+      "at": "2026-12-20T19:31:51.215Z",
+      "condition": "Click both start buttons at a shared target time. Log storage calls without changing results.",
+      "runs": [
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "2f9691cd-924b-4e5f-bf99-5cdda96810e0",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "0643cf5c-7784-47ed-a396-46e06b1f6961",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "e88141c7-aab8-4a52-849e-16592044ef6b",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "0cb59207-2d75-4257-a893-196a601c0f35",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "e729288e-c0e8-46ad-813b-94e3a3f36cc7",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "301c048a-0e2a-4c1f-83a7-4bcec3510d41",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "29c6c850-a734-43e5-90bd-2ca7b9cf84d9",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "dcfe95c7-4926-42c7-b410-1ccaa13e8f05",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "e987006a-c860-49b5-a352-6dde4e6cd5ab",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "7e8c98e3-2ef7-4506-bb4f-a97865020068",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "1d5e6d48-ae86-46f5-a270-f7ce1a7e3795",
+          "notifications": 1,
+          "writes": 1
+        },
+        {
+          "active": 1,
+          "existing": 1,
+          "equal": true,
+          "recordId": "02231868-357c-4146-aac0-1ba37921b49d",
+          "notifications": 1,
+          "writes": 1
+        }
+      ]
+    }
+  ]
+}
