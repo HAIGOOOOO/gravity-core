@@ -52,7 +52,11 @@ export type DailyResult = Readonly<{
   recordId?: string;
 }>;
 
+export type ReservationState = 'owned' | 'lost' | 'completed' | 'otherCompleted' | 'unknown';
+
 export interface DailyChallenge {
+  /** reserve した本番と保存先を照合する。完了を確定する時は finish でも再確認する。 */
+  inspectReservation(run: DailyRun): Promise<ReservationState>;
   /** その時刻での今日の情報 */
   info(nowMs: number): DailyInfo;
   /** その時刻で本番を始める。今日済ませていれば null */
@@ -228,6 +232,21 @@ export function createDailyChallenge(storage: MetaStorage | null = null, options
     begin: now => reserve(now, undefined, true) ?? api.beginPractice(now),
     completeOfficial: (run, result) => complete(run, result),
     reserve: (now, id) => ledger.exclusive(() => validId(id) ? reserve(now, id, true) : null, null),
+    inspectReservation(run) {
+      const { mode, dateKey, seed, reservationId, recordId } = run;
+      return ledger.exclusive<ReservationState>(() => {
+        if (mode !== 'official' || dayNumberOf(dateKey) === null || seed !== dailySeed(dateKey)
+          || !validId(reservationId) || !validId(recordId)) return 'lost';
+        ledger.refresh();
+        if (ledger.status() !== 'ready') return 'unknown';
+        const { official, started } = ledger.value();
+        // 完了後は予約番号が残らない。同じ記録の完了と別の記録の完了を区別する。
+        const done = official[dateKey];
+        if (done) return done.recordId === recordId ? 'completed' : 'otherCompleted';
+        const entry = started[dateKey];
+        return entry?.reservationId === reservationId && entry.recordId === recordId ? 'owned' : 'lost';
+      }, 'unknown');
+    },
     finish(run, result) {
       const copy = { ...run }, end = { ...result };
       return ledger.exclusive(() => complete(copy, end, true), false);

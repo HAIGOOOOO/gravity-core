@@ -33,6 +33,8 @@ const reason = {
 };
 let active: DailyRun | null = null, player: ReplayPlayer | null = null;
 let busy = false, changed = false, displayedDay = '';
+let uncertain = false, stopped = '';
+const playLabel = finish.textContent;
 let snap = createAutoPlay(daily.info(Date.now()).seed).sim.getSnapshot();
 let label = '今日の盤面';
 
@@ -48,20 +50,54 @@ new ResizeObserver(() => {
   draw(snap, label);
 }).observe(byId('frame'));
 
+// work と refresh のどちらからも、ほかの操作を始めない間だけ呼ぶ。
+// 照合を待つ間に通知が来た場合は、古い応答を画面へ出す前に保存先を読み直す。
+async function inspectActive(): Promise<string> {
+  if (!active) return '';
+  const run = active;
+  byId('state').textContent = '本番の予約を確認中';
+  byId('guide').textContent = 'このタブで続けられるか確認しています。';
+  let state;
+  do {
+    changed = false;
+    state = await daily.inspectReservation(run);
+  } while (changed);
+  uncertain = state === 'unknown';
+  if (uncertain) {
+    draw(snap, '確認待ち');
+    return '本番の予約を確認できるまで、このプレイは中断します。';
+  }
+  if (state === 'owned') {
+    byId('state').textContent = '本番プレイ中';
+    byId('guide').textContent = run.dateKey + ' の本番です。閉じると続きからは遊べません。';
+    if (label === '確認待ち') draw(snap, '本番');
+    return '';
+  }
+  active = null;
+  stopped = state === 'completed' ? 'この本番はすでに記録されています。'
+    : state === 'otherCompleted' ? 'この日の本番は別の記録で完了しました。'
+    : 'このタブの予約がなくなったため、本番を中断しました。';
+  draw(snap, '中断');
+  return stopped;
+}
+
 function render(note = '') {
   const info = daily.info(Date.now());
   displayedDay = info.dateKey;
   const problem = failure[daily.status()];
+  const wasFinish = document.activeElement === finish;
   byId('date').textContent = info.dateKey + '　JST';
-  byId('state').textContent = active ? '本番プレイ中' : problem ? '本番を確認できません'
+  byId('state').textContent = uncertain ? '本番を確認できません' : active ? '本番プレイ中' : problem ? '本番を確認できません'
     : info.officialDone ? '本番を終えました' : info.officialStarted ? '本番は開始済みです' : '今日の本番は1回';
-  byId('guide').textContent = active ? active.dateKey + ' の本番です。閉じると続きからは遊べません。'
+  byId('guide').textContent = uncertain ? '保存先を確認してから、予約をもう一度確認してください。'
+    : active ? active.dateKey + ' の本番です。閉じると続きからは遊べません。'
     : problem ? 'この状態では練習だけ遊べます。' : info.officialDone ? '今日の結果は ' + info.official!.score.toLocaleString('ja') + ' 点です。'
     : info.officialStarted ? '結果は未記録です。今日は練習で楽しめます。' : '途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。';
   start.hidden = !!active || info.officialStarted || !!problem;
   finish.hidden = !active;
+  finish.textContent = uncertain ? '予約を再確認する' : playLabel;
   practice.hidden = !!active;
-  byId('notice').textContent = [problem, note].filter(Boolean).join(' ');
+  byId('notice').textContent = [problem, note || stopped].filter(Boolean).join(' ');
   byId('streak').textContent = '本番完了　' + info.streak + ' 日連続';
   const history = byId('history');
   const focused = document.activeElement;
@@ -90,6 +126,7 @@ function render(note = '') {
     history.append(row);
   }
   if (!history.childElementCount) history.textContent = '完了した本番はありません。';
+  if (wasFinish && finish.hidden) (start.hidden ? practice : start).focus();
   if (previous) {
     const fallback = active ? finish : start.hidden ? practice : start;
     (restore ?? history.querySelector('button') ?? fallback).focus();
@@ -99,12 +136,14 @@ function render(note = '') {
 async function work(action: () => Promise<string>) {
   if (busy) return;
   busy = true;
+  stopped = '';
   player = null;
   slider.hidden = true;
   document.querySelectorAll('button').forEach(b => b.disabled = true);
   let note;
   try { note = await action(); }
   catch { note = '処理できませんでした。記録と保存の設定をご確認ください。'; }
+  if (active && (!uncertain || changed)) note = await inspectActive() || note;
   busy = false;
   if (changed) { daily.refresh(); changed = false; }
   render(note);
@@ -122,10 +161,17 @@ start.onclick = () => void work(async () => {
   active = await daily.reserve(Date.now(), id);
   if (!active) return daily.status() === 'ready' ? '本番はすでに始まっています。' : '';
   draw(createAutoPlay(active.seed).sim.getSnapshot(), '本番');
+  // 通知が届かなかった場合にも、開始処理が一段落したところで同じ予約だけを再確認する。
+  const run = active;
+  setTimeout(() => { if (active === run && !uncertain) void refresh(); }, 300);
   return '開始を保存しました。';
 });
 
 async function simulate(run: DailyRun) {
+  if (run.mode === 'official') {
+    const issue = await inspectActive();
+    if (issue) return issue;
+  }
   const auto = createAutoPlay(run.seed);
   const official = run.mode === 'official';
   byId('notice').textContent = '自動プレイ中…';
@@ -135,11 +181,14 @@ async function simulate(run: DailyRun) {
     }
     draw(auto.sim.getSnapshot(), official ? '本番' : '練習');
     await new Promise(resolve => setTimeout(resolve, 0));
+    if (official && changed) {
+      const issue = await inspectActive();
+      if (issue) return issue;
+    }
   }
   if (!official || !run.recordId) return '練習の得点は本番には残りません。';
   const record = createReplayRecord(auto.sim);
   if (!await daily.finish(run, { recordId: run.recordId, score: record.finalScore, endedAtMs: Date.now() })) {
-    if (daily.recordAt(run.dateKey)) active = null;
     return '今回の結果を確定できませんでした。';
   }
   active = null;
@@ -151,7 +200,14 @@ async function simulate(run: DailyRun) {
   }
   return run.dateKey + ' の得点と再生を保存しました。';
 }
-finish.onclick = () => { if (active) void work(() => simulate(active!)); };
+finish.onclick = () => {
+  const run = active;
+  if (run) void work(async () => {
+    if (!uncertain) return simulate(run);
+    uncertain = false;
+    return '予約を再確認しました。';
+  });
+};
 practice.onclick = () => void work(() => simulate(daily.beginPractice(Date.now())));
 
 async function replayEntry(entry: DailyRecord) {
@@ -172,11 +228,23 @@ async function replayEntry(entry: DailyRecord) {
   return entry.dateKey + ' の再生です。つまみで見たい場面へ移動できます。';
 }
 slider.oninput = () => { if (player) draw(player.seek(slider.valueAsNumber), '再生'); };
-function refresh() {
+async function refresh() {
   if (busy) { changed = true; return; }
-  daily.refresh();
-  render();
+  if (!active) {
+    daily.refresh();
+    render();
+    return;
+  }
+  busy = true;
+  finish.setAttribute('aria-disabled', 'true');
+  const note = await inspectActive();
+  finish.removeAttribute('aria-disabled');
+  busy = false;
+  render(note);
 }
+window.addEventListener('focus', () => { if (active) void refresh(); });
+window.addEventListener('pageshow', event => { if (event.persisted) void refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
 window.addEventListener('storage', ({ key }) => {
   if (key === null || key === DEMO_LEDGER || key.startsWith(DEMO_REPLAY)) refresh();
 });
