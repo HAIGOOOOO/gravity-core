@@ -1,0 +1,356 @@
+[
+  {
+    "buttons": [
+      {
+        "bottom": 627.6666870117188,
+        "inViewport": true,
+        "text": "もう一度",
+        "top": 583.6666870117188
+      },
+      {
+        "bottom": 690.3333740234375,
+        "inViewport": true,
+        "text": "ランキング",
+        "top": 646.3333740234375
+      },
+      {
+        "bottom": 690.3333740234375,
+        "inViewport": true,
+        "text": "記録",
+        "top": 646.3333740234375
+      },
+      {
+        "bottom": 690.3333740234375,
+        "inViewport": true,
+        "text": "コピー",
+        "top": 646.3333740234375
+      },
+      {
+        "bottom": 690.3333740234375,
+        "inViewport": true,
+        "text": "タイトルへ",
+        "top": 646.3333740234375
+      }
+    ],
+    "card": {
+      "height": 578,
+      "scroll": 0,
+      "width": 366
+    },
+    "height": 844,
+    "overflowX": 0,
+    "scenario": "normal",
+    "score": "37,930",
+    "width": 390
+  },
+  {
+    "buttons": [
+      {
+        "bottom": 525.6666870117188,
+        "inViewport": true,
+        "text": "もう一度",
+        "top": 481.6666870117187
+      },
+      {
+        "bottom": 588.3333740234375,
+        "inViewport": true,
+        "text": "ランキング",
+        "top": 544.3333740234375
+      },
+      {
+        "bottom": 588.3333740234375,
+        "inViewport": true,
+        "text": "記録",
+        "top": 544.3333740234375
+      },
+      {
+        "bottom": 588.3333740234375,
+        "inViewport": true,
+        "text": "コピー",
+        "top": 544.3333740234375
+      },
+      {
+        "bottom": 588.3333740234375,
+        "inViewport": true,
+        "text": "タイトルへ",
+        "top": 544.3333740234375
+      }
+    ],
+    "card": {
+      "height": 578,
+      "scroll": 0,
+      "width": 336
+    },
+    "height": 640,
+    "overflowX": 0,
+    "scenario": "normal",
+    "score": "37,930",
+    "width": 360
+  },
+  {
+    "buttons": [
+      {
+        "bottom": 278.6666717529297,
+        "inViewport": true,
+        "text": "もう一度",
+        "top": 234.6666717529297
+      },
+      {
+        "bottom": 341.3333435058594,
+        "inViewport": true,
+        "text": "ランキング",
+        "top": 297.3333435058594
+      },
+      {
+        "bottom": 341.3333435058594,
+        "inViewport": true,
+        "text": "記録",
+        "top": 297.3333435058594
+      },
+      {
+        "bottom": 341.3333435058594,
+        "inViewport": true,
+        "text": "コピー",
+        "top": 297.3333435058594
+      },
+      {
+        "bottom": 341.3333435058594,
+        "inViewport": true,
+        "text": "タイトルへ",
+        "top": 297.3333435058594
+      }
+    ],
+    "card": {
+      "height": 328,
+      "scroll": 14,
+      "width": 616
+    },
+    "height": 360,
+    "overflowX": 0,
+    "scenario": "normal",
+    "score": "37,930",
+    "width": 640
+  },
+  {
+    "buttons": [
+      {
+        "bottom": 314.66668701171875,
+        "inViewport": true,
+        "text": "もう一度",
+        "top": 270.66668701171875
+      },
+      {
+        "bottom": 377.3333435058594,
+        "inViewport": false,
+        "text": "ランキング",
+        "top": 333.3333435058594
+      },
+      {
+        "bottom": 377.3333435058594,
+        "inViewport": false,
+        "text": "記録",
+        "top": 333.3333435058594
+      },
+      {
+        "bottom": 377.3333435058594,
+        "inViewport": false,
+        "text": "コピー",
+        "top": 333.3333435058594
+      },
+      {
+        "bottom": 377.3333435058594,
+        "inViewport": false,
+        "text": "タイトルへ",
+        "top": 333.3333435058594
+      }
+    ],
+    "card": {
+      "height": 328,
+      "scroll": 50,
+      "width": 616
+    },
+    "height": 360,
+    "overflowX": 0,
+    "scenario": "large",
+    "score": "999,999,999",
+    "width": 640
+  },
+  {
+    "buttons": [
+      {
+        "bottom": 546.6666870117188,
+        "inViewport": true,
+        "text": "もう一度",
+        "top": 502.6666870117187
+      },
+      {
+        "bottom": 609.3333740234375,
+        "inViewport": true,
+        "text": "ランキング",
+        "top": 565.3333740234375
+      },
+      {
+        "bottom": 609.3333740234375,
+        "inViewport": true,
+        "text": "記録",
+        "top": 565.3333740234375
+      },
+      {
+        "bottom": 609.3333740234375,
+        "inViewport": true,
+        "text": "コピー",
+        "top": 565.3333740234375
+      },
+      {
+        "bottom": 609.3333740234375,
+        "inViewport": true,
+        "text": "タイトルへ",
+        "top": 565.3333740234375
+      }
+    ],
+    "card": {
+      "height": 608,
+      "scroll": 6,
+      "width": 336
+    },
+    "height": 640,
+    "overflowX": 0,
+    "scenario": "large",
+    "score": "999,999,999",
+    "width": 360
+  },
+  {
+    "buttons": [
+      {
+        "bottom": 645,
+        "inViewport": true,
+        "text": "もう一度",
+        "top": 601
+      },
+      {
+        "bottom": 707.6666870117188,
+        "inViewport": true,
+        "text": "ランキング",
+        "top": 663.6666870117188
+      },
+      {
+        "bottom": 707.6666870117188,
+        "inViewport": true,
+        "text": "記録",
+        "top": 663.6666870117188
+      },
+      {
+        "bottom": 707.6666870117188,
+        "inViewport": true,
+        "text": "コピー",
+        "top": 663.6666870117188
+      },
+      {
+        "bottom": 707.6666870117188,
+        "inViewport": true,
+        "text": "タイトルへ",
+        "top": 663.6666870117188
+      }
+    ],
+    "card": {
+      "height": 564.6666870117188,
+      "scroll": 0,
+      "width": 520
+    },
+    "height": 900,
+    "overflowX": 0,
+    "scenario": "large",
+    "score": "999,999,999",
+    "width": 768
+  },
+  {
+    "buttons": [
+      {
+        "bottom": 645,
+        "inViewport": true,
+        "text": "もう一度",
+        "top": 601
+      },
+      {
+        "bottom": 707.6666870117188,
+        "inViewport": true,
+        "text": "ランキング",
+        "top": 663.6666870117188
+      },
+      {
+        "bottom": 707.6666870117188,
+        "inViewport": true,
+        "text": "記録",
+        "top": 663.6666870117188
+      },
+      {
+        "bottom": 707.6666870117188,
+        "inViewport": true,
+        "text": "コピー",
+        "top": 663.6666870117188
+      },
+      {
+        "bottom": 707.6666870117188,
+        "inViewport": true,
+        "text": "タイトルへ",
+        "top": 663.6666870117188
+      }
+    ],
+    "card": {
+      "height": 564.6666870117188,
+      "scroll": 0,
+      "width": 520
+    },
+    "height": 900,
+    "overflowX": 0,
+    "scenario": "large",
+    "score": "999,999,999",
+    "width": 1440
+  },
+  {
+    "buttons": [
+      {
+        "bottom": 635.6666870117188,
+        "inViewport": true,
+        "text": "もう一度",
+        "top": 591.6666870117188
+      },
+      {
+        "bottom": 698.3333740234375,
+        "inViewport": true,
+        "text": "ランキング",
+        "top": 654.3333740234375
+      },
+      {
+        "bottom": 698.3333740234375,
+        "inViewport": true,
+        "text": "記録",
+        "top": 654.3333740234375
+      },
+      {
+        "bottom": 698.3333740234375,
+        "inViewport": true,
+        "text": "コピー",
+        "top": 654.3333740234375
+      },
+      {
+        "bottom": 698.3333740234375,
+        "inViewport": true,
+        "text": "タイトルへ",
+        "top": 654.3333740234375
+      }
+    ],
+    "card": {
+      "height": 594,
+      "scroll": 0,
+      "width": 366
+    },
+    "height": 844,
+    "overflowX": 0,
+    "scenario": "zero-late-rank",
+    "score": "0",
+    "width": 390,
+    "nameRetained": true,
+    "rank": "#3"
+  }
+]
