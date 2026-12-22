@@ -3,7 +3,7 @@
 
 import type { ResultView, RunRecord } from '../contracts/app';
 import type { GameEvent, GameEventKind, LaunchCommand, SimulationPort, Tier } from '../contracts/game';
-import { CORE_RADIUS, DROP_SPEED, LAUNCH_RADIUS, TIER_BASE_SCORE, TIER_RADIUS } from '../game/constants';
+import { CORE_PULSE_HEAT_DROP, CORE_RADIUS, DROP_SPEED, LAUNCH_RADIUS, TIER_BASE_SCORE, TIER_RADIUS } from '../game/constants';
 import { createRng } from '../game/rng';
 import { createSimulation, type SimulationSetup } from '../game/simulation';
 
@@ -98,6 +98,8 @@ export function sampleEvent(kind: GameEventKind, tier: Tier = 0, x = 160, y = -1
       return { sequence: fakeSequence++, tick: 0, kind };
     case 'special':
       return { ...base, bodyIds: [1], special: 'blackHole', specialPhase: 'open' };
+    case 'corePulse':
+      return { ...base, x: 0, y: 0, corePulsePhase: 'activate', heatDelta: -CORE_PULSE_HEAT_DROP };
   }
 }
 
