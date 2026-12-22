@@ -101,8 +101,8 @@ body {
 }
 
 .ranking-table th:first-child { width: 7%; }
-.ranking-table th:nth-child(2) { width: 20%; }
-.ranking-table th:nth-child(3) { width: 21%; }
+.ranking-table th:nth-child(2) { width: auto; }
+.ranking-table th:nth-child(3) { width: max(21%, 138px); }
 .ranking-table th:nth-child(4) { width: 22%; }
 .ranking-table th:nth-child(5),
 .ranking-table th:nth-child(6) { width: 8%; }
@@ -278,7 +278,7 @@ body {
 
 @media (max-width: 599px) {
   #ranking-root {
-    padding: 16px 16px 40px;
+    padding: 16px 12px 40px;
   }
 
   .ranking-logo {
@@ -308,10 +308,10 @@ body {
     padding: 12px 4px;
   }
 
-  .ranking-table th:first-child { width: 11%; }
-  .ranking-table th:nth-child(2) { width: 26%; }
-  .ranking-table th:nth-child(3) { width: 32%; }
-  .ranking-table th:nth-child(4) { width: 31%; }
+  /* 16pxの等幅数字11文字と左右の余白を確保し、残りを名前に渡す。 */
+  .ranking-table th:first-child { width: 10%; }
+  .ranking-table th:nth-child(3) { width: max(34%, 116px); }
+  .ranking-table th:nth-child(4) { width: 28%; }
 
   .rank-number {
     font-size: 15px;
