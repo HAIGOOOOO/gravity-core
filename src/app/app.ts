@@ -4,6 +4,9 @@
 import type {
   AimView,
   AppState,
+  DailyOverlaySummary,
+  GameMode,
+  HudMeta,
   OverlayData,
   ResultView,
   RunRecord,
@@ -14,6 +17,7 @@ import type { GameEvent, GameSnapshot, LaunchCommand, SimulationPort } from '../
 import { createAudioManager } from '../audio';
 import { createEffectsLayer } from '../effects';
 import {
+  CORE_PULSE_TAP_RADIUS,
   DT,
   GAMEOVER_SECONDS,
   HEAT_STATE_LIMITS,
@@ -22,7 +26,14 @@ import {
   TICK_HZ,
   TIER_NAMES,
 } from '../game/constants';
+import {
+  SPRINT_DURATION_SECONDS,
+  isSprintTimeUp,
+  normalizeGameMode,
+  sprintTimeLeftSeconds,
+} from '../game/modes';
 import { chainMultiplier, createSimulation } from '../game/simulation';
+import { clientToLogical } from '../shared/coords';
 import { createTimeGovernor } from '../shared/time';
 import { createPointerInput } from '../input';
 import { createBoardRenderer } from '../render';
@@ -34,6 +45,8 @@ import { createHud, createLayout, createOverlays } from '../ui';
 import { SPECIAL_HINTS, STRINGS, resultText } from '../ui/strings';
 import { resultGoal } from './result-goal';
 import { createCodexStore } from '../meta/codex';
+import { createDailyChallenge, type DailyRun } from '../meta/daily';
+import { createMissionStore } from '../meta/missions';
 
 const GAME_VERSION = '0.1.0';
 
@@ -67,7 +80,17 @@ export function startApp(): AppHandle {
   const hud = createHud(document.getElementById('hud')!, onIntent);
   const overlays = createOverlays(document.getElementById('overlay-root')!, onIntent);
 
+  const metaStorage = (() => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  })();
+
   let state: AppState = 'title';
+  let selectedMode: GameMode = 'classic';
+  let activeDailyRun: DailyRun | null = null;
   let sim: SimulationPort = createSimulation(newSeed());
   let prev: GameSnapshot = sim.getSnapshot();
   // 終わったプレイの入力ログを捨てずに持つ（保存の形は docs/review/B.md の 11 で決める。今はメモリの中だけ）
@@ -76,6 +99,9 @@ export function startApp(): AppHandle {
   let capture: ReturnType<typeof createReplayCapture> | null = null;
   // 担当 B の記録 11: 履歴・詳しい統計・再生を同じ ID で 1 件に保存する。終了の直後に 1 回だけ add する
   const runStore = createRunStore();
+  const dailyChallenge = createDailyChallenge(metaStorage);
+  const missionStore = createMissionStore(metaStorage);
+
   // 方針 版12 ⓪: 自己ベストと次の目標は今のルールの記録だけで比べる（担当 B の rule-scores）。
   // 全期間の save.bestScore と過去の記録は書き換えない。読み込み前は null で、0 点と決めつけない
   let ruleBest: { score: number; records: RunRecord[] } | null = null;
@@ -90,12 +116,50 @@ export function startApp(): AppHandle {
     // 入口が出ていればその「最高」だけ書き直す（遊び方や設定を開いている時は閉じない）
     if (overlays.current() === 'title') overlays.show('title', overlayData());
   }).catch(() => undefined);
-  // 読み込みが済むまでは前と同じ全期間の値を見せる（版の無い値を 0 にしない）
-  const shownBest = (): number => ruleBest?.score ?? save.bestScore;
+
+  /** 指定モードの記録一覧を返す */
+  function recordsForMode(mode: GameMode): RunRecord[] {
+    const source = ruleBest ? ruleBest.records : save.records;
+    return source.filter((entry) => normalizeGameMode(entry.mode) === mode);
+  }
+
+  /** 指定モードの最高スコアを返す（classic は読み込み前のみ save.bestScore で補完） */
+  function bestScoreForMode(mode: GameMode): number {
+    const records = recordsForMode(mode);
+    let best = records.reduce((max, entry) => Math.max(max, entry.score), 0);
+    if (mode === 'classic' && !ruleBest) {
+      best = Math.max(best, save.bestScore);
+    } else if (mode === 'daily') {
+      for (const entry of dailyChallenge.history()) {
+        if (entry.score > best) best = entry.score;
+      }
+    }
+    return best;
+  }
+
+  function modeBestScores(): Record<GameMode, number> {
+    return {
+      classic: bestScoreForMode('classic'),
+      sprint: bestScoreForMode('sprint'),
+      daily: bestScoreForMode('daily'),
+    };
+  }
+
+  function dailySummary(): DailyOverlaySummary {
+    const info = dailyChallenge.info(Date.now());
+    return {
+      dateKey: info.dateKey,
+      streak: info.streak,
+      officialDone: info.officialDone,
+      todayScore: info.official?.score ?? null,
+    };
+  }
+
+  const shownBest = (): number => bestScoreForMode(selectedMode);
   const runRecorder = createRunRecorder();
   // 図鑑（担当 B の題目 3）: 1 プレイの出来事をためて、盤面と一緒に渡す。
   // 発見の tick は出来事の tick なので、渡すのは 0.5 秒ごとと終わりの時でよい
-  const codex = createCodexStore((() => { try { return window.localStorage; } catch { return null; } })());
+  const codex = createCodexStore(metaStorage);
   let codexEvents: GameEvent[] = [];
   let codexFedTick = -Infinity;
   // 図鑑の「初めて出会ったプレイ」と、結果の記録 ID を同じにする（再生へ飛ぶ入口に使う）
@@ -128,6 +192,9 @@ export function startApp(): AppHandle {
     bestScore: shownBest(),
     settings: save.settings,
     playerName: save.playerName,
+    mode: selectedMode,
+    modeBestScores: modeBestScores(),
+    daily: dailySummary(),
     ...(result ? { result } : {}),
   });
 
@@ -155,6 +222,15 @@ export function startApp(): AppHandle {
     },
   });
 
+  // 核タップで重力崩壊コア・パルスを発動（CORE_PULSE_TAP_RADIUS < AIM_MIN_RADIUS のため照準と競合しない）
+  boardCanvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing' || e.button !== 0) return;
+    const p = clientToLogical(boardCanvas, e.clientX, e.clientY);
+    if (Math.hypot(p.x, p.y) <= CORE_PULSE_TAP_RADIUS) {
+      sim.triggerCorePulse?.();
+    }
+  });
+
   createLayout(appRoot, (size) => {
     input.cancel();
     renderer.resize(size);
@@ -180,7 +256,16 @@ export function startApp(): AppHandle {
   }
 
   function startRun(): void {
-    capture = createReplayCapture(newSeed());
+    // モードに応じたシードを決定（DAILY は日替わり固定シード）
+    let seed: number;
+    if (selectedMode === 'daily') {
+      activeDailyRun = dailyChallenge.begin(Date.now());
+      seed = activeDailyRun.seed;
+    } else {
+      activeDailyRun = null;
+      seed = newSeed();
+    }
+    capture = createReplayCapture(seed);
     runRecorder.reset();
     sim = capture.simulation;
     runId = crypto.randomUUID();
@@ -200,8 +285,9 @@ export function startApp(): AppHandle {
     if (!save.hints.firstMergeDone) hud.showToast(STRINGS.hintStart, 6);
   }
 
-  function finishRun(): void {
+  function finishRun(sprintCompleted = false): void {
     const snap = sim.getSnapshot();
+    const nowMs = Date.now();
     const record: RunRecord = {
       id: runId || crypto.randomUUID(),
       name: save.playerName,
@@ -213,14 +299,43 @@ export function startApp(): AppHandle {
       merges: snap.stats.merges,
       supernovas: snap.stats.supernovas,
       seed: snap.seed,
-      playedAt: new Date().toISOString(),
+      playedAt: new Date(nowMs).toISOString(),
       gameVersion: GAME_VERSION,
+      mode: selectedMode,
     };
-    // 今回の分を足す前の、同じルールの最高と記録で比べる（読み込み前だけ前と同じ全期間の値）
-    const before = ruleBest ?? { score: save.bestScore, records: save.records };
-    const isBest = record.score > before.score;
+    // 今回の分を足す前の、同じモードの最高と記録で比べる
+    const beforeScore = bestScoreForMode(selectedMode);
+    const beforeRecords = recordsForMode(selectedMode);
+    const isBest = record.score > beforeScore;
+
+    if (selectedMode === 'daily' && activeDailyRun) {
+      dailyChallenge.completeOfficial(activeDailyRun, { score: record.score, endedAtMs: nowMs });
+    }
+
     feedCodex(true, false);
-    result = { record, isBest, rank: null, goal: resultGoal(record, before.score, before.records) };
+    // 終了時のミッション判定（SPRINT 完走・DAILY 完了・連続日数など）
+    const dailyInfo = selectedMode === 'daily' ? dailyChallenge.info(nowMs) : null;
+    const unlockedEnd = missionStore.feed({
+      mode: selectedMode,
+      snapshot: snap,
+      events: [],
+      runEnded: true,
+      sprintCompleted,
+      dailyCompleted: selectedMode === 'daily',
+      dailyStreak: dailyInfo?.streak ?? 0,
+      nowMs,
+    });
+    for (const mission of unlockedEnd) {
+      hud.showMissionToast?.(mission.code, mission.title, mission.accentTier);
+    }
+
+    result = {
+      record,
+      isBest,
+      rank: null,
+      goal: resultGoal(record, beforeScore, beforeRecords),
+      ...(sprintCompleted ? { sprintCompleted: true } : {}),
+    };
     lastCapture = capture ? capture.finish() : null;
     lastReplay = lastCapture ? lastCapture.record : null;
     if (lastReplay) {
@@ -247,6 +362,18 @@ export function startApp(): AppHandle {
     effects.handleEvents(events, snap);
     renderer.handleEvents?.(events);
     audio.handleEvents(events, snap);
+
+    // プレイ中イベントから観測ミッションを判定し、新規達成のみ計器トーストを出す
+    const unlocked = missionStore.feed({
+      mode: selectedMode,
+      snapshot: snap,
+      events,
+      nowMs: Date.now(),
+    });
+    for (const mission of unlocked) {
+      hud.showMissionToast?.(mission.code, mission.title, mission.accentTier);
+    }
+
     for (const e of events) {
       if (e.kind === 'merge' || e.kind === 'supernova') {
         if (!save.hints.firstMergeDone) {
@@ -275,11 +402,28 @@ export function startApp(): AppHandle {
         endingLeft = reducedMotion() ? 0 : GAMEOVER_SECONDS;
         effects.playGameOver();
         audio.setCritical(false);
-        finishRun();
+        finishRun(false);
       }
     }
     if (before.heat < HEAT_STATE_LIMITS[1] && snap.heat >= HEAT_STATE_LIMITS[1]) hud.showToast(STRINGS.hintOverheat);
     if (state === 'playing') audio.setCritical(snap.heat >= HEAT_STATE_LIMITS[2]);
+  }
+
+  function currentHudMeta(snap: GameSnapshot): HudMeta {
+    if (selectedMode === 'sprint') {
+      return {
+        mode: 'sprint',
+        timeLeftSeconds: sprintTimeLeftSeconds(snap.tick),
+        timeLimitSeconds: SPRINT_DURATION_SECONDS,
+      };
+    }
+    if (selectedMode === 'daily') {
+      return {
+        mode: 'daily',
+        dailyDateKey: activeDailyRun?.dateKey ?? dailyChallenge.info(Date.now()).dateKey,
+      };
+    }
+    return { mode: 'classic' };
   }
 
   function frame(now: number): void {
@@ -305,6 +449,14 @@ export function startApp(): AppHandle {
           runRecorder.feed(events);
           for (const event of events) codexEvents.push(event);
           handleEvents(events, prev);
+          // SPRINT 90s の制限時間到達で完走終了へ遷移する
+          if (state === 'playing' && selectedMode === 'sprint' && isSprintTimeUp(sim.getSnapshot().tick)) {
+            input.setEnabled(false);
+            state = 'ending';
+            endingLeft = reducedMotion() ? 0 : GAMEOVER_SECONDS;
+            audio.setCritical(false);
+            finishRun(true);
+          }
         }
         acc -= DT;
         steps++;
@@ -325,6 +477,9 @@ export function startApp(): AppHandle {
     if (state === 'playing') {
       const fresh = specialHints.take(curr.nextKinds);
       if (fresh.length > 0) hud.showToast(fresh.map((kind) => SPECIAL_HINTS[kind]).join('　'), 5);
+      if (specialHints.takeCorePulseReady(curr.corePulse?.ready === true)) {
+        hud.showToast('核タップ / Space で重力崩壊パルス', 4.5);
+      }
     }
     renderer.draw({
       prev,
@@ -337,7 +492,7 @@ export function startApp(): AppHandle {
       dimmed: state === 'paused' || state === 'result',
     });
     effects.draw();
-    hud.update(curr, shownBest());
+    hud.update(curr, shownBest(), currentHudMeta(curr));
     requestAnimationFrame(frame);
   }
 
@@ -347,6 +502,12 @@ export function startApp(): AppHandle {
       case 'start':
         audio.unlock();
         startRun();
+        break;
+      case 'selectMode':
+        selectedMode = intent.mode;
+        if (overlays.current() === 'title') {
+          overlays.show('title', overlayData());
+        }
         break;
       case 'restart':
         startRun();
@@ -358,6 +519,7 @@ export function startApp(): AppHandle {
         if (state === 'paused') setState('playing');
         break;
       case 'backToTitle':
+        activeDailyRun = null;
         sim = createSimulation(newSeed());
         prev = sim.getSnapshot();
         result = undefined;
@@ -428,6 +590,9 @@ ${new URL(`./dev/share.html#code=${code}`, location.href).href}` : '';
       else if (state === 'paused') onIntent({ kind: 'resume' });
     } else if (e.key === 'm' || e.key === 'M') {
       onIntent({ kind: 'toggleSfx' });
+    } else if (e.key === ' ' && state === 'playing' && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      sim.triggerCorePulse?.();
     } else if ((e.key === ' ' || e.key === 'Enter') && !(e.target instanceof HTMLButtonElement)) {
       if (state === 'paused') onIntent({ kind: 'resume' });
       else if (state === 'result') onIntent({ kind: 'restart' });

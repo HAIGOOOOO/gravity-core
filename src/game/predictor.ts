@@ -95,7 +95,11 @@ export function predictLaunch(snapshot: GameSnapshot, command: LaunchCommand, fl
     vy: command.vy,
   };
   // 吸い寄せや締め付けで山が動いている間は、当たり先を言い切れない
-  const uncertain = flight?.uncertain === true || holes.length > 0 || (snapshot.squeezeLeftSeconds ?? 0) > 0;
+  const uncertain =
+    flight?.uncertain === true ||
+    holes.length > 0 ||
+    (snapshot.squeezeLeftSeconds ?? 0) > 0 ||
+    (snapshot.corePulse?.activeLeftSeconds ?? 0) > 0;
   const ticks = Math.round(PREDICT_SECONDS / DT);
   const sampleEvery = Math.max(1, Math.round(PREDICT_SAMPLE_SECONDS / DT));
   const points: PathPoint[] = [{ x: shot.x, y: shot.y, t: 0 }];
