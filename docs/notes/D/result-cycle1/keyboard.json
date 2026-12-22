@@ -1,0 +1,10 @@
+{
+  "focusBack": {
+    "tag": "BUTTON",
+    "text": "タイトルへ"
+  },
+  "focusForward": {
+    "label": "名前",
+    "tag": "INPUT"
+  }
+}
