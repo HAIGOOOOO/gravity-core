@@ -1,1 +1,0 @@
-import"./constants-DQg8kCkm.js";/* empty css               */import{r as e}from"./strings-nbaONlhC.js";import{f as t,h as n}from"./storage-qK2HaMRv.js";import{t as r}from"./ranking-view-DagsuwCp.js";document.title=`${e.ranking} | ${e.title}`;var i=n();r(document.getElementById(`ranking-root`),t(i),i.load().lastRecordId,new URLSearchParams(location.search).get(`from`)===`result`);
