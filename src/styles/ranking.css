@@ -197,6 +197,11 @@ body {
   color: #6c6b65;
 }
 
+/* 左の印から得点と日付まで同じ行を追えるようにする。 */
+.last-record {
+  background-color: rgba(143, 176, 255, 0.07);
+}
+
 .last-record > :first-child {
   box-shadow: inset 2px 0 0 #8fb0ff;
   padding-left: 10px;
