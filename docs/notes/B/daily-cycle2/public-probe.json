@@ -1,0 +1,52 @@
+{
+  "url": "https://haigooooo.github.io/gravity-core/team-b/dev/daily.html",
+  "at": "2026-12-20T19:30:33.209Z",
+  "errors": [],
+  "complete": true,
+  "P1": {
+    "injection": "Exact shinsa-defect.json ledger and unknown replay. Clock set to 2026-12-22 00:00 JST to use the next start action.",
+    "beforeLength": 1659,
+    "afterLength": 1659,
+    "identical": true,
+    "officialUnchanged": true,
+    "normalUnchanged": true,
+    "started": [
+      "2026-12-22"
+    ]
+  },
+  "retention": {
+    "injection": "30 synthetic legacy UUID replay copies from 2026-12-20 backwards. No play or score measurement.",
+    "before": 30,
+    "after": 8,
+    "dates": [
+      "2026-12-20",
+      "2026-12-19",
+      "2026-12-18",
+      "2026-12-17",
+      "2026-12-16",
+      "2026-12-15",
+      "2026-12-14",
+      "2026-12-13"
+    ],
+    "retainedRawUnchanged": true,
+    "officialUnchanged": true,
+    "normalUnchanged": true
+  },
+  "quota": {
+    "injection": "QuotaExceededError only for demo replay writes. Current clock, no injected score or history.",
+    "denied": [
+      "gravity-core:demo:daily:replay:0d8a6d9d-b524-4c71-b08e-a28b19028d4d"
+    ],
+    "entry": {
+      "score": 193820,
+      "playedAtMs": 1797795039375,
+      "recordId": "0d8a6d9d-b524-4c71-b08e-a28b19028d4d"
+    },
+    "notice": "2026-12-21 の得点は保存しました。再生は保存できませんでした。",
+    "caption": "本番　151秒　193,820 点",
+    "row": "2026-12-21　193,820 点\n再生なし",
+    "streak": "本番完了　1 日連続",
+    "reloadUnchanged": true,
+    "normalUnchanged": true
+  }
+}

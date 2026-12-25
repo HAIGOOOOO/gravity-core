@@ -1,0 +1,236 @@
+{
+  "startedAt": "2026-12-21T14:12:42.4106619+09:00",
+  "node": "v22.23.3",
+  "npm": "11.21.2",
+  "headBefore": "3dc6f19e971b969dbf798f8c9ba73038f1d82618",
+  "branchBefore": "team-b",
+  "logDirectory": ".git/d3",
+  "commands": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "durationSeconds": 6.257,
+      "startedAt": "2026-12-21T14:12:59.4633657+09:00",
+      "finishedAt": "2026-12-21T14:13:05.8322225+09:00",
+      "log": ".git/d3/final-typecheck.log"
+    },
+    {
+      "name": "test",
+      "command": "npm run test",
+      "exitCode": 1,
+      "durationSeconds": 86.572,
+      "startedAt": "2026-12-21T14:13:19.6793951+09:00",
+      "finishedAt": "2026-12-21T14:14:46.3999321+09:00",
+      "log": ".git/d3/final-test.log"
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "exitCode": 0,
+      "durationSeconds": 12.281,
+      "startedAt": "2026-12-21T14:15:12.7007761+09:00",
+      "finishedAt": "2026-12-21T14:15:25.0860209+09:00",
+      "log": ".git/d3/final-build.log"
+    },
+    {
+      "name": "preview",
+      "command": "npm run build:preview",
+      "exitCode": 0,
+      "durationSeconds": 6.982,
+      "startedAt": "2026-12-21T14:15:37.3388912+09:00",
+      "finishedAt": "2026-12-21T14:15:44.4311976+09:00",
+      "log": ".git/d3/final-preview.log"
+    },
+    {
+      "name": "ownership",
+      "command": "GITHUB_HEAD_REF=team-b npm run check:ownership",
+      "head": "3dc6f19e971b969dbf798f8c9ba73038f1d82618",
+      "scope": "committed HEAD only; uncommitted daily cycle3 excluded",
+      "exitCode": 0,
+      "durationSeconds": 3.037,
+      "startedAt": "2026-12-21T14:15:58.2743069+09:00",
+      "finishedAt": "2026-12-21T14:16:01.4979458+09:00",
+      "log": ".git/d3/final-ownership.log"
+    }
+  ],
+  "retry": {
+    "reason": "One isolated run per file affected by test or setup timeout.",
+    "wholeSuiteRerun": false,
+    "testBodyChanged": false,
+    "timeoutsChanged": false,
+    "skipsChanged": false,
+    "commands": [
+      {
+        "name": "gravity",
+        "file": "src/game/gravity.test.ts",
+        "command": "npm run test -- src/game/gravity.test.ts",
+        "attempt": 1,
+        "exitCode": 0,
+        "durationSeconds": 12.206,
+        "startedAt": "2026-12-21T14:16:27.2837235+09:00",
+        "finishedAt": "2026-12-21T14:16:39.5648087+09:00",
+        "log": ".git/d3/final-retry-gravity.log",
+        "testsPassed": 12,
+        "testsFailed": 0,
+        "testsSkipped": 0
+      },
+      {
+        "name": "specials",
+        "file": "src/game/specials.test.ts",
+        "command": "npm run test -- src/game/specials.test.ts",
+        "attempt": 1,
+        "exitCode": 0,
+        "durationSeconds": 10.93,
+        "startedAt": "2026-12-21T14:16:39.6838284+09:00",
+        "finishedAt": "2026-12-21T14:16:50.6451495+09:00",
+        "log": ".git/d3/final-retry-specials.log",
+        "testsPassed": 16,
+        "testsFailed": 0,
+        "testsSkipped": 0
+      },
+      {
+        "name": "state",
+        "file": "src/game/state.test.ts",
+        "command": "npm run test -- src/game/state.test.ts",
+        "attempt": 1,
+        "exitCode": 0,
+        "durationSeconds": 13.327,
+        "startedAt": "2026-12-21T14:16:50.7129077+09:00",
+        "finishedAt": "2026-12-21T14:17:04.0818406+09:00",
+        "log": ".git/d3/final-retry-state.log",
+        "testsPassed": 11,
+        "testsFailed": 0,
+        "testsSkipped": 0
+      },
+      {
+        "name": "history",
+        "file": "src/storage/history.test.ts",
+        "command": "npm run test -- src/storage/history.test.ts",
+        "attempt": 1,
+        "exitCode": 0,
+        "durationSeconds": 9.879,
+        "startedAt": "2026-12-21T14:17:04.1218112+09:00",
+        "finishedAt": "2026-12-21T14:17:14.1156576+09:00",
+        "log": ".git/d3/final-retry-history.log",
+        "testsPassed": 23,
+        "testsFailed": 0,
+        "testsSkipped": 0
+      },
+      {
+        "name": "codex-replay",
+        "file": "src/meta/codex-replay.test.ts",
+        "command": "npm run test -- src/meta/codex-replay.test.ts",
+        "attempt": 1,
+        "exitCode": 0,
+        "durationSeconds": 11.608,
+        "startedAt": "2026-12-21T14:17:14.1997493+09:00",
+        "finishedAt": "2026-12-21T14:17:25.8343758+09:00",
+        "log": ".git/d3/final-retry-codex-replay.log",
+        "testsPassed": 19,
+        "testsFailed": 0,
+        "testsSkipped": 0
+      }
+    ],
+    "filesPassed": 5,
+    "testsPassed": 81,
+    "durationSeconds": 57.95
+  },
+  "beforeHashes": [
+    {
+      "path": "src/dev/daily-demo.ts",
+      "sha256": "6658A58068A03494F03FB849FD1506B695CAD45703C7C36F14C79DA2967CBAE9"
+    },
+    {
+      "path": "src/meta/daily.ts",
+      "sha256": "E831F54BDBDFD71000C420BFAA7AB2C28DD50385AE043FBAC8E6CE0B17495FA2"
+    },
+    {
+      "path": "src/meta/daily-inspect.test.ts",
+      "sha256": "A0F606689D0C67DD2DB5ACCC834AA902DEF1CC0DC65ED7FAF8ECA26EA0FCDB5D"
+    }
+  ],
+  "afterHashes": [
+    {
+      "path": "src/dev/daily-demo.ts",
+      "sha256": "6658A58068A03494F03FB849FD1506B695CAD45703C7C36F14C79DA2967CBAE9"
+    },
+    {
+      "path": "src/meta/daily.ts",
+      "sha256": "E831F54BDBDFD71000C420BFAA7AB2C28DD50385AE043FBAC8E6CE0B17495FA2"
+    },
+    {
+      "path": "src/meta/daily-inspect.test.ts",
+      "sha256": "A0F606689D0C67DD2DB5ACCC834AA902DEF1CC0DC65ED7FAF8ECA26EA0FCDB5D"
+    }
+  ],
+  "hashesUnchanged": true,
+  "finishedAt": "2026-12-21T14:18:04.4781342+09:00",
+  "testCounts": {
+    "filesTotal": 94,
+    "filesPassed": 89,
+    "filesFailed": 5,
+    "testsTotal": 1031,
+    "testsPassed": 1007,
+    "testsFailed": 5,
+    "testsSkipped": 19,
+    "vitestDurationSeconds": 80.89,
+    "failedFiles": [
+      "src/game/gravity.test.ts",
+      "src/game/specials.test.ts",
+      "src/game/state.test.ts",
+      "src/storage/history.test.ts",
+      "src/meta/codex-replay.test.ts"
+    ],
+    "failedTestTimeoutMilliseconds": 5000,
+    "failedHookTimeoutMilliseconds": 10000
+  },
+  "failures": [
+    {
+      "file": "src/game/gravity.test.ts",
+      "line": 50,
+      "kind": "test timeout",
+      "milliseconds": 5000,
+      "test": "握る: 同じシードと同じ入力の記録なら、同じ結果になる"
+    },
+    {
+      "file": "src/game/specials.test.ts",
+      "line": 72,
+      "kind": "test timeout",
+      "milliseconds": 5000,
+      "test": "普通に遊ぶと、待ち行列に特殊天体が混ざってくる"
+    },
+    {
+      "file": "src/game/state.test.ts",
+      "line": 37,
+      "kind": "test timeout",
+      "milliseconds": 5000,
+      "test": "書き出した所から復元すると、その先は元と全く同じになる"
+    },
+    {
+      "file": "src/game/state.test.ts",
+      "line": 139,
+      "kind": "test timeout",
+      "milliseconds": 5000,
+      "test": "投げると落とすを混ぜた 152 投が 2,000 文字に入り、読み戻すと同じ入力になる"
+    },
+    {
+      "file": "src/storage/history.test.ts",
+      "line": 78,
+      "kind": "test timeout",
+      "milliseconds": 5000,
+      "test": "件数は MAX_STATS_RUNS まで、古い順に捨てる"
+    },
+    {
+      "file": "src/meta/codex-replay.test.ts",
+      "line": 13,
+      "kind": "beforeAll hook timeout",
+      "milliseconds": 10000,
+      "skippedAfterHookFailure": 19
+    }
+  ],
+  "result": "full_suite_failed_only_with_timeouts; all_5_isolated_file_retries_passed",
+  "fullSuitePass": false,
+  "totalCommandDurationSeconds": 173.079,
+  "headAfter": "0f0fc6e4d7d738a74ae496ed3867c017d9ae2b6b"
+}

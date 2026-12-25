@@ -1,0 +1,28 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "at": "2026-12-19T17:33:15.036Z",
+  "injection": "2 synthetic records and later removals via localStorage in the same browser context",
+  "results": [
+    {
+      "step": "retain",
+      "actual": "2026-12-20/later",
+      "expected": "2026-12-20/later"
+    },
+    {
+      "step": "removed",
+      "actual": "2026-12-19/prior",
+      "expected": "2026-12-19/prior"
+    },
+    {
+      "step": "empty",
+      "actual": "start",
+      "expected": "start"
+    },
+    {
+      "step": "outside",
+      "actual": "practice",
+      "expected": "practice"
+    }
+  ],
+  "errors": []
+}

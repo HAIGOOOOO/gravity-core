@@ -1,0 +1,43 @@
+{
+  "before": 11993489,
+  "assets": [
+    {
+      "file": ".git/d4/flow44/original.webm",
+      "bytes": 3064100,
+      "sha256": "5689A5DA5D902D6029503FE95E67B47E351B5E0C2EFAE6ED3472E822CCB3584C"
+    },
+    {
+      "file": ".git/d4/flow44.webm",
+      "bytes": 2276157,
+      "sha256": "DEB7BE2DE7D58DD839EAA96AB6709AE62D3F360A249BE4FA58D16264080F4222"
+    },
+    {
+      "file": "docs/notes/B/flow-cycle16/before-flow.webm",
+      "bytes": 2276157,
+      "sha256": "DEB7BE2DE7D58DD839EAA96AB6709AE62D3F360A249BE4FA58D16264080F4222"
+    },
+    {
+      "file": "docs/notes/B/daily-cycle4/before.webm",
+      "bytes": 57237,
+      "sha256": "B646A114FD4A13937F1C97A4569393C9424AF9518DAC2EF13F20E1BB44F994FA"
+    },
+    {
+      "file": "docs/notes/B/daily-cycle4/after.webm",
+      "bytes": 103178,
+      "sha256": "707ABEB1DC48B735FB441F0E69E926B6AD37BBCF437EE0DFBE51DDF0F51452B7"
+    },
+    {
+      "file": "docs/notes/B/daily-cycle4/main-again390.png",
+      "bytes": 31463,
+      "sha256": "F46C906E477DF776E2C11BDD0849752F7C4EE5344751ABDAC749AFF36E1DFEDA"
+    },
+    {
+      "file": "docs/notes/B/daily-cycle4/main-again1440.png",
+      "bytes": 79531,
+      "sha256": "C22D4F9943E885526690D5000206A2176D25384E09C3852249798931B5F0EFE0"
+    }
+  ],
+  "count": 88,
+  "total": 11476955.0,
+  "remaining": 523045.0
+}

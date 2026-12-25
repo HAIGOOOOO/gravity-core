@@ -1,0 +1,28 @@
+{
+  "base": "https://haigooooo.github.io/gravity-core/team-b",
+  "at": "2026-12-19T17:49:25.818Z",
+  "injection": "2 synthetic records and later removals via localStorage in the same browser context",
+  "results": [
+    {
+      "step": "retain",
+      "actual": "2026-12-20/later",
+      "expected": "2026-12-20/later"
+    },
+    {
+      "step": "removed",
+      "actual": "2026-12-19/prior",
+      "expected": "2026-12-19/prior"
+    },
+    {
+      "step": "empty",
+      "actual": "start",
+      "expected": "start"
+    },
+    {
+      "step": "outside",
+      "actual": "practice",
+      "expected": "practice"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,214 @@
+{
+  "at": "2026-12-24T11:09:07.037Z",
+  "mainKey": "gravity-core:daily:v2",
+  "base": "https://haigooooo.github.io/gravity-core/team-b",
+  "errors": [],
+  "consoleErrors": [
+    {
+      "tag": "main390",
+      "url": "https://haigooooo.github.io/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "tag": "main390",
+      "url": "https://haigooooo.github.io/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "tag": "main1440",
+      "url": "https://haigooooo.github.io/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    }
+  ],
+  "widths": [
+    {
+      "width": 320,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-24\":{\"reservationId\":\"f4ede368-70fb-401e-b92a-971b76f7e588\",\"startedAtMs\":1798110550505,\"recordId\":\"52ffc2a7-a560-4973-a7eb-238f29947b8c\"}}}",
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    },
+    {
+      "width": 390,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-24\":{\"reservationId\":\"a2f0f9c6-d828-48db-98cc-82a81417051c\",\"startedAtMs\":1798110553115,\"recordId\":\"7f05269a-4632-4901-8509-bc6e9c5ec578\"}}}",
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    },
+    {
+      "width": 768,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-24\":{\"reservationId\":\"6d97422f-1879-4680-ba2d-a9dea6e686a9\",\"startedAtMs\":1798110555541,\"recordId\":\"fca072b3-c9c7-4dba-b044-de8c9934b02e\"}}}",
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    },
+    {
+      "width": 1440,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-24\":{\"reservationId\":\"21e4eb55-09e9-4c12-a34b-e087d5a5a8b2\",\"startedAtMs\":1798110558500,\"recordId\":\"6aa95190-c33e-4e35-a1a3-d8c964cd64fe\"}}}",
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    }
+  ],
+  "games": [
+    {
+      "width": 390,
+      "replay": {
+        "state": "本番を終えました",
+        "overflow": 0,
+        "focus": "timeline",
+        "min": 44,
+        "start": false,
+        "streak": "本番完了　1 日連続"
+      },
+      "entry": {
+        "score": 129370,
+        "playedAtMs": 1798110563451,
+        "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6"
+      },
+      "caption": "再生　122秒　129,370 点",
+      "first": "再生　0秒　0 点",
+      "sameId": true
+    }
+  ],
+  "injected": [
+    {
+      "condition": "missing replay",
+      "row": "2026-12-24　129,370 点\n再生なし",
+      "unchanged": true
+    }
+  ],
+  "tabs": "separate trace",
+  "injection": "4 widths: sentinels only on normal settings and non-demo daily v1/v2. Fresh autoplay without injection, then remove replay after playback. Main: no injection.",
+  "replay": {
+    "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+    "score": 129370,
+    "rules": "r3.2838f111",
+    "phase": "over"
+  },
+  "main": [
+    {
+      "width": 390,
+      "reservationUnchanged": true,
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-24\":{\"reservationId\":\"ddea6569-20f5-46eb-ab2f-8b67f9476f6a\",\"startedAtMs\":1798110571139}}}",
+      "started": {
+        "2026-12-24": {
+          "reservationId": "ddea6569-20f5-46eb-ab2f-8b67f9476f6a",
+          "startedAtMs": 1798110571139
+        }
+      },
+      "legacy": null,
+      "hud": "押して離すと落下。同じ天体を当てて合体\nスコア\nDAILY · 12-24\n46\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪"
+    },
+    {
+      "width": 1440,
+      "reservationUnchanged": true,
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-24\":{\"reservationId\":\"057aaf5f-ba67-4fdf-a0f6-2347481f007f\",\"startedAtMs\":1798110579293}}}",
+      "started": {
+        "2026-12-24": {
+          "reservationId": "057aaf5f-ba67-4fdf-a0f6-2347481f007f",
+          "startedAtMs": 1798110579293
+        }
+      },
+      "legacy": null,
+      "hud": "押して離すと落下。同じ天体を当てて合体\nGRAVITY CORE\nスコア\nDAILY · 12-24\n64\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪\nランキング"
+    }
+  ],
+  "complete": true
+}

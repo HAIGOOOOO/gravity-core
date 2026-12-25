@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-17T17:55:50.778Z",
+  "commit": "f00c8bdce74b8c2ae2e43a20bcc60704b788f4d0",
+  "files": [
+    {
+      "path": "docs/notes/B/unlocks-cycle3/before.webm",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/f00c8bdce74b8c2ae2e43a20bcc60704b788f4d0/docs/notes/B/unlocks-cycle3/before.webm",
+      "status": 200,
+      "bytes": 102186,
+      "sha256": "0a513408c2524b5dd84f0e52e4b22b79fa0a9ce89be8da4f68b1da7ab817733f"
+    },
+    {
+      "path": "docs/notes/B/unlocks-cycle3/after.webm",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/f00c8bdce74b8c2ae2e43a20bcc60704b788f4d0/docs/notes/B/unlocks-cycle3/after.webm",
+      "status": 200,
+      "bytes": 75135,
+      "sha256": "9141962622fd7201e0229270926483d4772ceaf28dd5608f410f5429fbcf558e"
+    },
+    {
+      "path": "docs/notes/B/unlocks-cycle3/demo-390.png",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/f00c8bdce74b8c2ae2e43a20bcc60704b788f4d0/docs/notes/B/unlocks-cycle3/demo-390.png",
+      "status": 200,
+      "bytes": 70703,
+      "sha256": "cd619b9f0700ed5b048156bad0cf60479e18db9c49c95eef7fd72f44fa99a374"
+    }
+  ]
+}

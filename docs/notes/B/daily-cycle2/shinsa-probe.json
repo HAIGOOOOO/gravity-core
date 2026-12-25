@@ -1,0 +1,264 @@
+{
+  "sourceHEAD": "4f73b73",
+  "at": "2026-12-20T18:56:49.935Z",
+  "checks": [
+    {
+      "name": "missing replay is separate from score",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "missing"
+    },
+    {
+      "name": "save real completed replay",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "real record; no game rerun"
+    },
+    {
+      "name": "recordId/score/seed association",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "recordId": "4b975b51-2394-473b-8d88-a6382de19273",
+        "score": 193820
+      }
+    },
+    {
+      "name": "duplicate tabs are idempotent",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": 1
+    },
+    {
+      "name": "wrong ID or result rejected",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "unchanged"
+    },
+    {
+      "name": "normal and legacy keys unchanged",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": [
+        "gravity-core:daily:v1",
+        "gravity-core:daily:v2",
+        "gravity-core:runs:v1",
+        "gravity-core:demo:daily:v1",
+        "gravity-core:demo:daily:other"
+      ]
+    },
+    {
+      "name": "original protection: broken",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "save": false,
+        "tidy": true
+      }
+    },
+    {
+      "name": "original protection: future",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "save": false,
+        "tidy": true
+      }
+    },
+    {
+      "name": "original protection: unknown",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "save": false,
+        "tidy": true
+      }
+    },
+    {
+      "name": "original protection: wrong id",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "save": false,
+        "tidy": true
+      }
+    },
+    {
+      "name": "previous rules distinguished and preserved",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "rules"
+    },
+    {
+      "name": "legacy UUID key is readable without rewriting",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "old untagged replay"
+    },
+    {
+      "name": "30 old entries trim to recent eight plus pending",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": 9
+    },
+    {
+      "name": "trim preserves scores reservations and normal raw",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "ledger byte-for-byte"
+    },
+    {
+      "name": "late ninth result cannot acquire replay",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "injected historical result"
+    },
+    {
+      "name": "write denial keeps score and old replay",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "replay write denied"
+    },
+    {
+      "name": "transient write recovery through save API",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "restored port"
+    },
+    {
+      "name": "ledger raw protection: broken",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "tidied": false,
+        "saved": false
+      }
+    },
+    {
+      "name": "ledger raw protection: future",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "tidied": false,
+        "saved": false
+      }
+    },
+    {
+      "name": "ledger raw protection: missing",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "tidied": false,
+        "saved": false
+      }
+    },
+    {
+      "name": "read denial performs no deletion or new write",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "one unreadable replay"
+    },
+    {
+      "name": "read denial recovery",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "restored port"
+    },
+    {
+      "name": "budget failure preserves unknown original",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": 262144
+    },
+    {
+      "name": "practice is different and cannot record official result",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "a": 1375156354,
+        "b": 2835949071,
+        "unchanged": true
+      }
+    },
+    {
+      "name": "deletion denial does not grow without limit",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "saved": false,
+        "count": 9
+      }
+    },
+    {
+      "name": "deletion denial recovers to eight",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": 8
+    },
+    {
+      "name": "unknown nested original protection",
+      "ok": false,
+      "kind": "injected boundary",
+      "detail": {
+        "tidy": true,
+        "retained": false,
+        "originalLength": 1659
+      }
+    },
+    {
+      "name": "reload keeps actual score and replay",
+      "ok": true,
+      "kind": "real completed game restored",
+      "detail": "2026-12-21　193,820 点\n再生"
+    },
+    {
+      "name": "existing focus P2: retained row keeps focus",
+      "ok": true,
+      "kind": "cross-tab event",
+      "detail": "2026-12-21/4b975b51-2394-473b-8d88-a6382de19273"
+    },
+    {
+      "name": "existing focus P2: removed row has usable fallback",
+      "ok": true,
+      "kind": "cross-tab event",
+      "detail": "practice"
+    },
+    {
+      "name": "real replay validation and focus",
+      "ok": true,
+      "kind": "real completed game restored",
+      "detail": "再生　151秒　193,820 点"
+    },
+    {
+      "name": "real replay seek begins at zero",
+      "ok": true,
+      "kind": "real completed game restored",
+      "detail": "再生　0秒　0 点"
+    },
+    {
+      "name": "late validation refuses changed ledger",
+      "ok": true,
+      "kind": "cross-tab event with real replay",
+      "detail": "記録が変わりました。もう一度お選びください。"
+    },
+    {
+      "name": "two real tabs reserve only one attempt",
+      "ok": true,
+      "kind": "real browser concurrent start",
+      "detail": [
+        "本番は開始済みです",
+        "本番プレイ中"
+      ]
+    },
+    {
+      "name": "reload cannot start same official again",
+      "ok": true,
+      "kind": "real browser reservation",
+      "detail": "本番は開始済みです"
+    }
+  ],
+  "errors": [],
+  "notes": [],
+  "complete": true,
+  "browsersClosed": true
+}

@@ -1,0 +1,1127 @@
+{
+  "at": "2026-12-19T17:37:27.312Z",
+  "policy": 13,
+  "branch": "team-b",
+  "baseHead": "2585cf606f01d495f3f71c4f78b67785ab372377",
+  "uncommittedChangesIncluded": true,
+  "sourceHashes": {
+    "src/meta/daily.ts": "f45f160af3109f24bc28493aa42e858fc88d725b488af38634cf9739f76c4ac5",
+    "src/meta/daily-ledger.ts": "5441dc0a228e2f109b3bfa1d59337d34e327b7f5cf498b17fdb756207f8879f0",
+    "src/meta/index.ts": "024cfa53d97d470afd5b4c0fc594f0f885cf2d979dccd508dead342ccd7d9c9c",
+    "src/meta/daily.test.ts": "669e54e2e170feceee1e2688b2de81b56234795271a67a37809f6d2b7ff0c081",
+    "src/meta/daily-reservation.test.ts": "88030421fcc4e0e2da799ac637be9f7f2669133fa22d38354342c3cb49526084",
+    "src/dev/daily-demo.ts": "831ea20cee34b7a71fb78499de6566b1fe1ad38b5dff90b8a771d09653d2fed7",
+    "src/dev/daily-demo.css": "1fa03520587295e0ef507cc75368ae8a319243b232c18e15e6858e78d8476872",
+    "dev/daily.html": "3f3a5e670ff0a091dc50bf583c2b9604965fc5689a25f8e64f04c8b63768eced"
+  },
+  "checkCount": 44,
+  "counts": {
+    "ui": 13,
+    "followup": 7,
+    "privateProbe": 21,
+    "retest": 3
+  },
+  "historicalProductConditionFailures": [
+    {
+      "name": "focus remains on the same existing replay action after other-tab late result",
+      "ok": false,
+      "data": {
+        "injectedPreviousDay": "2026-12-19",
+        "completed": true,
+        "before": "2026-12-20 の本番を再生",
+        "after": {
+          "tag": "BODY",
+          "label": null,
+          "history": "2026-12-20　653,530 点再生2026-12-19　42 点再生"
+        }
+      }
+    }
+  ],
+  "unresolvedDefectCount": 0,
+  "originalDefectCount": 1,
+  "starredDefectCount": 0,
+  "findings": [
+    {
+      "id": "D1-F1",
+      "severity": "P2",
+      "starred": false,
+      "status": "fixed; independently reverified",
+      "where": "daily demo history refresh",
+      "why": "Focused replay button was replaced and focus fell to BODY while the same record remained.",
+      "fix": "Restore matching date/recordId; fallback if removed; do not move focus from outside history.",
+      "evidence": ".git/d1/shinsa-followup.json last check",
+      "retest": [
+        {
+          "name": "same surviving replay action retains focus after real other-tab late result",
+          "ok": true,
+          "data": {
+            "before": "2026-12-20/fa927299-464f-464e-a23f-b11fc7af08fa",
+            "after": {
+              "tag": "BUTTON",
+              "id": "2026-12-20/fa927299-464f-464e-a23f-b11fc7af08fa",
+              "label": "2026-12-20 の本番を再生"
+            }
+          }
+        },
+        {
+          "name": "vanished replay action falls back to enabled visible practice action",
+          "ok": true,
+          "data": {
+            "tag": "BUTTON",
+            "id": "practice",
+            "visible": true,
+            "disabled": false
+          }
+        },
+        {
+          "name": "focus outside history is not stolen during history update",
+          "ok": true,
+          "data": {
+            "tag": "BUTTON",
+            "id": "practice"
+          }
+        }
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "harnessErrors": [
+    {
+      "stage": "first practice wait",
+      "evidence": ".git/d1/shinsa-ui-first.json",
+      "cause": "Waited for official-only finish button after practice auto-play."
+    },
+    {
+      "stage": "normal two-tab click race",
+      "evidence": ".git/d1/shinsa-ui.json",
+      "cause": "Second button hidden before Playwright actionability check; tested same-time DOM event injection separately."
+    }
+  ],
+  "receivedButNotCounted": [
+    "typecheck and target 62 tests success",
+    "post-fix typecheck and target 63 tests success"
+  ],
+  "realAutoPlay": {
+    "main": {
+      "score": 653530,
+      "endTick": 34737,
+      "displayedSeconds": 289,
+      "launches": 310
+    },
+    "practiceCompleted": true,
+    "rerunAfterFix": false
+  },
+  "videoEvidence": {
+    "before": {
+      "path": ".git/d1/before.webm",
+      "duration": 4.84,
+      "width": 390,
+      "height": 844,
+      "fps": 25,
+      "framesInspected": 10,
+      "hasAudio": false
+    },
+    "after": {
+      "path": ".git/d1/after.webm",
+      "duration": 3.44,
+      "width": 390,
+      "height": 844,
+      "fps": 25,
+      "framesInspected": 11,
+      "hasAudio": false
+    },
+    "continuousFullFrameViewing": false
+  },
+  "browserClosed": true,
+  "aiAppearance": {
+    "status": "unconfirmed; no human judgment obtained",
+    "rankedReasons": [],
+    "strongestReason": null
+  },
+  "deletions": [],
+  "comparison": {
+    "work": "Slay the Spire Daily Climb",
+    "source": "https://store.steampowered.com/news/posts/?appids=646570&enddate=1522374291&feed=steam_community_announcements",
+    "supportedFeatures": [
+      "same seed",
+      "daily leaderboard",
+      "Run History integration"
+    ],
+    "gap": "This demo does not connect actual main-game daily results to shared main-game history and leaderboard; not counted as defect."
+  },
+  "limitations": [
+    "human experience and final appearance judgment",
+    "real mobile device and screen reader",
+    "all visual fault states",
+    "quota and long-term history limits",
+    "clock tampering",
+    "main-game integration",
+    "power-loss durability beyond confirmed storage API write"
+  ],
+  "probes": {
+    "ui": {
+      "at": "2026-12-19T17:28:45.625Z",
+      "scope": "screen-first independent daily review; real demo auto-play; sentinel injection only for normal-save comparison",
+      "checks": [
+        {
+          "name": "fresh screen describes one attempt and completion-based streak",
+          "ok": true,
+          "data": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n今日の本番は1回\n\n途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。\n\n本番を始める\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。"
+        },
+        {
+          "name": "start reserves attempt and focuses visible action",
+          "ok": true,
+          "data": {
+            "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番プレイ中\n\n2026-12-20 の本番です。閉じると続きからは遊べません。\n\n終了まで自動で進める\n\n開始を保存しました。\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n本番　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+            "focus": "BUTTON#finish"
+          }
+        },
+        {
+          "name": "reload consumes attempt without inventing result or streak",
+          "ok": true,
+          "data": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。"
+        },
+        {
+          "name": "other tab sees reserved unfinished day",
+          "ok": true,
+          "data": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。"
+        },
+        {
+          "name": "real practice completion after abandoned main does not count as main completion",
+          "ok": true,
+          "data": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n練習の得点は本番には残りません。\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n練習　244秒　634,410 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。"
+        },
+        {
+          "name": "next practice action remains enabled after completion",
+          "ok": true,
+          "data": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "name": "main normal-save and session raw values unchanged by reservation/practice/reload",
+          "ok": true,
+          "data": {
+            "before": [
+              [
+                "gravity-core:v1",
+                "{ \"review\": \"通常保存原文\" }"
+              ],
+              [
+                "gravity-core:codex:v1",
+                "{ \"version\":1, \"found\":{} }"
+              ],
+              [
+                "gravity-core:missions:v1",
+                "  mission raw\n"
+              ]
+            ],
+            "after": [
+              [
+                "gravity-core:v1",
+                "{ \"review\": \"通常保存原文\" }"
+              ],
+              [
+                "gravity-core:codex:v1",
+                "{ \"version\":1, \"found\":{} }"
+              ],
+              [
+                "gravity-core:missions:v1",
+                "  mission raw\n"
+              ]
+            ],
+            "session": {
+              "gravity-core:replay-return:v1": "  session raw\n"
+            }
+          }
+        },
+        {
+          "name": "abandoned screen horizontal overflow 390",
+          "ok": true,
+          "data": {
+            "width": 390,
+            "overflow": 0
+          }
+        },
+        {
+          "name": "abandoned screen horizontal overflow 1440",
+          "ok": true,
+          "data": {
+            "width": 1440,
+            "overflow": 0
+          }
+        },
+        {
+          "name": "real main completion leaves a result and one completed day",
+          "ok": true,
+          "data": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番を終えました\n\n今日の結果は 653,530 点です。\n\n練習する\n\n2026-12-20 の得点と再生を保存しました。\n\n本番完了　1 日連続\n\n本番の記録\n2026-12-20　653,530 点\n再生\n\n本番　289秒　653,530 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。"
+        },
+        {
+          "name": "completion leaves focus on an available action",
+          "ok": true,
+          "data": {
+            "focus": "BUTTON#",
+            "buttons": [
+              {
+                "id": "start",
+                "text": "本番を始める",
+                "visible": false,
+                "disabled": false
+              },
+              {
+                "id": "finish",
+                "text": "終了まで自動で進める",
+                "visible": false,
+                "disabled": false
+              },
+              {
+                "id": "practice",
+                "text": "練習する",
+                "visible": true,
+                "disabled": false
+              },
+              {
+                "id": "",
+                "text": "再生",
+                "visible": true,
+                "disabled": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "completed main result and streak persist after reload",
+          "ok": true,
+          "data": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番を終えました\n\n今日の結果は 653,530 点です。\n\n練習する\n\n本番完了　1 日連続\n\n本番の記録\n2026-12-20　653,530 点\n再生\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。"
+        },
+        {
+          "name": "completed main attempt offers practice",
+          "ok": true,
+          "data": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            },
+            {
+              "id": "",
+              "text": "再生",
+              "visible": true,
+              "disabled": false
+            }
+          ]
+        }
+      ],
+      "states": [
+        {
+          "label": "fresh",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n今日の本番は1回\n\n途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。\n\n本番を始める\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": true,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BODY#",
+          "overflow": 0,
+          "local": {
+            "gravity-core:codex:v1": "{ \"version\":1, \"found\":{} }",
+            "gravity-core:v1": "{ \"review\": \"通常保存原文\" }",
+            "gravity-core:missions:v1": "  mission raw\n"
+          },
+          "session": {
+            "gravity-core:replay-return:v1": "  session raw\n"
+          }
+        },
+        {
+          "label": "started",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番プレイ中\n\n2026-12-20 の本番です。閉じると続きからは遊べません。\n\n終了まで自動で進める\n\n開始を保存しました。\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n本番　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": true,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": false,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BUTTON#finish",
+          "overflow": 0,
+          "local": {
+            "gravity-core:codex:v1": "{ \"version\":1, \"found\":{} }",
+            "gravity-core:v1": "{ \"review\": \"通常保存原文\" }",
+            "gravity-core:missions:v1": "  mission raw\n",
+            "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-20\":{\"reservationId\":\"55b86a17-da61-4b70-b7b8-bcc91d0500af\",\"startedAtMs\":1797701328658,\"recordId\":\"74f4d61e-d225-46c7-8db1-1711ef3e2bef\"}}}"
+          },
+          "session": {
+            "gravity-core:replay-return:v1": "  session raw\n"
+          }
+        },
+        {
+          "label": "reload-abandoned",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BODY#",
+          "overflow": 0,
+          "local": {
+            "gravity-core:codex:v1": "{ \"version\":1, \"found\":{} }",
+            "gravity-core:v1": "{ \"review\": \"通常保存原文\" }",
+            "gravity-core:missions:v1": "  mission raw\n",
+            "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-20\":{\"reservationId\":\"55b86a17-da61-4b70-b7b8-bcc91d0500af\",\"startedAtMs\":1797701328658,\"recordId\":\"74f4d61e-d225-46c7-8db1-1711ef3e2bef\"}}}"
+          },
+          "session": {
+            "gravity-core:replay-return:v1": "  session raw\n"
+          }
+        },
+        {
+          "label": "second-tab-abandoned",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BODY#",
+          "overflow": 0,
+          "local": {
+            "gravity-core:codex:v1": "{ \"version\":1, \"found\":{} }",
+            "gravity-core:v1": "{ \"review\": \"通常保存原文\" }",
+            "gravity-core:missions:v1": "  mission raw\n",
+            "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-20\":{\"reservationId\":\"55b86a17-da61-4b70-b7b8-bcc91d0500af\",\"startedAtMs\":1797701328658,\"recordId\":\"74f4d61e-d225-46c7-8db1-1711ef3e2bef\"}}}"
+          },
+          "session": {}
+        },
+        {
+          "label": "practice-completed-real-autoplay",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n練習の得点は本番には残りません。\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n練習　244秒　634,410 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BUTTON#practice",
+          "overflow": 0,
+          "local": {
+            "gravity-core:codex:v1": "{ \"version\":1, \"found\":{} }",
+            "gravity-core:v1": "{ \"review\": \"通常保存原文\" }",
+            "gravity-core:missions:v1": "  mission raw\n",
+            "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-20\":{\"reservationId\":\"55b86a17-da61-4b70-b7b8-bcc91d0500af\",\"startedAtMs\":1797701328658,\"recordId\":\"74f4d61e-d225-46c7-8db1-1711ef3e2bef\"}}}"
+          },
+          "session": {}
+        },
+        {
+          "label": "normal-raw-after-actions",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BODY#",
+          "overflow": 0,
+          "local": {
+            "gravity-core:codex:v1": "{ \"version\":1, \"found\":{} }",
+            "gravity-core:v1": "{ \"review\": \"通常保存原文\" }",
+            "gravity-core:missions:v1": "  mission raw\n",
+            "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-20\":{\"reservationId\":\"55b86a17-da61-4b70-b7b8-bcc91d0500af\",\"startedAtMs\":1797701328658,\"recordId\":\"74f4d61e-d225-46c7-8db1-1711ef3e2bef\"}}}"
+          },
+          "session": {
+            "gravity-core:replay-return:v1": "  session raw\n"
+          }
+        },
+        {
+          "label": "abandoned-layout-390",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BODY#",
+          "overflow": 0,
+          "local": {
+            "gravity-core:codex:v1": "{ \"version\":1, \"found\":{} }",
+            "gravity-core:v1": "{ \"review\": \"通常保存原文\" }",
+            "gravity-core:missions:v1": "  mission raw\n",
+            "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-20\":{\"reservationId\":\"55b86a17-da61-4b70-b7b8-bcc91d0500af\",\"startedAtMs\":1797701328658,\"recordId\":\"74f4d61e-d225-46c7-8db1-1711ef3e2bef\"}}}"
+          },
+          "session": {
+            "gravity-core:replay-return:v1": "  session raw\n"
+          }
+        },
+        {
+          "label": "abandoned-layout-1440",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BODY#",
+          "overflow": 0,
+          "local": {
+            "gravity-core:codex:v1": "{ \"version\":1, \"found\":{} }",
+            "gravity-core:v1": "{ \"review\": \"通常保存原文\" }",
+            "gravity-core:missions:v1": "  mission raw\n",
+            "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-20\":{\"reservationId\":\"55b86a17-da61-4b70-b7b8-bcc91d0500af\",\"startedAtMs\":1797701328658,\"recordId\":\"74f4d61e-d225-46c7-8db1-1711ef3e2bef\"}}}"
+          },
+          "session": {
+            "gravity-core:replay-return:v1": "  session raw\n"
+          }
+        },
+        {
+          "label": "main-completed-real-autoplay",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番を終えました\n\n今日の結果は 653,530 点です。\n\n練習する\n\n2026-12-20 の得点と再生を保存しました。\n\n本番完了　1 日連続\n\n本番の記録\n2026-12-20　653,530 点\n再生\n\n本番　289秒　653,530 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            },
+            {
+              "id": "",
+              "text": "再生",
+              "visible": true,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BUTTON#",
+          "overflow": 0,
+          "local": {
+            "gravity-core:demo:daily:replay:fa927299-464f-464e-a23f-b11fc7af08fa": "{\"format\":3,\"rulesVersion\":\"r3.2838f111\",\"seed\":2300081038,\"inputs\":\"AgOO5-HICLGPArYC7AFU2WgwuAOhotWauAM5EypruANSzr8JuANUPJOyuAOrRqRluAPwG_rZuAPvllb1uAPhaOD1uANYe8QzuAOVe5MvuAOltkRiuAPsUnZ_uAOakgVouANLcalmuANXHWFZuANmWh2IuAOeHr3ruANpnp0NuAO-QvU4uAOYHR4ouAMVWISZuAMl0WuauAPtucgPuANd2o0yuAOjNAe8uAPWPZZKuAMJjKfQuAMvA0AZuAPyPN-QuAMKsYt2uANQottx8AbSkYwhuAMoavxjuAPB46YAuAPcu_xuuAN3AanOuANsXRFduAN2nBAvuANwLg9YuAN1RMA7uAP1MGwMuAMqQJlZuAMLuYDGuAMh6k_5uAOIZt5ZuANwJF1y8AZxMjXBuAOpU0cYuANBTbeWuAO6udcDuAPmRAOiuANPGeStuAPzcYCk8AbNFNfLuAPNJhkVuAP8c5GyuAMe7dN2uAOU2ZgcuAPY1Bd2uANnCC1SuAOsihjwuAMf6AlQuAMqvyecuAM6EgyRuANDrj8VuAOqGR9PuANFyyuouAODEM_LuAPnT0dOuANaVd_HuAPOtV1UuAP-PqqVuAPi-kcYuAM_326zuAPOKcBouAMg1gJruAOmvEICuAN6RhGbuAPy-TsiuANQgp-wuANdRV_TuAPzNNnEuAPYi8MbuAOROrBouAMG3LRxuAOoWsDSuANEVdjxuANwlbX-uAOPHK2GuAPJTcIquAPfYI91uAMjI1K7uAPUe-_HuAMwWQHFuAP-m-AwuANXSxxfuANqzwJUuAM0N9F6uAO6SNajuAOuoz7puAPZYBzauAM_pGu6uANDutFnuAMLiiLruAPC9asduAMQbLxeuANhuTmyuAPYi0LsuAN7Zow8uAM2P3rpuANhnYQguAN0g6pKuANTu57puAOOcTlauANaIfg1uAM-NpKYuAN6Zc3ruAPyXTMguAOcSbtuuAOHZQmyuAOYR-5HuANSdHFmuAOPvqswuAP8wemRuANs-5nHuAMmP4ZjuAN0yn3buAP2LEDeuAMmxUH8uAMRxJ9BuAMfqWXAuAORJetruAPiRQVMuAMoUE2tuAOZgOknuAM7XfmquAM8yj3ouAPZNtPJuAORN226uAODWDPIuAOm73rOuAN26TQ5uAPpgdKnuAONX_DQuAMC_CIvuAO5B00QuANcVl7luAO6ouGwuAPLHxMKuAPPBp5CuAPwtSVIuAMLJSExuAOcFiwxuAO5lUFbuAML4TLpuAPD3RA5uANGVVwGuAPQNjYTuANObqqcuANKMjenuAOJzg9vuAMWLfUAuAP9KzUHuAMjZpCkuANDLXnbuAPr8bQYuAO0cosRuAOlAH5fuAP2H4T3uANg5dgfuAMtDttkuAOZGFw0uAO0y7bfuANx_cTsuANqWYCHuAO3zgL_uANdLcO-uAMaKrq-uAPHj1_kuANvRJL6uANlOCfruANJKJRiuAPUM7BjuAOL7FkYuANlg9zluAOBeXG9uAN0KLgruANQMSVEuAOQ8SY0uAPGc-ukuAPLUO_quANvOi0JuAN3rP56uAM3fuFhuAPPUFEOuAOIW5CiuANRuyoguAOkB94duAMjV_6LuAM8q_GyuAOqRnfnuAN40e50uAOl0HLPuAPZpSfpuAPGCMfmuAOuROzRuAN8QvnzuAPylruauAOXvWAluAMCqKJLuAMKOK1ouAPH67HvuAMXUbPquAM5-umc8AYftrDLuAMez6duuANFwXKTuAN-wiGSuANRDptcuAP_Us3YuANQTj8uuAPZdZYkuAO-HabKuAOmXUFSuAP5SjfOuAPDL1PEuAMwYPCquANBwxFxuAMF9z3vuAOmhf3TuAM-BT-euAO6D2BSuAMLVDehuANFs7wHuAMwGoh0uAO3jItIuAP1psBi8AbuB8bIuAOBKVO_uAMDUJeFuAMsvhjvuAM-aeQnuAMxILgGuAOeWdtNuAPk2WcpuAMQd-E_uAPWvLbguANORJ-wuAOMNdDP8AY9iVPruAMz_NNMuAPSb1j4uAPbgpKwuAMGsjSIuANf6N4muANLpxAHuANlyzs5uANScUbruAOYlq0euAOq8d5suAPAbgXGuAOKSo_2uAMQ6iBruAOdbAJRuAOK4GrPuAO6UP_FuANOB0U0uAO65E57uANBw2rmuANyeIwauAMWa_XcuANvCEjMuAOA_4HKuAPq_Mh6uAPCKRGquAN5dBqcuAPdOqUJuAPOd-LTuANgrj1quAOyn_BbuANXlQl8uAMGGcOruAPiAeeOuAP81W7RuANm7NZ1uAN7jUuOuAOsJqCpuAM0XNfpuAPb_jqEuAOhMKtxuAPVTLD8uAOyWf2uuAOQCpQ0uAPAHqiCuANyufqfuANBFL-buAP6Cbf1uAOKKyH8uAOwO-cguANQ79YsuANIyYOfuAMwU1dvuAOccfVquAPr9rcCuAPtcr2IuANrcDEGuAOGEl-8uANEWFrsuAPrF66KPvwvVA\",\"endTick\":34737,\"finalScore\":653530,\"finalBodyCount\":42,\"initialHash\":\"e578f27b\",\"finalHash\":\"8e4c1cf0\",\"phase\":\"over\",\"stats\":{\"launches\":310,\"merges\":241,\"supernovas\":1,\"maxChain\":7},\"createdAt\":\"2026-12-19T17:28:58.278Z\",\"packing\":1}",
+            "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{\"2026-12-20\":{\"score\":653530,\"playedAtMs\":1797701338282,\"recordId\":\"fa927299-464f-464e-a23f-b11fc7af08fa\"}},\"started\":{}}"
+          },
+          "session": {}
+        },
+        {
+          "label": "completed-reload",
+          "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番を終えました\n\n今日の結果は 653,530 点です。\n\n練習する\n\n本番完了　1 日連続\n\n本番の記録\n2026-12-20　653,530 点\n再生\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+          "buttons": [
+            {
+              "id": "start",
+              "text": "本番を始める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "finish",
+              "text": "終了まで自動で進める",
+              "visible": false,
+              "disabled": false
+            },
+            {
+              "id": "practice",
+              "text": "練習する",
+              "visible": true,
+              "disabled": false
+            },
+            {
+              "id": "",
+              "text": "再生",
+              "visible": true,
+              "disabled": false
+            }
+          ],
+          "links": [],
+          "focus": "BODY#",
+          "overflow": 0,
+          "local": {
+            "gravity-core:demo:daily:replay:fa927299-464f-464e-a23f-b11fc7af08fa": "{\"format\":3,\"rulesVersion\":\"r3.2838f111\",\"seed\":2300081038,\"inputs\":\"AgOO5-HICLGPArYC7AFU2WgwuAOhotWauAM5EypruANSzr8JuANUPJOyuAOrRqRluAPwG_rZuAPvllb1uAPhaOD1uANYe8QzuAOVe5MvuAOltkRiuAPsUnZ_uAOakgVouANLcalmuANXHWFZuANmWh2IuAOeHr3ruANpnp0NuAO-QvU4uAOYHR4ouAMVWISZuAMl0WuauAPtucgPuANd2o0yuAOjNAe8uAPWPZZKuAMJjKfQuAMvA0AZuAPyPN-QuAMKsYt2uANQottx8AbSkYwhuAMoavxjuAPB46YAuAPcu_xuuAN3AanOuANsXRFduAN2nBAvuANwLg9YuAN1RMA7uAP1MGwMuAMqQJlZuAMLuYDGuAMh6k_5uAOIZt5ZuANwJF1y8AZxMjXBuAOpU0cYuANBTbeWuAO6udcDuAPmRAOiuANPGeStuAPzcYCk8AbNFNfLuAPNJhkVuAP8c5GyuAMe7dN2uAOU2ZgcuAPY1Bd2uANnCC1SuAOsihjwuAMf6AlQuAMqvyecuAM6EgyRuANDrj8VuAOqGR9PuANFyyuouAODEM_LuAPnT0dOuANaVd_HuAPOtV1UuAP-PqqVuAPi-kcYuAM_326zuAPOKcBouAMg1gJruAOmvEICuAN6RhGbuAPy-TsiuANQgp-wuANdRV_TuAPzNNnEuAPYi8MbuAOROrBouAMG3LRxuAOoWsDSuANEVdjxuANwlbX-uAOPHK2GuAPJTcIquAPfYI91uAMjI1K7uAPUe-_HuAMwWQHFuAP-m-AwuANXSxxfuANqzwJUuAM0N9F6uAO6SNajuAOuoz7puAPZYBzauAM_pGu6uANDutFnuAMLiiLruAPC9asduAMQbLxeuANhuTmyuAPYi0LsuAN7Zow8uAM2P3rpuANhnYQguAN0g6pKuANTu57puAOOcTlauANaIfg1uAM-NpKYuAN6Zc3ruAPyXTMguAOcSbtuuAOHZQmyuAOYR-5HuANSdHFmuAOPvqswuAP8wemRuANs-5nHuAMmP4ZjuAN0yn3buAP2LEDeuAMmxUH8uAMRxJ9BuAMfqWXAuAORJetruAPiRQVMuAMoUE2tuAOZgOknuAM7XfmquAM8yj3ouAPZNtPJuAORN226uAODWDPIuAOm73rOuAN26TQ5uAPpgdKnuAONX_DQuAMC_CIvuAO5B00QuANcVl7luAO6ouGwuAPLHxMKuAPPBp5CuAPwtSVIuAMLJSExuAOcFiwxuAO5lUFbuAML4TLpuAPD3RA5uANGVVwGuAPQNjYTuANObqqcuANKMjenuAOJzg9vuAMWLfUAuAP9KzUHuAMjZpCkuANDLXnbuAPr8bQYuAO0cosRuAOlAH5fuAP2H4T3uANg5dgfuAMtDttkuAOZGFw0uAO0y7bfuANx_cTsuANqWYCHuAO3zgL_uANdLcO-uAMaKrq-uAPHj1_kuANvRJL6uANlOCfruANJKJRiuAPUM7BjuAOL7FkYuANlg9zluAOBeXG9uAN0KLgruANQMSVEuAOQ8SY0uAPGc-ukuAPLUO_quANvOi0JuAN3rP56uAM3fuFhuAPPUFEOuAOIW5CiuANRuyoguAOkB94duAMjV_6LuAM8q_GyuAOqRnfnuAN40e50uAOl0HLPuAPZpSfpuAPGCMfmuAOuROzRuAN8QvnzuAPylruauAOXvWAluAMCqKJLuAMKOK1ouAPH67HvuAMXUbPquAM5-umc8AYftrDLuAMez6duuANFwXKTuAN-wiGSuANRDptcuAP_Us3YuANQTj8uuAPZdZYkuAO-HabKuAOmXUFSuAP5SjfOuAPDL1PEuAMwYPCquANBwxFxuAMF9z3vuAOmhf3TuAM-BT-euAO6D2BSuAMLVDehuANFs7wHuAMwGoh0uAO3jItIuAP1psBi8AbuB8bIuAOBKVO_uAMDUJeFuAMsvhjvuAM-aeQnuAMxILgGuAOeWdtNuAPk2WcpuAMQd-E_uAPWvLbguANORJ-wuAOMNdDP8AY9iVPruAMz_NNMuAPSb1j4uAPbgpKwuAMGsjSIuANf6N4muANLpxAHuANlyzs5uANScUbruAOYlq0euAOq8d5suAPAbgXGuAOKSo_2uAMQ6iBruAOdbAJRuAOK4GrPuAO6UP_FuANOB0U0uAO65E57uANBw2rmuANyeIwauAMWa_XcuANvCEjMuAOA_4HKuAPq_Mh6uAPCKRGquAN5dBqcuAPdOqUJuAPOd-LTuANgrj1quAOyn_BbuANXlQl8uAMGGcOruAPiAeeOuAP81W7RuANm7NZ1uAN7jUuOuAOsJqCpuAM0XNfpuAPb_jqEuAOhMKtxuAPVTLD8uAOyWf2uuAOQCpQ0uAPAHqiCuANyufqfuANBFL-buAP6Cbf1uAOKKyH8uAOwO-cguANQ79YsuANIyYOfuAMwU1dvuAOccfVquAPr9rcCuAPtcr2IuANrcDEGuAOGEl-8uANEWFrsuAPrF66KPvwvVA\",\"endTick\":34737,\"finalScore\":653530,\"finalBodyCount\":42,\"initialHash\":\"e578f27b\",\"finalHash\":\"8e4c1cf0\",\"phase\":\"over\",\"stats\":{\"launches\":310,\"merges\":241,\"supernovas\":1,\"maxChain\":7},\"createdAt\":\"2026-12-19T17:28:58.278Z\",\"packing\":1}",
+            "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{\"2026-12-20\":{\"score\":653530,\"playedAtMs\":1797701338282,\"recordId\":\"fa927299-464f-464e-a23f-b11fc7af08fa\"}},\"started\":{}}"
+          },
+          "session": {}
+        }
+      ],
+      "errors": [],
+      "failure": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#start')\u001b[22m\n\u001b[2m    - locator resolved to <button id=\"start\">本番を始める</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    11 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "browserClosed": true
+    },
+    "followup": {
+      "at": "2026-12-19T17:32:03.754Z",
+      "checks": [
+        {
+          "name": "two injected same-time start events reserve one official attempt",
+          "ok": true,
+          "data": [
+            {
+              "state": "本番は開始済みです",
+              "notice": "本番はすでに始まっています。"
+            },
+            {
+              "state": "本番プレイ中",
+              "notice": "開始を保存しました。"
+            }
+          ]
+        },
+        {
+          "name": "captured actual result/replay IDs seed score and completion correspond",
+          "ok": true,
+          "data": {
+            "date": "2026-12-20",
+            "recordId": "fa927299-464f-464e-a23f-b11fc7af08fa",
+            "seed": 2300081038,
+            "score": 653530,
+            "endTick": 34737
+          }
+        },
+        {
+          "name": "actual replay verifies opens at recorded final score and focuses timeline",
+          "ok": true,
+          "data": {
+            "caption": "再生　289秒　653,530 点",
+            "focus": "timeline",
+            "max": "34737",
+            "value": "34737",
+            "notice": "2026-12-20 の再生です。つまみで見たい場面へ移動できます。"
+          }
+        },
+        {
+          "name": "verified replay can seek back to initial state",
+          "ok": true,
+          "data": "再生　0秒　0 点"
+        },
+        {
+          "name": "verified replay can seek forward to same final score",
+          "ok": true,
+          "data": "再生　289秒　653,530 点"
+        },
+        {
+          "name": "injected corrupt replay is refused while result is retained",
+          "ok": true,
+          "data": {
+            "notice": "この日の再生は確認できません。得点は残っています。",
+            "history": "2026-12-20　653,530 点再生",
+            "hidden": true
+          }
+        },
+        {
+          "name": "focus remains on the same existing replay action after other-tab late result",
+          "ok": false,
+          "data": {
+            "injectedPreviousDay": "2026-12-19",
+            "completed": true,
+            "before": "2026-12-20 の本番を再生",
+            "after": {
+              "tag": "BODY",
+              "label": null,
+              "history": "2026-12-20　653,530 点再生2026-12-19　42 点再生"
+            }
+          }
+        }
+      ],
+      "states": [],
+      "errors": [],
+      "injection": "Fresh context restored only the independently captured real auto-play result/replay; concurrent DOM start events; previous-day API timestamp and score for late-result notification test; corrupted replay text is an explicit fault injection.",
+      "browserClosed": true
+    },
+    "privateProbe": {
+      "at": "2026-12-19T17:34:09.809Z",
+      "injection": "All boundary times, scores, storage bodies/failures and locks are explicit API test injection into fresh Map storage. No real game result or user experience is implied.",
+      "checks": [
+        {
+          "name": "JST midnight boundary and exact countdown",
+          "ok": true,
+          "data": {
+            "before": "2026-12-19",
+            "at": "2026-12-20",
+            "remainingBefore": 1,
+            "remainingAt": 86400000
+          }
+        },
+        {
+          "name": "same-day official seed/initial queue and distinct practice sequence",
+          "ok": true,
+          "data": {
+            "officialSeed": 2300081038,
+            "initialQueue": [
+              0,
+              0,
+              0
+            ],
+            "practiceSeeds": [
+              366855234,
+              3209330000
+            ]
+          }
+        },
+        {
+          "name": "exclusive duplicate start and persisted unfinished reservation",
+          "ok": true,
+          "data": {
+            "runs": [
+              {
+                "mode": "official",
+                "dateKey": "2026-12-19",
+                "seed": 1103524671,
+                "reservationId": "b60e478b-03fe-4a2b-ac2e-1fbcd76003c1",
+                "recordId": "one"
+              },
+              null
+            ],
+            "info": {
+              "dateKey": "2026-12-19",
+              "seed": 1103524671,
+              "officialStarted": true,
+              "officialDone": false,
+              "official": null,
+              "msUntilReset": 1,
+              "streak": 0
+            }
+          }
+        },
+        {
+          "name": "late result belongs to start day and duplicate result cannot replace it",
+          "ok": true,
+          "data": {
+            "history": [
+              {
+                "dateKey": "2026-12-20",
+                "score": 90,
+                "playedAtMs": 1797692400001,
+                "recordId": "next"
+              },
+              {
+                "dateKey": "2026-12-19",
+                "score": 50,
+                "playedAtMs": 1797692400002,
+                "recordId": "one"
+              }
+            ],
+            "streak": 2
+          }
+        },
+        {
+          "name": "wrong run/record IDs, time reversal and invalid score refused",
+          "ok": true,
+          "data": {
+            "results": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "rawUnchanged": true
+          }
+        },
+        {
+          "name": "finish snapshots inputs and permits genuine zero-point completion",
+          "ok": true,
+          "data": {
+            "record": {
+              "dateKey": "2026-12-19",
+              "score": 0,
+              "playedAtMs": 1797692400000,
+              "recordId": "bound"
+            }
+          }
+        },
+        {
+          "name": "record ID cannot be reused on another day",
+          "ok": true,
+          "data": {
+            "history": [
+              {
+                "dateKey": "2026-12-19",
+                "score": 0,
+                "playedAtMs": 1797692400000,
+                "recordId": "bound"
+              }
+            ]
+          }
+        },
+        {
+          "name": "legacy v1 results imported read-only without inventing record ID",
+          "ok": true,
+          "data": {
+            "history": [
+              {
+                "dateKey": "2026-12-19",
+                "score": 9,
+                "playedAtMs": 1797600000000
+              },
+              {
+                "dateKey": "2026-12-18",
+                "score": 8,
+                "playedAtMs": 1797520000000
+              }
+            ],
+            "legacyUnchanged": true,
+            "newKeyExists": true
+          }
+        },
+        {
+          "name": "old-version writer cannot erase v2 reservation; other old day is merged",
+          "ok": true,
+          "data": {
+            "info": {
+              "dateKey": "2026-12-20",
+              "seed": 2300081038,
+              "officialStarted": true,
+              "officialDone": false,
+              "official": null,
+              "msUntilReset": 86400000,
+              "streak": 3
+            },
+            "history": [
+              {
+                "dateKey": "2026-12-19",
+                "score": 9,
+                "playedAtMs": 1797600000000
+              },
+              {
+                "dateKey": "2026-12-18",
+                "score": 8,
+                "playedAtMs": 1797520000000
+              },
+              {
+                "dateKey": "2026-12-17",
+                "score": 7,
+                "playedAtMs": 1797400000000
+              }
+            ]
+          }
+        },
+        {
+          "name": "demo ledger leaves production and unrelated normal raw saves unchanged",
+          "ok": true,
+          "data": {
+            "keys": [
+              "gravity-core:v1",
+              "gravity-core:codex:v1",
+              "gravity-core:missions:v1",
+              "gravity-core:demo:daily:v2"
+            ],
+            "normalUnchanged": true
+          }
+        },
+        {
+          "name": "protects future raw and refuses official start",
+          "ok": true,
+          "data": {
+            "status": "future",
+            "rawUnchanged": true
+          }
+        },
+        {
+          "name": "protects syntax raw and refuses official start",
+          "ok": true,
+          "data": {
+            "status": "invalid",
+            "rawUnchanged": true
+          }
+        },
+        {
+          "name": "protects unknown raw and refuses official start",
+          "ok": true,
+          "data": {
+            "status": "invalid",
+            "rawUnchanged": true
+          }
+        },
+        {
+          "name": "protects invalid pending raw and refuses official start",
+          "ok": true,
+          "data": {
+            "status": "invalid",
+            "rawUnchanged": true
+          }
+        },
+        {
+          "name": "read failure never reports unconfirmed start as success and recovers from saved state",
+          "ok": true,
+          "data": {
+            "status": "read",
+            "recovered": true
+          }
+        },
+        {
+          "name": "write failure never reports unconfirmed start as success and recovers from saved state",
+          "ok": true,
+          "data": {
+            "status": "write",
+            "recovered": true
+          }
+        },
+        {
+          "name": "drop failure never reports unconfirmed start as success and recovers from saved state",
+          "ok": true,
+          "data": {
+            "status": "write",
+            "recovered": true
+          }
+        },
+        {
+          "name": "locks failure never reports unconfirmed start as success and recovers from saved state",
+          "ok": true,
+          "data": {
+            "status": "locked",
+            "recovered": true
+          }
+        },
+        {
+          "name": "write followed by verification-read failure returns no run; stored reservation still prevents retry",
+          "ok": true,
+          "data": {
+            "result": null,
+            "status": "write",
+            "savedInfo": {
+              "dateKey": "2026-12-20",
+              "seed": 2300081038,
+              "officialStarted": true,
+              "officialDone": false,
+              "official": null,
+              "msUntilReset": 86400000,
+              "streak": 0
+            }
+          }
+        },
+        {
+          "name": "unsupported or refused crypto identity consumes no official attempt",
+          "ok": true,
+          "data": {
+            "statuses": [
+              {
+                "run": null,
+                "status": "identity"
+              },
+              {
+                "run": null,
+                "status": "identity"
+              }
+            ],
+            "keys": []
+          }
+        },
+        {
+          "name": "no lock or no storage permits practice only through strict start API",
+          "ok": true,
+          "data": {
+            "noLock": null,
+            "status": "locked",
+            "noStorage": null,
+            "memoryStatus": "memory"
+          }
+        }
+      ],
+      "errors": [],
+      "browserClosed": true
+    },
+    "retest": {
+      "at": "2026-12-19T17:35:17.625Z",
+      "scope": "only three requested focus regression cases; no auto-play rerun",
+      "injection": "Fresh contexts restore prior actual auto-play record. Previous-day late result and disappearing replay ID are explicit test fixtures.",
+      "checks": [
+        {
+          "name": "same surviving replay action retains focus after real other-tab late result",
+          "ok": true,
+          "data": {
+            "before": "2026-12-20/fa927299-464f-464e-a23f-b11fc7af08fa",
+            "after": {
+              "tag": "BUTTON",
+              "id": "2026-12-20/fa927299-464f-464e-a23f-b11fc7af08fa",
+              "label": "2026-12-20 の本番を再生"
+            }
+          }
+        },
+        {
+          "name": "vanished replay action falls back to enabled visible practice action",
+          "ok": true,
+          "data": {
+            "tag": "BUTTON",
+            "id": "practice",
+            "visible": true,
+            "disabled": false
+          }
+        },
+        {
+          "name": "focus outside history is not stolen during history update",
+          "ok": true,
+          "data": {
+            "tag": "BUTTON",
+            "id": "practice"
+          }
+        }
+      ],
+      "errors": [],
+      "sourceHash": "831ea20cee34b7a71fb78499de6566b1fe1ad38b5dff90b8a771d09653d2fed7",
+      "browserClosed": true
+    }
+  }
+}

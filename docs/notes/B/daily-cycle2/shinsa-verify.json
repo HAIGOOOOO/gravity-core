@@ -1,0 +1,84 @@
+{
+  "at": "2026-12-20T18:58:28.047Z",
+  "checks": [
+    {
+      "name": "exact initial unknown-stats raw survives",
+      "ok": true,
+      "detail": {
+        "tidy": true,
+        "afterLength": 1659,
+        "expectedLength": 1659
+      }
+    },
+    {
+      "name": "input unknown field legacy UUID preserved",
+      "ok": true,
+      "detail": {
+        "tidy": true,
+        "retained": true
+      }
+    },
+    {
+      "name": "input unknown field tagged preserved",
+      "ok": true,
+      "detail": {
+        "tidy": true,
+        "retained": true
+      }
+    },
+    {
+      "name": "stats unknown field legacy UUID preserved",
+      "ok": true,
+      "detail": {
+        "tidy": true,
+        "retained": true
+      }
+    },
+    {
+      "name": "stats unknown field tagged preserved",
+      "ok": true,
+      "detail": {
+        "tidy": true,
+        "retained": true
+      }
+    },
+    {
+      "name": "root unknown field legacy UUID preserved",
+      "ok": true,
+      "detail": {
+        "tidy": true,
+        "retained": true
+      }
+    },
+    {
+      "name": "root unknown field tagged preserved",
+      "ok": true,
+      "detail": {
+        "tidy": true,
+        "retained": true
+      }
+    },
+    {
+      "name": "ordinary thirty old UUID replays trim to eight",
+      "ok": true,
+      "detail": {
+        "tidy": true,
+        "count": 8
+      }
+    },
+    {
+      "name": "eight cleanup preserves ledger and normal raw",
+      "ok": true,
+      "detail": "byte-for-byte"
+    },
+    {
+      "name": "retained ordinary legacy UUID replay remains readable",
+      "ok": true,
+      "detail": "ready"
+    }
+  ],
+  "errors": [],
+  "scope": "same unknown nested reproduction; necessary nested raw preservation; ordinary eight-replay cleanup only",
+  "complete": true,
+  "browsersClosed": true
+}

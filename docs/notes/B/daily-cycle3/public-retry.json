@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-24T11:10:26.424Z",
+  "url": "https://haigooooo.github.io/gravity-core/team-b/dev/daily.html",
+  "errors": [],
+  "condition": "Empty valid ledger injected before start. P1 legacy orphan replay copies with synthetic IDs and injected nested stats; temporary read refusal and synthetic focus. Real retry button. No autoplay.",
+  "source": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+  "p1": {
+    "ordinaryRemoved": true,
+    "protectedUnchanged": true,
+    "length": 1407
+  },
+  "before": {
+    "state": "本番プレイ中",
+    "button": "終了まで自動で進める",
+    "caption": "本番　0秒　0 点",
+    "notice": "",
+    "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-24\":{\"reservationId\":\"1e098430-8c17-4a0c-b9ae-8c222f3e4c8c\",\"startedAtMs\":1798110629428,\"recordId\":\"45302a40-c7c0-4e3a-bce4-0f73ff8736de\"}}}",
+    "denials": 0,
+    "overflow": 0
+  },
+  "denied": {
+    "state": "本番を確認できません",
+    "button": "予約を再確認する",
+    "caption": "確認待ち　0秒　0 点",
+    "notice": "記録を読めません。 本番の予約を確認できるまで、このプレイは中断します。",
+    "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-24\":{\"reservationId\":\"1e098430-8c17-4a0c-b9ae-8c222f3e4c8c\",\"startedAtMs\":1798110629428,\"recordId\":\"45302a40-c7c0-4e3a-bce4-0f73ff8736de\"}}}",
+    "denials": 1,
+    "overflow": 0
+  },
+  "retry": {
+    "state": "本番プレイ中",
+    "button": "終了まで自動で進める",
+    "caption": "本番　0秒　0 点",
+    "notice": "予約を再確認しました。",
+    "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-24\":{\"reservationId\":\"1e098430-8c17-4a0c-b9ae-8c222f3e4c8c\",\"startedAtMs\":1798110629428,\"recordId\":\"45302a40-c7c0-4e3a-bce4-0f73ff8736de\"}}}",
+    "denials": 1,
+    "overflow": 0
+  },
+  "complete": true
+}

@@ -81,6 +81,30 @@
   color: #a8a79f;
 }
 
+.unlocks-note-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.unlocks-note-header > div {
+  min-width: 0;
+}
+
+.unlocks-art {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+.unlocks-source {
+  display: inline-block;
+  color: #eeede8;
+  overflow-wrap: anywhere;
+}
+
+.unlocks-source,
+.unlocks-guide summary,
 .unlocks-list summary {
   cursor: pointer;
   min-height: 44px;
@@ -89,6 +113,8 @@
   color: #a8a79f;
 }
 
+.unlocks .unlocks-source:focus-visible,
+.unlocks-guide summary:focus-visible,
 .unlocks-list summary:focus-visible {
   outline: 2px solid #a9c2ff;
   outline-offset: 2px;

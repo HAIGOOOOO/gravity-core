@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-19T17:40:20.616Z",
+  "baseline": "2585cf606f01d495f3f71c4f78b67785ab372377",
+  "commit": "e4e3ac7b859f43222fef87a417e742053dd64152",
+  "files": [
+    {
+      "path": "docs/notes/B/daily-cycle1/after.webm",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/e4e3ac7b859f43222fef87a417e742053dd64152/docs/notes/B/daily-cycle1/after.webm",
+      "status": 200,
+      "bytes": 60598,
+      "sha256": "b3f35617c5968a3a7bcee9f51f48ea55d362f4cdc4737997f15098b611d91351"
+    },
+    {
+      "path": "docs/notes/B/daily-cycle1/before.webm",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/e4e3ac7b859f43222fef87a417e742053dd64152/docs/notes/B/daily-cycle1/before.webm",
+      "status": 200,
+      "bytes": 155528,
+      "sha256": "81acb0455ff51ae7ea342edf157a465f1b1ccf0f922a99d0466a31c8127e82c6"
+    },
+    {
+      "path": "docs/notes/B/daily-cycle1/main1440.png",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/e4e3ac7b859f43222fef87a417e742053dd64152/docs/notes/B/daily-cycle1/main1440.png",
+      "status": 200,
+      "bytes": 77586,
+      "sha256": "f62a599e1b4449dca54514b5b5c6dcc6a901dbc05fbc491a17b4110c75ee1fd9"
+    },
+    {
+      "path": "docs/notes/B/daily-cycle1/main390.png",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/e4e3ac7b859f43222fef87a417e742053dd64152/docs/notes/B/daily-cycle1/main390.png",
+      "status": 200,
+      "bytes": 30641,
+      "sha256": "661a896cd122ce722a61a78d7c717979cc08e563a510a7b232732d1e69182a28"
+    },
+    {
+      "path": "docs/notes/B/daily-cycle1/reload390.png",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/e4e3ac7b859f43222fef87a417e742053dd64152/docs/notes/B/daily-cycle1/reload390.png",
+      "status": 200,
+      "bytes": 48818,
+      "sha256": "5e3785528d4b366eb85a4b4c009dd4e7ae178f79eb16ce5e6d881e26232ad4b1"
+    },
+    {
+      "path": "docs/notes/B/daily-cycle1/replay1440.png",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/e4e3ac7b859f43222fef87a417e742053dd64152/docs/notes/B/daily-cycle1/replay1440.png",
+      "status": 200,
+      "bytes": 176284,
+      "sha256": "4643d419d8746e39aa6bad3d3b7d14468f60426bdfdddda21ee73eebb15d6962"
+    },
+    {
+      "path": "docs/notes/B/flow-cycle16/before-flow.webm",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/e4e3ac7b859f43222fef87a417e742053dd64152/docs/notes/B/flow-cycle16/before-flow.webm",
+      "status": 200,
+      "bytes": 3064100,
+      "sha256": "5689a5da5d902d6029503fe95e67b47e351b5e0c2efae6ed3472e822ccb3584c"
+    }
+  ]
+}

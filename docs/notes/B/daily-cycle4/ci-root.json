@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-25T23:28:05.3780491+09:00",
+  "commit": "2c33b2eecfcf25d41886acfe78a37ce37409e721",
+  "run": 51799383943,
+  "url": "https://github.com/HAIGOOOOO/gravity-core/actions/runs/51799383943",
+  "conclusion": "success",
+  "testFiles": 95,
+  "tests": 1037,
+  "durationSeconds": 15.7,
+  "ownership": 176,
+  "dailyFiles": [
+    {
+      "tests": 51,
+      "milliseconds": 57,
+      "file": "daily.test.ts"
+    },
+    {
+      "tests": 18,
+      "milliseconds": 58,
+      "file": "daily-demo-replays.test.ts"
+    },
+    {
+      "tests": 12,
+      "milliseconds": 23,
+      "file": "daily-reservation.test.ts"
+    },
+    {
+      "tests": 9,
+      "milliseconds": 12,
+      "file": "daily-inspect.test.ts"
+    },
+    {
+      "tests": 6,
+      "milliseconds": 9,
+      "file": "daily-comparison.test.ts"
+    }
+  ]
+}
