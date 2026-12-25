@@ -1,0 +1,53 @@
+{
+  "condition": "Maker retest of independent boundary probe. COPY of docs/notes/B/daily-cycle3/public-game.json actual 12/24 completed game, injected only into initially empty storage. New current-day reservation only, 0tick, no new game completion. Second tab mutates reservation IDs.",
+  "invalidFirstAttempt": "Initial harness re-injected fixture when opening the second tab, resetting the reservation before mutation. That attempt is excluded from product findings. Harness fixed to seed only absent keys.",
+  "errors": [],
+  "currentReservation": {
+    "state": "本番プレイ中",
+    "notice": "開始を保存しました。",
+    "caption": "本番　0秒　0 点",
+    "sliderHidden": true,
+    "sliderValue": "0",
+    "finishHidden": false,
+    "focus": "finish"
+  },
+  "replayingPastWhileActive": {
+    "state": "本番の予約を確認中",
+    "notice": "再生を照合中…",
+    "caption": "2026-12-24 の再生　122秒　129,370 点",
+    "sliderHidden": false,
+    "sliderValue": "14742",
+    "finishHidden": false,
+    "focus": "BODY"
+  },
+  "afterReservationLost": {
+    "state": "本番は開始済みです",
+    "notice": "2026-12-25 の本番を中断しました。このタブの予約がなくなりました。",
+    "caption": "2026-12-24 の再生　122秒　129,370 点",
+    "sliderHidden": false,
+    "sliderValue": "14742",
+    "finishHidden": true,
+    "focus": "timeline"
+  },
+  "afterHome": {
+    "state": "本番は開始済みです",
+    "notice": "2026-12-25 の本番を中断しました。このタブの予約がなくなりました。",
+    "caption": "2026-12-24 の再生　0秒　0 点",
+    "sliderHidden": false,
+    "sliderValue": "0",
+    "finishHidden": true,
+    "focus": "timeline"
+  },
+  "afterResize": {
+    "state": "本番は開始済みです",
+    "notice": "2026-12-25 の本番を中断しました。このタブの予約がなくなりました。",
+    "caption": "2026-12-24 の再生　0秒　0 点",
+    "sliderHidden": false,
+    "sliderValue": "0",
+    "finishHidden": true,
+    "focus": "timeline"
+  },
+  "expected": "While past replay slider remains available, its caption retains source date 2026-12-24 and replay identity, independently of current official reservation stopping.",
+  "pass": true,
+  "browserClosed": true
+}

@@ -24,3 +24,7 @@
 ## 2026-12-21　変更後の動画の再圧縮
 
 [直前版の after-flow.webm](https://github.com/HAIGOOOOO/gravity-core/blob/3dc6f19e971b969dbf798f8c9ba73038f1d82618/docs/notes/B/flow-cycle16/after-flow.webm) の全編をCodexがVP9で非可逆圧縮。376,654 Bから198,430 B。作者・出所・利用条件は同じ。切り出し、拡縮、速度変更なし。[圧縮前後の検査](../daily-cycle3/local-before-after-flow.json)で390×844、19.72秒、全493コマの時刻が一致し、Edgeで両方を最後まで再生した。
+
+## 2026-12-25　変更前の動画の再圧縮
+
+[直前版の before-flow.webm](https://github.com/HAIGOOOOO/gravity-core/blob/b66e7993866b4a31c41ce68e52ba3823d5899def/docs/notes/B/flow-cycle16/before-flow.webm) を保存し、全編をCodexがVP9（crf44、b:v 0、cpu-used4、無音）で非可逆圧縮。作者・出所・利用条件は同じ。切り出し、拡縮、速度変更なし。3,064,100 Bから2,276,157 B。採用した flow44.webm と配置した動画の[SHA-256は一致](../daily-cycle4/media.json)。[圧縮前後](../daily-cycle4/local-flow44.json)とも390×844、110.64秒、全2,766コマの時刻を照合し、Edgeで両方を最後まで再生。103秒の画面で再生位置1:43、226,680点、核熱量29/100、操作の文字を両方で確認した。

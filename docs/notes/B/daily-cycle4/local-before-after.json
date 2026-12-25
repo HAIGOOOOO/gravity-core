@@ -1,0 +1,79 @@
+{
+  "at": "2026-12-25T03:06:21.713Z",
+  "files": [
+    {
+      "name": "before",
+      "label": "original",
+      "width": 390,
+      "height": 844,
+      "duration": 3,
+      "frames": 75,
+      "frameTimesCompared": 75
+    },
+    {
+      "name": "before",
+      "label": "compressed",
+      "width": 390,
+      "height": 844,
+      "duration": 3,
+      "frames": 75,
+      "frameTimesCompared": 75
+    },
+    {
+      "name": "after",
+      "label": "original",
+      "width": 390,
+      "height": 844,
+      "duration": 3.76,
+      "frames": 94,
+      "frameTimesCompared": 94
+    },
+    {
+      "name": "after",
+      "label": "compressed",
+      "width": 390,
+      "height": 844,
+      "duration": 3.76,
+      "frames": 94,
+      "frameTimesCompared": 94
+    }
+  ],
+  "playback": [
+    {
+      "key": "/before-original.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 3,
+      "currentTime": 3,
+      "ended": true,
+      "error": null
+    },
+    {
+      "key": "/before-compressed.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 3,
+      "currentTime": 3,
+      "ended": true,
+      "error": null
+    },
+    {
+      "key": "/after-original.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 3.76,
+      "currentTime": 3.76,
+      "ended": true,
+      "error": null
+    },
+    {
+      "key": "/after-compressed.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 3.76,
+      "currentTime": 3.76,
+      "ended": true,
+      "error": null
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import './daily-demo.css';
+import { showComparison } from './daily-comparison';
 import type { GameSnapshot } from '../contracts/game';
 import { TICK_HZ } from '../game/constants';
 import { createAutoPlay } from '../fixtures';
@@ -64,7 +65,8 @@ async function inspectActive(): Promise<string> {
   } while (changed);
   uncertain = state === 'unknown';
   if (uncertain) {
-    draw(snap, '確認待ち');
+    // 予約の状態は通知で伝え、別の日の再生を表示中なら盤面の説明を変えない。
+    if (!player) draw(snap, '確認待ち');
     return '本番の予約を確認できるまで、このプレイは中断します。';
   }
   if (state === 'owned') {
@@ -76,13 +78,15 @@ async function inspectActive(): Promise<string> {
   active = null;
   stopped = state === 'completed' ? 'この本番はすでに記録されています。'
     : state === 'otherCompleted' ? 'この日の本番は別の記録で完了しました。'
-    : 'このタブの予約がなくなったため、本番を中断しました。';
-  draw(snap, '中断');
+    : run.dateKey + ' の本番を中断しました。このタブの予約がなくなりました。';
+  if (!player) draw(snap, '中断');
   return stopped;
 }
 
 function render(note = '') {
-  const info = daily.info(Date.now());
+  const now = Date.now();
+  const info = daily.info(now);
+  showComparison(byId('comparison'), daily, now);
   displayedDay = info.dateKey;
   const problem = failure[daily.status()];
   const wasFinish = document.activeElement === finish;
@@ -98,14 +102,14 @@ function render(note = '') {
   finish.textContent = uncertain ? '予約を再確認する' : playLabel;
   practice.hidden = !!active;
   byId('notice').textContent = [problem, note || stopped].filter(Boolean).join(' ');
-  byId('streak').textContent = '本番完了　' + info.streak + ' 日連続';
+  byId('streak').textContent = problem ? '' : '本番完了　' + info.streak + ' 日連続';
   const history = byId('history');
   const focused = document.activeElement;
   const previous = focused instanceof HTMLButtonElement && history.contains(focused)
     ? focused.dataset.replay : undefined;
   let restore: HTMLButtonElement | undefined;
   history.replaceChildren();
-  for (const entry of daily.history().slice(0, RECENT_RESULTS)) {
+  for (const entry of problem ? [] : daily.history().slice(0, RECENT_RESULTS)) {
     const row = document.createElement('div');
     row.className = 'row';
     row.textContent = entry.dateKey + '　' + entry.score.toLocaleString('ja') + ' 点';
@@ -125,7 +129,7 @@ function render(note = '') {
     }
     history.append(row);
   }
-  if (!history.childElementCount) history.textContent = '完了した本番はありません。';
+  if (!history.childElementCount) history.textContent = problem ? '記録を確認できません。' : '完了した本番はありません。';
   if (wasFinish && finish.hidden) (start.hidden ? practice : start).focus();
   if (previous) {
     const fallback = active ? finish : start.hidden ? practice : start;
@@ -224,10 +228,11 @@ async function replayEntry(entry: DailyRecord) {
   slider.max = String(player.endTick);
   slider.value = String(player.endTick);
   slider.hidden = false;
-  draw(player.seek(player.endTick), '再生');
+  // 別タブからの更新で通知が消えても、盤面には再生元の開始日を残す。
+  draw(player.seek(player.endTick), entry.dateKey + ' の再生');
   return entry.dateKey + ' の再生です。つまみで見たい場面へ移動できます。';
 }
-slider.oninput = () => { if (player) draw(player.seek(slider.valueAsNumber), '再生'); };
+slider.oninput = () => { if (player) draw(player.seek(slider.valueAsNumber), label); };
 async function refresh() {
   if (busy) { changed = true; return; }
   if (!active) {
@@ -242,7 +247,9 @@ async function refresh() {
   busy = false;
   render(note);
 }
-window.addEventListener('focus', () => { if (active) void refresh(); });
+window.addEventListener('focus', () => {
+  if (active || daily.status() !== 'ready') void refresh();
+});
 window.addEventListener('pageshow', event => { if (event.persisted) void refresh(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
 window.addEventListener('storage', ({ key }) => {

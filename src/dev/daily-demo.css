@@ -29,3 +29,10 @@ footer { border-top: 1px solid #303743 }
 .retention, .row small { font-size: 14px; color: #b6c8db }
 .retention { margin: 0 0 12px }
 .row { font-variant-numeric: tabular-nums }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-bottom: 6px }
+caption { text-align: left; font-weight: bold; font-size: 17px; padding-bottom: 6px }
+caption span, td:first-of-type { font-size: 14px; color: #b6c8db; font-weight: normal }
+th, td { padding: 7px 0; border-top: 1px solid #303743; text-align: left }
+th { width: 23% }
+td:last-child { width: 43%; text-align: right }
+tr:first-child { color: #ffce8f; font-weight: bold }
