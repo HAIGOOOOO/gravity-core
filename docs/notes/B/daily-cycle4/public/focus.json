@@ -1,0 +1,54 @@
+{
+  "base": "https://haigooooo.github.io/gravity-core/team-b",
+  "at": "2026-12-25T14:35:50.389Z",
+  "injection": "Use a copy of the 12/21 self-play result. Additional previous-day row and score are synthetic and not played. Remove and mutate replay copies in a second tab.",
+  "results": [
+    {
+      "step": "retain",
+      "expected": "2026-12-21/eb5ae198-2edb-4168-96d9-4d8c20ee97d0",
+      "actual": "2026-12-21/eb5ae198-2edb-4168-96d9-4d8c20ee97d0"
+    },
+    {
+      "step": "remove replay",
+      "expected": "2026-12-20/prior",
+      "actual": "2026-12-20/prior"
+    },
+    {
+      "step": "empty",
+      "expected": "start",
+      "actual": "start"
+    },
+    {
+      "step": "outside",
+      "expected": "practice",
+      "actual": "practice"
+    },
+    {
+      "condition": "missing",
+      "row": "2026-12-21　193,820 点\n再生なし",
+      "overflow": 0,
+      "preserved": true
+    },
+    {
+      "condition": "invalid",
+      "row": "2026-12-21　193,820 点\n再生データが記録と合いません",
+      "overflow": 0,
+      "preserved": true
+    },
+    {
+      "condition": "rules",
+      "row": "2026-12-21　193,820 点\n以前のルールのため再生できません",
+      "overflow": 0,
+      "preserved": true
+    },
+    {
+      "condition": "wrong id",
+      "row": "2026-12-21　193,820 点\n再生データが記録と合いません",
+      "overflow": 0,
+      "preserved": true
+    }
+  ],
+  "errors": [],
+  "legacy": "2026-12-21 の再生　151秒　193,820 点",
+  "done": true
+}

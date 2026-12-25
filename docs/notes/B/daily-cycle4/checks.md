@@ -43,3 +43,40 @@
 ## 検査の限界
 
 年越し・欠測・ブラウザの getItem 例外を一括検査する calendar.mjs 作成と実行のPowerShell呼出し、および例外注入を不正JSONに替えた一括呼出しは自動審査で実行前に拒否された。返答は「rejected: blocked by policy」で理由の詳細なし。別々の年越し検査と別タブでの不正JSON検査を行った。getItem の例外は単体試験のほか、上の審査用の個別検査で再現した。実機、初見の人の操作、見た目の最終判断は未確認。
+
+## 手元の最終検査と配信元
+
+[試験役の集計](final-summary.json)のログ名はリポジトリからの相対パスで、ログ本体は手元のみ。型2.525秒、本番ビルド4.112秒、見本ビルド3.355秒、コミット前の担当範囲1.534秒が成功。検査前後の対象6ファイルのSHA-256はすべて一致。
+
+全体試験は95ファイル中94成功、1失敗。1,037件中1,036件成功、1件失敗、除外0。試験表示29.85秒、実時間32.443秒。既存の src/game/state.test.ts 37行目で復元後の一致を確かめる試験が5秒の制限を超え、6,970msを記録。同ファイルだけ1回再検査して11件全成功、除外0、試験表示5.76秒、実時間7.792秒。制限時間の変更も全体の再実行も行っていない。
+
+[2c33b2e](https://github.com/HAIGOOOOO/gravity-core/commit/2c33b2eecfcf25d41886acfe78a37ce37409e721)のコミット後は担当範囲176件すべて許可内。[変更媒体5件](remote-media.json)はHTTP 200で手元とSHA-256が一致。固定版の動画は[変更前](https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/2c33b2eecfcf25d41886acfe78a37ce37409e721/docs/notes/B/daily-cycle4/before.webm)と[変更後](https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/2c33b2eecfcf25d41886acfe78a37ce37409e721/docs/notes/B/daily-cycle4/after.webm)。見本ページ自体の配信と操作確認は別に行う。
+
+## GitHubの全体検査
+
+2c33b2e の [GitHub Actions の検査](https://github.com/HAIGOOOOO/gravity-core/actions/runs/51799383943/job/160138777183) は95ファイル、1,037件すべて成功。試験表示15.70秒、担当範囲176件。[検査結果](ci-root.json)のうち日替わり5ファイルは、基本51件57ms、再生18件58ms、予約12件23ms、予約照合9件12ms、比較6件9ms。手元の全体試験の時間切れとは別に記録する。
+
+## 2026-12-25 23時35分 JST　公開版で再確認
+
+[見本](https://haigooooo.github.io/gravity-core/team-b/dev/daily.html)と[本体](https://haigooooo.github.io/gravity-core/team-b/)で確認。[配信処理](https://github.com/HAIGOOOOO/gravity-core/actions/runs/51799377985)は[対象コミットと一致](preview-root.json)。[照合結果](public/assets.json)は見本12参照、本体30参照、重複を除いて33ファイル。JavaScriptとCSSの名前とSHA-256は見本ビルドと一致した。公開版でも作り手がEdgeで自動操作し、終了後はすべての検査用ブラウザを閉じた。
+
+### 実時刻の新しい完走
+
+- [公開検査](public/qa.json)と[公開版で新しく保存した記録](public/game.json)。12月25日、見本で新しい自動完走は1回。185秒・241,800点。手元と同じ得点だが、公開版の記録IDは 8ce1861c で始まり手元の 6a0c8215 とは別。再読込して同じIDと得点を照合し、末尾とHome後の0秒で開始日が残った。再生の写しを消した後も得点原文は不変。
+- 320、390、768、1440幅で見本の開始と再読込、保存先の分離を確認。横はみ出し0px。操作部の高さは開始前後と再読込で最小46px、再生中は44px。本体の390、1440幅はDAILY開始、再読込、再開始、1投後も予約原文が同じ。ページ例外0件。本体の favicon.ico は404が3件。実機、初見の人の理解、外観の最終判断、本体への比較の接続は未確認。前周に一度だけ両タブへ本番表示が出た原因は未解明。
+
+### 写しと検査用の変更
+
+- [3日分の比較](public/table.json)は時計をJST 12月21日正午に固定。[自動完走3件](../daily-cycle3/days.json)の得点・時刻・IDだけを入れ、4幅で3日とも一致。再生なし3件、保存原文不変、横はみ出し0px、比較欄の下端は最大511.33px。別の実時刻の文脈で12月24日の記録を加工した孤立再生を置き、開始時の整理で未知の統計と未圧縮入力の原文が残り、通常の孤立再生だけ消えた。
+- [合成の欠測と0点](public/gaps.json)はJST 2024年3月1日正午。4幅で昨日2月29日は記録なし、7日前は0点。こちらの比較欄の下端は最大537.72px。別タブから不正JSONを入れると確認不能3件、履歴の古い点数は非表示。原文を戻すと履歴が復帰した。[年越し](public/year.json)は実際に予約し、時計を12月31日23時59分59秒から1月1日0時0分1秒へ変更。昨日12月31日は未完了、今日1月1日は記録なし。予約原文は不変。
+- [読取と再生日付](public/shinsa-recheck.json)はJST 12月25日正午に固定して[12月24日の公開実記録](../daily-cycle3/public-game.json)を使用。読取例外を解除しfocusだけで開始と昨日129,370点が復帰。再生中も別タブからの更新、Home、1440幅と390幅への変更後に日付を保持。2件とも一致。
+- [予約中の過去再生](public/shinsa-active-replay-recheck.json)は実時計。12月25日の本番を開始だけして12月24日の実記録の写しを再生。別タブで本番の予約IDと記録IDを変更。12月25日の中断通知と12月24日の再生を区別でき、Homeで0秒、320幅で横はみ出し0px。4項目とも一致。ファイル名の shinsa は手元の独立検査を元にしたことを示す。公開検査の実行者は作り手。
+- [焦点](public/focus.json)は実時計で[12月21日の完走](../daily-cycle3/game.json)と[合成の前日分](../daily-cycle3/prior.json)の写しを使用。再生ボタンの保持、別の再生への移動、開始への復帰、欄外の焦点維持の4件が一致。不正、ID違い、旧ルール、欠落を区別し、旧形式でも12月21日の再生を照合した。
+
+### 再現方法
+
+同じ配信版で、リポジトリ直下から既存のNode.js、Playwright、Edgeを使用する。空の出力先 .git/d4/public/ を用意する。記録がすでにあれば別の作業コピーを使う。実時計での結果は当日の盤面に依存する。画像は手元のみ。出力JSONはこのフォルダの public/ に写した。
+
+1. 見本ビルドの site/ と照合する場合は [assets.mjs](public/assets.mjs) を node docs/notes/B/daily-cycle4/public/assets.mjs で実行する。
+2. 同じ方法で [pub-qa.mjs](public/pub-qa.mjs) を1回だけ実行。新たな完走はこの操作だけ。二重完走を防ぐため開始後に one-finish.lock を作る。
+3. [表と保存](public/pub-table.mjs)、[欠測](public/pub-gaps.mjs)、[年越し](public/pub-year.mjs)、[読取復旧](public/pub-shinsa-followup.mjs)、[予約喪失](public/pub-shinsa-active-replay.mjs)、[焦点](public/pub-focus.mjs)の順に個別実行。終了コードに加えて出力の errors、pass、各表示と保存結果を確認する。
