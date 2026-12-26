@@ -44,7 +44,9 @@ function draw(next: GameSnapshot, title: string) {
   label = title;
   board.draw({ prev: snap, curr: snap, alpha: 1, timeSeconds: snap.tick / TICK_HZ,
     aim: null, reducedMotion: true, aimGuide: false, dimmed: false });
-  byId('caption').textContent = title + '　' + Math.floor(snap.tick / TICK_HZ) + '秒　' + snap.score.toLocaleString('ja') + ' 点';
+  const seconds = Math.floor(snap.tick / TICK_HZ);
+  byId('caption').textContent = title + '　' + seconds + '秒　' + snap.score.toLocaleString('ja') + ' 点';
+  if (player) slider.setAttribute('aria-valuetext', seconds + '秒 / 全' + Math.floor(player.endTick / TICK_HZ) + '秒');
 }
 new ResizeObserver(() => {
   board.resize(byId('frame').clientWidth);
@@ -86,7 +88,7 @@ async function inspectActive(): Promise<string> {
 function render(note = '') {
   const now = Date.now();
   const info = daily.info(now);
-  showComparison(byId('comparison'), daily, now);
+  const comparison = byId('comparison');
   displayedDay = info.dateKey;
   const problem = failure[daily.status()];
   const wasFinish = document.activeElement === finish;
@@ -105,35 +107,42 @@ function render(note = '') {
   byId('streak').textContent = problem ? '' : '本番完了　' + info.streak + ' 日連続';
   const history = byId('history');
   const focused = document.activeElement;
-  const previous = focused instanceof HTMLButtonElement && history.contains(focused)
+  const origin = comparison.contains(focused) ? comparison : history;
+  const previous = focused instanceof HTMLButtonElement && origin.contains(focused)
     ? focused.dataset.replay : undefined;
-  let restore: HTMLButtonElement | undefined;
+  // 同じ台帳の直近8回だけを一度読み、比較表にも同じ結果と入口を渡す。
+  const actions = new Map<string, () => HTMLElement>();
   history.replaceChildren();
   for (const entry of problem ? [] : daily.history().slice(0, RECENT_RESULTS)) {
     const row = document.createElement('div');
     row.className = 'row';
     row.textContent = entry.dateKey + '　' + entry.score.toLocaleString('ja') + ' 点';
     const replayState = replays.read(entry).state;
-    if (replayState !== 'ready') {
-      const missing = document.createElement('small');
-      missing.textContent = reason[replayState];
-      row.append(missing);
-    } else {
+    const action = () => {
+      if (replayState !== 'ready') {
+        const missing = document.createElement('small');
+        missing.textContent = reason[replayState];
+        return missing;
+      }
       const replay = document.createElement('button');
       replay.textContent = '再生';
       replay.dataset.replay = entry.dateKey + '/' + entry.recordId;
-      if (replay.dataset.replay === previous) restore = replay;
       replay.ariaLabel = entry.dateKey + ' の本番を再生';
       replay.onclick = () => void work(() => replayEntry(entry));
-      row.append(replay);
-    }
+      return replay;
+    };
+    actions.set(entry.dateKey, action);
+    row.append(action());
     history.append(row);
   }
+  showComparison(comparison, daily, now, actions);
   if (!history.childElementCount) history.textContent = problem ? '記録を確認できません。' : '完了した本番はありません。';
   if (wasFinish && finish.hidden) (start.hidden ? practice : start).focus();
   if (previous) {
     const fallback = active ? finish : start.hidden ? practice : start;
-    (restore ?? history.querySelector('button') ?? fallback).focus();
+    const find = (area: HTMLElement) => Array.from(area.querySelectorAll('button'))
+      .find(button => button.dataset.replay === previous);
+    (find(origin) ?? find(history) ?? origin.querySelector('button') ?? history.querySelector('button') ?? fallback).focus();
   }
 }
 
@@ -224,6 +233,10 @@ async function replayEntry(entry: DailyRecord) {
   const latest = daily.recordAt(entry.dateKey);
   if (daily.status() !== 'ready' || latest?.recordId !== entry.recordId || latest?.score !== entry.score
     || latest.playedAtMs !== entry.playedAtMs) return '記録が変わりました。もう一度お選びください。';
+  // 照合中に別タブが再生だけを削除・差し替えた場合も、古い計算結果を開かない。
+  const current = replays.read(latest);
+  if (current.state !== 'ready') return reason[current.state] + '。得点は残っています。';
+  if (current.raw !== source.raw) return '再生データが変わりました。もう一度お選びください。';
   player = check.player;
   slider.max = String(player.endTick);
   slider.value = String(player.endTick);

@@ -33,6 +33,10 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 caption { text-align: left; font-weight: bold; font-size: 17px; padding-bottom: 6px }
 caption span, td:first-of-type { font-size: 14px; color: #b6c8db; font-weight: normal }
 th, td { padding: 7px 0; border-top: 1px solid #303743; text-align: left }
-th { width: 23% }
-td:last-child { width: 43%; text-align: right }
+th { width: 18% }
+td:first-of-type { width: 30%; white-space: nowrap }
+td:nth-child(3), td:last-child { text-align: right }
+td:nth-child(4) { width: 70px; padding: 4px 0 }
+td small { display: block; color: #b6c8db; font-size: 13px; font-weight: normal }
+td button { color: #f6f6ee; border-color: #7498b4 }
 tr:first-child { color: #ffce8f; font-weight: bold }

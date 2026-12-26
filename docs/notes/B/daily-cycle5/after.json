@@ -1,0 +1,159 @@
+{
+  "url": "http://127.0.0.1:5173/dev/daily.html",
+  "stage": "after",
+  "at": "2026-12-26T16:58:16.116Z",
+  "injection": "isolated copy 12/21,24,25 merged ledger. Fixed clock 12/25 23:59 or 12/28 12:00 JST.",
+  "measure": [
+    {
+      "width": 390,
+      "height": 844,
+      "day": 25,
+      "date": "2026-12-24",
+      "html": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "buttons": 2,
+      "row": {
+        "x": 16,
+        "y": 395.15625,
+        "width": 358,
+        "height": 55
+      },
+      "button": {
+        "x": 314,
+        "y": 399.65625,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "focus": "timeline",
+      "endScroll": 621,
+      "unchanged": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "day": 25,
+      "date": "2026-12-24",
+      "html": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "buttons": 2,
+      "row": {
+        "x": 280,
+        "y": 442.65625,
+        "width": 424,
+        "height": 55
+      },
+      "button": {
+        "x": 644,
+        "y": 447.15625,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "focus": "timeline",
+      "endScroll": 0,
+      "unchanged": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "day": 28,
+      "date": "2026-12-21",
+      "html": "今日\t2026-12-28\t記録なし\n昨日\t2026-12-27\t記録なし\n7日前\t2026-12-21\t193,820 点\t再生",
+      "buttons": 1,
+      "row": {
+        "x": 16,
+        "y": 467.328125,
+        "width": 288,
+        "height": 54.5
+      },
+      "button": {
+        "x": 244,
+        "y": 471.828125,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "focus": "timeline",
+      "endScroll": 858,
+      "unchanged": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "day": 28,
+      "date": "2026-12-21",
+      "html": "今日\t2026-12-28\t記録なし\n昨日\t2026-12-27\t記録なし\n7日前\t2026-12-21\t193,820 点\t再生",
+      "buttons": 1,
+      "row": {
+        "x": 16,
+        "y": 449.328125,
+        "width": 358,
+        "height": 54.5
+      },
+      "button": {
+        "x": 314,
+        "y": 453.828125,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "focus": "timeline",
+      "endScroll": 634,
+      "unchanged": true
+    },
+    {
+      "width": 720,
+      "height": 800,
+      "day": 25,
+      "date": "2026-12-24",
+      "html": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "buttons": 2,
+      "row": {
+        "x": 28.796875,
+        "y": 414.4375,
+        "width": 662.40625,
+        "height": 55
+      },
+      "button": {
+        "x": 631.203125,
+        "y": 418.9375,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "focus": "timeline",
+      "endScroll": 953,
+      "unchanged": true
+    },
+    {
+      "width": 721,
+      "height": 800,
+      "day": 25,
+      "date": "2026-12-24",
+      "html": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "buttons": 2,
+      "row": {
+        "x": 28.828125,
+        "y": 424.53125,
+        "width": 315.671875,
+        "height": 55
+      },
+      "button": {
+        "x": 284.5,
+        "y": 429.03125,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "focus": "timeline",
+      "endScroll": 0,
+      "unchanged": true
+    }
+  ],
+  "errors": []
+}

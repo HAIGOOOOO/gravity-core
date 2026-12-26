@@ -1,0 +1,63 @@
+{
+  "injection": "copied cycle3/4 ledger + replay keys. Second page mutations, simulated getItem exceptions, fixed clock. No new finishes.",
+  "checks": [
+    {
+      "test": "comparison retain",
+      "actual": "comparison/2026-12-24/8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6"
+    },
+    {
+      "test": "history retain",
+      "actual": "history/2026-12-24/8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6"
+    },
+    {
+      "test": "comparison removed",
+      "actual": "comparison/2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f"
+    },
+    {
+      "test": "missing",
+      "text": "昨日\t2026-12-24\t129,370 点\n再生なし"
+    },
+    {
+      "test": "bad",
+      "text": "昨日\t2026-12-24\t129,370 点\n再生データが記録と合いません"
+    },
+    {
+      "test": "old",
+      "text": "昨日\t2026-12-24\t129,370 点\n以前のルールのため再生できません"
+    },
+    {
+      "test": "read",
+      "text": "昨日\t2026-12-24\t129,370 点\n再生を読み取れません"
+    },
+    {
+      "test": "no active ledger exception",
+      "actual": "practice"
+    },
+    {
+      "test": "focus recovered",
+      "text": "昨日\t2026-12-24\t129,370 点\t再生"
+    },
+    {
+      "test": "comparison moved outside table",
+      "actual": "history/2026-12-24/8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6"
+    },
+    {
+      "test": "active unknown",
+      "unknown": {
+        "caption": "2026-12-25 の再生　185秒　241,800 点",
+        "notice": "記録を読めません。 本番の予約を確認できるまで、このプレイは中断します。",
+        "state": "本番を確認できません"
+      }
+    },
+    {
+      "test": "active lost, Home, resize",
+      "lost": {
+        "caption": "2026-12-25 の再生　0秒　0 点",
+        "notice": "2026-12-26 の本番を中断しました。このタブの予約がなくなりました。",
+        "state": "本番は開始済みです"
+      }
+    }
+  ],
+  "errors": [],
+  "complete": true
+}

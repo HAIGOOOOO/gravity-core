@@ -1,0 +1,92 @@
+{
+  "injection": "Actual copied replay/merged fixture; fixed JST clock; read denial on demo ledger injected.",
+  "checks": [
+    {
+      "name": "active-and-past",
+      "date": "2026-12-28　JST",
+      "state": "本番プレイ中",
+      "guide": "2026-12-28 の本番です。閉じると続きからは遊べません。",
+      "notice": "2026-12-21 の再生です。つまみで見たい場面へ移動できます。",
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "sliderHidden": false,
+      "finish": "終了まで自動で進める",
+      "finishHidden": false,
+      "focus": "timeline"
+    },
+    {
+      "name": "active-unknown-and-past",
+      "date": "2026-12-28　JST",
+      "state": "本番を確認できません",
+      "guide": "保存先を確認してから、予約をもう一度確認してください。",
+      "notice": "記録を読めません。 本番の予約を確認できるまで、このプレイは中断します。",
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "sliderHidden": false,
+      "finish": "予約を再確認する",
+      "finishHidden": false,
+      "focus": "timeline"
+    },
+    {
+      "name": "active-recovered-and-past",
+      "date": "2026-12-28　JST",
+      "state": "本番プレイ中",
+      "guide": "2026-12-28 の本番です。閉じると続きからは遊べません。",
+      "notice": "",
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "sliderHidden": false,
+      "finish": "終了まで自動で進める",
+      "finishHidden": false,
+      "focus": "timeline"
+    },
+    {
+      "name": "active-id-lost-and-past",
+      "date": "2026-12-28　JST",
+      "state": "本番は開始済みです",
+      "guide": "結果は未記録です。今日は練習で楽しめます。",
+      "notice": "2026-12-28 の本番を中断しました。このタブの予約がなくなりました。",
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "sliderHidden": false,
+      "finish": "終了まで自動で進める",
+      "finishHidden": true,
+      "focus": "timeline"
+    },
+    {
+      "name": "past-seek-after-active-lost",
+      "date": "2026-12-28　JST",
+      "state": "本番は開始済みです",
+      "guide": "結果は未記録です。今日は練習で楽しめます。",
+      "notice": "2026-12-28 の本番を中断しました。このタブの予約がなくなりました。",
+      "caption": "2026-12-21 の再生　0秒　0 点",
+      "sliderHidden": false,
+      "finish": "終了まで自動で進める",
+      "finishHidden": true,
+      "focus": "timeline"
+    },
+    {
+      "name": "midnight-board",
+      "oldEqualsMidnight": true,
+      "midnightEqualsFresh": true,
+      "date": "2026-12-26　JST",
+      "state": "今日の本番は1回",
+      "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "sliderHidden": true,
+      "finish": "終了まで自動で進める",
+      "finishHidden": true,
+      "focus": ""
+    },
+    {
+      "name": "before",
+      "width": 390,
+      "height": 844,
+      "duration": 5.96
+    },
+    {
+      "name": "after",
+      "width": 390,
+      "height": 844,
+      "duration": 5.52
+    }
+  ],
+  "errors": []
+}

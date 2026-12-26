@@ -9,7 +9,7 @@ export const RECENT_RESULTS = 8; // 今日と、毎日遊んだ場合の先週�
 export const REPLAY_BUDGET = 256 * 1024; // キーと値の合計。UTF-16 のコード単位
 
 type Port = MetaStorage & { keys(): string[]; removeItem(key: string): void };
-type ReplayRead = { state: 'ready'; record: ReplayRecord }
+type ReplayRead = { state: 'ready'; record: ReplayRecord; raw: string }
   | { state: 'missing' | 'invalid' | 'rules' | 'read' };
 
 const fields = new Set(['format', 'rulesVersion', 'seed', 'inputs', 'endTick', 'finalScore', 'finalBodyCount',
@@ -48,7 +48,7 @@ export function demoReplays(port: Port, lock?: DailyAccess['lock']) {
       const record = decode(raw, entry.recordId);
       if (!record || !matches(record, entry)) return { state: 'invalid' };
       if (record.rulesVersion !== rulesVersion()) return { state: 'rules' };
-      return { state: 'ready', record };
+      return { state: 'ready', record, raw };
     } catch { return { state: 'read' }; }
   }
 
