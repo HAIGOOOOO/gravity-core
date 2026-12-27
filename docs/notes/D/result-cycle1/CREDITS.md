@@ -15,3 +15,5 @@ GRAVITY CORE チームの見本画面をブラウザーで撮影した検証用�
 
 - [変更前の実測](before.json) と [変更後の実測](after.json) 。変更後は5種類の表示寸法と4場面で、画面の横はみ出しと結果欄の縦スクロール量がいずれも0px。
 - [キーの移動](keyboard.json) と [本体での90秒完走と再挑戦](sprint.json) は小画面用のCSSを変更する前に確認した。後者は時間切れで終了するモードの記録。
+
+- その後の通常モードの自然終了は [classic.json](classic.json)。PRのCIで975試験が全件成功し、公開動画の固定版は [こちら](https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/c7d657a679b285b776ee26738028cfcbda922087/team-d/videos/screens.webm)。

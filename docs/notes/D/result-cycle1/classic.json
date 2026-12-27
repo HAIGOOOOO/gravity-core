@@ -1,0 +1,14 @@
+{
+  "mode": "classic",
+  "seed": 16,
+  "heading": "核が限界に達した",
+  "score": 233820,
+  "launches": 152,
+  "merges": 100,
+  "maxChain": 6,
+  "durationLabel": "2:57",
+  "bestTierLabel": "恒星前駆体",
+  "observedThrough": "本体ブラウザーの画面とアクセシビリティ出力",
+  "retryVerifiedIn": "sprint",
+  "classicRetryVerified": false
+}
