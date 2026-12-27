@@ -1,0 +1,1 @@
+import"./constants-D7wj9oXe.js";import"./simulation-JiBazJRt.js";import{c as e,l as t,u as n}from"./highlights-D6S8G93j.js";function r(n){let r=t(n);return r.ok&&r.play.rulesVersion!==e?{ok:!1,reason:`rulesMismatch`}:r}function i(t){return t.setup!==void 0||t.rulesVersion!==e?``:n(t)}export{i as n,r as t};
