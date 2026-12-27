@@ -102,7 +102,7 @@ body {
 
 .ranking-table th:first-child { width: 7%; }
 .ranking-table th:nth-child(2) { width: auto; }
-.ranking-table th:nth-child(3) { width: max(21%, 138px); }
+.ranking-table th:nth-child(3) { width: 21%; }
 .ranking-table th:nth-child(4) { width: 22%; }
 .ranking-table th:nth-child(5),
 .ranking-table th:nth-child(6) { width: 8%; }
@@ -276,6 +276,11 @@ body {
   white-space: nowrap;
 }
 
+/* 固定レイアウトで割合とpxを混ぜたmax()は自動幅扱いになり、名前と得点が等分される。 */
+@media (min-width: 600px) and (max-width: 735px) {
+  .ranking-table th:nth-child(3) { width: 138px; }
+}
+
 @media (max-width: 599px) {
   #ranking-root {
     padding: 16px 12px 40px;
@@ -310,7 +315,7 @@ body {
 
   /* 16pxの等幅数字11文字と左右の余白を確保し、残りを名前に渡す。 */
   .ranking-table th:first-child { width: 10%; }
-  .ranking-table th:nth-child(3) { width: max(34%, 116px); }
+  .ranking-table th:nth-child(3) { width: 124px; }
   .ranking-table th:nth-child(4) { width: 28%; }
 
   .rank-number {
