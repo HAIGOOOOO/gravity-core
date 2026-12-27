@@ -39,4 +39,7 @@ for (const [index, example] of examples.entries()) {
   button.addEventListener('click', () => { void show(index); });
   controls.append(button);
 }
-void show(1);
+const params = new URLSearchParams(location.search);
+// 幅の比較では外側に切り替えボタンがあるため、内側は本番と同じ表示域にする。
+if (params.get('embed') === '1') document.querySelector<HTMLElement>('#ranking-demo-tools')!.hidden = true;
+void show(params.get('case') === 'large' ? 2 : 1);
