@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ランキングの幅を比較（担当D）</title>
+    <style>main{max-width:1200px;margin:auto;padding:12px}#demo-controls{flex-wrap:wrap;gap:8px;display:flex}button{font:inherit;min-height:44px;color:var(--text);border:1px solid var(--line-strong);cursor:pointer;background:0 0;padding:0 12px}button[aria-pressed=true]{color:var(--bg);background:var(--cool)}#measurements{margin:12px 0;overflow-x:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);text-align:right;padding:3px 8px}th{color:var(--text-sub);font-weight:400}th:first-child{text-align:left}tr[aria-current=true]>*{color:var(--cool)}#preview{overflow:hidden}iframe{transform-origin:0 0;border:none;display:block}</style>
+    <script type="module" crossorigin src="../assets/ranking-responsive-Dt1CpO_h.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="stylesheet" crossorigin href="../assets/tokens-3ypcIwm-.css">
+  </head>
+  <body>
+    <main>
+      <div id="demo-controls" aria-label="表示幅と記録"></div>
+      <div id="measurements" aria-live="polite">
+        <table aria-label="ランキングの実測値">
+          <thead><tr><th>表示条件</th><th>横はみ出し</th><th>最高得点</th><th>得点の最大行数・高さ</th><th>Tierと重なる行</th><th>直前の行</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="preview"></div>
+    </main>
+  </body>
+</html>
