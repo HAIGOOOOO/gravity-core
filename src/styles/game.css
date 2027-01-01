@@ -1849,6 +1849,14 @@ body:has(#screen-demo-tools) #demo-log {
   animation: mission-toast-in 240ms var(--ease);
 }
 
+/* 狭い画面では上の中央に連鎖の表示が出るので、重ねずに盤面の下へ置く */
+@media (max-width: 600px) {
+  .mission-toast {
+    top: auto;
+    bottom: 12px;
+  }
+}
+
 .mission-toast[hidden] {
   display: none;
 }
