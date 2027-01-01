@@ -1,0 +1,1 @@
+function e(e,t){let n=e.status()===`ready`;return[0,1,7].map(r=>{let{dateKey:i,officialStarted:a,official:o}=e.info(t-r*864e5);return{daysAgo:r,dateKey:i,state:n?o?`done`:a?`unfinished`:`missing`:`unknown`,score:n&&o?o.score:null}})}export{e as t};

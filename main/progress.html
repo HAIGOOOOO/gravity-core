@@ -1,28 +1,60 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>本線（取り込み済みの物） | GRAVITY CORE の進み具合</title><style>
-  :root { color-scheme: dark; }
-  body { margin: 0; background: #070b18; color: #f7f7f2; font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif; line-height: 1.7; }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
-  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 32px 0 8px; color: #ffb45e; }
-  .sub { color: #91a0b8; font-size: 13px; }
-  .card { border: 1px solid #39506a; border-radius: 12px; padding: 12px 16px; background: #101a30; white-space: pre-wrap; }
-  a { color: #83d9ff; }
-  .links a { display: inline-block; margin: 0 12px 8px 0; padding: 6px 14px; border: 1px solid #39506a; border-radius: 999px; text-decoration: none; }
-  video { width: 100%; border: 1px solid #39506a; border-radius: 12px; background: #000; }
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  .note { color: #91a0b8; font-size: 13px; }
+<meta name="theme-color" content="#05060a">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" sizes="32x32" href="favicon.ico">
+<title>本線（取り込み済み） | GRAVITY CORE 進み具合</title><style>
+  :root {
+    color-scheme: dark;
+    --bg: #05060a;
+    --dot: rgba(200, 210, 235, 0.07);
+    --line: rgba(236, 235, 230, 0.12);
+    --line-strong: rgba(236, 235, 230, 0.28);
+    --text: #eeede8;
+    --sub: #a8a79f;
+    --accent: #8fb0ff;
+    --font: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 100%; }
+  html:lang(ja) { line-break: strict; word-break: normal; overflow-wrap: anywhere; text-autospace: normal; }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.1px);
+    background-size: 16px 16px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 32px) 80px; }
+  h1 { font-size: 1.5rem; margin: 0 0 8px; line-height: 1.35; }
+  h2 { font-size: 1.05rem; margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--text); }
+  .sub { color: var(--sub); font-size: 0.9rem; margin: 0 0 16px; }
+  .log-block { padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: pre-wrap; max-width: 46em; }
+  a { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--line-strong); padding-bottom: 2px; transition: border-color 160ms var(--ease); }
+  a:hover, a:focus-visible { border-color: var(--text); }
+  .links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 12px 0; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 2px; }
+  .links a:hover { border-color: var(--text); }
+  video { width: 100%; border: 1px solid var(--line); background: #000; display: block; }
+  .grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .note { color: var(--sub); font-size: 0.875rem; margin-top: 8px; }
 </style></head>
 <body><main>
-<p class="sub"><a href="../">全体の一覧へ</a></p>
-<h1>本線（取り込み済みの物）</h1>
-<p class="sub">更新 2027-01-02 00:26（822e4c9　Merge pull request #56 from HAIGOOOOO/leader/finish-0102）</p>
+<p class="sub"><a href="../">公開ページの入口へ</a></p>
+<h1>本線（取り込み済み）</h1>
+<p class="sub">更新 2027-01-02 01:07（74b5cce Merge pull request #57 from HAIGOOOOO/leader/finish-0102）</p>
 
-<h2>いま</h2><div class="card">2026-10-19 夜。持ち主「インパクトが足りない。脳汁が出ない」「あなたはこれ以上なにかせず、二人に大胆で何十にも重ねたエフェクトに仕上げるよう指示して」。方針の版 7。リーダーは演出を作らない。
+<h2>いま</h2><div class="log-block">2026-10-19 夜。持ち主「インパクトが足りない。脳汁が出ない」「あなたはこれ以上なにかせず、二人に大胆で何十にも重ねたエフェクトに仕上げるよう指示して」。方針の版 7。リーダーは演出を作らない。
 2026-10-19。持ち主「ドパがキラーに」「追加ギミックはワンポチで」「爆発と連鎖で脳汁」。方針の版 6（題目 00「脳汁」を C・D のいちばん先に）。重力の試作に「0. ワンポチ」を足した（既定で開く）。担当 C・D は動いていない（C は 10/16、D は 10/17 から）。
 2026-10-18。重力の試作を main に入れた（既定は無効。見本ページ dev/gravity-lab.html で触れる。持ち主が 1 つ選ぶ待ち）。連鎖の見えない猶予を入れた。B のつなぎ込みの口のうち、状態の書き出し・復元、射出の値の丸め、最後のプレイの記録を持つ所を入れた。担当 C・D は 10/17 から動いていない（持ち主の一言待ち）。動いていない知らせ（stale）は止めた。
 2026-10-17。方針の版 5（題目 0「AI っぽさを消す」を C・D に。サブエージェントは担当ごとに同時 1 体まで）。SWE-2 の下書き 5 本を B の場所に取り込んだ（合格ではない）。担当 D の PR #6 は突き返し 1 があり、取り込んでいない。担当 C は 10/16 10:31 から動いていない。</div>
-<h2>つぎ</h2><div class="card">1. 重力の試作を持ち主に触ってもらい 1 つ選んでもらう（https://haigooooo.github.io/gravity-core/main/dev/gravity-lab.html 。審査役のおすすめは握る。渦と井戸は今の形だと使うほど不利） → `docs/RULES.md`、contracts、手順書（C の題目 8、D の題目 4）、方針の版を上げる
+<h2>つぎ</h2><div class="log-block">1. 重力の試作を持ち主に触ってもらい 1 つ選んでもらう（https://haigooooo.github.io/gravity-core/main/dev/gravity-lab.html 。審査役のおすすめは握る。渦と井戸は今の形だと使うほど不利） → `docs/RULES.md`、contracts、手順書（C の題目 8、D の題目 4）、方針の版を上げる
 2. B の場所のつなぎ込みの口の残り: 共有のボタン（共有→再生の関数と受け取る画面の後）。済んだ物は `docs/review/B.md` の「リーダーの側」
 3. C と D の題目 0 の見分け方の表がそろったら、`docs/AIっぽさ.md` にまとめて全員の決まりにする
 4. 週に 1 回以上: PR を取り込み、依頼を片づけ、`docs/review/` に合否を書く（別に立てた審査役と 2 つの目）
@@ -30,26 +62,35 @@
 6. 音は持ち主と後で</div>
 
 <h2>触ってみる</h2>
-<p class="links">
+<div class="links">
   <a href="index.html">ゲーム本体</a>
+  <a href="about/plan.html">企画書</a>
   <a href="dev/look.html">見本: 見た目の案（担当 D）</a>
   <a href="dev/board.html">見本: 盤面と照準（担当 D）</a>
   <a href="dev/screens.html">見本: 画面（担当 D）</a>
   <a href="dev/effects.html">見本: 演出（担当 C）</a>
-  <a href="dev/sound.html">見本: 音の画像と数字（担当 C）</a>
+  <a href="dev/sound.html">見本: 音（担当 C）</a>
   <a href="dev/meta.html">見本: 再生・図鑑・記録（担当 B）</a>
   <a href="ranking.html">ランキング</a>
-</p>
-<p class="note">その場で動きます。音は、ここで実際に触ると聞けます（動画には入りません）。</p>
+</div>
+<p class="note">ブラウザ上でそのまま動きます。</p>
 
-<h2>動画</h2>
+<h2>各ブランチの進み具合</h2>
+<div class="links">
+  <a href="../main/progress.html">本線（取り込み済み）</a>
+  <a href="../team-b/progress.html">担当 B: 続ける（再生・図鑑・記録）</a>
+  <a href="../team-c/progress.html">担当 C: 感じる（演出・音）</a>
+  <a href="../team-d/progress.html">担当 D: 見る（天体・盤面・全画面）</a>
+</div>
+
+<h2>自動撮影の動画</h2>
 <div class="grid">
-  <figure style="margin:0"><video src="videos/game.webm" poster="videos/game.png" controls muted playsinline preload="none"></video><figcaption class="note">ゲーム本体（自動で遊ばせた物）</figcaption></figure>
+  <figure style="margin:0"><video src="videos/game.webm" poster="videos/game.png" controls muted playsinline preload="none"></video><figcaption class="note">ゲーム本体（自動プレイ）</figcaption></figure>
   <figure style="margin:0"><video src="videos/look.webm" poster="videos/look.png" controls muted playsinline preload="none"></video><figcaption class="note">見本: 見た目の案（担当 D）</figcaption></figure>
   <figure style="margin:0"><video src="videos/board.webm" poster="videos/board.png" controls muted playsinline preload="none"></video><figcaption class="note">見本: 盤面と照準（担当 D）</figcaption></figure>
   <figure style="margin:0"><video src="videos/screens.webm" poster="videos/screens.png" controls muted playsinline preload="none"></video><figcaption class="note">見本: 画面（担当 D）</figcaption></figure>
   <figure style="margin:0"><video src="videos/effects.webm" poster="videos/effects.png" controls muted playsinline preload="none"></video><figcaption class="note">見本: 演出（担当 C）</figcaption></figure>
-  <figure style="margin:0"><video src="videos/sound.webm" poster="videos/sound.png" controls muted playsinline preload="none"></video><figcaption class="note">見本: 音の画像と数字（担当 C）</figcaption></figure>
+  <figure style="margin:0"><video src="videos/sound.webm" poster="videos/sound.png" controls muted playsinline preload="none"></video><figcaption class="note">見本: 音（担当 C）</figcaption></figure>
   <figure style="margin:0"><video src="videos/meta.webm" poster="videos/meta.png" controls muted playsinline preload="none"></video><figcaption class="note">見本: 再生・図鑑・記録（担当 B）</figcaption></figure>
 </div>
 </main></body></html>
