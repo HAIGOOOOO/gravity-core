@@ -11,6 +11,7 @@ export default defineConfig({
         ranking: 'ranking.html',
         'play-history': 'history.html',
         'codex-page': 'codex.html',
+        readings: 'readings.html',
         // 履歴から開く再生（担当 B の再生ページ）。本番にも入れる
         replay: 'dev/replay.html',
         't3-clarity': 'dev/t3-clarity.html',

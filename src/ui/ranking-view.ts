@@ -8,11 +8,18 @@ import { STRINGS } from './strings';
 
 const METER_DOTS = 10;
 
-export async function renderRanking(root: HTMLElement, store: RankingStore, lastRecordId: string | null, fromResult: boolean): Promise<void> {
+export async function renderRanking(
+  root: HTMLElement,
+  store: RankingStore,
+  lastRecordId: string | null,
+  fromResult: boolean,
+  options: { backHref?: string } = {},
+): Promise<void> {
+  const backHref = options.backHref ?? 'index.html';
   const header = element('header', 'ranking-header');
   const logo = element('span', 'ranking-logo', STRINGS.title);
   const back = element('a', 'back-link', STRINGS.backToGame);
-  back.href = 'index.html';
+  back.href = backHref;
   header.append(logo, back);
 
   const heading = element('div', 'ranking-heading');
@@ -23,7 +30,7 @@ export async function renderRanking(root: HTMLElement, store: RankingStore, last
   if (records.length === 0) {
     const empty = element('section', 'ranking-empty');
     const start = element('a', 'start-link', STRINGS.startGame);
-    start.href = 'index.html';
+    start.href = backHref;
     empty.append(element('p', '', STRINGS.emptyRanking), start);
     root.append(empty);
     return;

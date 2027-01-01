@@ -6,7 +6,6 @@ import type {
   AppState,
   DailyOverlaySummary,
   GameMode,
-  HudMeta,
   OverlayData,
   ResultView,
   RunRecord,
@@ -39,14 +38,25 @@ import { createPointerInput } from '../input';
 import { createBoardRenderer } from '../render';
 import { createReplayCapture, type CapturedReplay, type ReplayRecord } from '../replay';
 import { encodeReplayShare } from '../share';
+import { createBoothIdleGuard, isBoothMode, withBoothParam } from './booth-idle';
+import { confirmOfficialDailyRun } from './daily-flow';
+import { createSafeRunId, tryCreateCryptoRunId } from './run-id';
 import { createSpecialHints } from './special-hints';
 import { bestRunForRules, createRankingStore, createRunRecorder, createRunStore, createSaveStore, runsForRules } from '../storage';
 import { createHud, createLayout, createOverlays } from '../ui';
+import type { AppHudMeta, DailyResultBanner, DailyTitlePanelState } from '../ui/daily-ui';
 import { SPECIAL_HINTS, STRINGS, resultText } from '../ui/strings';
 import { resultGoal } from './result-goal';
 import { createCodexStore } from '../meta/codex';
 import { createDailyChallenge, type DailyRun } from '../meta/daily';
+import {
+  buildDailyComparisonRows,
+  DAILY_LEDGER_KEY,
+  DAILY_LEGACY_KEY,
+  DAILY_STATUS_MESSAGES,
+} from '../meta/daily-replay';
 import { createMissionStore } from '../meta/missions';
+import { createUnlockStore } from '../meta/unlocks-store';
 
 const GAME_VERSION = '0.1.0';
 
@@ -69,16 +79,11 @@ export function startApp(): AppHandle {
   const boardWrap = document.getElementById('board-wrap')!;
   const boardCanvas = document.getElementById('board') as HTMLCanvasElement;
   const effectsCanvas = document.getElementById('effects') as HTMLCanvasElement;
+  const boothMode = isBoothMode(location.search);
 
   const saveStore = createSaveStore();
   const ranking = createRankingStore(saveStore);
   let save: SaveDataV1 = saveStore.load();
-
-  const renderer = createBoardRenderer(boardCanvas);
-  const effects = createEffectsLayer(effectsCanvas, boardWrap);
-  const audio = createAudioManager();
-  const hud = createHud(document.getElementById('hud')!, onIntent);
-  const overlays = createOverlays(document.getElementById('overlay-root')!, onIntent);
 
   const metaStorage = (() => {
     try {
@@ -88,22 +93,33 @@ export function startApp(): AppHandle {
     }
   })();
 
+  const renderer = createBoardRenderer(boardCanvas);
+  const effects = createEffectsLayer(effectsCanvas, boardWrap);
+  const audio = createAudioManager();
+  const hud = createHud(document.getElementById('hud')!, onIntent);
+
   let state: AppState = 'title';
   let selectedMode: GameMode = 'classic';
   let activeDailyRun: DailyRun | null = null;
+  let isStartingRun = false;
+  let dailyTitleNotice = '';
+  let dailyUncertain = false;
+  let pausedNotice = '';
+  let dailyResultBanner: DailyResultBanner | null = null;
+  let displayedDailyDateKey = '';
+  let inspectingDaily = false;
+  let dailyChangedWhileBusy = false;
+
   let sim: SimulationPort = createSimulation(newSeed());
   let prev: GameSnapshot = sim.getSnapshot();
-  // 終わったプレイの入力ログを捨てずに持つ（保存の形は docs/review/B.md の 11 で決める。今はメモリの中だけ）
   let lastReplay: ReplayRecord | null = null;
-  // 遊んでいる間に出来事と保存点を貯め、結果の時に物理を回し直さない（担当 B の createReplayCapture）
   let capture: ReturnType<typeof createReplayCapture> | null = null;
-  // 担当 B の記録 11: 履歴・詳しい統計・再生を同じ ID で 1 件に保存する。終了の直後に 1 回だけ add する
   const runStore = createRunStore();
   const dailyChallenge = createDailyChallenge(metaStorage);
   const missionStore = createMissionStore(metaStorage);
+  const unlockStore = createUnlockStore();
 
   // 方針 版12 ⓪: 自己ベストと次の目標は今のルールの記録だけで比べる（担当 B の rule-scores）。
-  // 全期間の save.bestScore と過去の記録は書き換えない。読み込み前は null で、0 点と決めつけない
   let ruleBest: { score: number; records: RunRecord[] } | null = null;
   function refreshRuleBest(): void {
     const runs = runStore.load().runs;
@@ -113,7 +129,6 @@ export function startApp(): AppHandle {
     };
   }
   void runStore.ready().then(refreshRuleBest, refreshRuleBest).then(() => {
-    // 入口が出ていればその「最高」だけ書き直す（遊び方や設定を開いている時は閉じない）
     if (overlays.current() === 'title') overlays.show('title', overlayData());
   }).catch(() => undefined);
 
@@ -145,8 +160,8 @@ export function startApp(): AppHandle {
     };
   }
 
-  function dailySummary(): DailyOverlaySummary {
-    const info = dailyChallenge.info(Date.now());
+  function dailySummary(nowMs = Date.now()): DailyOverlaySummary {
+    const info = dailyChallenge.info(nowMs);
     return {
       dateKey: info.dateKey,
       streak: info.streak,
@@ -155,16 +170,56 @@ export function startApp(): AppHandle {
     };
   }
 
+  function buildDailyTitlePanel(): DailyTitlePanelState {
+    const nowMs = Date.now();
+    const info = dailyChallenge.info(nowMs);
+    displayedDailyDateKey = info.dateKey;
+    const status = dailyChallenge.status();
+    return {
+      dateKey: info.dateKey,
+      status,
+      statusMessage: DAILY_STATUS_MESSAGES[status],
+      notice: dailyTitleNotice,
+      officialStarted: info.officialStarted,
+      officialDone: info.officialDone,
+      todayScore: info.official?.score ?? null,
+      streak: info.streak,
+      starting: isStartingRun,
+      comparison: buildDailyComparisonRows(dailyChallenge, runStore, nowMs, { booth: boothMode }),
+    };
+  }
+
+  const overlays = createOverlays(document.getElementById('overlay-root')!, onIntent, {
+    getDailyTitle: buildDailyTitlePanel,
+    getDailyResult: () => dailyResultBanner,
+    isDailyUncertain: () => dailyUncertain,
+    getPausedNotice: () => pausedNotice,
+    onStartDailyPractice: () => {
+      audio.play('button');
+      audio.unlock();
+      void startRun({ dailyPractice: true });
+    },
+    onReverifyDaily: () => {
+      audio.play('button');
+      void reverifyActiveDaily();
+    },
+  });
+
   const shownBest = (): number => bestScoreForMode(selectedMode);
   const runRecorder = createRunRecorder();
-  // 図鑑（担当 B の題目 3）: 1 プレイの出来事をためて、盤面と一緒に渡す。
-  // 発見の tick は出来事の tick なので、渡すのは 0.5 秒ごとと終わりの時でよい
   const codex = createCodexStore(metaStorage);
   let codexEvents: GameEvent[] = [];
   let codexFedTick = -Infinity;
-  // 図鑑の「初めて出会ったプレイ」と、結果の記録 ID を同じにする（再生へ飛ぶ入口に使う）
   let runId = '';
   let runIndex = 1;
+  let sendUnlock: ((snapshot: GameSnapshot) => Promise<void>) | null = null;
+
+  function flushUnlocks(snap: GameSnapshot = sim.getSnapshot()): void {
+    const sender = sendUnlock;
+    if (!sender) return;
+    void sender(snap);
+  }
+
   function feedCodex(force: boolean, announce = true): void {
     const snap = sim.getSnapshot();
     if (!force && snap.tick - codexFedTick < TICK_HZ / 2) return;
@@ -172,10 +227,12 @@ export function startApp(): AppHandle {
     const found = codex.feed(codexEvents, snap, { runIndex, nowMs: Date.now(), recordId: runId });
     const bodies = found.filter((entry) => entry.category === 'body');
     if (announce && bodies.length > 0) hud.showToast(STRINGS.codexFound(bodies.map((entry) => entry.name).join('・')), 3);
+    // 読み物の投数も図鑑と同じ 0.5 秒間隔と強制更新時に送る
+    flushUnlocks(snap);
   }
+
   let lastCapture: CapturedReplay | null = null;
   let acc = 0;
-  // 特殊天体の説明は種類ごとに 1 回だけ（担当 B の save.hints とは別の保存）
   const specialHints = createSpecialHints();
   const timeGovernor = createTimeGovernor();
   let last = performance.now();
@@ -217,8 +274,12 @@ export function startApp(): AppHandle {
     onLaunch(command) {
       if (state !== 'playing') return;
       const res = sim.submitLaunch(command);
-      // 待ち時間中に離した場合は、待ち時間が明けた瞬間に撃つ（先行入力は 1 件まで）
-      if (!res.accepted && res.reason === 'cooldown') pendingLaunch = command;
+      if (res.accepted) {
+        flushUnlocks(sim.getSnapshot());
+      } else if (res.reason === 'cooldown') {
+        // 待ち時間中に離した場合は、待ち時間が明けた瞬間に撃つ（先行入力は 1 件まで）
+        pendingLaunch = command;
+      }
     },
   });
 
@@ -246,6 +307,7 @@ export function startApp(): AppHandle {
       last = performance.now();
       acc = 0;
     } else if (next === 'paused') {
+      flushUnlocks();
       audio.suspend();
       overlays.show('paused', overlayData());
     } else if (next === 'title') {
@@ -255,21 +317,173 @@ export function startApp(): AppHandle {
     }
   }
 
-  function startRun(): void {
-    // モードに応じたシードを決定（DAILY は日替わり固定シード）
+  function interruptOfficialToTitle(reasonMessage: string): void {
+    flushUnlocks();
+    sendUnlock = null;
+    activeDailyRun = null;
+    dailyUncertain = false;
+    pausedNotice = '';
+    dailyTitleNotice = reasonMessage;
+    selectedMode = 'daily';
+    sim = createSimulation(newSeed());
+    prev = sim.getSnapshot();
+    aim = null;
+    pendingLaunch = null;
+    result = undefined;
+    dailyResultBanner = null;
+    effects.clear();
+    audio.setCritical(false);
+    setState('title');
+  }
+
+  async function inspectActiveDaily(): Promise<void> {
+    if (!activeDailyRun || activeDailyRun.mode !== 'official') return;
+    if (state !== 'playing' && state !== 'paused') return;
+    if (inspectingDaily) {
+      dailyChangedWhileBusy = true;
+      return;
+    }
+    inspectingDaily = true;
+    const run = activeDailyRun;
+    try {
+      let reservationState;
+      do {
+        dailyChangedWhileBusy = false;
+        reservationState = await dailyChallenge.inspectReservation(run);
+      } while (dailyChangedWhileBusy && activeDailyRun === run);
+
+      if (activeDailyRun !== run || (state !== 'playing' && state !== 'paused')) return;
+
+      if (reservationState === 'owned') {
+        if (dailyUncertain) {
+          dailyUncertain = false;
+          pausedNotice = '本番の予約を確認しました。続けられます。';
+          if (state === 'paused' && overlays.current() === 'paused') {
+            overlays.show('paused', overlayData());
+          }
+        }
+        return;
+      }
+
+      if (reservationState === 'unknown') {
+        dailyUncertain = true;
+        pausedNotice = '本番の予約を確認できません。保存先を確認してから「予約を再確認する」を押してください。';
+        if (state === 'playing') {
+          setState('paused');
+        } else if (state === 'paused' && overlays.current() === 'paused') {
+          overlays.show('paused', overlayData());
+        }
+        return;
+      }
+
+      const reason =
+        reservationState === 'completed'
+          ? 'この本番はすでに記録されています。'
+          : reservationState === 'otherCompleted'
+            ? 'この日の本番は別の記録で完了しました。'
+            : `${run.dateKey} の本番を中断しました。別のタブで予約が変わりました。`;
+      interruptOfficialToTitle(reason);
+    } finally {
+      inspectingDaily = false;
+      if (dailyChangedWhileBusy && activeDailyRun?.mode === 'official') {
+        dailyChangedWhileBusy = false;
+        void inspectActiveDaily();
+      }
+    }
+  }
+
+  async function reverifyActiveDaily(): Promise<void> {
+    if (!activeDailyRun || activeDailyRun.mode !== 'official') {
+      dailyUncertain = false;
+      pausedNotice = '';
+      if (state === 'paused') setState('playing');
+      return;
+    }
+    pausedNotice = '本番の予約を確認しています…';
+    if (overlays.current() === 'paused') overlays.show('paused', overlayData());
+    await inspectActiveDaily();
+    if (!dailyUncertain && activeDailyRun && state === 'paused') {
+      pausedNotice = '';
+      setState('playing');
+    }
+  }
+
+  async function handleDailyExternalChange(): Promise<void> {
+    if (activeDailyRun?.mode === 'official' && (state === 'playing' || state === 'paused')) {
+      await inspectActiveDaily();
+      return;
+    }
+    dailyChallenge.refresh();
+    await runStore.ready().catch(() => undefined);
+    refreshRuleBest();
+    if (overlays.current() === 'title') {
+      overlays.show('title', overlayData());
+    }
+  }
+
+  async function startRun(options: { dailyPractice?: boolean } = {}): Promise<void> {
+    if (isStartingRun) return;
+    const requestedMode = selectedMode;
+    const startNowMs = Date.now();
+    dailyTitleNotice = '';
+    dailyUncertain = false;
+    pausedNotice = '';
+    dailyResultBanner = null;
+
     let seed: number;
-    if (selectedMode === 'daily') {
-      activeDailyRun = dailyChallenge.begin(Date.now());
-      seed = activeDailyRun.seed;
+    let nextRunId: string;
+    let nextDailyRun: DailyRun | null = null;
+
+    if (requestedMode === 'daily') {
+      dailyChallenge.refresh();
+      const info = dailyChallenge.info(startNowMs);
+      const wantOfficial = !options.dailyPractice && dailyChallenge.status() === 'ready' && !info.officialStarted;
+
+      if (wantOfficial) {
+        const strictId = tryCreateCryptoRunId();
+        if (!strictId) {
+          dailyTitleNotice = DAILY_STATUS_MESSAGES.identity;
+          if (overlays.current() === 'title') overlays.show('title', overlayData());
+          return;
+        }
+        isStartingRun = true;
+        if (overlays.current() === 'title') overlays.show('title', overlayData());
+        try {
+          const reserved = await dailyChallenge.reserve(startNowMs, strictId);
+          if (!reserved) {
+            dailyChallenge.refresh();
+            dailyTitleNotice = dailyChallenge.status() === 'ready'
+              ? '今日の本番はすでに始まっています。練習で遊べます。'
+              : DAILY_STATUS_MESSAGES[dailyChallenge.status()];
+            if (overlays.current() === 'title') overlays.show('title', overlayData());
+            return;
+          }
+          nextDailyRun = reserved;
+          nextRunId = strictId;
+          seed = reserved.seed;
+        } finally {
+          isStartingRun = false;
+        }
+      } else {
+        nextDailyRun = dailyChallenge.beginPractice(startNowMs);
+        nextRunId = createSafeRunId();
+        seed = nextDailyRun.seed;
+      }
     } else {
-      activeDailyRun = null;
+      nextRunId = createSafeRunId();
       seed = newSeed();
     }
+
+    // 前のプレイがあれば最新投数を送ってから切り替える
+    if (state === 'playing' || state === 'paused') flushUnlocks();
+
+    activeDailyRun = nextDailyRun;
+    runId = nextRunId;
     capture = createReplayCapture(seed);
     runRecorder.reset();
     sim = capture.simulation;
-    runId = crypto.randomUUID();
     runIndex = runStore.load().runs.filter((entry) => !entry.sample).length + 1;
+    sendUnlock = unlockStore.connect(runId);
     codexEvents = [];
     codexFedTick = -Infinity;
     // 始まりの盤面（小さい天体）は知らせない。始め方の案内と重ねない
@@ -282,14 +496,34 @@ export function startApp(): AppHandle {
     timeGovernor.reset();
     audio.setCritical(false);
     setState('playing');
-    if (!save.hints.firstMergeDone) hud.showToast(STRINGS.hintStart, 6);
+
+    if (!save.hints.firstMergeDone) {
+      // 最初の合体が起きるまで案内を残し、10 秒以内に迷わず 1 投目を撃てるようにする
+      hud.showToast(STRINGS.hintStart, 0);
+    }
+
+    // 日替わり本番の直後にも一度だけ予約を再確認する（別タブ通知が届かなかった場合の保険）
+    if (nextDailyRun?.mode === 'official') {
+      const reservedRun = nextDailyRun;
+      window.setTimeout(() => {
+        if (activeDailyRun === reservedRun && !dailyUncertain && (state === 'playing' || state === 'paused')) {
+          void inspectActiveDaily();
+        }
+      }, 300);
+    }
   }
 
   function finishRun(sprintCompleted = false): void {
     const snap = sim.getSnapshot();
     const nowMs = Date.now();
+    const finishedMode = selectedMode;
+    const finishedDailyRun = activeDailyRun;
+    const finishedRunId = runId || createSafeRunId();
+    const finishedUnlockSender = sendUnlock;
+    sendUnlock = null;
+
     const record: RunRecord = {
-      id: runId || crypto.randomUUID(),
+      id: finishedRunId,
       name: save.playerName,
       score: snap.score,
       bestTier: snap.bestTierThisRun,
@@ -301,28 +535,48 @@ export function startApp(): AppHandle {
       seed: snap.seed,
       playedAt: new Date(nowMs).toISOString(),
       gameVersion: GAME_VERSION,
-      mode: selectedMode,
+      mode: finishedMode,
     };
-    // 今回の分を足す前の、同じモードの最高と記録で比べる
-    const beforeScore = bestScoreForMode(selectedMode);
-    const beforeRecords = recordsForMode(selectedMode);
+
+    const beforeScore = bestScoreForMode(finishedMode);
+    const beforeRecords = recordsForMode(finishedMode);
     const isBest = record.score > beforeScore;
 
-    if (selectedMode === 'daily' && activeDailyRun) {
-      dailyChallenge.completeOfficial(activeDailyRun, { score: record.score, endedAtMs: nowMs });
+    feedCodex(true, false);
+    if (finishedUnlockSender) void finishedUnlockSender(snap);
+
+    const isDailyOfficial = finishedMode === 'daily' && finishedDailyRun?.mode === 'official';
+    const isDailyPractice = finishedMode === 'daily' && finishedDailyRun?.mode === 'practice';
+
+    if (isDailyOfficial && finishedDailyRun) {
+      dailyResultBanner = {
+        runMode: 'official',
+        dateKey: finishedDailyRun.dateKey,
+        tone: 'saving',
+        message: '本番の記録を保存しています…',
+      };
+    } else if (isDailyPractice && finishedDailyRun) {
+      dailyResultBanner = {
+        runMode: 'practice',
+        dateKey: finishedDailyRun.dateKey,
+        tone: 'practice',
+        message: '練習プレイです。本番記録・連続日数には残りません。',
+      };
+      activeDailyRun = null;
+    } else {
+      dailyResultBanner = null;
+      activeDailyRun = null;
     }
 
-    feedCodex(true, false);
-    // 終了時のミッション判定（SPRINT 完走・DAILY 完了・連続日数など）
-    const dailyInfo = selectedMode === 'daily' ? dailyChallenge.info(nowMs) : null;
+    // 終了時のミッション判定（DAILY 本番は確定後に別途反映し、練習は本番完了に含めない）
     const unlockedEnd = missionStore.feed({
-      mode: selectedMode,
+      mode: finishedMode,
       snapshot: snap,
       events: [],
       runEnded: true,
       sprintCompleted,
-      dailyCompleted: selectedMode === 'daily',
-      dailyStreak: dailyInfo?.streak ?? 0,
+      dailyCompleted: false,
+      dailyStreak: 0,
       nowMs,
     });
     for (const mission of unlockedEnd) {
@@ -338,20 +592,94 @@ export function startApp(): AppHandle {
     };
     lastCapture = capture ? capture.finish() : null;
     lastReplay = lastCapture ? lastCapture.record : null;
+
     if (lastReplay) {
-      const detail = runRecorder.finish(snap, { id: record.id, playedAt: record.playedAt, gameVersion: record.gameVersion });
-      // 保存に失敗しても遊びは止めない（store は失敗をページ内に持ち、次の保存で書き直す）
-      void runStore.add({ record, detail, replay: lastReplay, final: snap })
-        .then(() => { if (ruleBest) refreshRuleBest(); })
-        .catch(() => undefined);
+      const detail = runRecorder.finish(snap, {
+        id: record.id,
+        playedAt: record.playedAt,
+        gameVersion: record.gameVersion,
+      });
+      const bundle = { record, detail, replay: lastReplay, final: snap };
+
+      if (isDailyOfficial && finishedDailyRun) {
+        // 記録と再生を同じ ID で保存確認してから、日替わり本番を確定する
+        void confirmOfficialDailyRun({
+          daily: dailyChallenge,
+          runStore,
+          run: finishedDailyRun,
+          bundle,
+          endedAtMs: nowMs,
+        }).then((outcome) => {
+          if (outcome.kind === 'saved' || outcome.kind === 'savedNoReplay') {
+            if (activeDailyRun === finishedDailyRun) activeDailyRun = null;
+            refreshRuleBest();
+            const streakSuffix = outcome.streak > 0 ? ` · ${STRINGS.dailyStreak(outcome.streak)}` : '';
+            if (result && result.record.id === record.id) {
+              dailyResultBanner = {
+                runMode: 'official',
+                dateKey: outcome.dateKey,
+                tone: outcome.kind === 'saved' ? 'ok' : 'warn',
+                message: `${outcome.message}${streakSuffix}`,
+              };
+            }
+            const dailyMissions = missionStore.feed({
+              mode: 'daily',
+              snapshot: snap,
+              events: [],
+              runEnded: true,
+              dailyCompleted: true,
+              dailyStreak: outcome.streak,
+              nowMs,
+            });
+            for (const mission of dailyMissions) {
+              hud.showMissionToast?.(mission.code, mission.title, mission.accentTier);
+            }
+          } else {
+            if (activeDailyRun === finishedDailyRun) activeDailyRun = null;
+            if (result && result.record.id === record.id) {
+              dailyResultBanner = {
+                runMode: 'official',
+                dateKey: outcome.dateKey,
+                tone: 'error',
+                message: outcome.message,
+              };
+            }
+          }
+          if (state === 'result' && result?.record.id === record.id) {
+            overlays.show('result', overlayData());
+          } else if (overlays.current() === 'title') {
+            overlays.show('title', overlayData());
+          }
+        });
+      } else {
+        // 通常・SPRINT・DAILY 練習の保存（保存に失敗しても遊びは止めない）
+        void runStore.add(bundle)
+          .then(() => { if (ruleBest) refreshRuleBest(); })
+          .catch(() => undefined);
+      }
+    } else if (isDailyOfficial && finishedDailyRun) {
+      if (activeDailyRun === finishedDailyRun) activeDailyRun = null;
+      dailyResultBanner = {
+        runMode: 'official',
+        dateKey: finishedDailyRun.dateKey,
+        tone: 'error',
+        message: 'プレイ記録を取得できなかったため、本番の結果は未確定です。',
+      };
     }
+
     void ranking.submit(record, sim.getInputLog()).then(({ rank }) => {
       const hints = save.hints;
+      const settings = save.settings;
+      const playerName = save.playerName;
       save = saveStore.load();
       save.hints = hints;
+      save.settings = settings;
+      save.playerName = playerName;
       persist();
-      if (result) result = { ...result, rank };
-      if (state === 'result') overlays.show('result', overlayData());
+      if (result && result.record.id === record.id) {
+        result = { ...result, rank };
+        if (state === 'result') overlays.show('result', overlayData());
+      }
     });
     if (isBest) audio.play('bestScore');
   }
@@ -379,6 +707,8 @@ export function startApp(): AppHandle {
         if (!save.hints.firstMergeDone) {
           save.hints.firstMergeDone = true;
           persist();
+          // 最初の合体が起きたら開始案内を消す
+          hud.showToast('', 0);
         } else if (!save.hints.throwShown && snap.stats.merges >= 3) {
           save.hints.throwShown = true;
           persist();
@@ -409,7 +739,7 @@ export function startApp(): AppHandle {
     if (state === 'playing') audio.setCritical(snap.heat >= HEAT_STATE_LIMITS[2]);
   }
 
-  function currentHudMeta(snap: GameSnapshot): HudMeta {
+  function currentHudMeta(snap: GameSnapshot): AppHudMeta {
     if (selectedMode === 'sprint') {
       return {
         mode: 'sprint',
@@ -420,7 +750,8 @@ export function startApp(): AppHandle {
     if (selectedMode === 'daily') {
       return {
         mode: 'daily',
-        dailyDateKey: activeDailyRun?.dateKey ?? dailyChallenge.info(Date.now()).dateKey,
+        dailyDateKey: activeDailyRun?.dateKey ?? dailyResultBanner?.dateKey ?? dailyChallenge.info(Date.now()).dateKey,
+        dailyRunMode: activeDailyRun?.mode ?? dailyResultBanner?.runMode,
       };
     }
     return { mode: 'classic' };
@@ -431,25 +762,22 @@ export function startApp(): AppHandle {
     last = now;
 
     if (state === 'playing' || state === 'title') {
-      // ヒットストップとスロー: 演出が頼んだ速さを、上限をかけてから計算の時間に掛ける
       const scale = state === 'playing' ? timeGovernor.apply(effects.timeScale?.() ?? 1, delta) : 1;
       timeSeconds += delta * scale;
       acc += delta * scale;
       let steps = 0;
       while (acc >= DT && steps < MAX_STEPS_PER_FRAME && (state === 'playing' || state === 'title')) {
         if (state === 'playing' && pendingLaunch && sim.getSnapshot().launchCooldownLeftSeconds <= 0) {
-          sim.submitLaunch(pendingLaunch);
+          const pendingRes = sim.submitLaunch(pendingLaunch);
           pendingLaunch = null;
+          if (pendingRes.accepted) flushUnlocks(sim.getSnapshot());
         }
         prev = sim.getSnapshot();
         const events = sim.stepFixed();
-        // タイトルの後ろで動かしている盤面は見せるだけ（演出も記録もしない）
         if (state === 'playing') {
-          // 終了の出来事は handleEvents の中で finishRun を呼ぶので、先に数えておく
           runRecorder.feed(events);
           for (const event of events) codexEvents.push(event);
           handleEvents(events, prev);
-          // SPRINT 90s の制限時間到達で完走終了へ遷移する
           if (state === 'playing' && selectedMode === 'sprint' && isSprintTimeUp(sim.getSnapshot().tick)) {
             input.setEnabled(false);
             state = 'ending';
@@ -496,46 +824,64 @@ export function startApp(): AppHandle {
     requestAnimationFrame(frame);
   }
 
+  function resetToTitle(): void {
+    if (state === 'playing' || state === 'paused') flushUnlocks();
+    sendUnlock = null;
+    activeDailyRun = null;
+    dailyUncertain = false;
+    pausedNotice = '';
+    dailyResultBanner = null;
+    sim = createSimulation(newSeed());
+    prev = sim.getSnapshot();
+    aim = null;
+    pendingLaunch = null;
+    result = undefined;
+    effects.clear();
+    audio.setCritical(false);
+    dailyChallenge.refresh();
+    setState('title');
+  }
+
   function onIntent(intent: UiIntent): void {
     if (intent.kind !== 'settingsChanged' && intent.kind !== 'rename') audio.play('button');
     switch (intent.kind) {
       case 'start':
         audio.unlock();
-        startRun();
+        void startRun();
         break;
       case 'selectMode':
         selectedMode = intent.mode;
+        dailyTitleNotice = '';
+        if (intent.mode === 'daily') dailyChallenge.refresh();
         if (overlays.current() === 'title') {
           overlays.show('title', overlayData());
         }
         break;
       case 'restart':
-        startRun();
+        audio.unlock();
+        void startRun({ dailyPractice: selectedMode === 'daily' });
         break;
       case 'pause':
         if (state === 'playing') setState('paused');
         break;
       case 'resume':
-        if (state === 'paused') setState('playing');
+        if (state === 'paused' && !dailyUncertain) setState('playing');
         break;
       case 'backToTitle':
-        activeDailyRun = null;
-        sim = createSimulation(newSeed());
-        prev = sim.getSnapshot();
-        result = undefined;
-        effects.clear();
-        audio.setCritical(false);
-        setState('title');
+        dailyTitleNotice = '';
+        resetToTitle();
         break;
       case 'openRanking':
-        location.href = state === 'result' ? 'ranking.html?from=result' : 'ranking.html';
+        location.href = withBoothParam(
+          state === 'result' ? 'ranking.html?from=result' : 'ranking.html',
+          boothMode,
+        );
         break;
       case 'openHistory':
-        // 担当 B の履歴の部品（src/meta/history.ts）を別ページで開く。終了直後の保存は add の中で順に待たれる
-        location.href = 'history.html';
+        location.href = withBoothParam('history.html', boothMode);
         break;
       case 'openCodex':
-        location.href = 'codex.html';
+        location.href = withBoothParam('codex.html', boothMode);
         break;
       case 'toggleSfx':
         save.settings = { ...save.settings, sfx: !save.settings.sfx };
@@ -568,7 +914,6 @@ export function startApp(): AppHandle {
       case 'copyResult':
         if (result) {
           const r = result.record;
-          // 同じプレイを再現できる受け取りページ（担当 B の dev/share.html）のリンクを添える。
           const code = lastReplay ? encodeReplayShare(lastReplay) : '';
           const link = code ? `
 ${new URL(`./dev/share.html#code=${code}`, location.href).href}` : '';
@@ -584,17 +929,17 @@ ${new URL(`./dev/share.html#code=${code}`, location.href).href}` : '';
     if (e.key === 'Escape') {
       if (aim) input.cancel();
       else if (state === 'playing') onIntent({ kind: 'pause' });
-      else if (state === 'paused' && overlays.current() === 'paused') onIntent({ kind: 'resume' });
+      else if (state === 'paused' && overlays.current() === 'paused' && !dailyUncertain) onIntent({ kind: 'resume' });
     } else if (e.key === 'p' || e.key === 'P') {
       if (state === 'playing') onIntent({ kind: 'pause' });
-      else if (state === 'paused') onIntent({ kind: 'resume' });
+      else if (state === 'paused' && !dailyUncertain) onIntent({ kind: 'resume' });
     } else if (e.key === 'm' || e.key === 'M') {
       onIntent({ kind: 'toggleSfx' });
     } else if (e.key === ' ' && state === 'playing' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault();
       sim.triggerCorePulse?.();
     } else if ((e.key === ' ' || e.key === 'Enter') && !(e.target instanceof HTMLButtonElement)) {
-      if (state === 'paused') onIntent({ kind: 'resume' });
+      if (state === 'paused' && !dailyUncertain) onIntent({ kind: 'resume' });
       else if (state === 'result') onIntent({ kind: 'restart' });
     }
   });
@@ -603,9 +948,57 @@ ${new URL(`./dev/share.html#code=${code}`, location.href).href}` : '';
     if (state === 'playing') setState('paused');
   };
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) autoPause();
+    if (document.hidden) {
+      flushUnlocks();
+      autoPause();
+    } else {
+      void handleDailyExternalChange();
+    }
   });
-  window.addEventListener('blur', autoPause);
+  window.addEventListener('blur', () => {
+    flushUnlocks();
+    autoPause();
+  });
+  window.addEventListener('focus', () => {
+    if (activeDailyRun?.mode === 'official' || dailyChallenge.status() !== 'ready' || overlays.current() === 'title') {
+      void handleDailyExternalChange();
+    }
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) void handleDailyExternalChange();
+  });
+  window.addEventListener('pagehide', () => {
+    flushUnlocks();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === DAILY_LEDGER_KEY || event.key === DAILY_LEGACY_KEY) {
+      void handleDailyExternalChange();
+    }
+    if (event.key === null || event.key === unlockStore.key) {
+      void unlockStore.refresh();
+    }
+  });
+  // 日本時間の日付変更をタイトル表示へ反映する
+  window.setInterval(() => {
+    if (overlays.current() === 'title' && selectedMode === 'daily') {
+      const today = dailyChallenge.info(Date.now()).dateKey;
+      if (displayedDailyDateKey !== today) {
+        overlays.show('title', overlayData());
+      }
+    }
+  }, 1000);
+
+  // 展示ブース用（?booth=1 の時だけ 60 秒無操作で入口へ戻す）
+  createBoothIdleGuard({
+    enabled: boothMode,
+    shouldReset: () => state !== 'title' || overlays.current() !== 'title',
+    onIdle: () => {
+      dailyTitleNotice = '';
+      selectedMode = 'classic';
+      resetToTitle();
+    },
+  });
+
   boardCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   applySettings();
