@@ -130,6 +130,8 @@ export type GameEvent = Readonly<{
   impactSpeed?: number;
   /** 特殊天体が関わるイベント（launch・land・merge・supernova・special）で、その種類 */
   special?: SpecialKind;
+  /** この穴が飲み込んだ累計（swallow と close） */
+  swallowed?: number;
   /**
    * special のとき: open = ブラックホールが開いた / close = 閉じた / swallow = 天体を飲み込んだ
    * pulse = パルサーが脈を打った / ignite = パルサーが着いて点火した
