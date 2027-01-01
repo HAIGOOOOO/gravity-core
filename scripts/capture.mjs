@@ -19,7 +19,19 @@ import { chromium } from 'playwright';
 const ROOT = 'site';
 const OUT = join(ROOT, 'videos');
 const SIZE = { width: 960, height: 720 };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webm': 'video/webm', '.json': 'application/json' };
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.webp': 'image/webp',
+  '.webm': 'video/webm',
+  '.mp4': 'video/mp4',
+  '.webmanifest': 'application/manifest+json',
+  '.json': 'application/json',
+};
 
 const server = createServer(async (req, res) => {
   try {
@@ -79,7 +91,7 @@ const scenarios = {
   async game(page) {
     await page.goto(`${base}/index.html`);
     await sleep(800);
-    await page.getByRole('button').first().click().catch(() => {});
+    await page.locator('button.primary').first().click().catch(() => page.getByRole('button').first().click().catch(() => {}));
     await sleep(600);
     const geo = await boardGeometry(page);
     await shoot(page, geo, -Math.PI / 2); // 最初の 1 射で合体
