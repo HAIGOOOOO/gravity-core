@@ -1,6 +1,5 @@
-// 【仮実装】担当 B が作り直す（docs/tasks/B.md）。
-// いまは「押す・動かす・離す」の最小だけ（取り消し、2 本目の指、計算の間引きなどは未対応）。
-// 関数名と引数は変えないこと。
+// 盤面のポインター・タッチ入力。
+// 指で狙って撃てる・2本目の指で壊れない・盤面操作中にページが動かないようにする。
 
 import type { AimView, PointerInput, PointerInputDeps } from '../contracts/app';
 import { AIM_MIN_RADIUS } from '../game/constants';
@@ -31,16 +30,29 @@ export function createPointerInput(canvas: HTMLCanvasElement, deps: PointerInput
   }
 
   function stop(): void {
+    const prev = active;
     active = null;
+    if (prev !== null) {
+      try {
+        if (canvas.hasPointerCapture?.(prev.id)) canvas.releasePointerCapture(prev.id);
+      } catch {
+        // 既に解除済み・未対応環境では無視する
+      }
+    }
     deps.onAim(null);
   }
 
   function onDown(e: PointerEvent): void {
-    if (!enabled || active || e.button !== 0) return;
+    if (!enabled || active) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     const p = clientToLogical(canvas, e.clientX, e.clientY);
     if (Math.hypot(p.x, p.y) < AIM_MIN_RADIUS) return;
     active = { id: e.pointerId, startX: e.clientX, startY: e.clientY, angle: Math.atan2(p.y, p.x) };
-    canvas.setPointerCapture(e.pointerId);
+    try {
+      canvas.setPointerCapture?.(e.pointerId);
+    } catch {
+      // 合成イベント等でキャプチャできない場合も照準自体は続ける
+    }
     deps.onAim(build(e.clientX, e.clientY));
   }
 
@@ -56,26 +68,38 @@ export function createPointerInput(canvas: HTMLCanvasElement, deps: PointerInput
     if (!aim.invalid) deps.onLaunch({ originAngleRadians: aim.originAngleRadians, vx: aim.vx, vy: aim.vy });
   }
 
-  function onCancel(): void {
-    if (active) stop();
+  function onCancel(e?: PointerEvent): void {
+    if (!active) return;
+    if (e && e.pointerId !== active.id) return;
+    stop();
+  }
+
+  function onTouchMove(e: TouchEvent): void {
+    if (enabled && e.cancelable) e.preventDefault();
   }
 
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onCancel);
+  canvas.addEventListener('lostpointercapture', onCancel);
+  canvas.addEventListener('touchmove', onTouchMove, { passive: false });
 
   return {
     setEnabled(on) {
       enabled = on;
-      if (!on) onCancel();
+      if (!on && active) stop();
     },
-    cancel: onCancel,
+    cancel() {
+      if (active) stop();
+    },
     dispose() {
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onCancel);
+      canvas.removeEventListener('lostpointercapture', onCancel);
+      canvas.removeEventListener('touchmove', onTouchMove);
     },
   };
 }

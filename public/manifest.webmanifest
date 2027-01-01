@@ -1,0 +1,21 @@
+{
+  "name": "GRAVITY CORE",
+  "short_name": "GRAVITY CORE",
+  "description": "中央の重力核に天体を積み、同じ階級を合体させて星を育てる全方位型の合体パズルゲーム。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -10,10 +10,36 @@ body {
   overflow-x: clip;
 }
 
-#codex-root {
+#codex-root,
+#readings-root {
   max-width: 840px;
   margin: 0 auto;
   padding: 24px 24px 56px;
+}
+
+.codex-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.readings-save-notice {
+  margin: 12px 0 0;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(236, 235, 230, 0.14);
+  font-size: 12px;
+  color: #ffd88a;
+}
+
+.readings-save-notice[hidden] {
+  display: none;
+}
+
+.readings-save-notice[data-status='invalid'],
+.readings-save-notice[data-status='future'],
+.readings-save-notice[data-status='write'],
+.readings-save-notice[data-status='read'] {
+  color: #ff8a45;
 }
 
 .codex-header {
@@ -84,7 +110,7 @@ body {
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: var(--text-dim, #6c6b65);
+  color: var(--text-sub, #a8a79f);
   cursor: pointer;
   white-space: nowrap;
   transition: color 220ms cubic-bezier(.23, 1, .32, 1);
@@ -124,7 +150,7 @@ body {
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: var(--text-dim, #6c6b65);
+  color: var(--text-sub, #a8a79f);
   transition: color 220ms cubic-bezier(.23, 1, .32, 1);
 }
 
@@ -164,7 +190,8 @@ body {
 }
 
 @media (max-width: 599px) {
-  #codex-root {
+  #codex-root,
+  #readings-root {
     padding: 16px 16px 40px;
   }
 
@@ -179,12 +206,18 @@ body {
   }
 
   .codex-tabs {
-    gap: 18px;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .codex-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .codex-tab {
-    font-size: 13px;
-    gap: 6px;
+    font-size: 12px;
+    gap: 5px;
   }
 }
 

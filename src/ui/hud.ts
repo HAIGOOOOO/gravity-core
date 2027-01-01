@@ -1,8 +1,10 @@
-import type { GameMode, Hud, HudMeta, UiIntent } from '../contracts/app';
+import type { GameMode, Hud, UiIntent } from '../contracts/app';
 import type { Tier } from '../contracts/game';
+import type { DailyMode } from '../meta/daily';
 import { HEAT_MAX, CHAIN_STEP, CHAIN_MULT_MAX, TIER_NAMES } from '../game/constants';
 import { SPRINT_DURATION_SECONDS, formatSprintClock } from '../game/modes';
 import { HEAT_STATE_LABEL, HEAT_STATE_COLOR_VAR, heatState } from '../shared/heat';
+import type { AppHudMeta } from './daily-ui';
 import { element, action } from './dom';
 import { STRINGS } from './strings';
 import { bodyIcon, paintBodyIcon } from './body-icon';
@@ -22,11 +24,13 @@ type QueuedMission = {
   accentTier?: Tier;
 };
 
-function modeBadgeText(mode: GameMode, dailyDateKey?: string): string {
+function modeBadgeText(mode: GameMode, dailyDateKey?: string, dailyRunMode?: DailyMode): string {
   if (mode === 'sprint') return STRINGS.modeSprint;
   if (mode === 'daily') {
     const shortDate = dailyDateKey && dailyDateKey.length >= 10 ? dailyDateKey.slice(5) : '';
-    return shortDate ? `${STRINGS.modeDaily} · ${shortDate}` : STRINGS.modeDaily;
+    const kind = dailyRunMode === 'practice' ? STRINGS.dailyPractice : dailyRunMode === 'official' ? STRINGS.dailyOfficial : '';
+    const head = kind ? `${STRINGS.modeDaily} ${kind}` : STRINGS.modeDaily;
+    return shortDate ? `${head} · ${shortDate}` : head;
   }
   return STRINGS.modeClassic;
 }
@@ -215,12 +219,14 @@ export function createHud(root: HTMLElement, onIntent: (intent: UiIntent) => voi
     }
   }
 
-  function updateModeAndSprint(meta?: HudMeta): void {
+  function updateModeAndSprint(meta?: AppHudMeta): void {
     const mode: GameMode = meta?.mode ?? 'classic';
-    const modeKey = `${mode}|${meta?.dailyDateKey ?? ''}`;
+    const modeKey = `${mode}|${meta?.dailyDateKey ?? ''}|${meta?.dailyRunMode ?? ''}`;
     if (modeKey !== lastModeKey) {
       modeBadge.dataset.mode = mode;
-      modeBadge.textContent = modeBadgeText(mode, meta?.dailyDateKey);
+      if (meta?.dailyRunMode) modeBadge.dataset.dailyMode = meta.dailyRunMode;
+      else delete modeBadge.dataset.dailyMode;
+      modeBadge.textContent = modeBadgeText(mode, meta?.dailyDateKey, meta?.dailyRunMode);
       lastModeKey = modeKey;
     }
 
@@ -266,8 +272,8 @@ export function createHud(root: HTMLElement, onIntent: (intent: UiIntent) => voi
     frame = requestAnimationFrame(tick);
   }
 
-  const hud: Hud = {
-    update(snapshot, bestScore, meta) {
+  const hud: Hud & { update(snapshot: Parameters<Hud['update']>[0], bestScore: number, meta?: AppHudMeta): void } = {
+    update(snapshot, bestScore, meta?: AppHudMeta) {
       if (snapshot.tick < lastTick) {
         chain.replaceChildren();
         // 開始の案内はアプリがすでに出しているので、消さない。
@@ -342,7 +348,10 @@ export function createHud(root: HTMLElement, onIntent: (intent: UiIntent) => voi
     showToast(text, seconds = 3) {
       toast.textContent = text;
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => { toast.textContent = ''; }, seconds * 1000);
+      timer = 0;
+      if (seconds > 0 && text !== '') {
+        timer = window.setTimeout(() => { toast.textContent = ''; }, seconds * 1000);
+      }
     },
     showChain(value) {
       const mult = Math.min(CHAIN_MULT_MAX, 1 + CHAIN_STEP * (value - 1));
