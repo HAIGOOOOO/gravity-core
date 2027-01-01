@@ -1,10 +1,12 @@
 import './styles/tokens.css';
 import './styles/history-page.css';
+import { createBoothIdleGuard, isBoothMode, withBoothParam } from './app/booth-idle';
 import { mountHistory } from './meta/history';
 import { createRunStore, createSaveStore } from './storage';
 import { STRINGS } from './ui/strings';
 import { readHistoryReturn } from './meta/history-navigation';
 
+const boothMode = isBoothMode(location.search);
 document.title = `${STRINGS.history} | ${STRINGS.title}`;
 
 const root = document.getElementById('history-root')!;
@@ -14,7 +16,7 @@ const logo = document.createElement('span');
 logo.className = 'history-logo';
 logo.textContent = STRINGS.title;
 const back = document.createElement('a');
-back.href = './';
+back.href = withBoothParam('./', boothMode);
 back.className = 'history-back';
 back.textContent = STRINGS.backToTitle;
 header.append(logo, back);
@@ -45,6 +47,14 @@ const handle = mountHistory(root, {
     history.replaceState(null, '', returnUrl);
     location.href = `./dev/replay.html#${parameters}`;
   },
-  onClose() { location.href = './'; },
+  onClose() { location.href = withBoothParam('./', boothMode); },
 });
 window.addEventListener('pageshow', (event) => { if (event.persisted) void handle.refresh(); });
+
+createBoothIdleGuard({
+  enabled: boothMode,
+  shouldReset: () => true,
+  onIdle: () => {
+    location.href = withBoothParam('./', true);
+  },
+});

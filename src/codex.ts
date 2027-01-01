@@ -1,22 +1,28 @@
 // 図鑑ページのエントリポイント。
-// 「天体図鑑」と「観測ミッション・実績」を点線アンダーラインタブで切り替える。
+// 「天体図鑑」「観測ミッション」「宇宙の読み物」を点線アンダーラインタブで切り替える。
+// 観測ミッション（14件）と宇宙の読み物（6冊）の数は混ぜずに別々に表示する。
 
 import './styles/tokens.css';
 import './meta/codex-view.css';
 import './meta/missions-view.css';
+import './meta/unlocks-view.css';
 import './styles/codex-page.css';
+import { createBoothIdleGuard, isBoothMode, withBoothParam } from './app/booth-idle';
 import { createCodexStore, mountCodexWithReplays } from './meta';
 import { createMissionStore } from './meta/missions';
 import { mountMissionsView } from './meta/missions-view';
+import { mountReadingsPanel } from './meta/readings-panel';
+import { createUnlockStore } from './meta/unlocks-store';
 import { createRunStore } from './storage';
 import { STRINGS } from './ui/strings';
 
-type TabKey = 'codex' | 'missions';
+type TabKey = 'codex' | 'missions' | 'readings';
 
 const TAB_LABELS = {
-  tablist: '図鑑とミッションの切り替え',
-  codex: '天体図鑑',
-  missions: '観測ミッション・実績',
+  tablist: '図鑑・ミッション・読み物の切り替え',
+  codex: STRINGS.codexTabBodies,
+  missions: STRINGS.codexTabMissions,
+  readings: STRINGS.codexTabReadings,
 } as const;
 
 function pad2(n: number): string {
@@ -32,9 +38,12 @@ function readStorage(): Storage | null {
 }
 
 function initialTabFromHash(): TabKey {
-  return window.location.hash === '#missions' ? 'missions' : 'codex';
+  if (window.location.hash === '#missions') return 'missions';
+  if (window.location.hash === '#readings') return 'readings';
+  return 'codex';
 }
 
+const boothMode = isBoothMode(location.search);
 document.title = `${STRINGS.codex} | ${STRINGS.title}`;
 
 const root = document.getElementById('codex-root')!;
@@ -46,7 +55,7 @@ const logo = document.createElement('span');
 logo.className = 'codex-logo';
 logo.textContent = STRINGS.title;
 const back = document.createElement('a');
-back.href = './';
+back.href = withBoothParam('./', boothMode);
 back.className = 'codex-back';
 back.textContent = STRINGS.backToTitle;
 header.append(logo, back);
@@ -77,11 +86,23 @@ const missionsBadge = document.createElement('span');
 missionsBadge.className = 'codex-tab-badge';
 missionsTab.append(missionsLabel, missionsBadge);
 
+const readingsTab = document.createElement('button');
+readingsTab.type = 'button';
+readingsTab.className = 'codex-tab';
+readingsTab.id = 'tab-readings';
+readingsTab.setAttribute('role', 'tab');
+readingsTab.setAttribute('aria-controls', 'panel-readings');
+const readingsLabel = document.createElement('span');
+readingsLabel.textContent = TAB_LABELS.readings;
+const readingsBadge = document.createElement('span');
+readingsBadge.className = 'codex-tab-badge';
+readingsTab.append(readingsLabel, readingsBadge);
+
 const indicator = document.createElement('span');
 indicator.className = 'codex-tab-indicator';
 indicator.setAttribute('aria-hidden', 'true');
 
-tabBar.append(codexTab, missionsTab, indicator);
+tabBar.append(codexTab, missionsTab, readingsTab, indicator);
 
 // タブパネル
 const codexPanel = document.createElement('div');
@@ -96,28 +117,49 @@ missionsPanel.id = 'panel-missions';
 missionsPanel.setAttribute('role', 'tabpanel');
 missionsPanel.setAttribute('aria-labelledby', missionsTab.id);
 
-root.append(header, tabBar, codexPanel, missionsPanel);
+const readingsPanel = document.createElement('div');
+readingsPanel.className = 'codex-panel';
+readingsPanel.id = 'panel-readings';
+readingsPanel.setAttribute('role', 'tabpanel');
+readingsPanel.setAttribute('aria-labelledby', readingsTab.id);
+
+root.append(header, tabBar, codexPanel, missionsPanel, readingsPanel);
 
 // ストアとビューの初期化
 const storage = readStorage();
 const codexStore = createCodexStore(storage);
 const missionStore = createMissionStore(storage);
+const unlockStore = createUnlockStore();
 
 const codexView = mountCodexWithReplays(codexPanel, { store: codexStore, runs: createRunStore() });
 const missionsView = mountMissionsView(missionsPanel, missionStore);
+const readingsView = mountReadingsPanel(readingsPanel, codexStore, unlockStore);
 codexStore.markAllSeen(Date.now());
 
 function updateMissionsBadge(): void {
   const snapshot = missionStore.list();
   missionsBadge.textContent = `${pad2(snapshot.completedCount)}/${pad2(snapshot.totalCount)}`;
+  syncIndicator();
+}
+
+function updateReadingsBadge(): void {
+  const { unlocked, total } = readingsView.count();
+  readingsBadge.textContent = `${unlocked}/${total}`;
+  syncIndicator();
 }
 
 let activeTab: TabKey = initialTabFromHash();
 
+const tabs: readonly Readonly<{ key: TabKey; button: HTMLButtonElement; panel: HTMLElement; hash: string }>[] = [
+  { key: 'codex', button: codexTab, panel: codexPanel, hash: '' },
+  { key: 'missions', button: missionsTab, panel: missionsPanel, hash: '#missions' },
+  { key: 'readings', button: readingsTab, panel: readingsPanel, hash: '#readings' },
+];
+
 function syncIndicator(): void {
-  const target = activeTab === 'missions' ? missionsTab : codexTab;
-  const left = target.offsetLeft;
-  const width = target.offsetWidth;
+  const current = tabs.find(item => item.key === activeTab) ?? tabs[0]!;
+  const left = current.button.offsetLeft;
+  const width = current.button.offsetWidth;
   if (width > 0) {
     indicator.style.transform = `translateX(${left}px)`;
     indicator.style.width = `${width}px`;
@@ -127,25 +169,24 @@ function syncIndicator(): void {
 
 function selectTab(next: TabKey, options: { updateHash?: boolean; focus?: boolean } = {}): void {
   activeTab = next;
-  const isCodex = next === 'codex';
+  const current = tabs.find(item => item.key === next) ?? tabs[0]!;
 
-  codexTab.setAttribute('aria-selected', String(isCodex));
-  codexTab.tabIndex = isCodex ? 0 : -1;
-  missionsTab.setAttribute('aria-selected', String(!isCodex));
-  missionsTab.tabIndex = isCodex ? -1 : 0;
+  for (const tab of tabs) {
+    const selected = tab.key === next;
+    tab.button.setAttribute('aria-selected', String(selected));
+    tab.button.tabIndex = selected ? 0 : -1;
+    tab.panel.hidden = !selected;
+  }
 
-  codexPanel.hidden = !isCodex;
-  missionsPanel.hidden = isCodex;
-
-  if (!isCodex) {
+  if (next === 'missions') {
     missionsView.refresh();
     updateMissionsBadge();
+  } else if (next === 'readings') {
+    void readingsView.refresh().then(updateReadingsBadge);
   }
 
   if (options.updateHash) {
-    const nextUrl = isCodex
-      ? `${window.location.pathname}${window.location.search}`
-      : `${window.location.pathname}${window.location.search}#missions`;
+    const nextUrl = `${window.location.pathname}${window.location.search}${current.hash}`;
     try {
       window.history.replaceState(null, '', nextUrl);
     } catch {
@@ -154,19 +195,15 @@ function selectTab(next: TabKey, options: { updateHash?: boolean; focus?: boolea
   }
 
   if (options.focus) {
-    (isCodex ? codexTab : missionsTab).focus();
+    current.button.focus();
   }
 
   requestAnimationFrame(syncIndicator);
 }
 
-const tabs: readonly Readonly<{ key: TabKey; button: HTMLButtonElement }>[] = [
-  { key: 'codex', button: codexTab },
-  { key: 'missions', button: missionsTab },
-];
-
-codexTab.addEventListener('click', () => selectTab('codex', { updateHash: true }));
-missionsTab.addEventListener('click', () => selectTab('missions', { updateHash: true }));
+for (const tab of tabs) {
+  tab.button.addEventListener('click', () => selectTab(tab.key, { updateHash: true }));
+}
 
 tabBar.addEventListener('keydown', (event: KeyboardEvent) => {
   const currentIndex = tabs.findIndex(item => item.key === activeTab);
@@ -199,16 +236,33 @@ window.addEventListener('hashchange', () => {
   }
 });
 
+window.addEventListener('storage', (event) => {
+  if (event.key === null || event.key === unlockStore.key) {
+    void readingsView.refresh().then(updateReadingsBadge);
+  }
+});
+
 window.addEventListener('resize', syncIndicator);
+document.fonts?.ready.then(syncIndicator).catch(() => undefined);
 
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
     void codexView.refresh();
     missionsView.refresh();
     updateMissionsBadge();
+    void readingsView.refresh().then(updateReadingsBadge);
     syncIndicator();
   }
 });
 
+createBoothIdleGuard({
+  enabled: boothMode,
+  shouldReset: () => true,
+  onIdle: () => {
+    location.href = withBoothParam('./', true);
+  },
+});
+
 updateMissionsBadge();
+updateReadingsBadge();
 selectTab(activeTab);

@@ -4,6 +4,7 @@ import { TIER_NAMES } from '../game/constants';
 import { MODE_SPECS, normalizeGameMode } from '../game/modes';
 import { STELLAR } from '../render/dots/palette';
 import { bodyIcon, paintBodyIcon } from './body-icon';
+import type { DailyResultBanner } from './daily-ui';
 import { element, action } from './dom';
 import { STRINGS, bestGapLabel, nextGoalLabel, rankLabel } from './strings';
 import { durationLabel } from './format';
@@ -11,7 +12,12 @@ import { durationLabel } from './format';
 const METER_DOTS = 12;
 const TIER_COUNT = 9;
 
-export function appendResult(card: HTMLElement, data: OverlayData, onIntent: (intent: UiIntent) => void): (next: OverlayData) => void {
+export function appendResult(
+  card: HTMLElement,
+  data: OverlayData,
+  onIntent: (intent: UiIntent) => void,
+  getDailyResult?: () => DailyResultBanner | null,
+): (next: OverlayData) => void {
   const hero = element('div', 'result-hero');
   const score = element('strong', 'result-score');
   const meta = element('div', 'result-meta');
@@ -30,7 +36,10 @@ export function appendResult(card: HTMLElement, data: OverlayData, onIntent: (in
     meterDots.push(dot);
     meter.append(dot);
   }
-  hero.append(score, meta, meter);
+  const dailyNote = element('p', 'result-daily-note');
+  dailyNote.setAttribute('role', 'status');
+  dailyNote.hidden = true;
+  hero.append(score, meta, meter, dailyNote);
 
   const tier = element('div', 'result-tier');
   const body = bodyIcon(0);
@@ -70,7 +79,8 @@ export function appendResult(card: HTMLElement, data: OverlayData, onIntent: (in
   label.append(name);
 
   const actions = element('div', 'result-actions');
-  actions.append(action(STRINGS.retry, () => onIntent({ kind: 'restart' }), 'primary'));
+  const retryButton = action(STRINGS.retry, () => onIntent({ kind: 'restart' }), 'primary');
+  actions.append(retryButton);
   const subActions = element('div', 'result-sub-actions');
   for (const [text, intent] of [
     [STRINGS.seeRanking, 'openRanking'],
@@ -91,8 +101,22 @@ export function appendResult(card: HTMLElement, data: OverlayData, onIntent: (in
 
     // プレイしたモードのラベルを結果メタ行に表示する
     const mode = normalizeGameMode(record.mode);
-    modePill.textContent = MODE_SPECS[mode].label;
-    modePill.dataset.mode = mode;
+    const dailyBanner = mode === 'daily' ? (getDailyResult?.() ?? null) : null;
+    if (mode === 'daily' && dailyBanner) {
+      const kind = dailyBanner.runMode === 'practice' ? STRINGS.dailyPractice : STRINGS.dailyOfficial;
+      modePill.textContent = `${MODE_SPECS.daily.label} ${kind}`;
+      modePill.dataset.mode = dailyBanner.runMode === 'practice' ? 'daily-practice' : 'daily';
+      dailyNote.textContent = dailyBanner.message;
+      dailyNote.dataset.tone = dailyBanner.tone;
+      dailyNote.hidden = dailyBanner.message === '';
+      retryButton.textContent = STRINGS.dailyRetryPractice;
+    } else {
+      modePill.textContent = MODE_SPECS[mode].label;
+      modePill.dataset.mode = mode;
+      dailyNote.textContent = '';
+      dailyNote.hidden = true;
+      retryButton.textContent = STRINGS.retry;
+    }
 
     const g = next.result.goal;
     const delta = g ? g.bestDelta : null;

@@ -24,6 +24,7 @@ export function measureLayout(width: number, height: number, safeArea = 0): { si
 export function createLayout(root: HTMLElement, onResize: (boardCssSize: number) => void): Layout {
   let size = 0;
   let kind: LayoutKind | null = null;
+  let rafId = 0;
   const safe = document.createElement('div');
   safe.className = 'safe-area-probe';
   root.append(safe);
@@ -38,13 +39,28 @@ export function createLayout(root: HTMLElement, onResize: (boardCssSize: number)
     root.style.setProperty('--board-size', `${size}px`);
     onResize(size);
   }
+  function scheduleMeasure(): void {
+    measure();
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(measure);
+  }
+  function onVisibility(): void {
+    if (!document.hidden) scheduleMeasure();
+  }
   window.addEventListener('resize', measure);
+  window.addEventListener('orientationchange', scheduleMeasure);
+  window.addEventListener('pageshow', scheduleMeasure);
+  document.addEventListener('visibilitychange', onVisibility);
   window.visualViewport?.addEventListener('resize', measure);
   measure();
   return {
     getBoardSize: () => size,
     dispose() {
+      cancelAnimationFrame(rafId);
       window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', scheduleMeasure);
+      window.removeEventListener('pageshow', scheduleMeasure);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.visualViewport?.removeEventListener('resize', measure);
       safe.remove();
     },

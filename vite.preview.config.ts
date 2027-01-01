@@ -21,6 +21,7 @@ export default defineConfig({
         ranking: 'ranking.html',
         'play-history': 'history.html',
         'codex-page': 'codex.html',
+        readings: 'readings.html',
         ...devPages,
       },
     },

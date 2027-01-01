@@ -1,10 +1,34 @@
 /* ゲームページのスタイル（宇宙観測計器・DESIGN.md 準拠） */
 
+html,
+body {
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
 body {
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
   word-break: auto-phrase;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 :focus-visible {
@@ -110,6 +134,10 @@ body {
   position: relative;
   width: var(--board-size);
   height: var(--board-size);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 #board-wrap canvas {
   position: absolute;
@@ -120,6 +148,7 @@ body {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 #effects {
   pointer-events: none;
@@ -149,7 +178,7 @@ body {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.24em;
-  color: var(--text-dim);
+  color: var(--text-sub);
 }
 
 .hud-score,
@@ -232,7 +261,7 @@ body {
 .best-value {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--text-dim);
+  color: var(--text-sub);
   letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
@@ -777,6 +806,8 @@ body {
   .title-content {
     gap: 8px;
     padding: 14px 18px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
   }
   .screen-title h1 {
     font-size: clamp(26px, 6vh, 36px);
@@ -905,7 +936,7 @@ body {
   -webkit-appearance: none;
   min-width: 0;
   width: 100%;
-  height: 24px;
+  height: 44px;
   background: transparent;
   cursor: pointer;
 }
@@ -1215,7 +1246,7 @@ dl.result-stats {
     grid-column: 1 / -1;
   }
   .screen-howto .howto-step {
-    grid-template-columns: 80px 1fr;
+    grid-template-columns: 20px 80px minmax(0, 1fr);
   }
   .screen-howto .howto-art {
     width: 80px;
@@ -1357,8 +1388,8 @@ body:has(#screen-demo-tools) #demo-log {
   position: relative;
   width: auto;
   height: auto;
-  min-height: 36px;
-  padding: 4px 2px 8px;
+  min-height: 44px;
+  padding: 6px 2px 8px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -1366,7 +1397,7 @@ body:has(#screen-demo-tools) #demo-log {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: var(--text-dim);
+  color: var(--text-sub);
   transition: color 160ms var(--ease);
 }
 
@@ -1430,9 +1461,9 @@ body:has(#screen-demo-tools) #demo-log {
 
 .hud-mode {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
-  color: var(--text-dim);
+  color: var(--text-sub);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -1443,6 +1474,165 @@ body:has(#screen-demo-tools) #demo-log {
 
 .hud-mode[data-mode='daily'] {
   color: var(--cool);
+}
+
+.hud-mode[data-mode='daily'][data-daily-mode='practice'] {
+  color: var(--text-sub);
+}
+
+/* ── タイトル 日替わり表示・3日比較 ── */
+.title-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title-cta button.primary {
+  flex: 1 1 auto;
+}
+
+.card button.daily-practice-btn {
+  width: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-sub);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+}
+
+.card button.daily-practice-btn:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.card button.daily-practice-btn[hidden],
+.daily-notice[hidden],
+.daily-comparison[hidden],
+.paused-notice[hidden],
+.result-daily-note[hidden] {
+  display: none;
+}
+
+.daily-notice {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+
+.daily-notice[data-tone='error'] {
+  color: var(--danger);
+}
+
+.daily-comparison {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.daily-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.daily-compare-table tr + tr {
+  border-top: 1px solid var(--line);
+}
+
+.daily-compare-table th,
+.daily-compare-table td {
+  padding: 4px 4px;
+  vertical-align: middle;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.daily-compare-table th {
+  color: var(--text-sub);
+  width: 3.8em;
+}
+
+.daily-compare-date {
+  color: var(--text-sub);
+  width: 4.5em;
+}
+
+.daily-compare-score {
+  color: var(--text);
+  text-align: right;
+}
+
+.daily-compare-action {
+  text-align: right;
+  width: 1%;
+  padding-left: 8px;
+}
+
+.daily-replay-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-button);
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--font);
+  font-size: 12px;
+  transition: border-color 160ms var(--ease);
+}
+
+.daily-replay-link:hover {
+  border-color: var(--text);
+}
+
+.daily-replay-reason {
+  color: var(--text-sub);
+  font-family: var(--font);
+  font-size: 11px;
+}
+
+.daily-compare-note {
+  font-size: 11px;
+  color: var(--text-sub);
+}
+
+.paused-notice {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--warn);
+}
+
+.result-daily-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+
+.result-daily-note[data-tone='ok'] {
+  color: var(--cool);
+}
+
+.result-daily-note[data-tone='warn'] {
+  color: var(--warn);
+}
+
+.result-daily-note[data-tone='error'] {
+  color: var(--danger);
+}
+
+.result-mode[data-mode='daily-practice'] {
+  color: var(--text-sub);
+  border-color: var(--line-strong);
 }
 
 /* ── HUD SPRINT 90s カウントダウンバー（18点） ── */
