@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-14",
+  "source": "local development page through browser UI",
+  "large": [
+    {
+      "height": 844,
+      "latestFont": "12px",
+      "overflow": 0,
+      "rows": 10,
+      "score": "999,999,999",
+      "scoreLines": 1,
+      "width": 390
+    },
+    {
+      "overflow": 0,
+      "rows": 10,
+      "score": "999,999,999",
+      "scoreLines": 1,
+      "width": 768
+    },
+    {
+      "overflow": 0,
+      "rows": 10,
+      "scoreLines": 1,
+      "width": 1440
+    }
+  ],
+  "captureLimitation": "1440 viewport screenshot clips the right side; full-page capture timed out"
+}
