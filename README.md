@@ -52,7 +52,7 @@ Vite + TypeScript + Canvas 2D + HTML/CSS + Web Audio APIで実装しています
 | `src/app/` | 画面遷移、ゲームループ、入力と各層の統合 |
 | `src/render/` | 点の格子・天体・盤面・照準の描画 |
 | `src/effects/` | 合体・連鎖・超新星・特殊天体の演出とヒットストップ制御 |
-| `src/audio/` | Web Audio APIによる効果音合成 |
+| `src/audio/` | 録音した効果音の読み込みと鳴らし分け（Web Audio API） |
 | `src/ui/` | タイトル・HUD・遊び方・設定・結果・ランキング画面 |
 | `src/meta/` | 天体図鑑、観測ミッション、日替わり、履歴画面 |
 | `src/replay/`・`src/share/` | プレイ記録の再生、原因巻き戻し、共有コードの生成と検証 |
@@ -89,7 +89,7 @@ npm run dev
 ## 使った素材
 
 - **画像・アイコン・図解**: すべて本プロジェクト内でCanvas 2DおよびSVGで自作・実機撮影したものです。外部の画像・3D素材は使用していません。
-- **効果音**: Web Audio APIによるコード合成です。外部の音源ファイルや音声ライブラリは使用していません。
+- **効果音**: すべて楽器と打楽器の録音（Versilian Community Sample Library、CC0 1.0）を切り出し、重ねて作りました。電子音や合成音は使っていません。1音ごとの元の録音は[public/audio/CREDITS.md](public/audio/CREDITS.md)にあります。
 - **フォント**: OS標準のシステムフォント（Yu Gothic UI / Hiragino Sans / Noto Sans JP / Meiryoおよび等幅フォント）のみを使用し、外部Webフォントは読み込んでいません。
 
 ## AIの使い方
