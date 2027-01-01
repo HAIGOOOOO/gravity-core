@@ -1257,6 +1257,31 @@ dl.result-stats {
   }
 }
 
+/* 短い横画面では操作を一列にし、ベストとの差が折り返しても全ボタンを残す。 */
+@media (min-width: 601px) and (max-height: 400px) {
+  .card.screen-result {
+    padding: 12px 16px;
+  }
+  .screen-result .result-score {
+    font-size: min(6vw, 40px);
+  }
+  .screen-result .result-actions {
+    grid-template-columns: 1fr auto;
+    column-gap: 24px;
+  }
+  .screen-result .result-sub-actions {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* 360×640でもベスト更新と順位が一緒に入る分の余白を確保する。 */
+@media (max-width: 600px) and (max-height: 680px) {
+  .card.screen-result {
+    row-gap: 10px;
+  }
+}
+
 @media (max-width: 600px) {
   .card {
     padding: 20px;
