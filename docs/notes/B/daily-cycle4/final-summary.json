@@ -1,0 +1,207 @@
+{
+  "cycle": "daily-4",
+  "startedAt": "2026-12-25T23:22:07.4735416+09:00",
+  "policyVersion": 13,
+  "nodeVersion": "v22.23.3",
+  "npmVersion": "11.21.2",
+  "headBefore": "b66e7993866b4a31c41ce68e52ba3823d5899def",
+  "sourceHashesBefore": [
+    {
+      "path": "dev/daily.html",
+      "sha256": "c8c38a8251d0c2f15c01d80251a9c9adbc8ce87e9e1e756a5bbe87c6c7a866c4"
+    },
+    {
+      "path": "src/dev/daily-demo.css",
+      "sha256": "b86194eadc2a32c94141d6c930d8cf344637b184e46542c113b153032d33079e"
+    },
+    {
+      "path": "src/dev/daily-demo.ts",
+      "sha256": "9eae43b85dad27c4ebd8108dbd6726a085405d01926a4bfbc1d9f6830b1d31c8"
+    },
+    {
+      "path": "src/dev/daily-comparison.ts",
+      "sha256": "5b962e94eb657c5bc284dd38f82fe76074c33c361999a582d20f76c96debf8d1"
+    },
+    {
+      "path": "src/meta/daily-comparison.ts",
+      "sha256": "3a36fbd8a3d7fc2850328fe54b76f05f257fecc37ecf6b1c07cdc7f6191e1fb6"
+    },
+    {
+      "path": "src/meta/daily-comparison.test.ts",
+      "sha256": "326181abdc559c1b8c195f7baf986580641a24b1b72d3c1ecd6f9f0ea9091cfb"
+    }
+  ],
+  "checks": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "startedAt": "2026-12-25T23:22:12.0376565+09:00",
+      "completedAt": "2026-12-25T23:22:14.5837796+09:00",
+      "durationSeconds": 2.525,
+      "exitCode": 0,
+      "log": ".git/d4/final-typecheck.log"
+    },
+    {
+      "name": "test",
+      "command": "npm run test",
+      "startedAt": "2026-12-25T23:22:21.7413419+09:00",
+      "completedAt": "2026-12-25T23:22:54.2003011+09:00",
+      "durationSeconds": 32.443,
+      "exitCode": 1,
+      "log": ".git/d4/final-test.log",
+      "results": {
+        "filesTotal": 95,
+        "filesPassed": 94,
+        "filesFailed": 1,
+        "filesSkipped": 0,
+        "testsTotal": 1037,
+        "testsPassed": 1036,
+        "testsFailed": 1,
+        "testsSkipped": 0,
+        "reporterDurationSeconds": 29.85,
+        "fullRunCount": 1,
+        "testNameFilterUsed": false,
+        "hookFailures": 0,
+        "outcome": "failed",
+        "failures": [
+          {
+            "file": "src/game/state.test.ts",
+            "line": 37,
+            "test": "書き出した所から復元すると、その先は元と全く同じになる",
+            "type": "test timeout",
+            "timeoutMs": 5000,
+            "reportedDurationMs": 6970,
+            "message": "Test timed out in 5000ms."
+          }
+        ]
+      }
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "startedAt": "2026-12-25T23:23:27.0859921+09:00",
+      "completedAt": "2026-12-25T23:23:31.2129068+09:00",
+      "durationSeconds": 4.112,
+      "exitCode": 0,
+      "log": ".git/d4/final-build.log"
+    },
+    {
+      "name": "preview",
+      "command": "npm run build:preview",
+      "startedAt": "2026-12-25T23:23:38.8956842+09:00",
+      "completedAt": "2026-12-25T23:23:42.2652347+09:00",
+      "durationSeconds": 3.355,
+      "exitCode": 0,
+      "log": ".git/d4/final-preview.log"
+    },
+    {
+      "name": "ownership",
+      "command": "npm run check:ownership",
+      "startedAt": "2026-12-25T23:23:47.5222694+09:00",
+      "completedAt": "2026-12-25T23:23:49.069624+09:00",
+      "durationSeconds": 1.534,
+      "exitCode": 0,
+      "log": ".git/d4/final-ownership.log"
+    }
+  ],
+  "isolatedReruns": [
+    {
+      "name": "isolated-state",
+      "command": "npm run test -- src/game/state.test.ts",
+      "startedAt": "2026-12-25T23:23:14.0747869+09:00",
+      "completedAt": "2026-12-25T23:23:21.8822216+09:00",
+      "durationSeconds": 7.792,
+      "exitCode": 0,
+      "log": ".git/d4/final-isolated-state.log",
+      "results": {
+        "file": "src/game/state.test.ts",
+        "runCount": 1,
+        "filesTotal": 1,
+        "filesPassed": 1,
+        "testsTotal": 11,
+        "testsPassed": 11,
+        "testsFailed": 0,
+        "testsSkipped": 0,
+        "reporterDurationSeconds": 5.76,
+        "testNameFilterUsed": false,
+        "outcome": "passed"
+      }
+    }
+  ],
+  "sourceHashesAfter": [
+    {
+      "path": "dev/daily.html",
+      "sha256": "c8c38a8251d0c2f15c01d80251a9c9adbc8ce87e9e1e756a5bbe87c6c7a866c4"
+    },
+    {
+      "path": "src/dev/daily-demo.css",
+      "sha256": "b86194eadc2a32c94141d6c930d8cf344637b184e46542c113b153032d33079e"
+    },
+    {
+      "path": "src/dev/daily-demo.ts",
+      "sha256": "9eae43b85dad27c4ebd8108dbd6726a085405d01926a4bfbc1d9f6830b1d31c8"
+    },
+    {
+      "path": "src/dev/daily-comparison.ts",
+      "sha256": "5b962e94eb657c5bc284dd38f82fe76074c33c361999a582d20f76c96debf8d1"
+    },
+    {
+      "path": "src/meta/daily-comparison.ts",
+      "sha256": "3a36fbd8a3d7fc2850328fe54b76f05f257fecc37ecf6b1c07cdc7f6191e1fb6"
+    },
+    {
+      "path": "src/meta/daily-comparison.test.ts",
+      "sha256": "326181abdc559c1b8c195f7baf986580641a24b1b72d3c1ecd6f9f0ea9091cfb"
+    }
+  ],
+  "sourceUnchanged": true,
+  "ownershipScope": "Current committed HEAD only; root must rerun after committing.",
+  "sourceComparison": [
+    {
+      "path": "dev/daily.html",
+      "before": "c8c38a8251d0c2f15c01d80251a9c9adbc8ce87e9e1e756a5bbe87c6c7a866c4",
+      "after": "c8c38a8251d0c2f15c01d80251a9c9adbc8ce87e9e1e756a5bbe87c6c7a866c4",
+      "unchanged": true
+    },
+    {
+      "path": "src/dev/daily-demo.css",
+      "before": "b86194eadc2a32c94141d6c930d8cf344637b184e46542c113b153032d33079e",
+      "after": "b86194eadc2a32c94141d6c930d8cf344637b184e46542c113b153032d33079e",
+      "unchanged": true
+    },
+    {
+      "path": "src/dev/daily-demo.ts",
+      "before": "9eae43b85dad27c4ebd8108dbd6726a085405d01926a4bfbc1d9f6830b1d31c8",
+      "after": "9eae43b85dad27c4ebd8108dbd6726a085405d01926a4bfbc1d9f6830b1d31c8",
+      "unchanged": true
+    },
+    {
+      "path": "src/dev/daily-comparison.ts",
+      "before": "5b962e94eb657c5bc284dd38f82fe76074c33c361999a582d20f76c96debf8d1",
+      "after": "5b962e94eb657c5bc284dd38f82fe76074c33c361999a582d20f76c96debf8d1",
+      "unchanged": true
+    },
+    {
+      "path": "src/meta/daily-comparison.ts",
+      "before": "3a36fbd8a3d7fc2850328fe54b76f05f257fecc37ecf6b1c07cdc7f6191e1fb6",
+      "after": "3a36fbd8a3d7fc2850328fe54b76f05f257fecc37ecf6b1c07cdc7f6191e1fb6",
+      "unchanged": true
+    },
+    {
+      "path": "src/meta/daily-comparison.test.ts",
+      "before": "326181abdc559c1b8c195f7baf986580641a24b1b72d3c1ecd6f9f0ea9091cfb",
+      "after": "326181abdc559c1b8c195f7baf986580641a24b1b72d3c1ecd6f9f0ea9091cfb",
+      "unchanged": true
+    }
+  ],
+  "headAfter": "b66e7993866b4a31c41ce68e52ba3823d5899def",
+  "completedAt": "2026-12-25T23:24:19.7976334+09:00",
+  "overallPassed": false,
+  "outcome": "Full default test failed on one existing 5000ms timeout. Its file passed once in isolation. Typecheck, build, preview build and current-HEAD ownership passed. Do not report the full test run as passed.",
+  "exceptions": [
+    "One allowed isolated rerun for the only timed-out test file; no full-suite rerun.",
+    "No test hook failures, skipped tests or -t exclusions in either run.",
+    "No source, test body, timeout threshold, skip setting, commit or push was changed by this checker.",
+    "Ownership checks committed HEAD b66e799 only and must be rerun by root after committing."
+  ]
+}

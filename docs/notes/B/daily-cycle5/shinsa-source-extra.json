@@ -1,0 +1,36 @@
+{
+  "injection": "Actual copied 12/24 replay, merged ledger, fixed JST clock. Actual worker response delivery held; source denial or future format injected.",
+  "checks": [
+    {
+      "kind": "future-format",
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生データが記録と合いません\n\n7日前\t2026-12-18\t記録なし",
+      "sliderHidden": false,
+      "region": "今日の盤面",
+      "slider": {
+        "label": "再生位置",
+        "value": "14742",
+        "valueText": null,
+        "max": "14742"
+      },
+      "a11y": "- region \"今日の盤面\":\n  - paragraph: 2026-12-24 の再生 122秒 129,370 点\n  - slider \"再生位置\": \"14742\""
+    },
+    {
+      "kind": "read-denied",
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生を読み取れません\n\n7日前\t2026-12-18\t記録なし",
+      "sliderHidden": false,
+      "region": "今日の盤面",
+      "slider": {
+        "label": "再生位置",
+        "value": "14742",
+        "valueText": null,
+        "max": "14742"
+      },
+      "a11y": "- region \"今日の盤面\":\n  - paragraph: 2026-12-24 の再生 122秒 129,370 点\n  - slider \"再生位置\": \"14742\""
+    }
+  ],
+  "errors": []
+}

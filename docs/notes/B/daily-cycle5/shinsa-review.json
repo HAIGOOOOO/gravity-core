@@ -1,0 +1,512 @@
+{
+  "at": "2026-12-26T17:01:33.741Z",
+  "injection": "Copied actual three records/replays; fixture merged ledger and fixed JST clock are injected. Worker deliveries may be held; actual responses retained.",
+  "checks": [
+    {
+      "name": "native-replay",
+      "date": "2026-12-25　JST",
+      "origin": "comparison",
+      "key": "Enter",
+      "state": "本番を終えました",
+      "notice": "2026-12-25 の再生です。つまみで見たい場面へ移動できます。",
+      "caption": "2026-12-25 の再生　185秒　241,800 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": false,
+      "focus": {
+        "id": "timeline",
+        "text": "",
+        "area": "other"
+      },
+      "posted": [
+        {
+          "seed": 1134146924,
+          "recordId": "8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+          "finalScore": 241800,
+          "endTick": 22243
+        }
+      ],
+      "unchanged": true
+    },
+    {
+      "name": "native-replay",
+      "date": "2026-12-25　JST",
+      "origin": "comparison",
+      "key": "Space",
+      "state": "本番を終えました",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": false,
+      "focus": {
+        "id": "timeline",
+        "text": "",
+        "area": "other"
+      },
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "unchanged": true
+    },
+    {
+      "name": "native-replay",
+      "date": "2026-12-28　JST",
+      "origin": "comparison",
+      "key": "Enter",
+      "state": "今日の本番は1回",
+      "notice": "2026-12-21 の再生です。つまみで見たい場面へ移動できます。",
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "comparison": "今日\t2026-12-28\t記録なし\n昨日\t2026-12-27\t記録なし\n7日前\t2026-12-21\t193,820 点\t再生",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": false,
+      "focus": {
+        "id": "timeline",
+        "text": "",
+        "area": "other"
+      },
+      "posted": [
+        {
+          "seed": 2715102971,
+          "recordId": "eb5ae198-2edb-4168-96d9-4d8c20ee97d0",
+          "finalScore": 193820,
+          "endTick": 18183
+        }
+      ],
+      "unchanged": true
+    },
+    {
+      "name": "native-replay",
+      "date": "2026-12-25　JST",
+      "origin": "history",
+      "key": "Space",
+      "state": "本番を終えました",
+      "notice": "2026-12-25 の再生です。つまみで見たい場面へ移動できます。",
+      "caption": "2026-12-25 の再生　185秒　241,800 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": false,
+      "focus": {
+        "id": "timeline",
+        "text": "",
+        "area": "other"
+      },
+      "posted": [
+        {
+          "seed": 1134146924,
+          "recordId": "8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+          "finalScore": 241800,
+          "endTick": 22243
+        }
+      ],
+      "unchanged": true
+    },
+    {
+      "name": "native-replay",
+      "date": "2026-12-25　JST",
+      "origin": "history",
+      "key": "Enter",
+      "state": "本番を終えました",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": false,
+      "focus": {
+        "id": "timeline",
+        "text": "",
+        "area": "other"
+      },
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "unchanged": true
+    },
+    {
+      "name": "native-replay",
+      "date": "2026-12-28　JST",
+      "origin": "history",
+      "key": "Space",
+      "state": "今日の本番は1回",
+      "notice": "2026-12-21 の再生です。つまみで見たい場面へ移動できます。",
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "comparison": "今日\t2026-12-28\t記録なし\n昨日\t2026-12-27\t記録なし\n7日前\t2026-12-21\t193,820 点\t再生",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": false,
+      "focus": {
+        "id": "timeline",
+        "text": "",
+        "area": "other"
+      },
+      "posted": [
+        {
+          "seed": 2715102971,
+          "recordId": "eb5ae198-2edb-4168-96d9-4d8c20ee97d0",
+          "finalScore": 193820,
+          "endTick": 18183
+        }
+      ],
+      "unchanged": true
+    },
+    {
+      "name": "overflow",
+      "width": 320,
+      "height": 568,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "viewport": 320,
+      "overflow": []
+    },
+    {
+      "name": "overflow",
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "viewport": 390,
+      "overflow": []
+    },
+    {
+      "name": "overflow",
+      "width": 720,
+      "height": 800,
+      "documentWidth": 720,
+      "bodyWidth": 720,
+      "viewport": 720,
+      "overflow": []
+    },
+    {
+      "name": "overflow",
+      "width": 721,
+      "height": 800,
+      "documentWidth": 721,
+      "bodyWidth": 721,
+      "viewport": 721,
+      "overflow": []
+    },
+    {
+      "name": "overflow",
+      "width": 1440,
+      "height": 900,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "viewport": 1440,
+      "overflow": []
+    },
+    {
+      "name": "focused-storage",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "comparison"
+      },
+      "posted": []
+    },
+    {
+      "name": "focused-midnight",
+      "date": "2026-12-26　JST",
+      "state": "今日の本番は1回",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-26\t記録なし\n昨日\t2026-12-25\t241,800 点\t再生\n7日前\t2026-12-19\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "comparison"
+      },
+      "posted": []
+    },
+    {
+      "name": "comparison-to-history-fallback",
+      "date": "2026-12-27　JST",
+      "state": "今日の本番は1回",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-27\t記録なし\n昨日\t2026-12-26\t記録なし\n7日前\t2026-12-20\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "posted": []
+    },
+    {
+      "name": "history-focus-removed",
+      "date": "2026-12-27　JST",
+      "state": "今日の本番は1回",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-27\t記録なし\n昨日\t2026-12-26\t記録なし\n7日前\t2026-12-20\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生なし\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-24/8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+        "area": "history"
+      },
+      "posted": []
+    },
+    {
+      "name": "outside-focus",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "practice",
+        "text": "練習する",
+        "area": "other"
+      },
+      "posted": []
+    },
+    {
+      "name": "worker-recordId",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "記録が変わりました。もう一度お選びください。",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生なし\n\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生なし\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ]
+    },
+    {
+      "name": "worker-score",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "記録が変わりました。もう一度お選びください。",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,371 点\n再生データが記録と合いません\n\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,371 点\n再生データが記録と合いません\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ]
+    },
+    {
+      "name": "worker-playedAtMs",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "記録が変わりました。もう一度お選びください。",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ]
+    },
+    {
+      "name": "worker-source-missing",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生なし\n\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生なし\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": false,
+      "focus": {
+        "id": "timeline",
+        "text": "",
+        "area": "other"
+      },
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ]
+    },
+    {
+      "name": "worker-source-changed",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生データが記録と合いません\n\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生データが記録と合いません\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": false,
+      "focus": {
+        "id": "timeline",
+        "text": "",
+        "area": "other"
+      },
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ]
+    },
+    {
+      "name": "unavailable-missing",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生なし\n\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生なし\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "\n\n  GRAVITY CORE　/　DAILY自動プレイの見本\n  \n    \n      2026-12-25　JST\n      本番を終えました\n      今日の結果は 241,800 点です。\n      \n        本番を始める\n        終了まで自動で進める\n        練習する\n      \n      \n      本番完了　2 日連続\n      \n        本番の得点 開始日（日本時間）\n        今日2026-12-25241,800 点再生昨日2026-12-24129,370 点再生なし7日前2026-12-18記録なし\n      \n      日によって盤面は変わります。\n      直近8回の本番\n      再生を保存できなくても得点は残ります。\n      2026-12-25　241,800 点再生2026-12-24　129,370 点再生なし2026-12-21　193,820 点再生\n    \n    \n      \n      今日の盤面　0秒　0 点\n      \n    \n  \n  日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。\n\n\n\n\n",
+        "area": "other"
+      },
+      "posted": [],
+      "targetButtons": 0
+    },
+    {
+      "name": "unavailable-rules",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n以前のルールのため再生できません\n\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n以前のルールのため再生できません\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "\n\n  GRAVITY CORE　/　DAILY自動プレイの見本\n  \n    \n      2026-12-25　JST\n      本番を終えました\n      今日の結果は 241,800 点です。\n      \n        本番を始める\n        終了まで自動で進める\n        練習する\n      \n      \n      本番完了　2 日連続\n      \n        本番の得点 開始日（日本時間）\n        今日2026-12-25241,800 点再生昨日2026-12-24129,370 点以前のルールのため再生できません7日前2026-12-18記録なし\n      \n      日によって盤面は変わります。\n      直近8回の本番\n      再生を保存できなくても得点は残ります。\n      2026-12-25　241,800 点再生2026-12-24　129,370 点以前のルールのため再生できません2026-12-21　193,820 点再生\n    \n    \n      \n      今日の盤面　0秒　0 点\n      \n    \n  \n  日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。\n\n\n\n\n",
+        "area": "other"
+      },
+      "posted": [],
+      "targetButtons": 0
+    },
+    {
+      "name": "unavailable-invalid",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生データが記録と合いません\n\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-24　129,370 点\n再生データが記録と合いません\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "\n\n  GRAVITY CORE　/　DAILY自動プレイの見本\n  \n    \n      2026-12-25　JST\n      本番を終えました\n      今日の結果は 241,800 点です。\n      \n        本番を始める\n        終了まで自動で進める\n        練習する\n      \n      \n      本番完了　2 日連続\n      \n        本番の得点 開始日（日本時間）\n        今日2026-12-25241,800 点再生昨日2026-12-24129,370 点再生データが記録と合いません7日前2026-12-18記録なし\n      \n      日によって盤面は変わります。\n      直近8回の本番\n      再生を保存できなくても得点は残ります。\n      2026-12-25　241,800 点再生2026-12-24　129,370 点再生データが記録と合いません2026-12-21　193,820 点再生\n    \n    \n      \n      今日の盤面　0秒　0 点\n      \n    \n  \n  日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。\n\n\n\n\n",
+        "area": "other"
+      },
+      "posted": [],
+      "targetButtons": 0
+    },
+    {
+      "name": "unavailable-read",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\n再生を読み取れません\n\n昨日\t2026-12-24\t129,370 点\n再生を読み取れません\n\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生を読み取れません\n2026-12-24　129,370 点\n再生を読み取れません\n2026-12-21　193,820 点\n再生を読み取れません",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "\n\n  GRAVITY CORE　/　DAILY自動プレイの見本\n  \n    \n      2026-12-25　JST\n      本番を終えました\n      今日の結果は 241,800 点です。\n      \n        本番を始める\n        終了まで自動で進める\n        練習する\n      \n      \n      本番完了　2 日連続\n      \n        本番の得点 開始日（日本時間）\n        今日2026-12-25241,800 点再生を読み取れません昨日2026-12-24129,370 点再生を読み取れません7日前2026-12-18記録なし\n      \n      日によって盤面は変わります。\n      直近8回の本番\n      再生を保存できなくても得点は残ります。\n      2026-12-25　241,800 点再生を読み取れません2026-12-24　129,370 点再生を読み取れません2026-12-21　193,820 点再生を読み取れません\n    \n    \n      \n      今日の盤面　0秒　0 点\n      \n    \n  \n  日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。\n\n\n\n\n",
+        "area": "other"
+      },
+      "posted": [],
+      "targetButtons": 0
+    },
+    {
+      "name": "unavailable-unfinished",
+      "date": "2026-12-25　JST",
+      "state": "本番を終えました",
+      "notice": "",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t未完了\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-25　241,800 点\n再生\n2026-12-21　193,820 点\n再生",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "\n\n  GRAVITY CORE　/　DAILY自動プレイの見本\n  \n    \n      2026-12-25　JST\n      本番を終えました\n      今日の結果は 241,800 点です。\n      \n        本番を始める\n        終了まで自動で進める\n        練習する\n      \n      \n      本番完了　1 日連続\n      \n        本番の得点 開始日（日本時間）\n        今日2026-12-25241,800 点再生昨日2026-12-24未完了7日前2026-12-18記録なし\n      \n      日によって盤面は変わります。\n      直近8回の本番\n      再生を保存できなくても得点は残ります。\n      2026-12-25　241,800 点再生2026-12-21　193,820 点再生\n    \n    \n      \n      今日の盤面　0秒　0 点\n      \n    \n  \n  日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。\n\n\n\n\n",
+        "area": "other"
+      },
+      "posted": [],
+      "targetButtons": 0
+    },
+    {
+      "name": "unavailable-unknown",
+      "date": "2026-12-25　JST",
+      "state": "本番を確認できません",
+      "notice": "読み取れない記録を保護しています。",
+      "caption": "今日の盤面　0秒　0 点",
+      "comparison": "今日\t2026-12-25\t確認できません\n昨日\t2026-12-24\t確認できません\n7日前\t2026-12-18\t確認できません",
+      "history": "記録を確認できません。",
+      "sliderHidden": true,
+      "focus": {
+        "id": "",
+        "text": "\n\n  GRAVITY CORE　/　DAILY自動プレイの見本\n  \n    \n      2026-12-25　JST\n      本番を確認できません\n      この状態では練習だけ遊べます。\n      \n        本番を始める\n        終了まで自動で進める\n        練習する\n      \n      読み取れない記録を保護しています。\n      \n      \n        本番の得点 開始日（日本時間）\n        今日2026-12-25確認できません昨日2026-12-24確認できません7日前2026-12-18確認できません\n      \n      日によって盤面は変わります。\n      直近8回の本番\n      再生を保存できなくても得点は残ります。\n      記録を確認できません。\n    \n    \n      \n      今日の盤面　0秒　0 点\n      \n    \n  \n  日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。\n\n\n\n\n",
+        "area": "other"
+      },
+      "posted": [],
+      "targetButtons": 0
+    }
+  ],
+  "errors": []
+}

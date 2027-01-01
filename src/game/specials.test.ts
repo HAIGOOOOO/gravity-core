@@ -11,7 +11,7 @@ import {
   TIER_RADIUS,
 } from './constants';
 import { createRng } from './rng';
-import { createSimulation } from './simulation';
+import { createSimulation, restoreSimulation } from './simulation';
 import { pickSpecialKind, rollSpecial } from './specials';
 
 const UP = -Math.PI / 2;
@@ -103,6 +103,28 @@ describe('ブラックホール', () => {
     const s = sim.getSnapshot();
     // 残るのは大きい Tier 5 だけ。ブラックホールも消えている
     expect(s.bodies.map((b) => b.tier)).toEqual([5]);
+  });
+
+  it.each([2, 3, 4])('%i 個を同じ穴へ撃ち込み、3 個以上なら閉じる時に一度だけ冷却する', (count) => {
+    const sim = createSimulation(1, {
+      bodies: [onCore(0, UP + 0.9)], heat: 60, queue: [0, 0, 1], queueKinds: ['blackHole', null, null],
+    });
+    const events: GameEvent[] = [];
+    for (let i = 0; i < count; i++) {
+      expect(sim.submitLaunch(drop(UP)).accepted).toBe(true);
+      events.push(...run(sim, 65));
+    }
+    const copy = restoreSimulation(sim.exportState());
+    const tail = run(sim, 360);
+    expect(run(copy, 360)).toEqual(tail);
+    events.push(...tail);
+    expect(events.filter(e => e.specialPhase === 'swallow').map(e => e.swallowed))
+      .toEqual(Array.from({ length: count }, (_, i) => i + 1));
+    expect(events.filter(e => e.specialPhase === 'close')).toEqual([
+      expect.objectContaining({ swallowed: count, heatDelta: count >= 3 ? -18 : 0 }),
+    ]);
+    expect(sim.getSnapshot().score).toBe(0);
+    expect(copy.getSnapshot()).toEqual(sim.getSnapshot());
   });
 
   it('代償: 飲み込んだ天体は点にならない', () => {

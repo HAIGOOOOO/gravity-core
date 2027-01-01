@@ -1,0 +1,38 @@
+{
+  "base": "https://haigooooo.github.io/gravity-core/team-b/",
+  "at": "2026-12-19T17:17:07.877Z",
+  "errors": [],
+  "states": [
+    {
+      "label": "first",
+      "text": "押して離すと落下。同じ天体を当てて合体\nスコア\nDAILY · 12-20\n0\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪",
+      "daily": {}
+    },
+    {
+      "label": "reload",
+      "text": "押して離すと落下。同じ天体を当てて合体\nスコア\nDAILY · 12-20\n0\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪",
+      "daily": {}
+    }
+  ],
+  "componentReproduction": {
+    "commit": "2585cf606f01d495f3f71c4f78b67785ab372377",
+    "runs": [
+      {
+        "run": {
+          "mode": "official",
+          "dateKey": "2026-12-20",
+          "seed": 2300081038
+        },
+        "storage": {}
+      },
+      {
+        "run": {
+          "mode": "official",
+          "dateKey": "2026-12-20",
+          "seed": 2300081038
+        },
+        "storage": {}
+      }
+    ]
+  }
+}

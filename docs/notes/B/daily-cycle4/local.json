@@ -1,0 +1,235 @@
+{
+  "url": "http://127.0.0.1:5173/dev/daily.html",
+  "at": "2026-12-25T03:06:44.656Z",
+  "condition": "Natural simultaneous start; then controlled replacement of the winner’s stored reservation and record IDs from the other tab.",
+  "errors": [],
+  "natural": [
+    {
+      "at": 1798168008756.2002,
+      "state": "本番は開始済みです",
+      "notice": "",
+      "busy": false,
+      "finish": false,
+      "events": [
+        {
+          "at": 1798168008125.1,
+          "generated": "82b43a58-2cb2-4d5c-bb61-2601121113e8"
+        },
+        {
+          "at": 1798168008126.4001,
+          "busy": true,
+          "finish": false,
+          "state": "今日の本番は1回"
+        },
+        {
+          "at": 1798168008167.4001,
+          "busy": false,
+          "finish": false,
+          "state": "本番は開始済みです"
+        },
+        {
+          "at": 1798168008167.7002,
+          "new": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"9ae9e3bd-015a-48b3-8504-6fc3ff558f5f\",\"startedAtMs\":1798168008145,\"recordId\":\"06a62108-0a83-4ab8-94bb-a1193b0eb31f\"}}}"
+        },
+        {
+          "at": 1798168008168.6,
+          "busy": false,
+          "finish": false,
+          "state": "本番は開始済みです"
+        }
+      ],
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"9ae9e3bd-015a-48b3-8504-6fc3ff558f5f\",\"startedAtMs\":1798168008145,\"recordId\":\"06a62108-0a83-4ab8-94bb-a1193b0eb31f\"}}}",
+      "script": "http://127.0.0.1:5173/@vite/client"
+    },
+    {
+      "at": 1798168008755.7998,
+      "state": "本番プレイ中",
+      "notice": "",
+      "busy": false,
+      "finish": true,
+      "events": [
+        {
+          "at": 1798168008125.9,
+          "generated": "06a62108-0a83-4ab8-94bb-a1193b0eb31f"
+        },
+        {
+          "at": 1798168008127,
+          "busy": true,
+          "finish": false,
+          "state": "今日の本番は1回"
+        },
+        {
+          "at": 1798168008147.2,
+          "generated": "9ae9e3bd-015a-48b3-8504-6fc3ff558f5f"
+        },
+        {
+          "at": 1798168008147.5,
+          "written": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"9ae9e3bd-015a-48b3-8504-6fc3ff558f5f\",\"startedAtMs\":1798168008145,\"recordId\":\"06a62108-0a83-4ab8-94bb-a1193b0eb31f\"}}}"
+        },
+        {
+          "at": 1798168008160,
+          "busy": true,
+          "finish": false,
+          "state": "本番の予約を確認中"
+        },
+        {
+          "at": 1798168008173.5999,
+          "busy": true,
+          "finish": false,
+          "state": "本番プレイ中"
+        },
+        {
+          "at": 1798168008189.9,
+          "busy": false,
+          "finish": true,
+          "state": "本番プレイ中"
+        },
+        {
+          "at": 1798168008474.9,
+          "busy": false,
+          "finish": true,
+          "state": "本番の予約を確認中"
+        },
+        {
+          "at": 1798168008476.7998,
+          "busy": false,
+          "finish": true,
+          "state": "本番プレイ中"
+        },
+        {
+          "at": 1798168008478.0999,
+          "busy": false,
+          "finish": true,
+          "state": "本番プレイ中"
+        }
+      ],
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"9ae9e3bd-015a-48b3-8504-6fc3ff558f5f\",\"startedAtMs\":1798168008145,\"recordId\":\"06a62108-0a83-4ab8-94bb-a1193b0eb31f\"}}}",
+      "script": "http://127.0.0.1:5173/@vite/client"
+    }
+  ],
+  "injectedBy": 0,
+  "controlled": [
+    {
+      "at": 1798168009401.6,
+      "state": "本番は開始済みです",
+      "notice": "",
+      "busy": false,
+      "finish": false,
+      "events": [
+        {
+          "at": 1798168008125.1,
+          "generated": "82b43a58-2cb2-4d5c-bb61-2601121113e8"
+        },
+        {
+          "at": 1798168008126.4001,
+          "busy": true,
+          "finish": false,
+          "state": "今日の本番は1回"
+        },
+        {
+          "at": 1798168008167.4001,
+          "busy": false,
+          "finish": false,
+          "state": "本番は開始済みです"
+        },
+        {
+          "at": 1798168008167.7002,
+          "new": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"9ae9e3bd-015a-48b3-8504-6fc3ff558f5f\",\"startedAtMs\":1798168008145,\"recordId\":\"06a62108-0a83-4ab8-94bb-a1193b0eb31f\"}}}"
+        },
+        {
+          "at": 1798168008168.6,
+          "busy": false,
+          "finish": false,
+          "state": "本番は開始済みです"
+        },
+        {
+          "at": 1798168008778.9001,
+          "written": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"alt-reservation\",\"startedAtMs\":1798168008145,\"recordId\":\"alt-record\"}}}"
+        }
+      ],
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"alt-reservation\",\"startedAtMs\":1798168008145,\"recordId\":\"alt-record\"}}}",
+      "script": "http://127.0.0.1:5173/@vite/client"
+    },
+    {
+      "at": 1798168009401.2998,
+      "state": "本番は開始済みです",
+      "notice": "このタブの予約がなくなったため、本番を中断しました。",
+      "busy": false,
+      "finish": false,
+      "events": [
+        {
+          "at": 1798168008125.9,
+          "generated": "06a62108-0a83-4ab8-94bb-a1193b0eb31f"
+        },
+        {
+          "at": 1798168008127,
+          "busy": true,
+          "finish": false,
+          "state": "今日の本番は1回"
+        },
+        {
+          "at": 1798168008147.2,
+          "generated": "9ae9e3bd-015a-48b3-8504-6fc3ff558f5f"
+        },
+        {
+          "at": 1798168008147.5,
+          "written": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"9ae9e3bd-015a-48b3-8504-6fc3ff558f5f\",\"startedAtMs\":1798168008145,\"recordId\":\"06a62108-0a83-4ab8-94bb-a1193b0eb31f\"}}}"
+        },
+        {
+          "at": 1798168008160,
+          "busy": true,
+          "finish": false,
+          "state": "本番の予約を確認中"
+        },
+        {
+          "at": 1798168008173.5999,
+          "busy": true,
+          "finish": false,
+          "state": "本番プレイ中"
+        },
+        {
+          "at": 1798168008189.9,
+          "busy": false,
+          "finish": true,
+          "state": "本番プレイ中"
+        },
+        {
+          "at": 1798168008474.9,
+          "busy": false,
+          "finish": true,
+          "state": "本番の予約を確認中"
+        },
+        {
+          "at": 1798168008476.7998,
+          "busy": false,
+          "finish": true,
+          "state": "本番プレイ中"
+        },
+        {
+          "at": 1798168008478.0999,
+          "busy": false,
+          "finish": true,
+          "state": "本番プレイ中"
+        },
+        {
+          "at": 1798168008779.2998,
+          "new": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"alt-reservation\",\"startedAtMs\":1798168008145,\"recordId\":\"alt-record\"}}}"
+        },
+        {
+          "at": 1798168008779.7,
+          "busy": false,
+          "finish": true,
+          "state": "本番の予約を確認中"
+        },
+        {
+          "at": 1798168008798.7998,
+          "busy": false,
+          "finish": false,
+          "state": "本番は開始済みです"
+        }
+      ],
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-25\":{\"reservationId\":\"alt-reservation\",\"startedAtMs\":1798168008145,\"recordId\":\"alt-record\"}}}",
+      "script": "http://127.0.0.1:5173/@vite/client"
+    }
+  ]
+}

@@ -20,6 +20,8 @@ import type {
   Tier,
 } from '../contracts/game';
 import {
+  BLACK_HOLE_COOL_COUNT,
+  BLACK_HOLE_COOL_HEAT,
   BLACK_HOLE_SECONDS,
   BLACK_HOLE_SWALLOW_MAX_TIER,
   CHAIN_GRACE_SECONDS,
@@ -112,6 +114,7 @@ type Body = {
   kind?: SpecialKind;
   /** ブラックホールが開いて、その場に留まっている */
   anchored?: boolean;
+  swallowed?: number;
   /** ブラックホール: 閉じるまで / パルサー: 脈を打つまでの残り tick。着く前は付かない */
   specialTicks?: number;
 };
@@ -539,7 +542,8 @@ function build(
         for (const b of bodies) {
           if (b === c || b.dead || b.kind || b.tier > BLACK_HOLE_SWALLOW_MAX_TIER || !inContact(c, b)) continue;
           b.dead = true;
-          emit({ kind: 'special', special: 'blackHole', specialPhase: 'swallow', x: b.px, y: b.py, bodyIds: [c.id, b.id], sourceTier: b.tier });
+          c.swallowed = (c.swallowed ?? 0) + 1;
+          emit({ kind: 'special', special: 'blackHole', specialPhase: 'swallow', swallowed: c.swallowed, x: b.px, y: b.py, bodyIds: [c.id, b.id], sourceTier: b.tier });
         }
       }
     }
@@ -570,7 +574,11 @@ function build(
       b.dead = true;
       removed = true;
       if (b.kind === 'blackHole') {
-        emit({ kind: 'special', special: 'blackHole', specialPhase: 'close', x: b.x, y: b.y, bodyIds: [b.id] });
+        const swallowed = b.swallowed ?? 0;
+        const drop = swallowed >= BLACK_HOLE_COOL_COUNT ? Math.min(heat, BLACK_HOLE_COOL_HEAT) : 0;
+        heat -= drop;
+        emit({ kind: 'special', special: 'blackHole', specialPhase: 'close', x: b.x, y: b.y,
+          bodyIds: [b.id], swallowed, heatDelta: drop ? -drop : 0 });
       } else {
         const drop = Math.min(heat, PULSAR_HEAT);
         heat -= drop;

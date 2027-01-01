@@ -1,0 +1,24 @@
+{
+  "url": "https://haigooooo.github.io/gravity-core/team-b/dev/daily.html",
+  "at": "2026-12-20T18:46:00.561Z",
+  "errors": [],
+  "injection": "Throw QuotaExceededError only on demo replay writes. No date, score or history injected.",
+  "elapsed": 1825,
+  "result": {
+    "denied": [
+      "gravity-core:demo:daily:replay:a556fcb8-7039-43be-938f-7de8f2bd892b"
+    ],
+    "body": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-21　JST\n\n本番プレイ中\n\n2026-12-21 の本番です。閉じると続きからは遊べません。\n\n終了まで自動で進める\n\n再生を保存できません。空き容量を確認してもう一度お試しください。\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n本番　151秒　193,820 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+    "ledger": {
+      "version": 2,
+      "official": {},
+      "started": {
+        "2026-12-21": {
+          "reservationId": "5e20a209-a242-41bc-849e-611c22fb41af",
+          "startedAtMs": 1797792362884,
+          "recordId": "a556fcb8-7039-43be-938f-7de8f2bd892b"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ランキングの幅を比較（担当D）</title>
+    <style>
+      main { max-width: 1200px; margin: auto; padding: 12px; }
+      #demo-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+      button { font: inherit; min-height: 44px; color: var(--text); background: transparent; border: 1px solid var(--line-strong); padding: 0 12px; cursor: pointer; }
+      button[aria-pressed="true"] { color: var(--bg); background: var(--cool); }
+      #measurements { overflow-x: auto; margin: 12px 0; }
+      table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: 14px; }
+      th, td { padding: 3px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+      th { font-weight: 400; color: var(--text-sub); }
+      th:first-child { text-align: left; }
+      tr[aria-current="true"] > * { color: var(--cool); }
+      #preview { overflow: hidden; }
+      iframe { border: none; display: block; transform-origin: top left; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="demo-controls" aria-label="表示幅と記録"></div>
+      <div id="measurements" aria-live="polite">
+        <table aria-label="ランキングの実測値">
+          <thead><tr><th>表示条件</th><th>横はみ出し</th><th>最高得点</th><th>得点の最大行数・高さ</th><th>Tierと重なる行</th><th>直前の行</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="preview"></div>
+    </main>
+    <script type="module" src="/src/dev/ranking-responsive-demo.ts"></script>
+  </body>
+</html>

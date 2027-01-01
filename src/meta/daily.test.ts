@@ -150,8 +150,10 @@ describe('ランの記録の細部', () => {
 
   it('begin() は本番が残っていれば本番、済んでいれば練習を返す', () => {
     const daily = createDailyChallenge(memoryStorage());
-    expect(daily.begin(t).mode).toBe('official');
-    daily.completeOfficial(daily.beginOfficial(t)!, { score: 1, endedAtMs: t });
+    const run = daily.begin(t);
+    expect(run.mode).toBe('official');
+    expect(daily.beginOfficial(t)).toBeNull();
+    expect(daily.completeOfficial(run, { score: 1, endedAtMs: t })).toBe(true);
     expect(daily.begin(t).mode).toBe('practice');
   });
 
@@ -448,10 +450,14 @@ describe('壊れた保存・保存できない端末', () => {
     '{"version":1,"official":{"2026-10-16":{"score":"x","playedAtMs":1}}}',
     '{"version":1,"official":{"2026-10-16":{"score":-5,"playedAtMs":1}}}',
   ])('中身が %s でも落ちずに初期状態で動く', raw => {
-    const daily = createDailyChallenge(memoryStorage({ [STORAGE_KEY]: raw }));
+    const store = memoryStorage({ [STORAGE_KEY]: raw });
+    const daily = createDailyChallenge(store);
+    expect(daily.status()).toBe(raw.includes('"version":7') ? 'future' : 'invalid');
+    expect(daily.begin(t).mode).toBe('practice');
     expect(daily.info(t).officialDone).toBe(false);
     expect(daily.history()).toHaveLength(0);
     expect(daily.beginOfficial(t)).not.toBeNull();
+    expect(store.getItem(STORAGE_KEY)).toBe(raw);
   });
 
   it('保存の口が無くてもメモリで動く', () => {

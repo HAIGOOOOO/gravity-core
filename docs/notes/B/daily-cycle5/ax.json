@@ -1,0 +1,60 @@
+{
+  "injected": "copied 3 records, JST fixed 12/25, Edge CDP Accessibility.getFullAXTree; no screen reader",
+  "checks": [
+    {
+      "test": "start",
+      "caption": "今日の盤面　0秒　0 点",
+      "region": "今日の盤面　0秒　0 点"
+    },
+    {
+      "test": "open",
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "region": "2026-12-24 の再生　122秒　129,370 点",
+      "text": "122秒 / 全122秒",
+      "axValue": "14742",
+      "axDescription": "2026-12-24 の再生　122秒　129,370 点"
+    },
+    {
+      "test": "Home",
+      "caption": "2026-12-24 の再生　0秒　0 点",
+      "region": "2026-12-24 の再生　0秒　0 点",
+      "text": "0秒 / 全122秒",
+      "axValue": "0",
+      "axDescription": "2026-12-24 の再生　0秒　0 点"
+    },
+    {
+      "test": "PageUp",
+      "caption": "2026-12-24 の再生　12秒　2,610 点",
+      "region": "2026-12-24 の再生　12秒　2,610 点",
+      "text": "12秒 / 全122秒",
+      "axValue": "1474",
+      "axDescription": "2026-12-24 の再生　12秒　2,610 点"
+    },
+    {
+      "test": "resize",
+      "caption": "2026-12-24 の再生　12秒　2,610 点",
+      "region": "2026-12-24 の再生　12秒　2,610 点",
+      "text": "12秒 / 全122秒",
+      "axValue": "1474",
+      "axDescription": "2026-12-24 の再生　12秒　2,610 点"
+    },
+    {
+      "test": "End",
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "region": "2026-12-24 の再生　122秒　129,370 点",
+      "text": "122秒 / 全122秒",
+      "axValue": "14742",
+      "axDescription": "2026-12-24 の再生　122秒　129,370 点"
+    },
+    {
+      "test": "open",
+      "caption": "2026-12-25 の再生　185秒　241,800 点",
+      "region": "2026-12-25 の再生　185秒　241,800 点",
+      "text": "185秒 / 全185秒",
+      "axValue": "22243",
+      "axDescription": "2026-12-25 の再生　185秒　241,800 点"
+    }
+  ],
+  "errors": [],
+  "complete": true
+}

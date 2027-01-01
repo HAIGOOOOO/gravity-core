@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-19T17:22:12.434Z",
+  "files": [
+    {
+      "name": "flow",
+      "label": "original",
+      "width": 390,
+      "height": 844,
+      "duration": 110.64,
+      "frames": 2766,
+      "frameTimesCompared": 2766
+    },
+    {
+      "name": "flow",
+      "label": "compressed",
+      "width": 390,
+      "height": 844,
+      "duration": 110.64,
+      "frames": 2766,
+      "frameTimesCompared": 2766
+    }
+  ],
+  "playback": [
+    {
+      "key": "/flow-original.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 110.64,
+      "currentTime": 110.64,
+      "ended": true,
+      "error": null
+    },
+    {
+      "key": "/flow-compressed.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 110.64,
+      "currentTime": 110.64,
+      "ended": true,
+      "error": null
+    }
+  ]
+}

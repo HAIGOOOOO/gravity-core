@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-17T10:26:02.502Z",
+  "commit": "a83824622d595e480ff2ae871cb698d3fc4d2731",
+  "files": [
+    {
+      "path": "docs/notes/B/unlocks-cycle2/before-v13.webm",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/a83824622d595e480ff2ae871cb698d3fc4d2731/docs/notes/B/unlocks-cycle2/before-v13.webm",
+      "status": 200,
+      "bytes": 160576,
+      "sha256": "a0395b3c822fbf295e5093b202492e47f6a5aec468c31504ab94885447aa62d0"
+    },
+    {
+      "path": "docs/notes/B/unlocks-cycle2/after-v13.webm",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/a83824622d595e480ff2ae871cb698d3fc4d2731/docs/notes/B/unlocks-cycle2/after-v13.webm",
+      "status": 200,
+      "bytes": 101414,
+      "sha256": "a3f6026241e3ddbabe17c80f398cf141d2525b52b12a8923069e15c75c14db82"
+    },
+    {
+      "path": "docs/notes/B/flow-cycle16/before-flow.webm",
+      "url": "https://raw.githubusercontent.com/HAIGOOOOO/gravity-core/a83824622d595e480ff2ae871cb698d3fc4d2731/docs/notes/B/flow-cycle16/before-flow.webm",
+      "status": 200,
+      "bytes": 4294088,
+      "sha256": "8e4f76cc1bc3a3338ae73eda41d64ccab28f92cb206c3f1f2a9d37c8d56a63a1"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:5173/dev/daily.html",
+  "condition": "Fixed browser clock only, JST noon Dec 14,20,21. New demo context, real autoplay. No storage injection.",
+  "rows": [
+    {
+      "date": "2026-12-21",
+      "entry": {
+        "score": 193820,
+        "playedAtMs": 1797822000000,
+        "recordId": "e1534289-8eeb-4f91-830f-841860112d6f"
+      },
+      "caption": "再生　151秒　193,820 点",
+      "seed": 2715102971
+    },
+    {
+      "date": "2026-12-20",
+      "entry": {
+        "score": 653530,
+        "playedAtMs": 1797735600000,
+        "recordId": "a75bcd67-b27f-42c7-8eda-9bb3d9b90464"
+      },
+      "caption": "再生　289秒　653,530 点",
+      "seed": 2300081038
+    },
+    {
+      "date": "2026-12-14",
+      "entry": {
+        "score": 260660,
+        "playedAtMs": 1797217200000,
+        "recordId": "0dc4a5a5-8a54-48f1-bcb3-d93f4fcc3563"
+      },
+      "caption": "再生　168秒　260,660 点",
+      "seed": 3676955015
+    }
+  ],
+  "errors": [],
+  "ledgerUnchanged": true
+}

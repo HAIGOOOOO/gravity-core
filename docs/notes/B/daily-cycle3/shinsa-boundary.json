@@ -1,0 +1,364 @@
+{
+  "at": "2026-12-21T05:10:31.412Z",
+  "method": "Edge Playwright, existing Vite. Injected storage/clock/response gates are labelled. Both completion requests reuse one actual finished record from .git/d3/game.json (no additional long game runs).",
+  "source": {
+    "dateKey": "2026-12-21",
+    "score": 193820,
+    "playedAtMs": 1797823752273,
+    "recordId": "eb5ae198-2edb-4168-96d9-4d8c20ee97d0"
+  },
+  "checks": [
+    {
+      "name": "reservationId ownership change",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "state": "lost",
+        "saved": false,
+        "preserved": true
+      }
+    },
+    {
+      "name": "recordId ownership change",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "state": "lost",
+        "saved": false,
+        "preserved": true
+      }
+    },
+    {
+      "name": "read refusal blocks stale ownership and completion",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "state": "unknown",
+        "finish": false,
+        "status": "read"
+      }
+    },
+    {
+      "name": "read refusal recovers ownership",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "ready"
+    },
+    {
+      "name": "invalid/future ledger preserved {",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "state": "unknown",
+        "preserved": true
+      }
+    },
+    {
+      "name": "invalid/future ledger preserved {\"version\":3}",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "state": "unknown",
+        "preserved": true
+      }
+    },
+    {
+      "name": "missing lock is unknown",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "unknown"
+    },
+    {
+      "name": "two completions reuse one actual finished record",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "results": [
+          true,
+          false
+        ],
+        "recordId": "eb5ae198-2edb-4168-96d9-4d8c20ee97d0",
+        "score": 193820,
+        "phase": "over"
+      }
+    },
+    {
+      "name": "completed and otherCompleted distinguished; repeats unchanged",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "state": "completed",
+        "other": "otherCompleted",
+        "repeated": false,
+        "preserved": true
+      }
+    },
+    {
+      "name": "late inspect snapshots argument and reads current ledger",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": "completed"
+    },
+    {
+      "name": "late finish snapshots both arguments",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "saved": true,
+        "entry": {
+          "score": 193820,
+          "playedAtMs": 1797823752273,
+          "recordId": "eb5ae198-2edb-4168-96d9-4d8c20ee97d0"
+        }
+      }
+    },
+    {
+      "name": "JST midnight keeps earlier run and next reservation separate",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "a": "2026-12-21",
+        "b": "2026-12-22",
+        "ownedA": "owned",
+        "ownedB": "owned",
+        "saved": true
+      }
+    },
+    {
+      "name": "P1 unknown nested stats retained 7",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "tidy": true,
+        "save": true,
+        "rawUnchanged": true
+      }
+    },
+    {
+      "name": "P1 unknown nested stats retained {\"keep\":\"original\"}",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "tidy": true,
+        "save": true,
+        "rawUnchanged": true
+      }
+    },
+    {
+      "name": "P1 unknown nested stats retained [1,2]",
+      "ok": true,
+      "kind": "injected boundary",
+      "detail": {
+        "tidy": true,
+        "save": true,
+        "rawUnchanged": true
+      }
+    },
+    {
+      "name": "UI storage event cancels changed reservationId",
+      "ok": true,
+      "kind": "real browser storage event / injected ID",
+      "detail": {
+        "state": "本番は開始済みです",
+        "guide": "結果は未記録です。今日は練習で楽しめます。",
+        "notice": "このタブの予約がなくなったため、本番を中断しました。",
+        "caption": "中断　0秒　0 点",
+        "date": "2026-12-21　JST",
+        "finish": false,
+        "finishLabel": "終了まで自動で進める",
+        "start": false,
+        "focus": "practice",
+        "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"foreign-reservationId\",\"startedAtMs\":1797823752273,\"recordId\":\"ec6a50dd-67eb-4fde-9dbe-56f72d0dd17d\"}}}"
+      }
+    },
+    {
+      "name": "UI storage event cancels changed recordId",
+      "ok": true,
+      "kind": "real browser storage event / injected ID",
+      "detail": {
+        "state": "本番は開始済みです",
+        "guide": "結果は未記録です。今日は練習で楽しめます。",
+        "notice": "このタブの予約がなくなったため、本番を中断しました。",
+        "caption": "中断　0秒　0 点",
+        "date": "2026-12-21　JST",
+        "finish": false,
+        "finishLabel": "終了まで自動で進める",
+        "start": false,
+        "focus": "practice",
+        "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"9d150628-1807-4977-98f5-fd1672a688f0\",\"startedAtMs\":1797823752273,\"recordId\":\"foreign-recordId\"}}}"
+      }
+    },
+    {
+      "name": "UI read failure suspends active attempt",
+      "ok": true,
+      "kind": "injected read refusal / focus event",
+      "detail": {
+        "state": "本番を確認できません",
+        "guide": "保存先を確認してから、予約をもう一度確認してください。",
+        "notice": "記録を読めません。 本番の予約を確認できるまで、このプレイは中断します。",
+        "caption": "確認待ち　0秒　0 点",
+        "date": "2026-12-21　JST",
+        "finish": true,
+        "finishLabel": "予約を再確認する",
+        "start": false,
+        "focus": "finish",
+        "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"428fb08b-1006-4263-81a4-22dde2a248cb\",\"startedAtMs\":1797823752273,\"recordId\":\"b039e940-e3a9-444e-8327-7f856df9331a\"}}}"
+      }
+    },
+    {
+      "name": "UI retry recovers without replay or new attempt",
+      "ok": true,
+      "kind": "injected read recovery / user retry",
+      "detail": {
+        "state": "本番プレイ中",
+        "guide": "2026-12-21 の本番です。閉じると続きからは遊べません。",
+        "notice": "予約を再確認しました。",
+        "caption": "本番　0秒　0 点",
+        "date": "2026-12-21　JST",
+        "finish": true,
+        "finishLabel": "終了まで自動で進める",
+        "start": false,
+        "focus": "finish",
+        "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"428fb08b-1006-4263-81a4-22dde2a248cb\",\"startedAtMs\":1797823752273,\"recordId\":\"b039e940-e3a9-444e-8327-7f856df9331a\"}}}"
+      }
+    },
+    {
+      "name": "focus refresh reads ledger when lock acquired",
+      "ok": true,
+      "kind": "synthetic browser lifecycle event with controlled lock wait",
+      "detail": {
+        "state": "本番は開始済みです",
+        "guide": "結果は未記録です。今日は練習で楽しめます。",
+        "notice": "このタブの予約がなくなったため、本番を中断しました。",
+        "caption": "中断　0秒　0 点",
+        "date": "2026-12-21　JST",
+        "finish": false,
+        "finishLabel": "終了まで自動で進める",
+        "start": false,
+        "focus": "practice",
+        "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"event-focus\",\"startedAtMs\":1797823752273,\"recordId\":\"59af7c83-c845-4dcb-a4f6-eb812acd5c60\"}}}"
+      }
+    },
+    {
+      "name": "visibilitychange refresh reads ledger when lock acquired",
+      "ok": true,
+      "kind": "synthetic browser lifecycle event with controlled lock wait",
+      "detail": {
+        "state": "本番は開始済みです",
+        "guide": "結果は未記録です。今日は練習で楽しめます。",
+        "notice": "このタブの予約がなくなったため、本番を中断しました。",
+        "caption": "中断　0秒　0 点",
+        "date": "2026-12-21　JST",
+        "finish": false,
+        "finishLabel": "終了まで自動で進める",
+        "start": false,
+        "focus": "practice",
+        "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"event-visibilitychange\",\"startedAtMs\":1797823752273,\"recordId\":\"643d65ea-0049-4e4f-95b2-e34cffc40d9f\"}}}"
+      }
+    },
+    {
+      "name": "pageshow refresh reads ledger when lock acquired",
+      "ok": true,
+      "kind": "synthetic browser lifecycle event with controlled lock wait",
+      "detail": {
+        "state": "本番は開始済みです",
+        "guide": "結果は未記録です。今日は練習で楽しめます。",
+        "notice": "このタブの予約がなくなったため、本番を中断しました。",
+        "caption": "中断　0秒　0 点",
+        "date": "2026-12-21　JST",
+        "finish": false,
+        "finishLabel": "終了まで自動で進める",
+        "start": false,
+        "focus": "practice",
+        "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"event-pageshow\",\"startedAtMs\":1797823752273,\"recordId\":\"3339c727-9645-4aa7-a5c0-e763aa53bb90\"}}}"
+      }
+    },
+    {
+      "name": "notification during old owned response forces fresh inspection",
+      "ok": true,
+      "kind": "held asynchronous result plus real storage event",
+      "detail": {
+        "captured": "owned",
+        "state": "本番は開始済みです",
+        "guide": "結果は未記録です。今日は練習で楽しめます。",
+        "notice": "このタブの予約がなくなったため、本番を中断しました。",
+        "caption": "中断　0秒　0 点",
+        "date": "2026-12-21　JST",
+        "finish": false,
+        "finishLabel": "終了まで自動で進める",
+        "start": false,
+        "focus": "practice",
+        "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"db9c198a-0991-48eb-a727-a175380cbf6e\",\"startedAtMs\":1797823752273,\"recordId\":\"new-after-read\"}}}"
+      }
+    },
+    {
+      "name": "UI midnight retains old-day active ownership",
+      "ok": true,
+      "kind": "injected Date.now across JST midnight / focus event",
+      "detail": {
+        "before": {
+          "state": "本番プレイ中",
+          "guide": "2026-12-21 の本番です。閉じると続きからは遊べません。",
+          "notice": "",
+          "caption": "本番　0秒　0 点",
+          "date": "2026-12-21　JST",
+          "finish": true,
+          "finishLabel": "終了まで自動で進める",
+          "start": false,
+          "focus": "finish",
+          "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"aa80c81f-177f-4b4c-8ff9-4cdf2181b9ad\",\"startedAtMs\":1797865199999,\"recordId\":\"640d0fce-3b61-41e9-a824-30a6add8949c\"}}}"
+        },
+        "after": {
+          "state": "本番プレイ中",
+          "guide": "2026-12-21 の本番です。閉じると続きからは遊べません。",
+          "notice": "",
+          "caption": "本番　0秒　0 点",
+          "date": "2026-12-22　JST",
+          "finish": true,
+          "finishLabel": "終了まで自動で進める",
+          "start": false,
+          "focus": "finish",
+          "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"aa80c81f-177f-4b4c-8ff9-4cdf2181b9ad\",\"startedAtMs\":1797865199999,\"recordId\":\"640d0fce-3b61-41e9-a824-30a6add8949c\"}}}"
+        }
+      }
+    },
+    {
+      "name": "P2 same history identity retains keyboard focus",
+      "ok": true,
+      "kind": "cross-tab replay rewrite / actual record",
+      "detail": "2026-12-21/eb5ae198-2edb-4168-96d9-4d8c20ee97d0"
+    },
+    {
+      "name": "P2 removed replay moves focus to usable fallback",
+      "ok": true,
+      "kind": "cross-tab actual replay deletion",
+      "detail": "practice"
+    },
+    {
+      "name": "P2 focus outside history stays in place",
+      "ok": true,
+      "kind": "cross-tab actual replay restored",
+      "detail": "practice"
+    },
+    {
+      "name": "old replay worker result rejected after ledger changed",
+      "ok": true,
+      "kind": "held real worker result / actual finished record / changed timestamp",
+      "detail": {
+        "state": "本番を終えました",
+        "guide": "今日の結果は 193,820 点です。",
+        "notice": "記録が変わりました。もう一度お選びください。",
+        "caption": "今日の盤面　0秒　0 点",
+        "date": "2026-12-21　JST",
+        "finish": false,
+        "finishLabel": "終了まで自動で進める",
+        "start": false,
+        "focus": "2026-12-21/eb5ae198-2edb-4168-96d9-4d8c20ee97d0",
+        "raw": "{\"version\":2,\"official\":{\"2026-12-21\":{\"score\":193820,\"playedAtMs\":1797823752274,\"recordId\":\"eb5ae198-2edb-4168-96d9-4d8c20ee97d0\"}},\"started\":{}}"
+      }
+    }
+  ],
+  "errors": [],
+  "complete": true,
+  "browsersClosed": true
+}

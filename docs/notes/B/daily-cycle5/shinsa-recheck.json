@@ -1,0 +1,823 @@
+{
+  "at": "2026-12-26T17:13:04.593Z",
+  "injection": "Actual copied 12/24 replay; merged fixture ledger and fixed JST clock. Real worker response delivery held. Source deletion/alteration/getItem rejection injected in isolated copies. No new game.",
+  "checks": [
+    {
+      "name": "missing",
+      "pass": true,
+      "current": {
+        "state": "missing",
+        "createdAt": null,
+        "rawEqualsOriginal": false
+      },
+      "caption": "今日の盤面　0秒　0 点",
+      "notice": "再生なし。得点は残っています。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\n再生なし",
+      "historyRow": "2026-12-24　129,370 点\n再生なし",
+      "slider": {
+        "hidden": true,
+        "value": "0",
+        "max": "",
+        "valueText": null,
+        "describedBy": "caption",
+        "description": "今日の盤面　0秒　0 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "今日の盤面　0秒　0 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "none"
+        }
+      ]
+    },
+    {
+      "name": "damaged",
+      "pass": true,
+      "current": {
+        "state": "invalid",
+        "createdAt": null,
+        "rawEqualsOriginal": false
+      },
+      "caption": "今日の盤面　0秒　0 点",
+      "notice": "再生データが記録と合いません。得点は残っています。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\n再生データが記録と合いません",
+      "historyRow": "2026-12-24　129,370 点\n再生データが記録と合いません",
+      "slider": {
+        "hidden": true,
+        "value": "0",
+        "max": "",
+        "valueText": null,
+        "describedBy": "caption",
+        "description": "今日の盤面　0秒　0 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "今日の盤面　0秒　0 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "none"
+        }
+      ]
+    },
+    {
+      "name": "future-format",
+      "pass": true,
+      "current": {
+        "state": "invalid",
+        "createdAt": null,
+        "rawEqualsOriginal": false
+      },
+      "caption": "今日の盤面　0秒　0 点",
+      "notice": "再生データが記録と合いません。得点は残っています。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\n再生データが記録と合いません",
+      "historyRow": "2026-12-24　129,370 点\n再生データが記録と合いません",
+      "slider": {
+        "hidden": true,
+        "value": "0",
+        "max": "",
+        "valueText": null,
+        "describedBy": "caption",
+        "description": "今日の盤面　0秒　0 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "今日の盤面　0秒　0 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "none"
+        }
+      ]
+    },
+    {
+      "name": "read-denied",
+      "pass": true,
+      "current": {
+        "state": "read",
+        "createdAt": null,
+        "rawEqualsOriginal": false
+      },
+      "caption": "今日の盤面　0秒　0 点",
+      "notice": "再生を読み取れません。得点は残っています。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\n再生を読み取れません",
+      "historyRow": "2026-12-24　129,370 点\n再生を読み取れません",
+      "slider": {
+        "hidden": true,
+        "value": "0",
+        "max": "",
+        "valueText": null,
+        "describedBy": "caption",
+        "description": "今日の盤面　0秒　0 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "今日の盤面　0秒　0 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "none"
+        }
+      ]
+    },
+    {
+      "name": "ready-content-changed",
+      "pass": true,
+      "current": {
+        "state": "ready",
+        "createdAt": "2026-12-24T11:09:23.452Z",
+        "rawEqualsOriginal": false
+      },
+      "caption": "今日の盤面　0秒　0 点",
+      "notice": "再生データが変わりました。もう一度お選びください。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\t再生",
+      "historyRow": "2026-12-24　129,370 点\n再生",
+      "slider": {
+        "hidden": true,
+        "value": "0",
+        "max": "",
+        "valueText": null,
+        "describedBy": "caption",
+        "description": "今日の盤面　0秒　0 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "今日の盤面　0秒　0 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "none"
+        }
+      ]
+    },
+    {
+      "name": "unchanged",
+      "pass": true,
+      "current": {
+        "state": "ready",
+        "createdAt": "2026-12-24T11:09:23.451Z",
+        "rawEqualsOriginal": true
+      },
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\t再生",
+      "historyRow": "2026-12-24　129,370 点\n再生",
+      "slider": {
+        "hidden": false,
+        "value": "14742",
+        "max": "14742",
+        "valueText": "122秒 / 全122秒",
+        "describedBy": "caption",
+        "description": "2026-12-24 の再生　122秒　129,370 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "timeline",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "slider",
+          "name": "再生位置",
+          "value": 14742,
+          "description": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": [
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "valuemin",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "name": "valuemax",
+              "value": {
+                "type": "number",
+                "value": 14742
+              }
+            },
+            {
+              "name": "valuetext",
+              "value": {
+                "type": "string",
+                "value": "14742"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a11y-initial-end",
+      "pass": true,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\t再生",
+      "historyRow": "2026-12-24　129,370 点\n再生",
+      "slider": {
+        "hidden": false,
+        "value": "14742",
+        "max": "14742",
+        "valueText": "122秒 / 全122秒",
+        "describedBy": "caption",
+        "description": "2026-12-24 の再生　122秒　129,370 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "timeline",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "slider",
+          "name": "再生位置",
+          "value": 14742,
+          "description": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": [
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "valuemin",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "name": "valuemax",
+              "value": {
+                "type": "number",
+                "value": 14742
+              }
+            },
+            {
+              "name": "valuetext",
+              "value": {
+                "type": "string",
+                "value": "14742"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a11y-home",
+      "pass": true,
+      "caption": "2026-12-24 の再生　0秒　0 点",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\t再生",
+      "historyRow": "2026-12-24　129,370 点\n再生",
+      "slider": {
+        "hidden": false,
+        "value": "0",
+        "max": "14742",
+        "valueText": "0秒 / 全122秒",
+        "describedBy": "caption",
+        "description": "2026-12-24 の再生　0秒　0 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "timeline",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "2026-12-24 の再生　0秒　0 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "slider",
+          "name": "再生位置",
+          "value": 0,
+          "description": "2026-12-24 の再生　0秒　0 点",
+          "properties": [
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "valuemin",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "name": "valuemax",
+              "value": {
+                "type": "number",
+                "value": 14742
+              }
+            },
+            {
+              "name": "valuetext",
+              "value": {
+                "type": "string",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a11y-end",
+      "pass": true,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\t再生",
+      "historyRow": "2026-12-24　129,370 点\n再生",
+      "slider": {
+        "hidden": false,
+        "value": "14742",
+        "max": "14742",
+        "valueText": "122秒 / 全122秒",
+        "describedBy": "caption",
+        "description": "2026-12-24 の再生　122秒　129,370 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "timeline",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "slider",
+          "name": "再生位置",
+          "value": 14742,
+          "description": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": [
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "valuemin",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "name": "valuemax",
+              "value": {
+                "type": "number",
+                "value": 14742
+              }
+            },
+            {
+              "name": "valuetext",
+              "value": {
+                "type": "string",
+                "value": "14742"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a11y-resize-320",
+      "pass": true,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\t再生",
+      "historyRow": "2026-12-24　129,370 点\n再生",
+      "slider": {
+        "hidden": false,
+        "value": "14742",
+        "max": "14742",
+        "valueText": "122秒 / 全122秒",
+        "describedBy": "caption",
+        "description": "2026-12-24 の再生　122秒　129,370 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "timeline",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "slider",
+          "name": "再生位置",
+          "value": 14742,
+          "description": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": [
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "valuemin",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "name": "valuemax",
+              "value": {
+                "type": "number",
+                "value": 14742
+              }
+            },
+            {
+              "name": "valuetext",
+              "value": {
+                "type": "string",
+                "value": "14742"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a11y-resize-1440",
+      "pass": true,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\t再生",
+      "historyRow": "2026-12-24　129,370 点\n再生",
+      "slider": {
+        "hidden": false,
+        "value": "14742",
+        "max": "14742",
+        "valueText": "122秒 / 全122秒",
+        "describedBy": "caption",
+        "description": "2026-12-24 の再生　122秒　129,370 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "timeline",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "slider",
+          "name": "再生位置",
+          "value": 14742,
+          "description": "2026-12-24 の再生　122秒　129,370 点",
+          "properties": [
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "valuemin",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "name": "valuemax",
+              "value": {
+                "type": "number",
+                "value": 14742
+              }
+            },
+            {
+              "name": "valuetext",
+              "value": {
+                "type": "string",
+                "value": "14742"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "loaded-player-delete-home",
+      "pass": true,
+      "caption": "2026-12-24 の再生　0秒　0 点",
+      "notice": "",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\n再生なし",
+      "historyRow": "2026-12-24　129,370 点\n再生なし",
+      "slider": {
+        "hidden": false,
+        "value": "0",
+        "max": "14742",
+        "valueText": "0秒 / 全122秒",
+        "describedBy": "caption",
+        "description": "2026-12-24 の再生　0秒　0 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "timeline",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "2026-12-24 の再生　0秒　0 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "slider",
+          "name": "再生位置",
+          "value": 0,
+          "description": "2026-12-24 の再生　0秒　0 点",
+          "properties": [
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "valuemin",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "name": "valuemax",
+              "value": {
+                "type": "number",
+                "value": 14742
+              }
+            },
+            {
+              "name": "valuetext",
+              "value": {
+                "type": "string",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "loaded-player-continuation",
+      "pass": true,
+      "caption": "2026-12-24 の再生　0秒　0 点",
+      "notice": "",
+      "comparisonRow": "昨日\t2026-12-24\t129,370 点\n再生なし",
+      "historyRow": "2026-12-24　129,370 点\n再生なし",
+      "slider": {
+        "hidden": false,
+        "value": "0",
+        "max": "14742",
+        "valueText": "0秒 / 全122秒",
+        "describedBy": "caption",
+        "description": "2026-12-24 の再生　0秒　0 点"
+      },
+      "regionLabelledBy": "caption",
+      "focus": "timeline",
+      "posted": [
+        {
+          "seed": 294761333,
+          "recordId": "8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+          "finalScore": 129370,
+          "endTick": 14742
+        }
+      ],
+      "overflow": 0,
+      "regionAX": [
+        {
+          "role": "region",
+          "name": "2026-12-24 の再生　0秒　0 点",
+          "properties": []
+        }
+      ],
+      "sliderAX": [
+        {
+          "role": "slider",
+          "name": "再生位置",
+          "value": 0,
+          "description": "2026-12-24 の再生　0秒　0 点",
+          "properties": [
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "valuemin",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "name": "valuemax",
+              "value": {
+                "type": "number",
+                "value": 14742
+              }
+            },
+            {
+              "name": "valuetext",
+              "value": {
+                "type": "string",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "browserClosed": true,
+  "summary": {
+    "observations": 13,
+    "passed": 13,
+    "newStartScenarios": 6,
+    "a11yObservations": 6,
+    "loadedPlayerContinuation": 1,
+    "remainingInLimitedScope": 0,
+    "starred": 0,
+    "newGames": 0,
+    "assertFailures": 0,
+    "pageErrors": 0,
+    "exception": "Edge CDP AX slider value/valuetext still exposes raw ticks; DOM aria-valuetext and AX description match time/caption; actual speech untested."
+  }
+}

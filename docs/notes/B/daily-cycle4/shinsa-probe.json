@@ -1,0 +1,302 @@
+{
+  "conditions": [
+    "Synthetic clock and ledgers below are fault-injection tests, not actual games. No new long games. All browser contexts isolated.",
+    "Replay test reuses a COPY of docs/notes/B/daily-cycle3/public-game.json actual completed game (2026-12-24 score 129370). No replay reconstruction or newly played long game."
+  ],
+  "errors": [],
+  "checks": [
+    {
+      "name": "0点/未完了/欠測/開始日帰属/別日穴埋め禁止",
+      "date": "2027-01-01　JST",
+      "state": "本番は開始済みです",
+      "guide": "結果は未記録です。今日は練習で楽しめます。",
+      "notice": "",
+      "comparison": "今日\t2027-01-01\t未完了\n昨日\t2026-12-31\t0 点\n7日前\t2026-12-25\t記録なし",
+      "history": "2026-12-31　0 点\n再生なし\n2026-12-30　999,999 点\n再生なし",
+      "caption": "",
+      "focus": "BODY",
+      "finishHidden": true,
+      "finishText": "終了まで自動で進める",
+      "overflow": 0
+    },
+    {
+      "name": "read denial after previous values shown",
+      "date": "2027-01-01　JST",
+      "state": "本番を確認できません",
+      "guide": "この状態では練習だけ遊べます。",
+      "notice": "記録を読めません。",
+      "comparison": "今日\t2027-01-01\t確認できません\n昨日\t2026-12-31\t確認できません\n7日前\t2026-12-25\t確認できません",
+      "history": "記録を確認できません。",
+      "caption": "今日の盤面　0秒　0 点",
+      "focus": "BODY",
+      "finishHidden": true,
+      "finishText": "終了まで自動で進める",
+      "overflow": 0
+    },
+    {
+      "name": "read restored",
+      "rawUnchanged": true,
+      "date": "2027-01-01　JST",
+      "state": "本番は開始済みです",
+      "guide": "結果は未記録です。今日は練習で楽しめます。",
+      "notice": "",
+      "comparison": "今日\t2027-01-01\t未完了\n昨日\t2026-12-31\t0 点\n7日前\t2026-12-25\t記録なし",
+      "history": "2026-12-31　0 点\n再生なし\n2026-12-30　999,999 点\n再生なし",
+      "caption": "今日の盤面　0秒　0 点",
+      "focus": "BODY",
+      "finishHidden": true,
+      "finishText": "終了まで自動で進める",
+      "overflow": 0
+    },
+    {
+      "name": "JST midnight 2027-01-01",
+      "expected": [
+        "2027-01-01",
+        "2026-12-31",
+        "2026-12-25"
+      ],
+      "before": {
+        "date": "2026-12-31　JST",
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2026-12-31\t記録なし\n昨日\t2026-12-30\t記録なし\n7日前\t2026-12-24\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "今日の盤面　0秒　0 点",
+        "focus": "BODY",
+        "finishHidden": true,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      },
+      "after": {
+        "date": "2027-01-01　JST",
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2027-01-01\t記録なし\n昨日\t2026-12-31\t記録なし\n7日前\t2026-12-25\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "今日の盤面　0秒　0 点",
+        "focus": "BODY",
+        "finishHidden": true,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "JST midnight 2024-03-01",
+      "expected": [
+        "2024-03-01",
+        "2024-02-29",
+        "2024-02-23"
+      ],
+      "before": {
+        "date": "2024-02-29　JST",
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2024-02-29\t記録なし\n昨日\t2024-02-28\t記録なし\n7日前\t2024-02-22\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "今日の盤面　0秒　0 点",
+        "focus": "BODY",
+        "finishHidden": true,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      },
+      "after": {
+        "date": "2024-03-01　JST",
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2024-03-01\t記録なし\n昨日\t2024-02-29\t記録なし\n7日前\t2024-02-23\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "今日の盤面　0秒　0 点",
+        "focus": "BODY",
+        "finishHidden": true,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "JST midnight 2025-03-01",
+      "expected": [
+        "2025-03-01",
+        "2025-02-28",
+        "2025-02-22"
+      ],
+      "before": {
+        "date": "2025-02-28　JST",
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2025-02-28\t記録なし\n昨日\t2025-02-27\t記録なし\n7日前\t2025-02-21\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "今日の盤面　0秒　0 点",
+        "focus": "BODY",
+        "finishHidden": true,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      },
+      "after": {
+        "date": "2025-03-01　JST",
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2025-03-01\t記録なし\n昨日\t2025-02-28\t記録なし\n7日前\t2025-02-22\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "今日の盤面　0秒　0 点",
+        "focus": "BODY",
+        "finishHidden": true,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "JST midnight 2026-05-01",
+      "expected": [
+        "2026-05-01",
+        "2026-04-30",
+        "2026-04-24"
+      ],
+      "before": {
+        "date": "2026-04-30　JST",
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2026-04-30\t記録なし\n昨日\t2026-04-29\t記録なし\n7日前\t2026-04-23\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "今日の盤面　0秒　0 点",
+        "focus": "BODY",
+        "finishHidden": true,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      },
+      "after": {
+        "date": "2026-05-01　JST",
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2026-05-01\t記録なし\n昨日\t2026-04-30\t記録なし\n7日前\t2026-04-24\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "今日の盤面　0秒　0 点",
+        "focus": "BODY",
+        "finishHidden": true,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "other tab changes reservation IDs at 0tick",
+      "started": {
+        "date": "2026-12-25　JST",
+        "state": "本番プレイ中",
+        "guide": "2026-12-25 の本番です。閉じると続きからは遊べません。",
+        "notice": "",
+        "comparison": "今日\t2026-12-25\t未完了\n昨日\t2026-12-24\t記録なし\n7日前\t2026-12-18\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "本番　0秒　0 点",
+        "focus": "finish",
+        "finishHidden": false,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      },
+      "after": {
+        "date": "2026-12-25　JST",
+        "state": "本番は開始済みです",
+        "guide": "結果は未記録です。今日は練習で楽しめます。",
+        "notice": "このタブの予約がなくなったため、本番を中断しました。",
+        "comparison": "今日\t2026-12-25\t未完了\n昨日\t2026-12-24\t記録なし\n7日前\t2026-12-18\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "中断　0秒　0 点",
+        "focus": "practice",
+        "finishHidden": true,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "reservation recheck does not advance ticks",
+      "denied": {
+        "date": "2026-12-25　JST",
+        "state": "本番を確認できません",
+        "guide": "保存先を確認してから、予約をもう一度確認してください。",
+        "notice": "記録を読めません。 本番の予約を確認できるまで、このプレイは中断します。",
+        "comparison": "今日\t2026-12-25\t確認できません\n昨日\t2026-12-24\t確認できません\n7日前\t2026-12-18\t確認できません",
+        "history": "記録を確認できません。",
+        "caption": "確認待ち　0秒　0 点",
+        "focus": "finish",
+        "finishHidden": false,
+        "finishText": "予約を再確認する",
+        "overflow": 0
+      },
+      "after": {
+        "date": "2026-12-25　JST",
+        "state": "本番プレイ中",
+        "guide": "2026-12-25 の本番です。閉じると続きからは遊べません。",
+        "notice": "予約を再確認しました。",
+        "comparison": "今日\t2026-12-25\t未完了\n昨日\t2026-12-24\t記録なし\n7日前\t2026-12-18\t記録なし",
+        "history": "完了した本番はありません。",
+        "caption": "本番　0秒　0 点",
+        "focus": "finish",
+        "finishHidden": false,
+        "finishText": "終了まで自動で進める",
+        "overflow": 0
+      }
+    },
+    {
+      "name": "history focus survives storage event",
+      "date": "2026-12-25　JST",
+      "state": "今日の本番は1回",
+      "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+      "notice": "",
+      "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-24　129,370 点\n再生",
+      "caption": "今日の盤面　0秒　0 点",
+      "focus": "2026-12-24/8ab4e398-114e-4dbc-ae7a-4c2c90dad0a6",
+      "finishHidden": true,
+      "finishText": "終了まで自動で進める",
+      "overflow": 0
+    },
+    {
+      "name": "copied actual replay opens",
+      "date": "2026-12-25　JST",
+      "state": "今日の本番は1回",
+      "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-24　129,370 点\n再生",
+      "caption": "再生　122秒　129,370 点",
+      "focus": "timeline",
+      "finishHidden": true,
+      "finishText": "終了まで自動で進める",
+      "overflow": 0
+    },
+    {
+      "name": "replay seek zero",
+      "date": "2026-12-25　JST",
+      "state": "今日の本番は1回",
+      "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+      "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+      "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-24　129,370 点\n再生",
+      "caption": "再生　0秒　0 点",
+      "focus": "timeline",
+      "finishHidden": true,
+      "finishText": "終了まで自動で進める",
+      "overflow": 0
+    },
+    {
+      "name": "focused replay removed fallback",
+      "date": "2026-12-25　JST",
+      "state": "今日の本番は1回",
+      "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+      "notice": "",
+      "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+      "history": "2026-12-24　129,370 点\n再生なし",
+      "caption": "再生　0秒　0 点",
+      "focus": "start",
+      "finishHidden": true,
+      "finishText": "終了まで自動で進める",
+      "overflow": 0
+    }
+  ]
+}

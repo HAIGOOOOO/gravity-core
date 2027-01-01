@@ -1,0 +1,18 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://127.0.0.1:5173",
+      "localStorage": [
+        {
+          "name": "gravity-core:demo:daily:replay:4b975b51-2394-473b-8d88-a6382de19273",
+          "value": "{\"format\":3,\"rulesVersion\":\"r3.2838f111\",\"seed\":2715102971,\"inputs\":\"AgP73dSOCoeOAaIB7AE_G7ZHuAPiGC3ruANuV6SduAPqtL03uAPL_rv7uAMO9fKUuANE3gl9uAOUqKUpuAMjTdEIuANdKN_FuANoCu8xuAN4jHiWuAOLeneLuANnLv3huAMxEW3yuAOojLTtuAMrFFWnuANTY2dFuAMRjExQuAP80MX7uAMpvupYuANSuy5kuAMJ-sV1uAO3GccEuAO6gDUquAOCjgL4uAMGaNEHuAMSKkGsuAPzKWdAuANryPzWuAOmEWd6uAP9YdWpuAO69VmSuAOzOoPiuAOoXsR-uAPoXw9zuAOyTLbQ8AZ54-lGuAPTxYbuuAOndU59uAMw9B-fuAM5GLxDuAM7oMZquAPBg9DBuAM4NQ_auAN1-bqSuAMnHyUAuAMoNSgRuAOHiQHQuAMzpZWyuANbx2ROuAPrqAo1uAM2AcwauAM--CnyuAPUuI6YuAOqlhbJuAPub03BuAMVyMZUuAOWtEWquAN-w1U7uAPSrFj7uAMRNGtFuAMkBEWiuANILvg0uAMHNhFeuANOcc4-uAP-O2zQuAOj0_dAuAOcCcUWuAM7CpZouAOV4Dt9uAOFXC5RuAPKFlo2uAMrt_-NuAPUmHbLuAMm5sBtuANG1G8GuAOzBd_LuANqXRBjuAPbw2jSuAPKFiQIuAM9fhw8uAPqoRSruAPRPDeZuANN2U2zuAPPzsj-uAP-qNpfuAMOp1lQuAPJUYkLuAPZyKWxuAOMkM8-uAOJJBm4uAPoSZr0uAPjGl1luAMMpzObuANWM8SuuAMQ8r_tuANe5a-FuAMKes6yuAPWqEIBuAP7gJY-uANpvzSTuANUF-iKuANPyrF5uANDMtpNuAPBDibauAPrEs7KuAMq2DokuAOkMMYUuANe8PsRuAOxKe94uAPd5pKAuANHzTZCuAPU54jGuANNNRO6uANRY9z0uAMnzjTj8AYOn1AEuANTerQ8uAM793VLuAN4d-DguANwlc2CuANM_iQiuAN6RqWOuAPbrgH6uAO1wvv2uAOuaj5WuAPjBL698AZbzzIVuAPvaM9BuAP2NtpwuAMWPc8cuANZxX8huANjnrdquAMVu1nXuAPVo7E4uAPCt587uAOdfu6kuAMnu2mBuAPU8L7uuAMbHxoMuANjag0XuAOcDoSguAPjCGJvuAOUdOE5uAPd5ixFuAMNCeajuAM_q0XeuAMwWQJYuANnQucauANURU3UuAMsb-VXuAMX77i2uAMdhxVFuAPXoQFUuAOzshBUuANpLTOSuAOdRMkYuAMud9ZquANFWO7nuANPdOATuAM3KJ8JEqgwIw\",\"endTick\":18183,\"finalScore\":193820,\"finalBodyCount\":39,\"initialHash\":\"456dcbd6\",\"finalHash\":\"42b0bb7f\",\"phase\":\"over\",\"stats\":{\"launches\":162,\"merges\":116,\"supernovas\":0,\"maxChain\":5},\"createdAt\":\"2026-12-20T18:52:33.432Z\",\"recordId\":\"4b975b51-2394-473b-8d88-a6382de19273\",\"packing\":1}"
+        },
+        {
+          "name": "gravity-core:demo:daily:v2",
+          "value": "{\"version\":2,\"official\":{\"2026-12-21\":{\"score\":193820,\"playedAtMs\":1797792753432,\"recordId\":\"4b975b51-2394-473b-8d88-a6382de19273\"}},\"started\":{}}"
+        }
+      ]
+    }
+  ]
+}

@@ -101,7 +101,7 @@ body {
 }
 
 .ranking-table th:first-child { width: 7%; }
-.ranking-table th:nth-child(2) { width: 20%; }
+.ranking-table th:nth-child(2) { width: auto; }
 .ranking-table th:nth-child(3) { width: 21%; }
 .ranking-table th:nth-child(4) { width: 22%; }
 .ranking-table th:nth-child(5),
@@ -197,6 +197,11 @@ body {
   color: #6c6b65;
 }
 
+/* 左の印から得点と日付まで同じ行を追えるようにする。 */
+.last-record {
+  background-color: rgba(143, 176, 255, 0.07);
+}
+
 .last-record > :first-child {
   box-shadow: inset 2px 0 0 #8fb0ff;
   padding-left: 10px;
@@ -271,9 +276,14 @@ body {
   white-space: nowrap;
 }
 
+/* 固定レイアウトで割合とpxを混ぜたmax()は自動幅扱いになり、名前と得点が等分される。 */
+@media (min-width: 600px) and (max-width: 735px) {
+  .ranking-table th:nth-child(3) { width: 138px; }
+}
+
 @media (max-width: 599px) {
   #ranking-root {
-    padding: 16px 16px 40px;
+    padding: 16px 12px 40px;
   }
 
   .ranking-logo {
@@ -303,10 +313,10 @@ body {
     padding: 12px 4px;
   }
 
-  .ranking-table th:first-child { width: 11%; }
-  .ranking-table th:nth-child(2) { width: 26%; }
-  .ranking-table th:nth-child(3) { width: 32%; }
-  .ranking-table th:nth-child(4) { width: 31%; }
+  /* 16pxの等幅数字11文字と左右の余白を確保し、残りを名前に渡す。 */
+  .ranking-table th:first-child { width: 10%; }
+  .ranking-table th:nth-child(3) { width: 124px; }
+  .ranking-table th:nth-child(4) { width: 28%; }
 
   .rank-number {
     font-size: 15px;

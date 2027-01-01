@@ -1,0 +1,22 @@
+{
+  "url": "https://haigooooo.github.io/gravity-core/team-b/dev/daily.html",
+  "at": "2026-12-21T03:24:33.628Z",
+  "injection": "After the real reservation, second tab replaces reservationId and recordId only; no date or score injection.",
+  "errors": [],
+  "first": {
+    "at": 1797823478776,
+    "state": "本番プレイ中",
+    "notice": "開始を保存しました。",
+    "focus": "finish",
+    "body": "2026-12-21　JST\n\n本番プレイ中\n\n2026-12-21 の本番です。閉じると続きからは遊べません。\n\n終了まで自動で進める\n\n開始を保存しました。\n\n本番完了　0 日連続\n\n本番の記録\n\n直近8回の本番を表示します。再生を保存できなくても得点は残ります。\n\n完了した本番はありません。",
+    "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"d4ac3653-62df-4f9d-aed8-d88f0e9f38fc\",\"startedAtMs\":1797823478686,\"recordId\":\"b1138620-4169-4092-81a7-816c659cc98c\"}}}"
+  },
+  "after": {
+    "at": 1797823480274,
+    "state": "本番プレイ中",
+    "notice": "",
+    "focus": "finish",
+    "body": "2026-12-21　JST\n\n本番プレイ中\n\n2026-12-21 の本番です。閉じると続きからは遊べません。\n\n終了まで自動で進める\n\n本番完了　0 日連続\n\n本番の記録\n\n直近8回の本番を表示します。再生を保存できなくても得点は残ります。\n\n完了した本番はありません。",
+    "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"alt-reservation\",\"startedAtMs\":1797823478686,\"recordId\":\"alt-record\"}}}"
+  }
+}

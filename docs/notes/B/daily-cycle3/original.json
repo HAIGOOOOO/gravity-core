@@ -1,0 +1,157 @@
+{
+  "url": "https://haigooooo.github.io/gravity-core/team-b/dev/daily.html",
+  "at": "2026-12-21T03:23:37.964Z",
+  "condition": "Natural simultaneous start; then controlled replacement of the winner’s stored reservation and record IDs from the other tab.",
+  "errors": [],
+  "natural": [
+    {
+      "at": 1797823422744.2,
+      "state": "本番は開始済みです",
+      "notice": "本番はすでに始まっています。",
+      "busy": false,
+      "finish": false,
+      "events": [
+        {
+          "at": 1797823422076.9,
+          "generated": "1a47349d-aa55-488b-8333-904251712030"
+        },
+        {
+          "at": 1797823422082.3,
+          "busy": true,
+          "finish": false,
+          "state": "今日の本番は1回"
+        },
+        {
+          "at": 1797823422099.9,
+          "new": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"ea3f38f0-a889-44a8-a015-8584ebc4c2b9\",\"startedAtMs\":1797823422092,\"recordId\":\"8db51a41-0964-4910-9cb0-c24609ce49c5\"}}}"
+        },
+        {
+          "at": 1797823422119.1,
+          "busy": false,
+          "finish": false,
+          "state": "本番は開始済みです"
+        }
+      ],
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"ea3f38f0-a889-44a8-a015-8584ebc4c2b9\",\"startedAtMs\":1797823422092,\"recordId\":\"8db51a41-0964-4910-9cb0-c24609ce49c5\"}}}",
+      "script": "https://haigooooo.github.io/gravity-core/team-b/assets/daily-BZp0fuOX.js"
+    },
+    {
+      "at": 1797823422744,
+      "state": "本番プレイ中",
+      "notice": "開始を保存しました。",
+      "busy": false,
+      "finish": true,
+      "events": [
+        {
+          "at": 1797823422077.6,
+          "generated": "8db51a41-0964-4910-9cb0-c24609ce49c5"
+        },
+        {
+          "at": 1797823422082.1,
+          "busy": true,
+          "finish": false,
+          "state": "今日の本番は1回"
+        },
+        {
+          "at": 1797823422096.7002,
+          "generated": "ea3f38f0-a889-44a8-a015-8584ebc4c2b9"
+        },
+        {
+          "at": 1797823422097.5,
+          "written": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"ea3f38f0-a889-44a8-a015-8584ebc4c2b9\",\"startedAtMs\":1797823422092,\"recordId\":\"8db51a41-0964-4910-9cb0-c24609ce49c5\"}}}"
+        },
+        {
+          "at": 1797823422508.2002,
+          "busy": false,
+          "finish": true,
+          "state": "本番プレイ中"
+        }
+      ],
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"ea3f38f0-a889-44a8-a015-8584ebc4c2b9\",\"startedAtMs\":1797823422092,\"recordId\":\"8db51a41-0964-4910-9cb0-c24609ce49c5\"}}}",
+      "script": "https://haigooooo.github.io/gravity-core/team-b/assets/daily-BZp0fuOX.js"
+    }
+  ],
+  "injectedBy": 0,
+  "controlled": [
+    {
+      "at": 1797823423475.9,
+      "state": "本番は開始済みです",
+      "notice": "本番はすでに始まっています。",
+      "busy": false,
+      "finish": false,
+      "events": [
+        {
+          "at": 1797823422076.9,
+          "generated": "1a47349d-aa55-488b-8333-904251712030"
+        },
+        {
+          "at": 1797823422082.3,
+          "busy": true,
+          "finish": false,
+          "state": "今日の本番は1回"
+        },
+        {
+          "at": 1797823422099.9,
+          "new": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"ea3f38f0-a889-44a8-a015-8584ebc4c2b9\",\"startedAtMs\":1797823422092,\"recordId\":\"8db51a41-0964-4910-9cb0-c24609ce49c5\"}}}"
+        },
+        {
+          "at": 1797823422119.1,
+          "busy": false,
+          "finish": false,
+          "state": "本番は開始済みです"
+        },
+        {
+          "at": 1797823422813.4,
+          "written": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"alt-reservation\",\"startedAtMs\":1797823422092,\"recordId\":\"alt-record\"}}}"
+        }
+      ],
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"alt-reservation\",\"startedAtMs\":1797823422092,\"recordId\":\"alt-record\"}}}",
+      "script": "https://haigooooo.github.io/gravity-core/team-b/assets/daily-BZp0fuOX.js"
+    },
+    {
+      "at": 1797823423476.6,
+      "state": "本番プレイ中",
+      "notice": "",
+      "busy": false,
+      "finish": true,
+      "events": [
+        {
+          "at": 1797823422077.6,
+          "generated": "8db51a41-0964-4910-9cb0-c24609ce49c5"
+        },
+        {
+          "at": 1797823422082.1,
+          "busy": true,
+          "finish": false,
+          "state": "今日の本番は1回"
+        },
+        {
+          "at": 1797823422096.7002,
+          "generated": "ea3f38f0-a889-44a8-a015-8584ebc4c2b9"
+        },
+        {
+          "at": 1797823422097.5,
+          "written": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"ea3f38f0-a889-44a8-a015-8584ebc4c2b9\",\"startedAtMs\":1797823422092,\"recordId\":\"8db51a41-0964-4910-9cb0-c24609ce49c5\"}}}"
+        },
+        {
+          "at": 1797823422508.2002,
+          "busy": false,
+          "finish": true,
+          "state": "本番プレイ中"
+        },
+        {
+          "at": 1797823422814.9001,
+          "new": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"alt-reservation\",\"startedAtMs\":1797823422092,\"recordId\":\"alt-record\"}}}"
+        },
+        {
+          "at": 1797823422816.4001,
+          "busy": false,
+          "finish": true,
+          "state": "本番プレイ中"
+        }
+      ],
+      "raw": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-21\":{\"reservationId\":\"alt-reservation\",\"startedAtMs\":1797823422092,\"recordId\":\"alt-record\"}}}",
+      "script": "https://haigooooo.github.io/gravity-core/team-b/assets/daily-BZp0fuOX.js"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-26T17:07:10.362Z",
+  "injection": "Copied actual three records/replays; fixture merged ledger and fixed JST clock are injected. Worker deliveries may be held; actual responses retained.",
+  "checks": [
+    {
+      "name": "changed",
+      "notice": "再生データが変わりました。もう一度お選びください。",
+      "sliderHidden": true,
+      "caption": "今日の盤面　0秒　0 点",
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\t再生\n7日前\t2026-12-18\t記録なし"
+    }
+  ],
+  "errors": []
+}

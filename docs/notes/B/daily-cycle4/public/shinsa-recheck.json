@@ -1,0 +1,96 @@
+{
+  "conditions": "Public maker check with fixed JST 2026-12-25 noon, only two prior findings; fresh isolated context, copied actual completed game, no new game, no maker assertions.",
+  "results": [
+    {
+      "name": "read restored without storage/visibility event; window focus and interval only",
+      "condition": "Artificial localStorage.getItem denial then restoration; focus event injection. No active game. No post-restore storage or visibility event.",
+      "expected": "start visible, three comparison rows restored, saved 12/24 actual result in history",
+      "pass": true,
+      "denied": {
+        "state": "本番を確認できません",
+        "guide": "この状態では練習だけ遊べます。",
+        "notice": "記録を読めません。",
+        "comparison": "今日\t2026-12-25\t確認できません\n昨日\t2026-12-24\t確認できません\n7日前\t2026-12-18\t確認できません",
+        "history": "記録を確認できません。",
+        "caption": "",
+        "sliderHidden": true,
+        "startHidden": true,
+        "focus": "BODY"
+      },
+      "afterFocus": {
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+        "history": "2026-12-24　129,370 点\n再生",
+        "caption": "今日の盤面　0秒　0 点",
+        "sliderHidden": true,
+        "startHidden": false,
+        "focus": "BODY"
+      }
+    },
+    {
+      "name": "replay source date persists after unrelated storage update, Home and resize",
+      "condition": "COPY of actual 12/24 public-game.json replay. Unrelated metadata is synthetic. No new game.",
+      "expected": "caption retains 2026-12-24 at every step while replay slider remains available",
+      "pass": true,
+      "replay": {
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+        "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+        "history": "2026-12-24　129,370 点\n再生",
+        "caption": "2026-12-24 の再生　122秒　129,370 点",
+        "sliderHidden": false,
+        "startHidden": false,
+        "focus": "timeline"
+      },
+      "afterStorage": {
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+        "history": "2026-12-24　129,370 点\n再生",
+        "caption": "2026-12-24 の再生　122秒　129,370 点",
+        "sliderHidden": false,
+        "startHidden": false,
+        "focus": "timeline"
+      },
+      "afterHome": {
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+        "history": "2026-12-24　129,370 点\n再生",
+        "caption": "2026-12-24 の再生　0秒　0 点",
+        "sliderHidden": false,
+        "startHidden": false,
+        "focus": "timeline"
+      },
+      "afterWideResize": {
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+        "history": "2026-12-24　129,370 点\n再生",
+        "caption": "2026-12-24 の再生　0秒　0 点",
+        "sliderHidden": false,
+        "startHidden": false,
+        "focus": "timeline"
+      },
+      "afterNarrowResize": {
+        "state": "今日の本番は1回",
+        "guide": "途中で閉じても本番は戻りません。最後まで遊ぶと得点と連続日数が残ります。",
+        "notice": "",
+        "comparison": "今日\t2026-12-25\t記録なし\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+        "history": "2026-12-24　129,370 点\n再生",
+        "caption": "2026-12-24 の再生　0秒　0 点",
+        "sliderHidden": false,
+        "startHidden": false,
+        "focus": "timeline"
+      }
+    }
+  ],
+  "errors": [],
+  "browserClosed": true
+}

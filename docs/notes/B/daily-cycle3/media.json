@@ -1,0 +1,32 @@
+{
+  "before": {
+    "count": 80,
+    "sum": 11927624
+  },
+  "added": [
+    {
+      "file": "main-again390.png",
+      "bytes": 31229
+    },
+    {
+      "file": "main-again1440.png",
+      "bytes": 94651
+    },
+    {
+      "file": "before.webm",
+      "bytes": 48354
+    },
+    {
+      "file": "after.webm",
+      "bytes": 69855
+    }
+  ],
+  "replaced": {
+    "file": "../flow-cycle16/after-flow.webm",
+    "from": 376654,
+    "to": 198430
+  },
+  "total": 11993489,
+  "count": 84,
+  "remaining": 6511
+}

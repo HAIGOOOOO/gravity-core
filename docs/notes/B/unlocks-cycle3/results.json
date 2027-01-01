@@ -1,0 +1,3234 @@
+{
+  "source": "../unlocks-cycle2/pace-v13.json",
+  "version": "r3.2838f111",
+  "method": "CLASSIC, 200 overlapping career windows, prior measured ticks at discoveries, thresholds, time checks and ends; same-run resend and reopen, no new simulation",
+  "windows": 200,
+  "matchedOpeningTimes": 1200,
+  "matchedTimeChecks": 600,
+  "repeats": 31902,
+  "reopened": 31902,
+  "bytesUTF8For5999SingleLaunchUUIDs": 258018,
+  "bytesUTF8WhenFull": 61,
+  "readMeasurements": {
+    "engine": "v22.23.3",
+    "storage": "Map, no disk, first generation, no discoveries",
+    "lengths": [
+      {
+        "length": 36,
+        "bytesUTF8": 258018,
+        "opens": 21,
+        "medianMs": 5.789900000000216,
+        "maxMs": 9.61929999999984
+      },
+      {
+        "length": 64,
+        "bytesUTF8": 425990,
+        "opens": 21,
+        "medianMs": 6.6503999999999905,
+        "maxMs": 10.26150000000007
+      }
+    ]
+  },
+  "results": [
+    {
+      "startSeed": 1001,
+      "opened": {
+        "note-asteroid": 10.358333333333333,
+        "note-pulsar": 63.75,
+        "note-protostar": 90.33333333333333,
+        "note-cluster": 181.54166666666666,
+        "note-comet": 566.25,
+        "note-black-hole": 5621.316666666667
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1002,
+      "opened": {
+        "note-pulsar": 8.75,
+        "note-asteroid": 9.675,
+        "note-cluster": 30.85,
+        "note-protostar": 70.60833333333333,
+        "note-comet": 568.6416666666667,
+        "note-black-hole": 5624.983333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1003,
+      "opened": {
+        "note-asteroid": 7.641666666666667,
+        "note-cluster": 32.225,
+        "note-pulsar": 43.583333333333336,
+        "note-protostar": 87.16666666666667,
+        "note-comet": 564.1166666666667,
+        "note-black-hole": 5625.475
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1004,
+      "opened": {
+        "note-asteroid": 12.158333333333333,
+        "note-pulsar": 38.083333333333336,
+        "note-protostar": 98.43333333333334,
+        "note-cluster": 160.25,
+        "note-comet": 562.9166666666666,
+        "note-black-hole": 5621.266666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1005,
+      "opened": {
+        "note-asteroid": 6.608333333333333,
+        "note-pulsar": 22.5,
+        "note-cluster": 23.8,
+        "note-protostar": 61.458333333333336,
+        "note-comet": 564.1333333333333,
+        "note-black-hole": 5621.583333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1006,
+      "opened": {
+        "note-asteroid": 6.541666666666667,
+        "note-pulsar": 17,
+        "note-protostar": 76.99166666666666,
+        "note-cluster": 315.35833333333335,
+        "note-comet": 565.7416666666667,
+        "note-black-hole": 5621.1
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1007,
+      "opened": {
+        "note-asteroid": 6.733333333333333,
+        "note-pulsar": 82.08333333333333,
+        "note-protostar": 83.33333333333333,
+        "note-cluster": 215.65833333333333,
+        "note-comet": 562.2083333333334,
+        "note-black-hole": 5617.65
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1008,
+      "opened": {
+        "note-asteroid": 3.7916666666666665,
+        "note-pulsar": 10.583333333333334,
+        "note-cluster": 35.65833333333333,
+        "note-protostar": 65.95,
+        "note-comet": 562.0833333333334,
+        "note-black-hole": 5616.733333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1009,
+      "opened": {
+        "note-asteroid": 10.216666666666667,
+        "note-pulsar": 46.333333333333336,
+        "note-protostar": 75.1,
+        "note-cluster": 75.1,
+        "note-comet": 561.0416666666666,
+        "note-black-hole": 5614.933333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1010,
+      "opened": {
+        "note-asteroid": 3.8333333333333335,
+        "note-pulsar": 26.166666666666668,
+        "note-protostar": 41.30833333333333,
+        "note-cluster": 48.625,
+        "note-comet": 559.9666666666667,
+        "note-black-hole": 5614.1
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1011,
+      "opened": {
+        "note-asteroid": 4.716666666666667,
+        "note-pulsar": 16.083333333333332,
+        "note-protostar": 59.65833333333333,
+        "note-cluster": 65.725,
+        "note-comet": 559.15,
+        "note-black-hole": 5617.075
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1012,
+      "opened": {
+        "note-asteroid": 9.325,
+        "note-pulsar": 31.666666666666668,
+        "note-cluster": 72.6,
+        "note-protostar": 72.76666666666667,
+        "note-comet": 558.4,
+        "note-black-hole": 5616.116666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1013,
+      "opened": {
+        "note-asteroid": 5.633333333333334,
+        "note-protostar": 87.86666666666666,
+        "note-cluster": 88.25833333333334,
+        "note-pulsar": 117.83333333333333,
+        "note-comet": 560.475,
+        "note-black-hole": 5617.733333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1014,
+      "opened": {
+        "note-asteroid": 4.833333333333333,
+        "note-pulsar": 26.166666666666668,
+        "note-protostar": 92.29166666666667,
+        "note-cluster": 105.38333333333334,
+        "note-comet": 561.8916666666667,
+        "note-black-hole": 5621.658333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1015,
+      "opened": {
+        "note-asteroid": 5.625,
+        "note-pulsar": 33.5,
+        "note-cluster": 46.09166666666667,
+        "note-protostar": 99.96666666666667,
+        "note-comet": 559.25,
+        "note-black-hole": 5622.808333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1016,
+      "opened": {
+        "note-asteroid": 5.808333333333334,
+        "note-pulsar": 49.083333333333336,
+        "note-protostar": 64.41666666666667,
+        "note-cluster": 155.21666666666667,
+        "note-comet": 557.6166666666667,
+        "note-black-hole": 5621.475
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1017,
+      "opened": {
+        "note-asteroid": 5.983333333333333,
+        "note-protostar": 83.325,
+        "note-cluster": 106.56666666666666,
+        "note-pulsar": 124.25,
+        "note-comet": 559.5416666666666,
+        "note-black-hole": 5623.125
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1018,
+      "opened": {
+        "note-asteroid": 6.791666666666667,
+        "note-pulsar": 32.583333333333336,
+        "note-protostar": 56.86666666666667,
+        "note-cluster": 73.59166666666667,
+        "note-comet": 562.9416666666667,
+        "note-black-hole": 5629.391666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1019,
+      "opened": {
+        "note-asteroid": 7.466666666666667,
+        "note-pulsar": 12.416666666666666,
+        "note-cluster": 57.06666666666667,
+        "note-protostar": 74.7,
+        "note-comet": 560.825,
+        "note-black-hole": 5631.241666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1020,
+      "opened": {
+        "note-asteroid": 3.808333333333333,
+        "note-pulsar": 65.58333333333333,
+        "note-protostar": 67.53333333333333,
+        "note-cluster": 98.31666666666666,
+        "note-comet": 562.125,
+        "note-black-hole": 5629.625
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1021,
+      "opened": {
+        "note-asteroid": 5.625,
+        "note-pulsar": 11.5,
+        "note-cluster": 38.108333333333334,
+        "note-protostar": 53.50833333333333,
+        "note-comet": 560.5666666666667,
+        "note-black-hole": 5629.366666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1022,
+      "opened": {
+        "note-asteroid": 6.566666666666666,
+        "note-protostar": 63.34166666666667,
+        "note-pulsar": 91.25,
+        "note-cluster": 143.25,
+        "note-comet": 562.3666666666667,
+        "note-black-hole": 5629.091666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1023,
+      "opened": {
+        "note-asteroid": 3.8,
+        "note-pulsar": 21.583333333333332,
+        "note-protostar": 77.40833333333333,
+        "note-cluster": 78.89166666666667,
+        "note-comet": 560.7,
+        "note-black-hole": 5628.858333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1024,
+      "opened": {
+        "note-asteroid": 8.416666666666666,
+        "note-pulsar": 50.916666666666664,
+        "note-protostar": 102.06666666666666,
+        "note-cluster": 102.06666666666666,
+        "note-comet": 560.0083333333333,
+        "note-black-hole": 5628.7
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1025,
+      "opened": {
+        "note-asteroid": 7.583333333333333,
+        "note-cluster": 33.358333333333334,
+        "note-protostar": 55.45,
+        "note-pulsar": 85.75,
+        "note-comet": 560.675,
+        "note-black-hole": 5628.875
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1026,
+      "opened": {
+        "note-asteroid": 5.641666666666667,
+        "note-protostar": 61.44166666666667,
+        "note-pulsar": 69.25,
+        "note-cluster": 344.05,
+        "note-comet": 562.775,
+        "note-black-hole": 5629.533333333334
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1027,
+      "opened": {
+        "note-asteroid": 7.483333333333333,
+        "note-protostar": 88.025,
+        "note-pulsar": 124.25,
+        "note-cluster": 210.85,
+        "note-comet": 565.2416666666667,
+        "note-black-hole": 5628.166666666667
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1028,
+      "opened": {
+        "note-asteroid": 8.55,
+        "note-pulsar": 39,
+        "note-protostar": 76.625,
+        "note-cluster": 76.625,
+        "note-comet": 566.4833333333333,
+        "note-black-hole": 5627.775
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1029,
+      "opened": {
+        "note-asteroid": 7.016666666666667,
+        "note-cluster": 32.958333333333336,
+        "note-pulsar": 41.75,
+        "note-protostar": 66.94166666666666,
+        "note-comet": 565.6,
+        "note-black-hole": 5625.608333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1030,
+      "opened": {
+        "note-asteroid": 6.541666666666667,
+        "note-pulsar": 17.916666666666668,
+        "note-protostar": 74.54166666666667,
+        "note-cluster": 119.725,
+        "note-comet": 561.4083333333333,
+        "note-black-hole": 5622.191666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1031,
+      "opened": {
+        "note-asteroid": 3.8,
+        "note-pulsar": 19.75,
+        "note-cluster": 28.691666666666666,
+        "note-protostar": 54.108333333333334,
+        "note-comet": 559.9666666666667,
+        "note-black-hole": 5619.358333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1032,
+      "opened": {
+        "note-asteroid": 7.658333333333333,
+        "note-pulsar": 9.666666666666666,
+        "note-protostar": 80.69166666666666,
+        "note-cluster": 158.70833333333334,
+        "note-comet": 563.775,
+        "note-black-hole": 5619.583333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1033,
+      "opened": {
+        "note-asteroid": 2.875,
+        "note-pulsar": 60.083333333333336,
+        "note-protostar": 61.791666666666664,
+        "note-cluster": 220.875,
+        "note-comet": 564.3666666666667,
+        "note-black-hole": 5621.233333333334
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1034,
+      "opened": {
+        "note-asteroid": 5.625,
+        "note-pulsar": 25.25,
+        "note-cluster": 73.85,
+        "note-protostar": 79.21666666666667,
+        "note-comet": 565.6,
+        "note-black-hole": 5621.383333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1035,
+      "opened": {
+        "note-asteroid": 3.8916666666666666,
+        "note-pulsar": 20.666666666666668,
+        "note-cluster": 51.516666666666666,
+        "note-protostar": 62.9,
+        "note-comet": 561.1416666666667,
+        "note-black-hole": 5619.958333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1036,
+      "opened": {
+        "note-asteroid": 5.658333333333333,
+        "note-pulsar": 29.833333333333332,
+        "note-cluster": 40.03333333333333,
+        "note-protostar": 71.63333333333334,
+        "note-comet": 560,
+        "note-black-hole": 5619.533333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1037,
+      "opened": {
+        "note-pulsar": 8.75,
+        "note-asteroid": 9.741666666666667,
+        "note-protostar": 84.93333333333334,
+        "note-cluster": 278.18333333333334,
+        "note-comet": 557.4916666666667,
+        "note-black-hole": 5616.825
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1038,
+      "opened": {
+        "note-asteroid": 4.733333333333333,
+        "note-pulsar": 61.916666666666664,
+        "note-protostar": 95.175,
+        "note-cluster": 97.225,
+        "note-comet": 558.3666666666667,
+        "note-black-hole": 5613.45
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1039,
+      "opened": {
+        "note-asteroid": 10.283333333333333,
+        "note-pulsar": 38.083333333333336,
+        "note-protostar": 86.81666666666666,
+        "note-cluster": 152.175,
+        "note-comet": 556.825,
+        "note-black-hole": 5616.033333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1040,
+      "opened": {
+        "note-asteroid": 5.691666666666666,
+        "note-pulsar": 27.083333333333332,
+        "note-protostar": 99.175,
+        "note-cluster": 204.68333333333334,
+        "note-comet": 560.2166666666667,
+        "note-black-hole": 5617.333333333333
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1041,
+      "opened": {
+        "note-asteroid": 7.466666666666667,
+        "note-cluster": 34.53333333333333,
+        "note-protostar": 76.09166666666667,
+        "note-pulsar": 206.675,
+        "note-comet": 562.15,
+        "note-black-hole": 5617.625
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1042,
+      "opened": {
+        "note-asteroid": 6.55,
+        "note-cluster": 40.68333333333333,
+        "note-protostar": 102.09166666666667,
+        "note-pulsar": 125.16666666666667,
+        "note-comet": 562.225,
+        "note-black-hole": 5620.45
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1043,
+      "opened": {
+        "note-asteroid": 6.55,
+        "note-pulsar": 27.083333333333332,
+        "note-protostar": 69.28333333333333,
+        "note-cluster": 226.675,
+        "note-comet": 566.2916666666666,
+        "note-black-hole": 5622.5
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1044,
+      "opened": {
+        "note-asteroid": 9.3,
+        "note-pulsar": 64.66666666666667,
+        "note-protostar": 86.53333333333333,
+        "note-cluster": 87.88333333333334,
+        "note-comet": 563.7333333333333,
+        "note-black-hole": 5620.966666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1045,
+      "opened": {
+        "note-asteroid": 5.866666666666666,
+        "note-cluster": 82.5,
+        "note-protostar": 84.03333333333333,
+        "note-pulsar": 110.5,
+        "note-comet": 563.2583333333333,
+        "note-black-hole": 5617.691666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1046,
+      "opened": {
+        "note-asteroid": 4.741666666666666,
+        "note-cluster": 26.233333333333334,
+        "note-pulsar": 27.083333333333332,
+        "note-protostar": 43.13333333333333,
+        "note-comet": 565.025,
+        "note-black-hole": 5618.108333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1047,
+      "opened": {
+        "note-asteroid": 5.633333333333334,
+        "note-pulsar": 21.583333333333332,
+        "note-protostar": 69.28333333333333,
+        "note-cluster": 92.48333333333333,
+        "note-comet": 562.2083333333334,
+        "note-black-hole": 5618.858333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1048,
+      "opened": {
+        "note-asteroid": 4.75,
+        "note-pulsar": 17.916666666666668,
+        "note-protostar": 73.45,
+        "note-cluster": 197.45833333333334,
+        "note-comet": 562.3166666666667,
+        "note-black-hole": 5617.991666666667
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1049,
+      "opened": {
+        "note-asteroid": 4.716666666666667,
+        "note-pulsar": 8.75,
+        "note-cluster": 67.81666666666666,
+        "note-protostar": 70.625,
+        "note-comet": 564.575,
+        "note-black-hole": 5616.266666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1050,
+      "opened": {
+        "note-asteroid": 5.683333333333334,
+        "note-pulsar": 17.916666666666668,
+        "note-cluster": 46.44166666666667,
+        "note-protostar": 74.025,
+        "note-comet": 565.9666666666667,
+        "note-black-hole": 5616.558333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1051,
+      "opened": {
+        "note-asteroid": 10.283333333333333,
+        "note-pulsar": 39.916666666666664,
+        "note-cluster": 41.391666666666666,
+        "note-protostar": 63.375,
+        "note-comet": 564.65,
+        "note-black-hole": 5617.55
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1052,
+      "opened": {
+        "note-asteroid": 7.575,
+        "note-pulsar": 18.833333333333332,
+        "note-cluster": 81.85833333333333,
+        "note-protostar": 86.38333333333334,
+        "note-comet": 563.3166666666667,
+        "note-black-hole": 5614.083333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1053,
+      "opened": {
+        "note-asteroid": 9.008333333333333,
+        "note-protostar": 67.85833333333333,
+        "note-pulsar": 212.69166666666666,
+        "note-cluster": 222.78333333333333,
+        "note-comet": 558.6666666666666,
+        "note-black-hole": 5611.275
+      },
+      "at": {
+        "180": 2,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1054,
+      "opened": {
+        "note-asteroid": 6.625,
+        "note-protostar": 47.1,
+        "note-pulsar": 77.5,
+        "note-cluster": 87.59166666666667,
+        "note-comet": 560.9166666666666,
+        "note-black-hole": 5615.416666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1055,
+      "opened": {
+        "note-asteroid": 6.541666666666667,
+        "note-pulsar": 7.833333333333333,
+        "note-cluster": 61.28333333333333,
+        "note-protostar": 115.56666666666666,
+        "note-comet": 559.5,
+        "note-black-hole": 5616.758333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1056,
+      "opened": {
+        "note-asteroid": 8.4,
+        "note-protostar": 47.71666666666667,
+        "note-cluster": 71.95,
+        "note-pulsar": 80.25,
+        "note-comet": 562.1583333333333,
+        "note-black-hole": 5616.491666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1057,
+      "opened": {
+        "note-asteroid": 4,
+        "note-pulsar": 9.666666666666666,
+        "note-protostar": 49.49166666666667,
+        "note-cluster": 215.38333333333333,
+        "note-comet": 563.2083333333334,
+        "note-black-hole": 5618.716666666666
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1058,
+      "opened": {
+        "note-asteroid": 10.225,
+        "note-pulsar": 18.833333333333332,
+        "note-cluster": 52.31666666666667,
+        "note-protostar": 102.33333333333333,
+        "note-comet": 560.3916666666667,
+        "note-black-hole": 5618.475
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1059,
+      "opened": {
+        "note-asteroid": 7.091666666666667,
+        "note-pulsar": 8.75,
+        "note-cluster": 56.525,
+        "note-protostar": 100.975,
+        "note-comet": 556.5666666666667,
+        "note-black-hole": 5614.908333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1060,
+      "opened": {
+        "note-asteroid": 2.875,
+        "note-protostar": 85.69166666666666,
+        "note-pulsar": 101.33333333333333,
+        "note-cluster": 209.75833333333333,
+        "note-comet": 555.4333333333333,
+        "note-black-hole": 5616.416666666667
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1061,
+      "opened": {
+        "note-asteroid": 4.716666666666667,
+        "note-pulsar": 38.083333333333336,
+        "note-cluster": 47.675,
+        "note-protostar": 50.49166666666667,
+        "note-comet": 557.15,
+        "note-black-hole": 5616.908333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1062,
+      "opened": {
+        "note-asteroid": 5.625,
+        "note-pulsar": 54.583333333333336,
+        "note-protostar": 82.80833333333334,
+        "note-cluster": 93.1,
+        "note-comet": 559.575,
+        "note-black-hole": 5619
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1063,
+      "opened": {
+        "note-asteroid": 5.625,
+        "note-cluster": 43.6,
+        "note-pulsar": 53.666666666666664,
+        "note-protostar": 75.85,
+        "note-comet": 560.2833333333333,
+        "note-black-hole": 5621.883333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1064,
+      "opened": {
+        "note-asteroid": 6.558333333333334,
+        "note-pulsar": 30.75,
+        "note-cluster": 41.333333333333336,
+        "note-protostar": 76.13333333333334,
+        "note-comet": 562.4,
+        "note-black-hole": 5623.183333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1065,
+      "opened": {
+        "note-asteroid": 7.616666666666666,
+        "note-cluster": 42.78333333333333,
+        "note-protostar": 45.025,
+        "note-pulsar": 101.33333333333333,
+        "note-comet": 561.6583333333333,
+        "note-black-hole": 5624.216666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1066,
+      "opened": {
+        "note-asteroid": 10.208333333333334,
+        "note-pulsar": 10.583333333333334,
+        "note-protostar": 109.325,
+        "note-cluster": 112.49166666666666,
+        "note-comet": 563.5833333333334,
+        "note-black-hole": 5629.191666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1067,
+      "opened": {
+        "note-asteroid": 8.5,
+        "note-cluster": 26.533333333333335,
+        "note-pulsar": 35.333333333333336,
+        "note-protostar": 69.63333333333334,
+        "note-comet": 560.125,
+        "note-black-hole": 5632.716666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1068,
+      "opened": {
+        "note-asteroid": 7.475,
+        "note-pulsar": 14.25,
+        "note-cluster": 28.291666666666668,
+        "note-protostar": 62.28333333333333,
+        "note-comet": 556.4666666666667,
+        "note-black-hole": 5634.05
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1069,
+      "opened": {
+        "note-asteroid": 8.4,
+        "note-pulsar": 44.5,
+        "note-protostar": 63.333333333333336,
+        "note-cluster": 84.55,
+        "note-comet": 557.6166666666667,
+        "note-black-hole": 5632.216666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1070,
+      "opened": {
+        "note-asteroid": 8.491666666666667,
+        "note-pulsar": 50.916666666666664,
+        "note-protostar": 79.775,
+        "note-cluster": 156.8,
+        "note-comet": 560.4166666666666,
+        "note-black-hole": 5637.375
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1071,
+      "opened": {
+        "note-asteroid": 6.55,
+        "note-pulsar": 18.833333333333332,
+        "note-cluster": 51.7,
+        "note-protostar": 77.20833333333333,
+        "note-comet": 563.075,
+        "note-black-hole": 5644.091666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1072,
+      "opened": {
+        "note-asteroid": 4.725,
+        "note-pulsar": 19.75,
+        "note-protostar": 91.875,
+        "note-cluster": 94.575,
+        "note-comet": 563.7333333333333,
+        "note-black-hole": 5645.541666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1073,
+      "opened": {
+        "note-asteroid": 6.566666666666666,
+        "note-cluster": 36.025,
+        "note-protostar": 58.71666666666667,
+        "note-pulsar": 67.41666666666667,
+        "note-comet": 563.1333333333333,
+        "note-black-hole": 5642.7
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1074,
+      "opened": {
+        "note-asteroid": 8.575,
+        "note-pulsar": 31.666666666666668,
+        "note-protostar": 46.775,
+        "note-cluster": 178.86666666666667,
+        "note-comet": 560.8,
+        "note-black-hole": 5641.9
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1075,
+      "opened": {
+        "note-asteroid": 6.541666666666667,
+        "note-pulsar": 31.666666666666668,
+        "note-cluster": 33.3,
+        "note-protostar": 82.26666666666667,
+        "note-comet": 561.9,
+        "note-black-hole": 5643.058333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1076,
+      "opened": {
+        "note-asteroid": 7.458333333333333,
+        "note-pulsar": 51.833333333333336,
+        "note-protostar": 61.575,
+        "note-cluster": 61.575,
+        "note-comet": 560.7083333333334,
+        "note-black-hole": 5643.3
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1077,
+      "opened": {
+        "note-asteroid": 7.708333333333333,
+        "note-protostar": 82.46666666666667,
+        "note-pulsar": 109.58333333333333,
+        "note-cluster": 271.575,
+        "note-comet": 562.775,
+        "note-black-hole": 5642.666666666667
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1078,
+      "opened": {
+        "note-asteroid": 5.708333333333333,
+        "note-pulsar": 59.166666666666664,
+        "note-protostar": 98.40833333333333,
+        "note-cluster": 104.78333333333333,
+        "note-comet": 562.6833333333333,
+        "note-black-hole": 5644.191666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1079,
+      "opened": {
+        "note-asteroid": 4.833333333333333,
+        "note-pulsar": 16.083333333333332,
+        "note-cluster": 82.20833333333333,
+        "note-protostar": 83.00833333333334,
+        "note-comet": 560.95,
+        "note-black-hole": 5641.825
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1080,
+      "opened": {
+        "note-asteroid": 7.475,
+        "note-pulsar": 17.916666666666668,
+        "note-cluster": 34.94166666666667,
+        "note-protostar": 85.6,
+        "note-comet": 561.1583333333333,
+        "note-black-hole": 5638.816666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1081,
+      "opened": {
+        "note-asteroid": 7.8,
+        "note-cluster": 69.5,
+        "note-protostar": 70.63333333333334,
+        "note-pulsar": 94,
+        "note-comet": 560.5583333333333,
+        "note-black-hole": 5639.033333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1082,
+      "opened": {
+        "note-asteroid": 9.291666666666666,
+        "note-cluster": 37.175,
+        "note-pulsar": 60.083333333333336,
+        "note-protostar": 117.56666666666666,
+        "note-comet": 562.5166666666667,
+        "note-black-hole": 5636.016666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1083,
+      "opened": {
+        "note-asteroid": 9.333333333333334,
+        "note-protostar": 79.74166666666666,
+        "note-pulsar": 149.81666666666666,
+        "note-cluster": 169.05,
+        "note-comet": 564.975,
+        "note-black-hole": 5634.908333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1084,
+      "opened": {
+        "note-asteroid": 6.55,
+        "note-pulsar": 27.083333333333332,
+        "note-cluster": 46.31666666666667,
+        "note-protostar": 71.225,
+        "note-comet": 564.8,
+        "note-black-hole": 5635.925
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1085,
+      "opened": {
+        "note-asteroid": 9.3,
+        "note-pulsar": 17,
+        "note-protostar": 69.26666666666667,
+        "note-cluster": 238.11666666666667,
+        "note-comet": 562.475,
+        "note-black-hole": 5635.425
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1086,
+      "opened": {
+        "note-asteroid": 7.458333333333333,
+        "note-cluster": 59.641666666666666,
+        "note-protostar": 59.65,
+        "note-pulsar": 80.25,
+        "note-comet": 562.4083333333333,
+        "note-black-hole": 5636.033333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1087,
+      "opened": {
+        "note-asteroid": 6.566666666666666,
+        "note-protostar": 60.333333333333336,
+        "note-pulsar": 65.58333333333333,
+        "note-cluster": 288.325,
+        "note-comet": 559.6583333333333,
+        "note-black-hole": 5634.25
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1088,
+      "opened": {
+        "note-asteroid": 4.725,
+        "note-pulsar": 28,
+        "note-protostar": 49.525,
+        "note-cluster": 78.75,
+        "note-comet": 559.7416666666667,
+        "note-black-hole": 5637.183333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1089,
+      "opened": {
+        "note-asteroid": 4.975,
+        "note-cluster": 51.825,
+        "note-pulsar": 54.583333333333336,
+        "note-protostar": 66.2,
+        "note-comet": 560.3166666666667,
+        "note-black-hole": 5638.725
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1090,
+      "opened": {
+        "note-asteroid": 8.4,
+        "note-pulsar": 13.333333333333334,
+        "note-cluster": 103.49166666666666,
+        "note-protostar": 103.95833333333333,
+        "note-comet": 560.9,
+        "note-black-hole": 5637.233333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1091,
+      "opened": {
+        "note-asteroid": 7.458333333333333,
+        "note-cluster": 30.625,
+        "note-protostar": 78.075,
+        "note-pulsar": 94.91666666666667,
+        "note-comet": 564.3416666666667,
+        "note-black-hole": 5640.741666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1092,
+      "opened": {
+        "note-asteroid": 6.55,
+        "note-pulsar": 50.916666666666664,
+        "note-cluster": 67.5,
+        "note-protostar": 101.28333333333333,
+        "note-comet": 568.4666666666667,
+        "note-black-hole": 5641.083333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1093,
+      "opened": {
+        "note-asteroid": 8.375,
+        "note-pulsar": 14.25,
+        "note-cluster": 34.71666666666667,
+        "note-protostar": 86.80833333333334,
+        "note-comet": 569.325,
+        "note-black-hole": 5639.05
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1094,
+      "opened": {
+        "note-asteroid": 6.55,
+        "note-pulsar": 37.166666666666664,
+        "note-protostar": 72.15,
+        "note-cluster": 138.175,
+        "note-comet": 571.075,
+        "note-black-hole": 5636.416666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1095,
+      "opened": {
+        "note-asteroid": 5.725,
+        "note-pulsar": 33.5,
+        "note-protostar": 60.53333333333333,
+        "note-cluster": 109.28333333333333,
+        "note-comet": 567.525,
+        "note-black-hole": 5632.466666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1096,
+      "opened": {
+        "note-asteroid": 4.708333333333333,
+        "note-pulsar": 16.083333333333332,
+        "note-protostar": 72.225,
+        "note-cluster": 72.225,
+        "note-comet": 564.2083333333334,
+        "note-black-hole": 5632.1
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1097,
+      "opened": {
+        "note-asteroid": 10.216666666666667,
+        "note-pulsar": 45.416666666666664,
+        "note-protostar": 59.166666666666664,
+        "note-cluster": 62.68333333333333,
+        "note-comet": 562.3666666666667,
+        "note-black-hole": 5627.116666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1098,
+      "opened": {
+        "note-asteroid": 5.641666666666667,
+        "note-cluster": 55.11666666666667,
+        "note-protostar": 73.53333333333333,
+        "note-pulsar": 132.5,
+        "note-comet": 564.7083333333334,
+        "note-black-hole": 5625.883333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1099,
+      "opened": {
+        "note-asteroid": 7.466666666666667,
+        "note-pulsar": 16.083333333333332,
+        "note-cluster": 57.36666666666667,
+        "note-protostar": 86.75,
+        "note-comet": 568.9083333333333,
+        "note-black-hole": 5628.766666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1100,
+      "opened": {
+        "note-asteroid": 2.875,
+        "note-pulsar": 11.5,
+        "note-protostar": 74.68333333333334,
+        "note-cluster": 81.55833333333334,
+        "note-comet": 568.5833333333334,
+        "note-black-hole": 5627.733333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1101,
+      "opened": {
+        "note-asteroid": 3.7916666666666665,
+        "note-pulsar": 9.666666666666666,
+        "note-cluster": 36.541666666666664,
+        "note-protostar": 93.50833333333334,
+        "note-comet": 562.6,
+        "note-black-hole": 5623.166666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1102,
+      "opened": {
+        "note-asteroid": 4.708333333333333,
+        "note-pulsar": 26.166666666666668,
+        "note-cluster": 89.98333333333333,
+        "note-protostar": 91.63333333333334,
+        "note-comet": 561.925,
+        "note-black-hole": 5625.55
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1103,
+      "opened": {
+        "note-asteroid": 10.375,
+        "note-pulsar": 29.833333333333332,
+        "note-cluster": 43,
+        "note-protostar": 47.7,
+        "note-comet": 563.9666666666667,
+        "note-black-hole": 5624.2
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1104,
+      "opened": {
+        "note-asteroid": 7.491666666666666,
+        "note-pulsar": 28.916666666666668,
+        "note-cluster": 36.8,
+        "note-protostar": 66.06666666666666,
+        "note-comet": 565.275,
+        "note-black-hole": 5623.366666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1105,
+      "opened": {
+        "note-asteroid": 6.541666666666667,
+        "note-pulsar": 25.25,
+        "note-cluster": 43.49166666666667,
+        "note-protostar": 79.89166666666667,
+        "note-comet": 561.0666666666667,
+        "note-black-hole": 5618.958333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1106,
+      "opened": {
+        "note-asteroid": 3.7916666666666665,
+        "note-pulsar": 56.416666666666664,
+        "note-protostar": 58.166666666666664,
+        "note-cluster": 76.50833333333334,
+        "note-comet": 557.875,
+        "note-black-hole": 5617.991666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1107,
+      "opened": {
+        "note-asteroid": 5.633333333333334,
+        "note-cluster": 59.85,
+        "note-protostar": 61.333333333333336,
+        "note-pulsar": 63.75,
+        "note-comet": 557.3083333333333,
+        "note-black-hole": 5617.791666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1108,
+      "opened": {
+        "note-asteroid": 9.3,
+        "note-pulsar": 47.25,
+        "note-cluster": 66.91666666666667,
+        "note-protostar": 89.725,
+        "note-comet": 556.325,
+        "note-black-hole": 5618.141666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1109,
+      "opened": {
+        "note-asteroid": 10.266666666666667,
+        "note-pulsar": 39,
+        "note-cluster": 54.38333333333333,
+        "note-protostar": 61.00833333333333,
+        "note-comet": 557.25,
+        "note-black-hole": 5620.283333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1110,
+      "opened": {
+        "note-asteroid": 4.85,
+        "note-pulsar": 85.75,
+        "note-protostar": 87,
+        "note-cluster": 87,
+        "note-comet": 556.6,
+        "note-black-hole": 5623.566666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1111,
+      "opened": {
+        "note-asteroid": 6.558333333333334,
+        "note-pulsar": 66.5,
+        "note-protostar": 86.35833333333333,
+        "note-cluster": 137.25833333333333,
+        "note-comet": 562.75,
+        "note-black-hole": 5629.816666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1112,
+      "opened": {
+        "note-asteroid": 9.308333333333334,
+        "note-protostar": 80.76666666666667,
+        "note-pulsar": 105.91666666666667,
+        "note-cluster": 114.70833333333333,
+        "note-comet": 563.9916666666667,
+        "note-black-hole": 5626.925
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1113,
+      "opened": {
+        "note-asteroid": 10.275,
+        "note-pulsar": 45.416666666666664,
+        "note-protostar": 79.39166666666667,
+        "note-cluster": 79.39166666666667,
+        "note-comet": 566.3166666666667,
+        "note-black-hole": 5625.908333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1114,
+      "opened": {
+        "note-asteroid": 7.533333333333333,
+        "note-pulsar": 22.5,
+        "note-cluster": 49.5,
+        "note-protostar": 77.025,
+        "note-comet": 562.2166666666667,
+        "note-black-hole": 5620.75
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1115,
+      "opened": {
+        "note-asteroid": 9.475,
+        "note-pulsar": 40.833333333333336,
+        "note-protostar": 55.15,
+        "note-cluster": 55.15,
+        "note-comet": 563.5583333333333,
+        "note-black-hole": 5620.875
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1116,
+      "opened": {
+        "note-pulsar": 7.833333333333333,
+        "note-asteroid": 9.508333333333333,
+        "note-cluster": 79.4,
+        "note-protostar": 82.575,
+        "note-comet": 563.9583333333334,
+        "note-black-hole": 5622.458333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1117,
+      "opened": {
+        "note-asteroid": 7.483333333333333,
+        "note-protostar": 73.93333333333334,
+        "note-pulsar": 78.41666666666667,
+        "note-cluster": 108.20833333333333,
+        "note-comet": 562.975,
+        "note-black-hole": 5619.508333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1118,
+      "opened": {
+        "note-asteroid": 9.391666666666667,
+        "note-pulsar": 37.166666666666664,
+        "note-cluster": 48.31666666666667,
+        "note-protostar": 83.85833333333333,
+        "note-comet": 564.9666666666667,
+        "note-black-hole": 5618.166666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1119,
+      "opened": {
+        "note-asteroid": 14.816666666666666,
+        "note-pulsar": 17,
+        "note-cluster": 66.60833333333333,
+        "note-protostar": 76.275,
+        "note-comet": 562.3416666666667,
+        "note-black-hole": 5618.15
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1120,
+      "opened": {
+        "note-asteroid": 3.8,
+        "note-cluster": 27.125,
+        "note-pulsar": 28.916666666666668,
+        "note-protostar": 97.65,
+        "note-comet": 562,
+        "note-black-hole": 5618.25
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1121,
+      "opened": {
+        "note-asteroid": 7.758333333333334,
+        "note-pulsar": 14.25,
+        "note-cluster": 44.88333333333333,
+        "note-protostar": 81.60833333333333,
+        "note-comet": 561.7333333333333,
+        "note-black-hole": 5616.925
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1122,
+      "opened": {
+        "note-asteroid": 6.541666666666667,
+        "note-cluster": 33.775,
+        "note-pulsar": 36.25,
+        "note-protostar": 102.85833333333333,
+        "note-comet": 561.9916666666667,
+        "note-black-hole": 5619.775
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1123,
+      "opened": {
+        "note-asteroid": 6.6,
+        "note-protostar": 43.15833333333333,
+        "note-pulsar": 88.5,
+        "note-cluster": 89.55,
+        "note-comet": 560.9083333333333,
+        "note-black-hole": 5619.1
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1124,
+      "opened": {
+        "note-asteroid": 8.525,
+        "note-cluster": 32.30833333333333,
+        "note-protostar": 40.4,
+        "note-pulsar": 80.25,
+        "note-comet": 560.275,
+        "note-black-hole": 5617.516666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1125,
+      "opened": {
+        "note-asteroid": 4.716666666666667,
+        "note-pulsar": 12.416666666666666,
+        "note-protostar": 44.69166666666667,
+        "note-cluster": 300.85833333333335,
+        "note-comet": 563,
+        "note-black-hole": 5619.158333333334
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1126,
+      "opened": {
+        "note-asteroid": 11.325,
+        "note-pulsar": 14.25,
+        "note-protostar": 79.38333333333334,
+        "note-cluster": 145.29166666666666,
+        "note-comet": 561.8583333333333,
+        "note-black-hole": 5619.916666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1127,
+      "opened": {
+        "note-asteroid": 6.541666666666667,
+        "note-pulsar": 16.083333333333332,
+        "note-protostar": 82.55,
+        "note-cluster": 139.43333333333334,
+        "note-comet": 562.0666666666667,
+        "note-black-hole": 5622.566666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1128,
+      "opened": {
+        "note-asteroid": 3.7916666666666665,
+        "note-protostar": 68.81666666666666,
+        "note-pulsar": 83,
+        "note-cluster": 171.475,
+        "note-comet": 561.6416666666667,
+        "note-black-hole": 5621.558333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1129,
+      "opened": {
+        "note-asteroid": 8.408333333333333,
+        "note-pulsar": 21.583333333333332,
+        "note-cluster": 30.891666666666666,
+        "note-protostar": 35.2,
+        "note-comet": 565.6916666666667,
+        "note-black-hole": 5619.5
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1130,
+      "opened": {
+        "note-asteroid": 9.3,
+        "note-cluster": 27.183333333333334,
+        "note-pulsar": 28,
+        "note-protostar": 84.73333333333333,
+        "note-comet": 565.4833333333333,
+        "note-black-hole": 5618.975
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1131,
+      "opened": {
+        "note-asteroid": 4.725,
+        "note-pulsar": 24.333333333333332,
+        "note-cluster": 25.675,
+        "note-protostar": 115.58333333333333,
+        "note-comet": 562.4583333333334,
+        "note-black-hole": 5617.066666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1132,
+      "opened": {
+        "note-asteroid": 6.55,
+        "note-pulsar": 12.416666666666666,
+        "note-cluster": 73.28333333333333,
+        "note-protostar": 101.09166666666667,
+        "note-comet": 560.0916666666667,
+        "note-black-hole": 5615.575
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1133,
+      "opened": {
+        "note-asteroid": 4.716666666666667,
+        "note-pulsar": 16.083333333333332,
+        "note-cluster": 62.233333333333334,
+        "note-protostar": 84.44166666666666,
+        "note-comet": 558.725,
+        "note-black-hole": 5617.733333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1134,
+      "opened": {
+        "note-asteroid": 7.466666666666667,
+        "note-protostar": 72.75833333333334,
+        "note-pulsar": 131.93333333333334,
+        "note-cluster": 158.90833333333333,
+        "note-comet": 558.9833333333333,
+        "note-black-hole": 5617.075
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1135,
+      "opened": {
+        "note-asteroid": 9.391666666666667,
+        "note-pulsar": 18.833333333333332,
+        "note-protostar": 40.358333333333334,
+        "note-cluster": 45.80833333333333,
+        "note-comet": 560.8333333333334,
+        "note-black-hole": 5616.425
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1136,
+      "opened": {
+        "note-asteroid": 6.55,
+        "note-cluster": 92.61666666666666,
+        "note-pulsar": 98.69166666666666,
+        "note-protostar": 133.95833333333334,
+        "note-comet": 559.4416666666667,
+        "note-black-hole": 5615.333333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1137,
+      "opened": {
+        "note-asteroid": 6.566666666666666,
+        "note-cluster": 27.425,
+        "note-pulsar": 33.5,
+        "note-protostar": 68.76666666666667,
+        "note-comet": 560.25,
+        "note-black-hole": 5617.058333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1138,
+      "opened": {
+        "note-asteroid": 7.625,
+        "note-cluster": 57.68333333333333,
+        "note-pulsar": 60.083333333333336,
+        "note-protostar": 113.65833333333333,
+        "note-comet": 559.8,
+        "note-black-hole": 5616.458333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1139,
+      "opened": {
+        "note-asteroid": 11.141666666666667,
+        "note-pulsar": 41.75,
+        "note-protostar": 55.4,
+        "note-cluster": 84.16666666666667,
+        "note-comet": 562.8333333333334,
+        "note-black-hole": 5617.541666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1140,
+      "opened": {
+        "note-asteroid": 7.108333333333333,
+        "note-cluster": 58.15,
+        "note-pulsar": 61,
+        "note-protostar": 95.65833333333333,
+        "note-comet": 565.4166666666666,
+        "note-black-hole": 5618.641666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1141,
+      "opened": {
+        "note-asteroid": 5.625,
+        "note-cluster": 33.958333333333336,
+        "note-pulsar": 35.333333333333336,
+        "note-protostar": 68.75833333333334,
+        "note-comet": 563.8916666666667,
+        "note-black-hole": 5621.808333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1142,
+      "opened": {
+        "note-asteroid": 3.825,
+        "note-pulsar": 39.916666666666664,
+        "note-protostar": 69.80833333333334,
+        "note-cluster": 69.80833333333334,
+        "note-comet": 558.9416666666667,
+        "note-black-hole": 5620.833333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1143,
+      "opened": {
+        "note-asteroid": 9.508333333333333,
+        "note-pulsar": 23.416666666666668,
+        "note-protostar": 52.358333333333334,
+        "note-cluster": 65.18333333333334,
+        "note-comet": 554.6,
+        "note-black-hole": 5614.975
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1144,
+      "opened": {
+        "note-asteroid": 4.708333333333333,
+        "note-protostar": 105,
+        "note-cluster": 188.3,
+        "note-pulsar": 209.46666666666667,
+        "note-comet": 557.025,
+        "note-black-hole": 5613.716666666666
+      },
+      "at": {
+        "180": 2,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1145,
+      "opened": {
+        "note-asteroid": 5.683333333333334,
+        "note-cluster": 50.833333333333336,
+        "note-pulsar": 72,
+        "note-protostar": 95.13333333333334,
+        "note-comet": 560.1166666666667,
+        "note-black-hole": 5615.641666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1146,
+      "opened": {
+        "note-asteroid": 7.458333333333333,
+        "note-pulsar": 12.416666666666666,
+        "note-protostar": 86.81666666666666,
+        "note-cluster": 212.88333333333333,
+        "note-comet": 561.8916666666667,
+        "note-black-hole": 5617.341666666666
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1147,
+      "opened": {
+        "note-asteroid": 2.8916666666666666,
+        "note-pulsar": 9.666666666666666,
+        "note-protostar": 67.85833333333333,
+        "note-cluster": 121.675,
+        "note-comet": 562.6833333333333,
+        "note-black-hole": 5618.716666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1148,
+      "opened": {
+        "note-asteroid": 5.816666666666666,
+        "note-pulsar": 42.666666666666664,
+        "note-cluster": 58.86666666666667,
+        "note-protostar": 121.79166666666667,
+        "note-comet": 560.5666666666667,
+        "note-black-hole": 5617.85
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1149,
+      "opened": {
+        "note-asteroid": 5.033333333333333,
+        "note-pulsar": 27.083333333333332,
+        "note-protostar": 99.28333333333333,
+        "note-cluster": 181.36666666666667,
+        "note-comet": 560.8,
+        "note-black-hole": 5615.975
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1150,
+      "opened": {
+        "note-asteroid": 10.483333333333333,
+        "note-protostar": 68.79166666666667,
+        "note-pulsar": 107.75,
+        "note-cluster": 228.275,
+        "note-comet": 561.1416666666667,
+        "note-black-hole": 5614.3
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1151,
+      "opened": {
+        "note-asteroid": 7.566666666666666,
+        "note-pulsar": 37.166666666666664,
+        "note-cluster": 55.916666666666664,
+        "note-protostar": 74.46666666666667,
+        "note-comet": 564.7833333333333,
+        "note-black-hole": 5613.816666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1152,
+      "opened": {
+        "note-asteroid": 8.491666666666667,
+        "note-cluster": 27.241666666666667,
+        "note-pulsar": 74.75,
+        "note-protostar": 156.1,
+        "note-comet": 566.275,
+        "note-black-hole": 5616.083333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1153,
+      "opened": {
+        "note-asteroid": 6.575,
+        "note-pulsar": 45.416666666666664,
+        "note-protostar": 57.775,
+        "note-cluster": 95.2,
+        "note-comet": 565.5583333333333,
+        "note-black-hole": 5617.241666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1154,
+      "opened": {
+        "note-asteroid": 8.6,
+        "note-pulsar": 22.5,
+        "note-cluster": 36.266666666666666,
+        "note-protostar": 84.93333333333334,
+        "note-comet": 560.625,
+        "note-black-hole": 5616.6
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1155,
+      "opened": {
+        "note-asteroid": 8.458333333333334,
+        "note-pulsar": 8.75,
+        "note-protostar": 38.575,
+        "note-cluster": 67.99166666666666,
+        "note-comet": 560.5,
+        "note-black-hole": 5619.391666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1156,
+      "opened": {
+        "note-asteroid": 5.633333333333334,
+        "note-pulsar": 7.833333333333333,
+        "note-cluster": 50.983333333333334,
+        "note-protostar": 65.78333333333333,
+        "note-comet": 561.725,
+        "note-black-hole": 5618.175
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1157,
+      "opened": {
+        "note-asteroid": 7.5,
+        "note-pulsar": 71.08333333333333,
+        "note-protostar": 81.60833333333333,
+        "note-cluster": 170.15,
+        "note-comet": 562.575,
+        "note-black-hole": 5617.55
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1158,
+      "opened": {
+        "note-asteroid": 4.733333333333333,
+        "note-cluster": 24.116666666666667,
+        "note-protostar": 65.11666666666666,
+        "note-pulsar": 99.5,
+        "note-comet": 563.9916666666667,
+        "note-black-hole": 5616.266666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1159,
+      "opened": {
+        "note-asteroid": 5.725,
+        "note-pulsar": 20.666666666666668,
+        "note-cluster": 61.175,
+        "note-protostar": 63.291666666666664,
+        "note-comet": 563.2083333333334,
+        "note-black-hole": 5616.266666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1160,
+      "opened": {
+        "note-asteroid": 6.166666666666667,
+        "note-protostar": 41.21666666666667,
+        "note-cluster": 41.21666666666667,
+        "note-pulsar": 72,
+        "note-comet": 559.3916666666667,
+        "note-black-hole": 5614.016666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1161,
+      "opened": {
+        "note-asteroid": 8.375,
+        "note-pulsar": 59.166666666666664,
+        "note-cluster": 76.90833333333333,
+        "note-protostar": 99.76666666666667,
+        "note-comet": 558.1416666666667,
+        "note-black-hole": 5613.683333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1162,
+      "opened": {
+        "note-asteroid": 6.933333333333334,
+        "note-protostar": 73.55833333333334,
+        "note-pulsar": 85.75,
+        "note-cluster": 135.60833333333332,
+        "note-comet": 559.625,
+        "note-black-hole": 5613.475
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1163,
+      "opened": {
+        "note-asteroid": 3.808333333333333,
+        "note-pulsar": 46.333333333333336,
+        "note-protostar": 72.39166666666667,
+        "note-cluster": 88.58333333333333,
+        "note-comet": 562.0833333333334,
+        "note-black-hole": 5613.9
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1164,
+      "opened": {
+        "note-asteroid": 6.675,
+        "note-pulsar": 19.75,
+        "note-protostar": 81.74166666666666,
+        "note-cluster": 107.025,
+        "note-comet": 563.3833333333333,
+        "note-black-hole": 5615.541666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1165,
+      "opened": {
+        "note-asteroid": 4.708333333333333,
+        "note-pulsar": 33.5,
+        "note-cluster": 102.83333333333333,
+        "note-protostar": 104.325,
+        "note-comet": 558.1916666666667,
+        "note-black-hole": 5611.4
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1166,
+      "opened": {
+        "note-asteroid": 8.441666666666666,
+        "note-pulsar": 67.41666666666667,
+        "note-protostar": 75.19166666666666,
+        "note-cluster": 121.1,
+        "note-comet": 557.1333333333333,
+        "note-black-hole": 5612
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1167,
+      "opened": {
+        "note-asteroid": 8.408333333333333,
+        "note-protostar": 78.00833333333334,
+        "note-pulsar": 119.66666666666667,
+        "note-cluster": 183.40833333333333,
+        "note-comet": 559.0333333333333,
+        "note-black-hole": 5612.091666666666
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1168,
+      "opened": {
+        "note-asteroid": 7.716666666666667,
+        "note-pulsar": 34.416666666666664,
+        "note-protostar": 96.15833333333333,
+        "note-cluster": 117.66666666666667,
+        "note-comet": 561.4833333333333,
+        "note-black-hole": 5613.325
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1169,
+      "opened": {
+        "note-asteroid": 10.208333333333334,
+        "note-pulsar": 72.91666666666667,
+        "note-protostar": 84.49166666666666,
+        "note-cluster": 89.49166666666666,
+        "note-comet": 565.15,
+        "note-black-hole": 5613.591666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1170,
+      "opened": {
+        "note-asteroid": 7.458333333333333,
+        "note-pulsar": 28.916666666666668,
+        "note-protostar": 41.333333333333336,
+        "note-cluster": 133.79166666666666,
+        "note-comet": 567.6833333333333,
+        "note-black-hole": 5617.175
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1171,
+      "opened": {
+        "note-asteroid": 7.491666666666666,
+        "note-pulsar": 21.583333333333332,
+        "note-cluster": 79.75,
+        "note-protostar": 93.31666666666666,
+        "note-comet": 563.025,
+        "note-black-hole": 5613.891666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1172,
+      "opened": {
+        "note-asteroid": 7.575,
+        "note-protostar": 50.775,
+        "note-pulsar": 54.583333333333336,
+        "note-cluster": 118.73333333333333,
+        "note-comet": 555.8,
+        "note-black-hole": 5612.4
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1173,
+      "opened": {
+        "note-asteroid": 2.8833333333333333,
+        "note-protostar": 81.56666666666666,
+        "note-cluster": 138.625,
+        "note-pulsar": 365.8333333333333,
+        "note-comet": 553.15,
+        "note-black-hole": 5615.841666666666
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1174,
+      "opened": {
+        "note-asteroid": 7.458333333333333,
+        "note-protostar": 90.99166666666666,
+        "note-pulsar": 123.39166666666667,
+        "note-cluster": 476.2416666666667,
+        "note-comet": 559.275,
+        "note-black-hole": 5618.883333333333
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1175,
+      "opened": {
+        "note-asteroid": 5.641666666666667,
+        "note-pulsar": 13.333333333333334,
+        "note-protostar": 57.775,
+        "note-cluster": 366.18333333333334,
+        "note-comet": 562.325,
+        "note-black-hole": 5621.575
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1176,
+      "opened": {
+        "note-asteroid": 6.541666666666667,
+        "note-protostar": 86.575,
+        "note-pulsar": 122.41666666666667,
+        "note-cluster": 226.53333333333333,
+        "note-comet": 559.7583333333333,
+        "note-black-hole": 5623.775
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1177,
+      "opened": {
+        "note-asteroid": 5.633333333333334,
+        "note-pulsar": 10.583333333333334,
+        "note-protostar": 67.9,
+        "note-cluster": 71.46666666666667,
+        "note-comet": 561.4416666666667,
+        "note-black-hole": 5625.241666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1178,
+      "opened": {
+        "note-asteroid": 5.691666666666666,
+        "note-pulsar": 9.666666666666666,
+        "note-cluster": 66.23333333333333,
+        "note-protostar": 67.9,
+        "note-comet": 556.5333333333333,
+        "note-black-hole": 5622.925
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1179,
+      "opened": {
+        "note-asteroid": 8.558333333333334,
+        "note-pulsar": 29.833333333333332,
+        "note-cluster": 44.19166666666667,
+        "note-protostar": 76.525,
+        "note-comet": 560.9083333333333,
+        "note-black-hole": 5626.008333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1180,
+      "opened": {
+        "note-asteroid": 6.541666666666667,
+        "note-pulsar": 10.583333333333334,
+        "note-cluster": 40.9,
+        "note-protostar": 64.91666666666667,
+        "note-comet": 561.3333333333334,
+        "note-black-hole": 5625.725
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1181,
+      "opened": {
+        "note-asteroid": 5.625,
+        "note-pulsar": 7.833333333333333,
+        "note-cluster": 31.783333333333335,
+        "note-protostar": 34.86666666666667,
+        "note-comet": 563.85,
+        "note-black-hole": 5628.016666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1182,
+      "opened": {
+        "note-asteroid": 17.583333333333332,
+        "note-pulsar": 18.833333333333332,
+        "note-cluster": 106.875,
+        "note-protostar": 137.56666666666666,
+        "note-comet": 565.875,
+        "note-black-hole": 5627.141666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1183,
+      "opened": {
+        "note-asteroid": 7.475,
+        "note-pulsar": 7.833333333333333,
+        "note-cluster": 60.5,
+        "note-protostar": 66.025,
+        "note-comet": 567.5583333333333,
+        "note-black-hole": 5624.233333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1184,
+      "opened": {
+        "note-asteroid": 8.466666666666667,
+        "note-pulsar": 26.166666666666668,
+        "note-cluster": 63.625,
+        "note-protostar": 99.975,
+        "note-comet": 564.325,
+        "note-black-hole": 5623.333333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1185,
+      "opened": {
+        "note-asteroid": 4.725,
+        "note-pulsar": 65.58333333333333,
+        "note-protostar": 67.43333333333334,
+        "note-cluster": 288.06666666666666,
+        "note-comet": 558.4083333333333,
+        "note-black-hole": 5617.841666666666
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1186,
+      "opened": {
+        "note-asteroid": 8.416666666666666,
+        "note-pulsar": 19.75,
+        "note-protostar": 48.641666666666666,
+        "note-cluster": 131.125,
+        "note-comet": 557.7916666666666,
+        "note-black-hole": 5616.425
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1187,
+      "opened": {
+        "note-asteroid": 15.758333333333333,
+        "note-pulsar": 80.25,
+        "note-protostar": 81.68333333333334,
+        "note-cluster": 195.30833333333334,
+        "note-comet": 561.4083333333333,
+        "note-black-hole": 5617.008333333333
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1188,
+      "opened": {
+        "note-asteroid": 5.633333333333334,
+        "note-pulsar": 56.416666666666664,
+        "note-protostar": 64.25,
+        "note-cluster": 138.61666666666667,
+        "note-comet": 560.4166666666666,
+        "note-black-hole": 5616.341666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1189,
+      "opened": {
+        "note-asteroid": 7.516666666666667,
+        "note-pulsar": 35.333333333333336,
+        "note-protostar": 77.11666666666666,
+        "note-cluster": 97.275,
+        "note-comet": 559.275,
+        "note-black-hole": 5618.541666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1190,
+      "opened": {
+        "note-asteroid": 6.141666666666667,
+        "note-cluster": 73.69166666666666,
+        "note-protostar": 80.63333333333334,
+        "note-pulsar": 83.91666666666667,
+        "note-comet": 560.5333333333333,
+        "note-black-hole": 5617.641666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1191,
+      "opened": {
+        "note-pulsar": 8.75,
+        "note-asteroid": 9.741666666666667,
+        "note-protostar": 96.83333333333333,
+        "note-cluster": 169.78333333333333,
+        "note-comet": 558.775,
+        "note-black-hole": 5618.8
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1192,
+      "opened": {
+        "note-asteroid": 8.45,
+        "note-cluster": 25.758333333333333,
+        "note-protostar": 62.358333333333334,
+        "note-pulsar": 102.25,
+        "note-comet": 559.0083333333333,
+        "note-black-hole": 5619.775
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1193,
+      "opened": {
+        "note-asteroid": 6.566666666666666,
+        "note-pulsar": 14.25,
+        "note-cluster": 43.00833333333333,
+        "note-protostar": 62.40833333333333,
+        "note-comet": 559.8416666666667,
+        "note-black-hole": 5620.666666666667
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1194,
+      "opened": {
+        "note-asteroid": 4.75,
+        "note-protostar": 55.38333333333333,
+        "note-cluster": 114.375,
+        "note-pulsar": 218.09166666666667,
+        "note-comet": 560.7666666666667,
+        "note-black-hole": 5620.558333333333
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1195,
+      "opened": {
+        "note-asteroid": 5.025,
+        "note-pulsar": 20.666666666666668,
+        "note-protostar": 90.61666666666666,
+        "note-cluster": 181.425,
+        "note-comet": 561.2916666666666,
+        "note-black-hole": 5621.75
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1196,
+      "opened": {
+        "note-asteroid": 4.716666666666667,
+        "note-protostar": 59.63333333333333,
+        "note-cluster": 59.65,
+        "note-pulsar": 61.916666666666664,
+        "note-comet": 560.4833333333333,
+        "note-black-hole": 5621.383333333333
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1197,
+      "opened": {
+        "note-asteroid": 4.716666666666667,
+        "note-cluster": 25.858333333333334,
+        "note-pulsar": 27.083333333333332,
+        "note-protostar": 73.25,
+        "note-comet": 561.5833333333334,
+        "note-black-hole": 5623.341666666666
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1198,
+      "opened": {
+        "note-asteroid": 6.583333333333333,
+        "note-pulsar": 95.83333333333333,
+        "note-protostar": 110.875,
+        "note-cluster": 247.50833333333333,
+        "note-comet": 563.875,
+        "note-black-hole": 5626.7
+      },
+      "at": {
+        "180": 3,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1199,
+      "opened": {
+        "note-asteroid": 8.391666666666667,
+        "note-pulsar": 9.666666666666666,
+        "note-protostar": 85.74166666666666,
+        "note-cluster": 132.89166666666668,
+        "note-comet": 564.2,
+        "note-black-hole": 5628.3
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    },
+    {
+      "startSeed": 1200,
+      "opened": {
+        "note-asteroid": 9.516666666666667,
+        "note-pulsar": 40.833333333333336,
+        "note-cluster": 42.291666666666664,
+        "note-protostar": 73.35833333333333,
+        "note-comet": 565.6583333333333,
+        "note-black-hole": 5624.608333333334
+      },
+      "at": {
+        "180": 4,
+        "600": 5,
+        "3600": 5
+      }
+    }
+  ]
+}

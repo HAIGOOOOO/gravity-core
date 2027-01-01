@@ -1,0 +1,21 @@
+{
+  "base": "http://127.0.0.1:5173/dev/daily.html",
+  "at": "2026-12-19T17:23:42.372Z",
+  "errors": [],
+  "states": [
+    {
+      "label": "first",
+      "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番プレイ中\n\n2026-12-20 の本番です。閉じると続きからは遊べません。\n\n終了まで自動で進める\n\n開始を保存しました。\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n本番　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+      "daily": {
+        "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-20\":{\"reservationId\":\"8c2349fe-c19d-4745-97b4-028b1ddbe3cd\",\"startedAtMs\":1797701026583,\"recordId\":\"256fe283-de13-4e14-a2e2-c505d35d2bd8\"}}}"
+      }
+    },
+    {
+      "label": "reload",
+      "text": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-20　JST\n\n本番は開始済みです\n\n結果は未記録です。今日は練習で楽しめます。\n\n練習する\n\n本番完了　0 日連続\n\n本番の記録\n完了した本番はありません。\n\n今日の盤面　0秒　0 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+      "daily": {
+        "gravity-core:demo:daily:v2": "{\"version\":2,\"official\":{},\"started\":{\"2026-12-20\":{\"reservationId\":\"8c2349fe-c19d-4745-97b4-028b1ddbe3cd\",\"startedAtMs\":1797701026583,\"recordId\":\"256fe283-de13-4e14-a2e2-c505d35d2bd8\"}}}"
+      }
+    }
+  ]
+}

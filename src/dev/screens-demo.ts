@@ -22,6 +22,7 @@ let settings: Settings = saveStore.load().settings;
 hud.setSfxOn(settings.sfx);
 document.documentElement.dataset.reducedMotion = String(settings.reducedMotion);
 let result: ResultView | undefined;
+let resultName = 'PLAYER';
 const data = (): OverlayData => ({
   bestScore: saveStore.load().bestScore,
   settings,
@@ -37,6 +38,11 @@ const overlays = createOverlays(document.getElementById('overlay-root')!, (inten
     hud.setSfxOn(settings.sfx);
   }
   if (intent.kind === 'rename') {
+    // 結果見本での入力が本体の次のプレイに残らないようにする。
+    if (overlays.current() === 'result') {
+      resultName = intent.name;
+      return;
+    }
     const saved = saveStore.load(); saved.playerName = intent.name; saveStore.save(saved);
   }
   if (intent.kind === 'clearRecords') void ranking.clear();
@@ -81,18 +87,39 @@ const screens: [string, OverlayScreen | null][] = [
   ['一時停止', 'paused'],
 ];
 for (const [label, screen] of screens) addButton(label, () => overlays.show(screen, data()));
+function showResult(playerName = resultName): void {
+  overlays.show('result', { ...data(), playerName });
+}
 addButton('結果', () => {
   result = SAMPLE_RESULT;
-  overlays.show('result', data());
+  showResult();
 });
 addButton('結果（ベスト更新）', () => {
   result = SAMPLE_RESULT_BEST;
-  overlays.show('result', data());
+  showResult();
+});
+// 見本の値を渡すだけで、端末の記録や名前を書き換えない。
+addButton('結果（0点・順位待ち）', () => {
+  result = {
+    record: { ...SAMPLE_RESULT.record, id: 'zero', score: 0, maxChain: 0, merges: 0, bestTier: 0 },
+    rank: null, isBest: false,
+    goal: { previousBest: 999_999_999, bestDelta: -999_999_999, next: { kind: 'tier', tier: 1 } },
+  };
+  showResult();
+});
+addButton('結果（大きな得点・長い名前）', () => {
+  const name = 'ながいなまえのひとです';
+  result = {
+    record: { ...SAMPLE_RESULT_BEST.record, id: 'large', name, score: 999_999_999, bestTier: 8 },
+    rank: 1, isBest: true,
+    goal: { previousBest: 1, bestDelta: 999_999_998, next: { kind: 'supernova' } },
+  };
+  showResult(name);
 });
 addButton('順位を後から表示', () => {
   if (!result) result = SAMPLE_RESULT;
   result = { ...result, rank: 3 };
-  overlays.show('result', data());
+  showResult();
 });
 
 addGroup('HUD');

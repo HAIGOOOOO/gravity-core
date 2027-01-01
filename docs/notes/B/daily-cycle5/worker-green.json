@@ -1,0 +1,84 @@
+{
+  "at": "2026-12-26T17:06:42.730Z",
+  "injection": "Copied actual three records/replays; fixture merged ledger and fixed JST clock are injected. Worker deliveries may be held; actual responses retained.",
+  "checks": [
+    {
+      "name": "deleted",
+      "notice": "再生なし。得点は残っています。",
+      "sliderHidden": true,
+      "caption": "今日の盤面　0秒　0 点",
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生なし\n\n7日前\t2026-12-18\t記録なし"
+    },
+    {
+      "name": "changed",
+      "notice": "再生データが記録と合いません。得点は残っています。",
+      "sliderHidden": true,
+      "caption": "今日の盤面　0秒　0 点",
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生データが記録と合いません\n\n7日前\t2026-12-18\t記録なし"
+    },
+    {
+      "name": "corrupt",
+      "notice": "再生データが記録と合いません。得点は残っています。",
+      "sliderHidden": true,
+      "caption": "今日の盤面　0秒　0 点",
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生データが記録と合いません\n\n7日前\t2026-12-18\t記録なし"
+    },
+    {
+      "name": "read",
+      "notice": "再生を読み取れません。得点は残っています。",
+      "sliderHidden": true,
+      "caption": "今日の盤面　0秒　0 点",
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生を読み取れません\n\n7日前\t2026-12-18\t記録なし"
+    },
+    {
+      "name": "old",
+      "notice": "以前のルールのため再生できません。得点は残っています。",
+      "sliderHidden": true,
+      "caption": "今日の盤面　0秒　0 点",
+      "focus": {
+        "id": "",
+        "text": "再生",
+        "replay": "2026-12-25/8ce1861c-83f7-4118-8e19-31cc4a8c649f",
+        "area": "history"
+      },
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n以前のルールのため再生できません\n\n7日前\t2026-12-18\t記録なし"
+    },
+    {
+      "name": "loaded",
+      "notice": "",
+      "sliderHidden": false,
+      "caption": "2026-12-24 の再生　0秒　0 点",
+      "focus": {
+        "id": "timeline",
+        "text": "",
+        "area": "other"
+      },
+      "comparison": "今日\t2026-12-25\t241,800 点\t再生\n昨日\t2026-12-24\t129,370 点\n再生なし\n\n7日前\t2026-12-18\t記録なし"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,69 @@
+{
+  "condition": "Final independent single boundary recheck. COPY of docs/notes/B/daily-cycle3/public-game.json actual 12/24 completed game, injected only into initially empty storage. New current-day reservation only, 0tick, no new game completion. Second tab mutates reservation IDs. Original two separate probes are not repeated.",
+  "errors": [],
+  "currentReservation": {
+    "date": "2026-12-25　JST",
+    "state": "本番プレイ中",
+    "notice": "",
+    "caption": "本番　0秒　0 点",
+    "sliderHidden": true,
+    "sliderValue": "0",
+    "finishHidden": false,
+    "focus": "finish",
+    "overflow": 0
+  },
+  "officialStartDate": "2026-12-25",
+  "replayingPastWhileActive": {
+    "date": "2026-12-25　JST",
+    "state": "本番プレイ中",
+    "notice": "2026-12-24 の再生です。つまみで見たい場面へ移動できます。",
+    "caption": "2026-12-24 の再生　122秒　129,370 点",
+    "sliderHidden": false,
+    "sliderValue": "14742",
+    "finishHidden": false,
+    "focus": "timeline",
+    "overflow": 0
+  },
+  "afterReservationLost": {
+    "date": "2026-12-25　JST",
+    "state": "本番は開始済みです",
+    "notice": "2026-12-25 の本番を中断しました。このタブの予約がなくなりました。",
+    "caption": "2026-12-24 の再生　122秒　129,370 点",
+    "sliderHidden": false,
+    "sliderValue": "14742",
+    "finishHidden": true,
+    "focus": "timeline",
+    "overflow": 0
+  },
+  "afterHome": {
+    "date": "2026-12-25　JST",
+    "state": "本番は開始済みです",
+    "notice": "2026-12-25 の本番を中断しました。このタブの予約がなくなりました。",
+    "caption": "2026-12-24 の再生　0秒　0 点",
+    "sliderHidden": false,
+    "sliderValue": "0",
+    "finishHidden": true,
+    "focus": "timeline",
+    "overflow": 0
+  },
+  "after320Resize": {
+    "date": "2026-12-25　JST",
+    "state": "本番は開始済みです",
+    "notice": "2026-12-25 の本番を中断しました。このタブの予約がなくなりました。",
+    "caption": "2026-12-24 の再生　0秒　0 点",
+    "sliderHidden": false,
+    "sliderValue": "0",
+    "finishHidden": true,
+    "focus": "timeline",
+    "overflow": 0
+  },
+  "expected": "While past replay slider remains available, its caption retains source date 2026-12-24 and replay identity. After current reservation is lost, notice identifies the separate official start date 2026-12-25. Home seeks replay to zero; 320px resize keeps both identities and no horizontal overflow.",
+  "checks": {
+    "replayIdentity": true,
+    "officialNotice": true,
+    "homeZero": true,
+    "narrowOverflow": true
+  },
+  "pass": true,
+  "browserClosed": true
+}

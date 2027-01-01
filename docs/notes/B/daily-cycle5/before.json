@@ -1,0 +1,159 @@
+{
+  "url": "https://haigooooo.github.io/gravity-core/team-b/dev/daily.html",
+  "stage": "before",
+  "at": "2026-12-26T16:53:31.893Z",
+  "injection": "isolated copy 12/21,24,25 merged ledger. Fixed clock 12/25 23:59 or 12/28 12:00 JST.",
+  "measure": [
+    {
+      "width": 390,
+      "height": 844,
+      "day": 25,
+      "date": "2026-12-24",
+      "html": "今日\t2026-12-25\t241,800 点\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+      "buttons": 0,
+      "row": {
+        "x": 16,
+        "y": 381.546875,
+        "width": 358,
+        "height": 41.390625
+      },
+      "button": {
+        "x": 314,
+        "y": 654.171875,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "focus": "timeline",
+      "endScroll": 594,
+      "unchanged": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "day": 25,
+      "date": "2026-12-24",
+      "html": "今日\t2026-12-25\t241,800 点\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+      "buttons": 0,
+      "row": {
+        "x": 280,
+        "y": 429.046875,
+        "width": 424,
+        "height": 41.390625
+      },
+      "button": {
+        "x": 644,
+        "y": 701.671875,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "focus": "timeline",
+      "endScroll": 0,
+      "unchanged": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "day": 28,
+      "date": "2026-12-21",
+      "html": "今日\t2026-12-28\t記録なし\n昨日\t2026-12-27\t記録なし\n7日前\t2026-12-21\t193,820 点",
+      "buttons": 0,
+      "row": {
+        "x": 16,
+        "y": 467.328125,
+        "width": 288,
+        "height": 40.890625
+      },
+      "button": {
+        "x": 244,
+        "y": 765.5625,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 505,
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "focus": "timeline",
+      "endScroll": 844,
+      "unchanged": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "day": 28,
+      "date": "2026-12-21",
+      "html": "今日\t2026-12-28\t記録なし\n昨日\t2026-12-27\t記録なし\n7日前\t2026-12-21\t193,820 点",
+      "buttons": 0,
+      "row": {
+        "x": 16,
+        "y": 449.328125,
+        "width": 358,
+        "height": 40.890625
+      },
+      "button": {
+        "x": 314,
+        "y": 747.5625,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-21 の再生　151秒　193,820 点",
+      "focus": "timeline",
+      "endScroll": 620,
+      "unchanged": true
+    },
+    {
+      "width": 720,
+      "height": 800,
+      "day": 25,
+      "date": "2026-12-24",
+      "html": "今日\t2026-12-25\t241,800 点\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+      "buttons": 0,
+      "row": {
+        "x": 28.796875,
+        "y": 400.828125,
+        "width": 662.40625,
+        "height": 41.390625
+      },
+      "button": {
+        "x": 631.203125,
+        "y": 673.453125,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "focus": "timeline",
+      "endScroll": 926,
+      "unchanged": true
+    },
+    {
+      "width": 721,
+      "height": 800,
+      "day": 25,
+      "date": "2026-12-24",
+      "html": "今日\t2026-12-25\t241,800 点\n昨日\t2026-12-24\t129,370 点\n7日前\t2026-12-18\t記録なし",
+      "buttons": 0,
+      "row": {
+        "x": 28.828125,
+        "y": 410.921875,
+        "width": 315.671875,
+        "height": 41.390625
+      },
+      "button": {
+        "x": 284.5,
+        "y": 683.546875,
+        "width": 60,
+        "height": 46
+      },
+      "scroll": 0,
+      "caption": "2026-12-24 の再生　122秒　129,370 点",
+      "focus": "timeline",
+      "endScroll": 0,
+      "unchanged": true
+    }
+  ],
+  "errors": []
+}

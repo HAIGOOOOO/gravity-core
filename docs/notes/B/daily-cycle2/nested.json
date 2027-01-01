@@ -1,0 +1,28 @@
+{
+  "independentBefore": {
+    "name": "unknown nested original protection",
+    "ok": false,
+    "kind": "injected boundary",
+    "detail": {
+      "tidy": true,
+      "retained": false,
+      "originalLength": 1659
+    }
+  },
+  "scope": "demo replay cleanup only",
+  "tests": [
+    "orphaned UUID with stats.futureField",
+    "unpacked input with an unknown nested field"
+  ],
+  "before": [
+    "     × 旧UUIDの孤立再生でも統計に未知の項目があれば原文を残す 11ms",
+    "     × 未圧縮の入力に未知の項目がある場合も整理で落とさない 2ms",
+    "      Tests  2 failed | 16 passed (18)"
+  ],
+  "after": [
+    "      Tests  81 passed (81)",
+    "   Start at  03:57:31",
+    "   Duration  1.15s (transform 60%, tests 20%, import 17%, worker 3%)"
+  ],
+  "typecheckExit": 0
+}

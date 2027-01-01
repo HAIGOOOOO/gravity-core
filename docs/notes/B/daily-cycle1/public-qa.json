@@ -1,0 +1,280 @@
+{
+  "at": "2026-12-19T17:48:52.617Z",
+  "mainKey": "gravity-core:daily:v2",
+  "base": "https://haigooooo.github.io/gravity-core/team-b",
+  "errors": [],
+  "consoleErrors": [
+    {
+      "tag": "main390",
+      "url": "https://haigooooo.github.io/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "tag": "main390",
+      "url": "https://haigooooo.github.io/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "tag": "main1440",
+      "url": "https://haigooooo.github.io/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    }
+  ],
+  "widths": [
+    {
+      "width": 320,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    },
+    {
+      "width": 390,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    },
+    {
+      "width": 768,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    },
+    {
+      "width": 1440,
+      "initial": {
+        "state": "今日の本番は1回",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": true,
+        "streak": "本番完了　0 日連続"
+      },
+      "started": {
+        "state": "本番プレイ中",
+        "overflow": 0,
+        "focus": "finish",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "reload": {
+        "state": "本番は開始済みです",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "normalUnchanged": true,
+      "legacyV1Unchanged": true,
+      "currentV2Unchanged": true
+    }
+  ],
+  "games": [
+    {
+      "width": 390,
+      "replay": {
+        "state": "本番を終えました",
+        "overflow": 0,
+        "focus": "timeline",
+        "min": 44,
+        "start": false,
+        "streak": "本番完了　1 日連続"
+      },
+      "entry": {
+        "score": 653530,
+        "playedAtMs": 1797702544277,
+        "recordId": "edaa2c24-d91c-49f7-9648-8fab686f7b56"
+      },
+      "caption": "再生　289秒　653,530 点",
+      "first": "再生　0秒　0 点",
+      "sameId": true
+    },
+    {
+      "width": 1440,
+      "replay": {
+        "state": "本番を終えました",
+        "overflow": 0,
+        "focus": "timeline",
+        "min": 44,
+        "start": false,
+        "streak": "本番完了　1 日連続"
+      },
+      "entry": {
+        "score": 653530,
+        "playedAtMs": 1797702549557,
+        "recordId": "02596a20-b10b-4882-9afc-df8c16df8911"
+      },
+      "caption": "再生　289秒　653,530 点",
+      "first": "再生　0秒　0 点",
+      "sameId": true
+    }
+  ],
+  "injected": [
+    {
+      "raw": "{",
+      "state": {
+        "state": "本番を確認できません",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "notice": "読み取れない記録を保護しています。",
+      "preserved": true
+    },
+    {
+      "raw": "{\"version\":9}",
+      "state": {
+        "state": "本番を確認できません",
+        "overflow": 0,
+        "focus": "\n\n  GRAV",
+        "min": 46,
+        "start": false,
+        "streak": "本番完了　0 日連続"
+      },
+      "notice": "新しい版の記録を保護しています。",
+      "preserved": true
+    }
+  ],
+  "tabs": [
+    {
+      "state": "本番は開始済みです",
+      "overflow": 0,
+      "focus": "practice",
+      "min": 46,
+      "start": false,
+      "streak": "本番完了　0 日連続"
+    },
+    {
+      "state": "本番プレイ中",
+      "overflow": 0,
+      "focus": "finish",
+      "min": 46,
+      "start": false,
+      "streak": "本番完了　0 日連続"
+    }
+  ],
+  "practice": "練習　244秒　634,410 点",
+  "midnightInjected": {
+    "ledger": {
+      "version": 2,
+      "official": {
+        "2026-12-19": {
+          "score": 208640,
+          "playedAtMs": 1797692400000,
+          "recordId": "abd3a624-8d47-4038-bf82-a44f6484d63f"
+        }
+      },
+      "started": {}
+    },
+    "state": {
+      "state": "今日の本番は1回",
+      "overflow": 0,
+      "focus": "start",
+      "min": 46,
+      "start": true,
+      "streak": "本番完了　1 日連続"
+    }
+  },
+  "main": [
+    {
+      "width": 390,
+      "reservationUnchanged": true,
+      "started": {
+        "2026-12-20": {
+          "reservationId": "43f66124-af39-4428-b567-c1d72f1d4553",
+          "startedAtMs": 1797702559180
+        }
+      },
+      "legacy": null,
+      "hud": "押して離すと落下。同じ天体を当てて合体\nスコア\nDAILY · 12-20\n59\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪"
+    },
+    {
+      "width": 1440,
+      "reservationUnchanged": true,
+      "started": {
+        "2026-12-20": {
+          "reservationId": "74bdce3e-18f6-456f-bc05-a5b17d7923ce",
+          "startedAtMs": 1797702562102
+        }
+      },
+      "legacy": null,
+      "hud": "押して離すと落下。同じ天体を当てて合体\nGRAVITY CORE\nスコア\nDAILY · 12-20\n47\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪\nランキング"
+    }
+  ],
+  "complete": true
+}

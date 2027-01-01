@@ -1,0 +1,24 @@
+{
+  "url": "http://127.0.0.1:5173/dev/daily.html",
+  "at": "2026-12-20T18:48:32.972Z",
+  "errors": [],
+  "injection": "Throw QuotaExceededError only on demo replay writes. No date, score or history injected.",
+  "elapsed": 2121,
+  "result": {
+    "denied": [
+      "gravity-core:demo:daily:replay:1e1b8663-9a6c-4de8-ae35-6de1274849cc"
+    ],
+    "body": "GRAVITY CORE　/　DAILY\n自動プレイの見本\n\n2026-12-21　JST\n\n本番を終えました\n\n今日の結果は 193,820 点です。\n\n練習する\n\n2026-12-21 の得点は保存しました。再生は保存できませんでした。\n\n本番完了　1 日連続\n\n本番の記録\n\n直近8回の本番を表示します。再生を保存できなくても得点は残ります。\n\n2026-12-21　193,820 点\n再生なし\n\n本番　151秒　193,820 点\n\n日本時間の午前0時に更新。練習は別の盤面で何度でも遊べます。記録はこの見本だけに保存されます。",
+    "ledger": {
+      "version": 2,
+      "official": {
+        "2026-12-21": {
+          "score": 193820,
+          "playedAtMs": 1797792516375,
+          "recordId": "1e1b8663-9a6c-4de8-ae35-6de1274849cc"
+        }
+      },
+      "started": {}
+    }
+  }
+}

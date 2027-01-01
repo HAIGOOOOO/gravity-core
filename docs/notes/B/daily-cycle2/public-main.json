@@ -1,0 +1,54 @@
+{
+  "at": "2026-12-20T19:31:21.265Z",
+  "mainKey": "gravity-core:daily:v2",
+  "base": "https://haigooooo.github.io/gravity-core/team-b",
+  "errors": [],
+  "consoleErrors": [
+    {
+      "tag": "main390",
+      "url": "https://haigooooo.github.io/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "tag": "main390",
+      "url": "https://haigooooo.github.io/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "tag": "main1440",
+      "url": "https://haigooooo.github.io/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    }
+  ],
+  "widths": [],
+  "games": [],
+  "injected": [],
+  "tabs": null,
+  "main": [
+    {
+      "width": 390,
+      "reservationUnchanged": true,
+      "started": {
+        "2026-12-21": {
+          "reservationId": "b23b9f99-24bc-44f3-82f2-a9e4245b246c",
+          "startedAtMs": 1797795084902
+        }
+      },
+      "legacy": null,
+      "hud": "押して離すと落下。同じ天体を当てて合体\nスコア\nDAILY · 12-21\n65\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪"
+    },
+    {
+      "width": 1440,
+      "reservationUnchanged": true,
+      "started": {
+        "2026-12-21": {
+          "reservationId": "b9976d2a-1ed7-41a8-84da-6a917073dac7",
+          "startedAtMs": 1797795088197
+        }
+      },
+      "legacy": null,
+      "hud": "押して離すと落下。同じ天体を当てて合体\nGRAVITY CORE\nスコア\nDAILY · 12-21\n46\n核熱量\n0 / 100\n進化\n次の天体\nⅡ\n♪\nランキング"
+    }
+  ],
+  "complete": true
+}
