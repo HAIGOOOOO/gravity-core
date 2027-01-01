@@ -195,17 +195,14 @@ const introSectionHtml = introVideo
 
 const heroVisualHtml = hasHeroVideo
   ? `          <div class="hero-stage">
-            <a class="board-link" href="main/index.html" aria-label="GRAVITY COREを今すぐ遊ぶ">
+            <a class="board-link board-crop" href="main/index.html" aria-label="GRAVITY COREを今すぐ遊ぶ">
               <video
                 id="hero-video"
-                class="board-media"
-                poster="main/media/hero-board.png"
                 muted
-                loop
                 playsinline
                 preload="metadata"
                 width="960"
-                height="960"
+                height="720"
               >
                 <source src="main/videos/game.webm" type="video/webm" />
               </video>
@@ -483,6 +480,20 @@ const root = `<!doctype html>
         aspect-ratio: 1 / 1;
         object-fit: cover;
         background: var(--bg);
+      }
+      /* 録画（960×720）の左にある盤面 640×640 だけを見せる。右の得点欄は切れて見えるので出さない */
+      .board-crop {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        background: var(--bg) url("main/media/hero-board.png") center / cover;
+      }
+      .board-crop video {
+        position: absolute;
+        left: -1.25%;
+        top: -6.25%;
+        width: 150%;
+        max-width: none;
+        height: auto;
       }
       .motion-toggle {
         position: absolute;
@@ -914,6 +925,15 @@ ${tierStripHtml}
             heroToggle.textContent = paused ? '盤面を動かす' : '動きを止める';
             heroToggle.setAttribute('aria-pressed', String(paused));
           };
+          // 録画の頭はタイトルと空の盤面なので、天体が増えた所から繰り返す
+          const startAt = () => (heroVideo.duration > 20 ? 13 : 0);
+          const rewind = () => { heroVideo.currentTime = startAt(); };
+          if (heroVideo.readyState >= 1) rewind();
+          else heroVideo.addEventListener('loadedmetadata', rewind, { once: true });
+          heroVideo.addEventListener('ended', () => {
+            rewind();
+            heroVideo.play().catch(() => {});
+          });
           if (!reduceMotion) {
             heroVideo.play().catch(() => {});
           }
