@@ -657,3 +657,7 @@ export const OVERDRIVE_RELIEF_MAX = 24;
 /** 最後の大群（2:48〜0:00）だけは、削られた分を足す速さと埋める深さをもっと上げる */
 export const FINAL_REFILL_PER_SECOND = 60;
 export const FINAL_FILL_MAX = 312;
+/** 大技・進化で、眠っている星が起きていく波の速さ（px/s） */
+export const WAKE_WAVE_SPEED = 700;
+/** 候補の 3 枚目を、まだ 1 度も見せていない札から選ぶ割合 */
+export const CARD_FRESH_CHANCE = 0.6;

@@ -316,6 +316,7 @@ import {
   TURRET_INTERVAL,
   TURRET_ORBIT_SPEED,
   TURRET_RADIUS,
+  WAKE_WAVE_SPEED,
 } from './tuning';
 
 interface ActiveChain {
@@ -522,6 +523,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   };
   const evolutions: EvolutionId[] = [];
   let offers: CardOffer[] | null = null;
+  const seenCards = new Set<CardId>();
   let chooseLeftSeconds: number | null = null;
 
   let gaugeValue = 0;
@@ -1697,6 +1699,14 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     }
   }
 
+  /** 眠っている星を、核から外へ広がる順に全部起こす（同じ瞬間に何十組も合体させない） */
+  function wakeAll(): void {
+    for (const b of bodies) {
+      const at = tick + Math.round((Math.hypot(b.x, b.y) / WAKE_WAVE_SPEED) * ARCADE_TICK_HZ);
+      if (b.sleepUntilTick !== undefined && b.sleepUntilTick > at) b.sleepUntilTick = at;
+    }
+  }
+
   /** 大技の間、離れた同じ星を小さい方から 1 組ずつ引き合わせる */
   function slamMergeOne(born: SimBody[], shocks: PendingShock[]): void {
     for (let t = 0; t <= SLAM_MERGE_MAX_TIER; t++) {
@@ -2211,7 +2221,18 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       const rawLinks: { a: number; b: number; dist2: number }[] = [];
       applySameTierPull(bodies, MAGNET_RANGE[levels.magnet]!, MAGNET_ACCEL[levels.magnet]!, rawLinks);
       if (rawLinks.length > MAGNET_LINK_CAP) {
-        rawLinks.sort((u, v) => u.dist2 - v.dist2);
+        // 近い順に上限の数だけ残す（全部は並べ替えない。順番は並べ替えた時と同じ）
+        let kept = 0;
+        for (let i = 0; i < rawLinks.length; i++) {
+          const link = rawLinks[i]!;
+          if (kept === MAGNET_LINK_CAP && link.dist2 >= rawLinks[kept - 1]!.dist2) continue;
+          let at = kept < MAGNET_LINK_CAP ? kept++ : kept - 1;
+          while (at > 0 && rawLinks[at - 1]!.dist2 > link.dist2) {
+            rawLinks[at] = rawLinks[at - 1]!;
+            at--;
+          }
+          rawLinks[at] = link;
+        }
         rawLinks.length = MAGNET_LINK_CAP;
       }
       magnetLinks = rawLinks.map((l) => ({ a: l.a, b: l.b }));
@@ -2330,8 +2351,10 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       gaugePicked,
       heat >= MERCY_HEAT ? CARD_CROWD_REDUCE_THRESHOLD + 1 : bodies.length,
       rng,
+      seenCards,
     );
     if (nextOffers.length === 0) return;
+    for (const o of nextOffers) if (o.kind !== 'evolve') seenCards.add(o.id as CardId);
     phase = 'choosing';
     offers = nextOffers;
     chooseLeftSeconds = CARD_CHOOSE_SECONDS;
@@ -2358,7 +2381,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       emit({ kind: 'evolve', weight: 3, card: evoId });
       // 進化した瞬間に盤面がひっくり返る
       slamActiveLeft = Math.max(slamActiveLeft, EVOLVE_COLLAPSE_SECONDS);
-      for (const b of bodies) b.sleepUntilTick = 0;
+      wakeAll();
       // 取った瞬間に違いが分かるよう即座に起動
       if (evoId === 'fortress') {
         syncTurrets(true);
@@ -2545,7 +2568,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       });
 
       const remainTime = Math.max(0.2, FINALE_SECONDS - FINALE_TAIL_SECONDS - finaleElapsed);
-      finaleEatCooldown = Math.min(
+      // 余りを持ち越して、数が多い時も 3 秒の中で 1 個ずつ吸い切る（最後の 1 tick に残りをまとめて出さない）
+      finaleEatCooldown += Math.min(
         finaleEatInterval,
         bodies.length > 0 ? Math.max(FINALE_EAT_MIN_STEP * 0.5, remainTime / bodies.length) : FINALE_EAT_MIN_STEP,
       );
@@ -2939,7 +2963,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       score += slamPts;
       stats.slams++;
       addGauge(GAUGE_MAJOR_EVENT);
-      for (const b of bodies) b.sleepUntilTick = 0;
+      wakeAll();
       if (boss && boss.stage === 'active') {
         damageBoss(
           boss.maxHp * BOSS_DMG_SLAM_RATIO,

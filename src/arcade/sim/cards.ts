@@ -6,6 +6,7 @@ import {
   CARD_COMPLETE_CHANCE,
   CARD_CROWD_REDUCE_THRESHOLD,
   CARD_FOCUS_CHANCE,
+  CARD_FRESH_CHANCE,
   CARD_META,
   CARD_OWNED_CHANCE,
   CARD_REDUCE_FOCUS_CHANCE,
@@ -98,6 +99,7 @@ function makeNormalOffer(
  * - 通常 3 枚（Lv3 未満から重複なし）
  * - 1 枚目の時は rapid か multi を必ず 1 枚入れる
  * - 必ず 1 枚は reduce を入れる（星が 45 個を越えたら 2 枚）
+ * - 3 枚目の枠は、まだ 1 度も見せていない札を出しやすい（1 回の遊びで色々な武器が見える）
  * - 進化条件を満たしていたら金の 4 枚目として必ず追加する
  */
 export function buildCardOffers(
@@ -106,6 +108,7 @@ export function buildCardOffers(
   pickedCount: number,
   bodyCount: number,
   rng: Rng,
+  seen: ReadonlySet<CardId> | null = null,
 ): CardOffer[] {
   const availGrow = GROW_CARDS.filter((c) => levels[c] < 3);
   const availReduce = REDUCE_CARDS.filter((c) => levels[c] < 3);
@@ -144,9 +147,11 @@ export function buildCardOffers(
     const completing = rest.filter((c) => willCompleteEvolution(c, levels, evolutions));
     const inFocus = focus ? rest.filter((c) => c === focus.a || c === focus.b) : [];
     const owned = rest.filter((c) => levels[c] > 0);
+    const unseen = seen && pickedCount > 0 && chosen.length === 2 ? rest.filter((c) => !seen.has(c)) : [];
     const roll = rng();
     let pool: CardId[] = rest;
-    if (completing.length > 0 && roll < CARD_COMPLETE_CHANCE) pool = completing;
+    if (unseen.length > 0 && rng() < CARD_FRESH_CHANCE) pool = unseen;
+    else if (completing.length > 0 && roll < CARD_COMPLETE_CHANCE) pool = completing;
     else if (inFocus.length > 0 && roll < CARD_FOCUS_CHANCE) pool = inFocus;
     else if (owned.length > 0 && roll < CARD_OWNED_CHANCE) pool = owned;
     const pick = pool[Math.floor(rng() * pool.length)]!;
