@@ -113,6 +113,9 @@ void main(){
     c=mix(vec3(.68,.24,.05),vec3(1.,.62,.20),s);
     c=mix(c,vec3(1.,.88,.66),smoothstep(.78,1.,s)*.85);
     c=mix(c,vec3(.95,.22,.06),smoothstep(.30,.18,ds)); c=mix(c,vec3(1.,.80,.62),smoothstep(.37,.32,ds)*smoothstep(.27,.32,ds));
+  } else if(uTier==6){ // 紫の恒星: 暗い球の中を走る稲妻の網
+    float n=fbm3(d*3.+2.,6); vec3 wp=vec3(fbm3(d*4.+1.,4),fbm3(d*4.+5.,4),fbm3(d*4.+9.,4))-.5; vec2 v=voro3(d*2.1+wp*1.5); vec2 v2=voro3(d*5.2+wp*2.2);
+    float g=pow(1.-smoothstep(0.,.20,v.y),2.2)+.42*pow(1.-smoothstep(0.,.15,v2.y),2.); c=vec3(clamp(g,0.,1.),n,0.); e=1.;
   } else if(uTier<9){ // 恒星: 湧き上がる粒と筋（明るさだけ）
     float f=uTier==6?7.:uTier==7?8.5:10.; vec2 v=voro3(d*f+fbm3(d*4.,3)*1.3); float n=fbm3(d*3.+float(uTier)*4.,6);
     float g=smoothstep(.02,.34,v.y)*.55+n*.75; float spot=smoothstep(.36,.25,fbm3(d*2.2+float(uTier)*9.,4));
@@ -150,7 +153,8 @@ export const FS_BG = `${HEAD}${CAM}${FRAG}${HASH}
 in vec2 vUv; out vec4 o;
 uniform sampler2D uNeb, uNoise;
 uniform float uTime, uHeat, uOver, uFlash, uBoard, uAct, uSlam;
-uniform vec4 uSwarm; // 向き, 強さ, 全周か, 迫る進み
+uniform vec4 uSwarm; // 向き, 強さ, 全周か, 予告 1 → 来ている 0
+uniform vec2 uBeat; // 曲の拍（進み 0〜1, 強さ）
 uniform vec4 uLaser; uniform int uLaserN; uniform vec2 uLaserR;
 uniform vec3 uTint;
 float stars(vec2 p, float cell, float th, float sz){
@@ -180,7 +184,7 @@ void main(){
     vec3 lc=mix(vec3(.10,.15,.27),vec3(.85,.20,.04),smoothstep(.15,.9,uHeat));
     c=mix(c,c*.30,in1*uBoard);
     c+=uBoard*(dens*(in1*1.2+out1*.35)*(dc+lc*core*1.3));
-    c+=uBoard*uSlam*in1*vec3(.16,.62,1.05)*pow(texture(uNoise,vec2(u*16.+r*.0016,r*.0011+uTime*.9)).r,3.)*4.*smoothstep(30.,300.,r);
+    c+=uBoard*uSlam*in1*vec3(.16,.62,1.05)*pow(texture(uNoise,vec2(u*16.+r*.0016,r*.0011+uTime*.9)).r,3.)*1.7*smoothstep(30.,300.,r);
     // 限界の輪。熱がたまると上から時計回りに赤く埋まり、一周で暴走
     float px1=1./uCam.x; float d=abs(r-320.);
     float top=fract((ang+PI*.5)/TAU+1.); float fill=step(top,uHeat)*step(.005,uHeat);
@@ -195,6 +199,7 @@ void main(){
     // 撃つ軌道
     float tick=smoothstep(.55,.45,abs(fract(u*120.)-.5)*2.);
     c+=uBoard*smoothstep(.9+px1,.9-px1*.3,abs(r-425.))*tick*vec3(.55,.62,.75)*.42;
+    { float br=44.+uBeat.x*300.; float bw=exp(-pow((r-br)/26.,2.)); c+=uBoard*in1*uBeat.y*bw*(1.-uBeat.x)*(dens*.9+.12)*(lc*1.1+vec3(.02,.03,.05)); c+=uBoard*uBeat.y*line*exp(-uBeat.x*5.)*vec3(.9,.62,.42)*.55; }
     // 光線の焼け跡
     for(int i=0;i<uLaserN;i++){
       float b=mod(uLaser[i]-ang,TAU); float k=exp(-b*4.2)*smoothstep(uLaserR.x,uLaserR.x+30.,r)*smoothstep(uLaserR.y+14.,uLaserR.y-20.,r);
@@ -205,8 +210,8 @@ void main(){
     float da=abs(atan(sin(ang-uSwarm.x),cos(ang-uSwarm.x))); float m=max(uSwarm.z,smoothstep(.62,.50,da));
     // 遠くから押し寄せる赤い塵の波と、内向きのやじり
     float lan=ang-uSwarm.x; float cell=uSwarm.z>.5?TAU/12.:.235; float lc=(fract(lan/cell+.5)-.5)*cell*r; float row=r/118.+uTime*1.5; float ry=(fract(row)-.5)*118.;
-    float ch=abs(ry-abs(lc)*.72+9.)-9.; float chev=smoothstep(1.5,-1.5,ch)*smoothstep(25.,22.,abs(lc)); float soft=uSwarm.z>.5?1.:exp(-da*da*9.);
-    float rad=smoothstep(335.,470.,r); float nn=texture(uNoise,vec2(ang/TAU*4.,r*.0024+uTime*.42)).b; float nn2=texture(uNoise,vec2(ang/TAU*9.,r*.006+uTime*.8)).r;
+    float ch=abs(ry-abs(lc)*.72+9.)-9.; float chev=smoothstep(1.5,-1.5,ch)*smoothstep(25.,22.,abs(lc))*uSwarm.w; float soft=uSwarm.z>.5?1.:exp(-da*da*9.);
+    float rad=smoothstep(mix(470.,335.,uSwarm.w),mix(980.,500.,uSwarm.w),r); float nn=texture(uNoise,vec2(ang/TAU*4.,r*.0024+uTime*.42)).b; float nn2=texture(uNoise,vec2(ang/TAU*9.,r*.006+uTime*.8)).r;
     c+=soft*rad*uSwarm.y*(vec3(.95,.055,.006)*(pow(nn,1.6)*1.5+nn2*nn2*.5)+vec3(2.6,.42,.08)*chev*m);
   }
   o=vec4(c,1.);
@@ -259,14 +264,14 @@ void main(){
       vec3 L=normalize(vec3(dl/max(dist,1.)*1.0,uLit[i].z)); float nl=dot(n,L);
       lit+=uLitC[i]*fo*max(0.,nl*.86+.14); rimL+=fo*max(0.,nl+.35);
     }
-    lit=lit/(1.+max(lit.r,max(lit.g,lit.b))*.30)*1.22; rimL=min(rimL,1.5);
+    lit=lit/(1.+max(lit.r,max(lit.g,lit.b))*.55)*1.5; rimL=min(rimL,1.2);
     if(r<1.+aa){
       vec4 s=textureLod(uSurf,vec3(sph(n,fB.x,tilt),float(t)),lod); vec3 alb=pow(s.rgb,vec3(2.1))*1.12;
       float fres=pow(1.-n.z,2.6);
       vec3 b=alb*(lit+.12)+atm*fres*(.28+rimL*.50);
       if(t==0) b+=s.a*vec3(3.0,.62,.10)*(.62+.38*sin(uTime*2.3+fB.w*7.));
       if(t==3||t==2){ vec3 h=normalize(vec3(normalize(-vW+.01)*.8,1.2)); b+=pow(max(0.,dot(n,h)),38.)*.55*(1.-s.r); }
-      b=mix(b,vec3(3.4,2.7,1.8)*(0.6+alb),white);
+      b=mix(b,alb*1.9+atm*(.55+.5*n.z),white);
       b+=fB.z*vec3(1.9,.18,.03)*pow(1.-n.z,1.5)*(.72+.5*sin(uTime*12.));
       col=mix(col,b,disc); al=max(al,disc);
     }
@@ -276,27 +281,33 @@ void main(){
       float vis=p.y>0.?1.:1.-disc; float k=band*gap*vis; col=mix(col,vec3(1.2,.80,.45)*(.35+dot(lit,vec3(.4))),k*.9); al=max(al,k*.9);
     }
     float halo=exp(-max(r-1.,0.)*13.)*(1.-disc); col+=atm*halo*(.16+rimL*.34)+fB.z*halo*vec3(2.,.16,.02);
-    col+=white*exp(-max(r-1.,0.)*5.)*(1.-disc)*vec3(1.7,1.15,.65)*smoothstep(fExt,fExt*.7,r);
+    col+=white*exp(-max(r-1.,0.)*6.)*(1.-disc)*atm*1.1*smoothstep(fExt,fExt*.7,r);
   } else {
     // 恒星。自分で光り、まわりを照らす
-    vec3 hi=t==6?vec3(.98,1.04,1.22):t==7?vec3(.16,.62,2.1):vec3(2.3,.92,.10);
-    vec3 lo=t==6?vec3(.20,.25,.46):t==7?vec3(.012,.085,.66):vec3(.80,.085,.003);
-    vec3 cr=t==6?vec3(.50,.60,.95):t==7?vec3(.06,.32,1.5):vec3(1.7,.46,.05);
+    vec3 hi=t==6?vec3(1.15,.42,2.05):t==7?vec3(.34,1.75,1.72):vec3(2.5,1.02,.10);
+    vec3 lo=t==6?vec3(.10,.012,.30):t==7?vec3(.002,.13,.22):vec3(.72,.040,.003);
+    vec3 cr=t==6?vec3(.62,.13,1.35):t==7?vec3(.05,.72,.92):vec3(1.8,.36,.03);
     float pw=t==6?.55:t==7?.85:1.15;
     al=.55*smoothstep(1.16,1.,r);
     if(r<1.+aa){
       vec3 n=vec3(q,sqrt(max(0.,1.-r*r))); vec2 uv=sph(n,fB.x,tilt);
       vec3 s=textureLod(uSurf,vec3(uv,float(t)),lod).rgb; vec2 fw=texture(uNoise,uv*vec2(4.,2.)+vec2(uTime*.02,-uTime*.013)).rg-.5;
       vec3 s2=textureLod(uSurf,vec3(uv+fw*.05+vec2(-uTime*.006,0.),float(t)),lod).rgb;
-      float g=mix(.78,s.r*.45+s2.r*.75,t==8?.85:.42); float limb=pow(n.z,.55);
-      vec3 b=mix(lo,hi,clamp(g*1.05*(.18+limb*.95),0.,1.15)); b=mix(b,lo*.35,s2.b*.7*limb);
-      b+=cr*pow(1.-n.z,2.2)*.9; b=mix(b,vec3(5.,4.4,3.4),white*.8); b+=fB.z*vec3(2.2,.2,.03)*pow(1.-n.z,1.5);
+      float g=t==6?max(s.r,s2.r)*(.75+.45*sin(uTime*2.+s.g*16.+fB.w)):pow(clamp(s.r*.5+s2.r*.62,0.,1.3),t==8?2.1:1.5); float limb=pow(n.z,.8);
+      vec3 b;
+      if(t==6) b=lo*(.35+1.5*s.g*limb)+hi*g*(.35+.9*limb)*1.25;
+      else { b=mix(lo,hi,clamp(g*(.16+limb*1.0),0.,1.)); b+=(t==7?vec3(.42,.75,.72):vec3(3.0,2.1,.55))*pow(limb,2.2)*g*.9; b=mix(b,lo*.5,s2.b*.8*limb); }
+      b+=cr*pow(1.-n.z,2.2)*.9; b=mix(b,hi*1.25+cr*.4,white*.7); b+=fB.z*vec3(2.2,.2,.03)*pow(1.-n.z,1.5);
       col=mix(col,b,disc); al=max(al,disc);
     }
     float e=max(r-1.,0.); float an=atan(q.y,q.x)/TAU;
     float f=texture(uNoise,vec2(an*3.+fB.w*.13,e*.42-uTime*.06)).r*.9+texture(uNoise,vec2(an*7.-uTime*.008,e*.8-uTime*.11)).b*.55;
     float k=exp(-e*(t==8?3.1:t==7?3.9:5.2))*(.35+f*1.15); float promi=smoothstep(.52,.86,f)*exp(-e*6.)*1.6;
-    col+=(1.-disc)*cr*(k*pw+promi*pw*.8)*smoothstep(fExt,fExt*.62,r)*(1.+white*1.5);
+    float sil=0.;
+    if(t==6){ float w=texture(uNoise,vec2(an*5.+fB.w*.2,uTime*.05)).b; float w2=texture(uNoise,vec2(an*13.,e*.9-uTime*.5)).b; sil=pow(w,2.)*exp(-e*3.2)*smoothstep(.35,.75,w2)*3.2; }
+    else if(t==7){ float a=fB.w+uTime*.10; for(int i=0;i<2;i++){ vec2 d=vec2(cos(a+float(i)*1.5708),sin(a+float(i)*1.5708)); float al2=abs(dot(q,d)), pr=abs(dot(q,vec2(-d.y,d.x))); sil+=exp(-pr*pr/(.0009+.008*pow(max(0.,1.-al2/fExt),2.)))*pow(max(0.,1.-al2/fExt),1.3)*1.7; } }
+    col+=(1.-disc)*cr*sil*(t==6?1.9:1.6)*smoothstep(fExt,fExt*.85,r);
+    col+=(1.-disc)*cr*(k*pw+promi*pw*(t==8?1.5:.8))*smoothstep(fExt,fExt*.62,r)*(1.+white*.9);
     col+=fB.z*(1.-disc)*exp(-e*9.)*vec3(2.,.16,.02);
   }
   o=vec4(col*fC.z,al);
@@ -353,7 +364,7 @@ void main(){
   // 吸い込まれていく塵の渦
   float u=an/TAU; float sw=texture(uNoise,vec2(u*2.+lr*.55+uTime*.33,lr*.42+uTime*.50+uSeed)).b; float sw2=texture(uNoise,vec2(u*5.+lr*.9+uTime*.52,lr*.9+uTime*.85)).r;
   float fall=smoothstep(uPull,uPull*.35,r)*smoothstep(1.,1.7,r); float dst=pow(sw,1.5)*1.3*(.4+sw2);
-  col+=uOpen*fall*dst*mix(vec3(.55,.13,.03),vec3(1.3,.60,.20),smoothstep(uPull*.7,1.5,r))*(.55+uFrenzy*1.1);
+  col+=uOpen*fall*dst*mix(vec3(.55,.13,.03),vec3(1.3,.60,.20),smoothstep(uPull*.7,1.5,r))*(.36+uFrenzy*.62)*uGain;
   // 影
   float shadow=smoothstep(1.+aa*1.5,1.-aa,r); col=mix(col,vec3(0.),shadow*uOpen);
   // 降着円盤
@@ -362,7 +373,7 @@ void main(){
   float n1=texture(uNoise,vec2(ph*3.-uTime*spd+rho*.16,rho*.33)).r, n2=texture(uNoise,vec2(ph*6.-uTime*spd*1.7+rho*.22,rho*.72+.4)).b;
   float dens=smoothstep(1.28,1.62,rho)*smoothstep(4.3,1.9,rho)*(.22+1.5*n1*n1+.9*n2*n2); float dop=clamp(1.-.62*p.x/max(rho,.1),.25,1.9);
   vec3 dc=mix(vec3(4.2,3.1,1.9),vec3(1.9,.52,.08),smoothstep(1.35,3.,rho))*dop; float front=p.y>0.?1.:1.-shadow;
-  float heat=(.80+uFrenzy*.95)*uGain;
+  float heat=(.66+uFrenzy*.55)*uGain;
   // 円盤の裏側が重力で持ち上がって見える弧
   float h=r-1.; float pa=atan(p.y,p.x)/TAU; float up=p.y<0.?1.:.42; float arcN=texture(uNoise,vec2(pa*4.-uTime*spd*.8,h*.7)).r;
   float arc=smoothstep(.02,.13,h)*exp(-h*(p.y<0.?3.1:7.))*up*(.35+1.5*arcN*arcN*1.6)*clamp(1.-.5*p.x/max(r,.1),.35,1.7);
@@ -391,13 +402,13 @@ void main(){
     float d1=pow(textureLod(uSurf,vec3(uv+vec2(.004,0.),9.),0.).r,1.5)*1.3-t.r, d2=pow(textureLod(uSurf,vec3(uv+vec2(0.,.008),9.),0.).r,1.5)*1.3-t.r; vec3 nn=normalize(n-vec3(d1,d2,0.)*3.2);
     vec3 lit=vec3(0.); for(int i=0;i<uLitN;i++){ vec2 dl=uLit[i].xy-vW; float ds=length(dl); vec3 L=normalize(vec3(dl/max(ds,1.),uLit[i].z*.55)); lit+=uLitC[i]/(1.+ds*ds/(uLit[i].w*uLit[i].w*2.2))*max(0.,dot(nn,L)); }
     float w=mix(.88,.44,clamp(uDmg,0.,1.))-uBreak*.40; float fl=.75+.5*texture(uNoise,uv*3.+uTime*.07).r; float crack=smoothstep(w,min(1.,w+.20),t.a); float seam=smoothstep(w-.16,w+.05,t.a);
-    vec3 b=t.rgb*(lit*2.1+.10); b*=1.-uDmg*.55; b=mix(b,b*.25,seam*.6); b+=glow*crack*fl*(.9+uDmg*1.2)+glow*seam*.20*(.3+uDmg);
+    vec3 b=t.rgb*(.62+.75*texture(uNoise,uv*vec2(9.,5.)).b+.35*texture(uNoise,uv*vec2(23.,12.)).r)*(lit*2.6+.16); b*=1.-uDmg*.55; b=mix(b,b*.25,seam*.6); vec3 lava=mix(vec3(1.5,.10,.008),vec3(5.2,2.9,.95),smoothstep(w+.06,min(1.02,w+.46+.25*fl),t.a)*(.35+.65*uDmg+uBreak)); b+=lava*crack*fl*(.9+uDmg*.7+uBreak*1.6)+glow*seam*.20*(.3+uDmg);
     b+=vec3(1.5,.22,.04)*pow(1.-n.z,3.2)*(.5+.5*uDmg)*(1.+.3*sin(uTime*3.)); float hd=max(0.,dot(n,normalize(vec3(uHitDir,.5)))); b+=uHit*(vec3(2.4,1.7,1.)*pow(hd,5.)+t.rgb*1.2);
-    b=mix(b,glow*(1.2+fl),uBreak*uBreak*.85); col=mix(col,b*(1.-uWarn*.93),disc); al=max(al,disc);
+    b*=mix(1.,.35+crack*1.4,uBreak); col=mix(col,b*(1.-uWarn*.93),disc); al=max(al,disc);
     col+=disc*uWarn*vec3(1.4,.10,.02)*pow(1.-n.z,4.);
   }
-  float e=max(r-1.,0.), an=atan(q.y,q.x)/TAU; float f=texture(uNoise,vec2(an*5.,e*.4-uTime*.16)).r; col+=(1.-disc)*glow*exp(-e*mix(11.,3.,max(uDmg*.7,uBreak)))*(.16+uDmg*.45+uBreak*1.2)*(.4+f*1.2)*smoothstep(uQ.w,uQ.w*.6,r);
-  float ray=pow(texture(uNoise,vec2(an*7.+uTime*.01,.17)).r,4.)*5.; col+=uBreak*ray*exp(-e*.9)*vec3(3.,2.,1.)*smoothstep(uQ.w,uQ.w*.6,r);
+  float e=max(r-1.,0.), an=atan(q.y,q.x)/TAU; float f=texture(uNoise,vec2(an*5.,e*.4-uTime*.16)).r; col+=(1.-disc)*glow*exp(-e*mix(11.,3.,max(uDmg*.7,uBreak)))*(.16+uDmg*.38+uBreak*.35)*(.4+f*1.2)*smoothstep(uQ.w,uQ.w*.6,r);
+  float ray=pow(texture(uNoise,vec2(an*7.+uTime*.01,.17)).r,4.)*5.; col+=uBreak*ray*exp(-e*1.1)*vec3(2.,1.1,.45)*smoothstep(uQ.w,uQ.w*.6,r);
   o=vec4(col,al);
 }`;
 
@@ -483,17 +494,19 @@ void main(){ vec3 c=s(vec2(0))*4.+(s(vec2(-1,0))+s(vec2(1,0))+s(vec2(0,-1))+s(ve
 
 export const FS_POST = `${HEAD}
 in vec2 vUv; out vec4 o; uniform sampler2D uScene,uBloom,uBlur,uNoise; uniform vec2 uRes;
-uniform float uTime,uHeat,uExpo,uCa,uCurtain,uBloomK,uSat; uniform vec4 uShock[4]; uniform int uShockN; uniform vec4 uFlash; uniform vec2 uFlashAt; uniform vec3 uPit[2];
+uniform float uTime,uHeat,uExpo,uCa,uCurtain,uBloomK,uSat; uniform vec4 uShock[4]; uniform int uShockN; uniform vec4 uFlash; uniform vec2 uFlashAt; uniform vec3 uPit[2]; uniform sampler2D uWide; uniform float uPeak;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 void main(){
   vec2 px=vec2(vUv.x*uRes.x,(1.-vUv.y)*uRes.y); vec2 off=vec2(0.); float ridge=0.;
   for(int i=0;i<uShockN;i++){ vec2 d=px-uShock[i].xy; float l=length(d)+.001; float w=uRes.y*.055; float k=(l-uShock[i].z)/w; float g=exp(-k*k*2.2); off-=d/l*g*k*uShock[i].w; ridge+=g*abs(uShock[i].w)/uRes.y; }
   vec2 uv=vUv+vec2(off.x,-off.y)/uRes; vec2 ce=(vUv-.5); vec2 ca=ce*uCa; vec3 c;
-  c=vec3(texture(uScene,uv+ca).r,texture(uScene,uv).g,texture(uScene,uv-ca).b); float pit=1.; for(int i=0;i<2;i++) if(uPit[i].z>0.) pit*=mix(.05,1.,smoothstep(uPit[i].z*.90,uPit[i].z*1.02,distance(px,uPit[i].xy))); c+=texture(uBloom,uv).rgb*uBloomK*pit; c*=1.+ridge*9.;
+  c=vec3(texture(uScene,uv+ca).r,texture(uScene,uv).g,texture(uScene,uv-ca).b); float pit=1.; for(int i=0;i<2;i++) if(uPit[i].z>0.) pit*=mix(.05,1.,smoothstep(uPit[i].z*.90,uPit[i].z*1.02,distance(px,uPit[i].xy))); vec3 bl0=texture(uBloom,uv).rgb*uBloomK*pit; bl0/=1.+max(bl0.r,max(bl0.g,bl0.b))*mix(1.9,.35,uPeak); c+=bl0; c*=1.+ridge*9.;
+  // まわりが明るいほど目を絞る
+  if(uCurtain<.01){ vec3 wd=texture(uWide,uv).rgb; float g=max(wd.r,max(wd.g,wd.b)); c/=1.+max(0.,g-.30)*mix(2.6,.45,uPeak); }
   if(uCurtain>0.) { vec3 bl=texture(uBlur,vUv).rgb*.17; c=mix(c,bl/(1.+bl*1.6),uCurtain); }
   c*=uExpo; float fd=distance(px,uFlashAt)/uRes.y; c+=(1.-uCurtain)*uFlash.rgb*pow(vec3(min(uFlash.a,1.6)),vec3(1.1,1.55,2.1))*(.10+1.5*exp(-fd*2.6));
   // 危ない時は画面のふちまで熱が来る
   float asp=uRes.x/uRes.y; vec2 e=abs(ce)*2.; float ed=max(pow(e.x,asp>1.?7.:4.),pow(e.y,asp>1.?4.:8.)); float hz=smoothstep(.45,1.,uHeat); if(hz>0.){ float n=texture(uNoise,vec2(ce.x*asp*.9,ce.y*.9)+vec2(0.,uTime*.13)).r; float n2=texture(uNoise,vec2(ce.x*asp*2.1,ce.y*2.1)+vec2(uTime*.03,uTime*.31)).b; float f=smoothstep(.86,1.5,ed*(.80+hz*.42)+n*.42+n2*.25); c+=(1.-uCurtain)*hz*f*mix(vec3(.55,.022,.002),vec3(1.9,.36,.03),smoothstep(.35,1.,f)); }
-  c*=1.-.34*dot(ce,ce)*1.6; c=aces(c*.86); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uSat); c=pow(c,vec3(1./2.2));
+  c*=1.-.34*dot(ce,ce)*1.6; c*=.86; { float m=max(c.r,max(c.g,c.b)); vec3 keep=c*(aces(vec3(m)).x/max(m,1e-4)); c=mix(keep,aces(c),mix(.78,1.,uPeak)); } float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uSat); c=pow(c,vec3(1./2.2));
   c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/190.; o=vec4(c,1.);
 }`;

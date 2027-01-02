@@ -47,16 +47,35 @@ body {
 .ac-board { position: absolute; width: var(--b); height: var(--b); left: calc(var(--cx) - var(--b) / 2); top: calc(var(--cy) - var(--b) / 2); pointer-events: none; }
 
 /* ───────── 遊んでいる時 ───────── */
-.ac-hud { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.25s; }
+.ac-hud { position: absolute; inset: 0; pointer-events: none; }
 .ac-root[data-screen='title'] .ac-hud,
-.ac-root[data-screen='result'] .ac-hud { opacity: 0; visibility: hidden; }
+.ac-root[data-screen='result'] .ac-hud { visibility: hidden; }
 
-.ac-xp { position: absolute; left: 0; right: 0; top: 0; height: 9px; background: rgba(241, 237, 226, 0.13); }
-.ac-xp-fill { height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1); }
-.ac-xp-card { position: absolute; right: 10px; top: 3px; width: 17px; height: 23px; background: var(--paper); border: 3px solid var(--deep); outline: 2px solid var(--paper); transform: rotate(8deg); opacity: 0.55; }
-.ac-xp[data-ready='true'] .ac-xp-fill { background: #fff6dc; }
-.ac-xp[data-ready='true'] .ac-xp-card { opacity: 1; background: var(--gold); animation: ac-jump 0.36s infinite alternate cubic-bezier(0.3, 0, 0.3, 1); }
-@keyframes ac-jump { to { transform: translateY(7px) rotate(-8deg) scale(1.25); } }
+/* 次のカード。たまるほど回りながら近づいて来る */
+.ac-gauge { position: absolute; left: var(--gx); top: var(--gy); width: 0; height: 0; }
+.ac-gauge-fly { position: absolute; width: var(--gw); height: calc(var(--gw) * 1.43); left: calc(var(--gw) / -2); top: calc(var(--gw) * -0.715); will-change: transform; }
+.ac-gauge-card { position: absolute; inset: 0; background: #14110d; border: calc(var(--gw) * 0.05) solid var(--paper); box-sizing: border-box; overflow: hidden; display: grid; place-items: center; }
+.ac-gauge-card i { position: absolute; inset: 0; background: var(--gold); transform-origin: 50% 100%; transform: scaleY(0); }
+.ac-gauge-card svg { position: relative; width: 62%; fill: none; stroke: var(--paper); stroke-width: 4.5; }
+.ac-gauge-card .p { fill: var(--paper); stroke: none; }
+.ac-gauge p { position: absolute; left: 0; top: calc(var(--gw) * 0.86); margin: 0; transform: translateX(-50%); white-space: nowrap; display: flex; align-items: baseline; gap: 0.25em; font-size: calc(var(--gw) * 0.13); color: var(--ink); text-shadow: 0 2px 0 rgba(4, 5, 10, 0.7); }
+.ac-gauge p b { font: 400 2.5em/1 var(--num); }
+.ac-gauge[data-state='off'] { visibility: hidden; }
+.ac-gauge[data-state='near'] .ac-gauge-card { animation: ac-rattle 0.16s infinite; }
+.ac-gauge[data-state='near'] p b { color: var(--gold); }
+.ac-gauge[data-state='ready'] .ac-gauge-card { background: var(--gold); border-color: #fff6dc; animation: ac-ready 0.34s infinite alternate cubic-bezier(0.3, 0, 0.3, 1); }
+.ac-gauge[data-state='ready'] .ac-gauge-card svg { stroke: var(--deep); }
+.ac-gauge[data-state='ready'] .ac-gauge-card .p { fill: var(--deep); }
+.ac-gauge[data-state='ready'] p span { display: none; }
+.ac-gauge[data-state='ready'] p b { font-family: var(--jp); font-weight: 700; color: var(--gold); transform: skewX(-9deg); }
+@keyframes ac-rattle { 0%, 100% { transform: translate(-2%, 1%) rotate(-2.4deg); } 50% { transform: translate(2%, -1%) rotate(2.4deg); } }
+@keyframes ac-ready { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.16) rotate(5deg); } }
+
+/* 連鎖。盤面の上のすき間に居続け、段が上がるほど育つ */
+.ac-combo { position: absolute; left: var(--cx); top: calc(var(--cy) - var(--b) * 0.375); display: flex; align-items: baseline; white-space: nowrap; font-size: calc(var(--b) * (0.052 + var(--n, 0) * 0.055)); line-height: 1; color: var(--ink); text-shadow: 0 0.06em 0 #1b1712, 0 0.11em 0 rgba(4, 5, 10, 0.6); will-change: transform; }
+.ac-combo b { font-weight: 400; }
+.ac-combo[data-hot='1'] { color: var(--gold); text-shadow: 0 0.06em 0 #713500, 0 0.11em 0 rgba(4, 5, 10, 0.6); }
+.ac-combo[data-hot='2'] { color: #ff9a2e; text-shadow: 0 0.06em 0 #6b1500, 0 0.11em 0 rgba(4, 5, 10, 0.6); }
 
 .ac-scorebox { position: absolute; left: calc(var(--pad) + 4px); top: calc(var(--pad) + 10px); }
 .ac-score { font-family: var(--num); font-weight: 400; font-size: clamp(34px, 6.6vh, 64px); line-height: 1; color: var(--gold); transform-origin: 20% 50%; text-shadow: 0 0.055em 0 #6a3200, 0 0.1em 0 rgba(4, 5, 10, 0.6); white-space: nowrap; }
@@ -117,12 +136,12 @@ body {
 
 .ac-bank { position: absolute; transform: translate(-50%, -100%); font-family: var(--num); font-weight: 400; font-size: calc(var(--b) * (0.034 + var(--k, 0) * 0.066)); line-height: 1; color: #fff3cf; text-shadow: 0 0.06em 0 #713500, 0 0.11em 0 rgba(4, 5, 10, 0.6); white-space: nowrap; }
 .ac-bank[data-below='true'] { transform: translate(-50%, 0); }
-.ac-mash { position: absolute; width: 86px; height: 106px; transform: translate(-30%, -10%); transition: opacity 0.2s; }
+.ac-mash { position: absolute; width: 86px; height: 106px; transform: translate(-30%, -10%); }
 .ac-mash svg { width: 100%; height: 100%; animation: ac-tap 0.17s infinite alternate ease-in; transform-origin: 40% 10%; }
 .ac-mash i { position: absolute; left: 12px; top: -16px; width: 48px; height: 48px; border: 6px solid var(--ink); border-radius: 50%; animation: ac-tapring 0.34s infinite ease-out; }
 .ac-mash[data-slow='true'] svg { animation-duration: 0.45s; }
 .ac-mash[data-slow='true'] i { animation-duration: 0.9s; }
-.ac-mash[data-calm='true'] { opacity: 0.25; }
+.ac-mash[data-calm='true'] { visibility: hidden; }
 @keyframes ac-tap { to { transform: translate(-7px, -15px) rotate(-7deg) scale(0.92); } }
 @keyframes ac-tapring { from { transform: scale(0.3); } to { transform: scale(1.7); opacity: 0; } }
 
@@ -131,17 +150,18 @@ body {
 @keyframes ac-count { from { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } 14% { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(-50%, -50%) scale(0.9); opacity: 0.2; } }
 
 /* ───────── カード ───────── */
-.ac-cards { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: clamp(14px, 3vh, 30px); perspective: 1400px; }
+.ac-cards { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: clamp(14px, 3vh, 30px); }
 .ac-cards[data-leaving='true'] { pointer-events: none; }
-.ac-cards-head { display: grid; justify-items: center; gap: 12px; animation: ac-say-in 0.24s both cubic-bezier(0.2, 1.6, 0.4, 1); transition: opacity 0.15s; }
-.ac-cards[data-leaving='true'] .ac-cards-head { opacity: 0; }
+.ac-cards-head { display: grid; justify-items: center; gap: 12px; animation: ac-say-in 0.24s both cubic-bezier(0.2, 1.6, 0.4, 1); }
+.ac-cards[data-leaving='true'] .ac-cards-head { visibility: hidden; }
 .ac-cards h2 { margin: 0; font-size: clamp(40px, 8.4vh, 78px); line-height: 1; transform: skewX(-9deg); text-shadow: 0 0.06em 0 #1b1712; }
 .ac-cards-timer { width: min(520px, 76vw); height: 8px; background: rgba(241, 237, 226, 0.16); transform: skewX(-9deg); }
 .ac-cards-timer i { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; }
-@keyframes ac-say-in { from { transform: scale(1.9); opacity: 0; } }
+/* 子が動いている物を透かすと、重ね合わせの下ごしらえで 1 度つまる。透かさず大きさだけで出す */
+@keyframes ac-say-in { from { transform: scale(0.2); } }
 
-.ac-cards-row { display: flex; gap: clamp(12px, 1.7vw, 26px); transform-style: preserve-3d; }
-.ac-card { position: relative; width: min(292px, 21.5vw, 47vh); aspect-ratio: 300 / 430; flex: none; text-align: left; background: var(--paper) !important; padding: 9px !important; transform: rotate(var(--tilt)); box-shadow: 0 18px 0 -6px rgba(4, 5, 10, 0.55); animation: ac-deal 0.46s both cubic-bezier(0.16, 1, 0.3, 1); animation-delay: calc(var(--i) * 75ms); transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.14s; backface-visibility: hidden; }
+.ac-cards-row { display: flex; gap: clamp(12px, 1.7vw, 26px); }
+.ac-card { position: relative; width: min(292px, 21.5vw, 47vh); aspect-ratio: 300 / 430; flex: none; text-align: left; background: var(--paper) !important; padding: 9px !important; transform: rotate(var(--tilt)); box-shadow: 0 18px 0 -6px rgba(4, 5, 10, 0.55); animation: ac-deal 0.32s both linear; animation-delay: calc(var(--i) * 45ms); transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
 .ac-card-art { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); display: block; background: #05060c; }
 .ac-card::after { content: ''; position: absolute; inset: 9px; background: linear-gradient(to top, rgba(7, 6, 9, 0.96) 0 24%, rgba(7, 6, 9, 0) 47%); }
 .ac-card-txt { position: absolute; z-index: 1; left: 24px; right: 20px; bottom: 24px; display: grid; gap: 8px; }
@@ -153,31 +173,48 @@ body {
 .ac-card .ac-icon { width: 40px; height: 40px; }
 .ac-mate { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
 .ac-mate em { font-style: normal; }
-.ac-mate[data-state='no'] .ac-icon { opacity: 0.55; filter: grayscale(0.7); }
+.ac-mate[data-state='no'] .ac-icon { opacity: 0.5; }
 .ac-mate[data-state='have'] { color: var(--ink); }
 .ac-mate[data-state='ready'] { color: var(--gold); font-size: 17px; animation: ac-press 0.5s infinite; }
 .ac-plus { font: 400 17px var(--num); }
 .ac-card kbd { position: absolute; z-index: 1; left: 20px; top: 18px; font: 400 25px/1 var(--num); color: var(--paper); text-shadow: 0 2px 0 #000; }
-.ac-card[data-kind='evolve'] { background: var(--gold) !important; animation-duration: 0.62s; }
+.ac-card[data-kind='evolve'] { background: var(--gold) !important; animation-duration: 0.5s; }
 .ac-card[data-kind='evolve'] .ac-card-name { color: var(--gold); }
-.ac-card[data-kind='evolve'] .ac-card-foot { justify-content: start; gap: 9px; color: var(--gold); }
-.ac-card[data-kind='evolve']::before { content: ''; position: absolute; z-index: 2; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(255, 250, 225, 0.75) 50%, transparent 58%) 0 0 / 300% 100%; animation: ac-foil 1.5s infinite linear; pointer-events: none; mix-blend-mode: screen; }
+.ac-mate[data-state='recipe'] { color: var(--gold); gap: 9px; }
+.ac-card[data-kind='evolve']::before { content: ''; position: absolute; z-index: 2; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(255, 250, 225, 0.5) 50%, transparent 58%) 0 0 / 300% 100%; animation: ac-foil 1.5s infinite linear; pointer-events: none; }
 @keyframes ac-foil { from { background-position: 130% 0; } to { background-position: -30% 0; } }
 @media (hover: hover) { .ac-card:hover { transform: rotate(0) scale(1.07) translateY(-10px); z-index: 2; } }
 .ac-card:active { transform: scale(0.96); }
 @keyframes ac-deal {
-  0% { transform: translateY(75vh) rotateY(-170deg) rotate(18deg) scale(1.5); }
-  72% { transform: translateY(0) rotateY(0) rotate(var(--tilt)) scale(1.07); }
-  84% { transform: rotate(var(--tilt)) scale(0.97); }
-  100% { transform: rotate(var(--tilt)); }
+  0% { transform: translate(var(--fx, 0), var(--fy, -40vh)) rotate(20deg) scale(-0.5, 0.5); animation-timing-function: cubic-bezier(0.5, 0.1, 0.9, 0.6); }
+  46% { transform: translate(0, 0) rotate(var(--tilt)) scale(1.1, 0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  70% { transform: translate(0, -2%) rotate(var(--tilt)) scale(0.985, 1.025); }
+  100% { transform: translate(0, 0) rotate(var(--tilt)); }
 }
-.ac-card[data-out='pick'] { z-index: 3; animation: ac-pick 0.44s both cubic-bezier(0.2, 0.8, 0.3, 1); }
-.ac-card[data-out='drop'] { animation: ac-drop 0.34s both cubic-bezier(0.5, 0, 0.9, 0.5); }
-@keyframes ac-pick { 0% { filter: brightness(1); } 16% { transform: scale(1.24) rotate(0); filter: brightness(2.6); } 46% { transform: scale(1.14) rotate(0); filter: brightness(1.1); opacity: 1; } 100% { transform: scale(0.16) rotate(-22deg) translateY(150vh); opacity: 0.4; } }
-@keyframes ac-drop { to { transform: translateY(110vh) rotate(26deg); opacity: 0.3; } }
+@keyframes ac-deal2 {
+  0% { transform: translate(var(--fx, 0), var(--fy, -40vh)) rotate(20deg) scale(-0.5, 0.5); animation-timing-function: cubic-bezier(0.5, 0.1, 0.9, 0.6); }
+  46% { transform: translate(0, 0) rotate(var(--tilt)) scale(1.1, 0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  70% { transform: translate(0, -2%) rotate(var(--tilt)) scale(0.985, 1.025); }
+  100% { transform: translate(0, 0) rotate(var(--tilt)); }
+}
+.ac-deal-b .ac-card { animation-name: ac-deal2; }
+/* 札の裏。めくれる前だけ見え、選んだ時は白い光になる */
+.ac-card-back { position: absolute; z-index: 3; inset: 0; background: #14110d; border: 9px solid var(--paper); display: grid; place-items: center; opacity: 0; pointer-events: none; animation: ac-back 0.32s both steps(1); animation-delay: calc(var(--i) * 45ms); }
+.ac-deal-b .ac-card-back { animation-name: ac-back2; }
+.ac-card-back svg { width: 58%; fill: none; stroke: var(--paper); stroke-width: 4; }
+@keyframes ac-back { 0% { opacity: 1; } 31% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes ac-back2 { 0% { opacity: 1; } 31% { opacity: 0; } 100% { opacity: 0; } }
+.ac-cards-row .ac-card[data-out='pick'] .ac-card-back { background: #fff6dc; border-color: #fff6dc; animation: ac-flashout 0.3s both; animation-delay: 0s; }
+.ac-cards-row .ac-card[data-out='pick'] .ac-card-back svg { display: none; }
+@keyframes ac-flashout { 0% { opacity: 0.2; } 16% { opacity: 0.85; } 100% { opacity: 0; } }
+.ac-cards-row .ac-card[data-out='pick'] { z-index: 3; animation: ac-pick 0.44s both cubic-bezier(0.2, 0.8, 0.3, 1); }
+.ac-cards-row .ac-card[data-out='drop'] { animation: ac-drop 0.34s both cubic-bezier(0.5, 0, 0.9, 0.5); }
+@keyframes ac-pick { 0% { transform: rotate(var(--tilt)); } 16% { transform: scale(1.26) rotate(0); } 46% { transform: scale(1.14) rotate(0); } 100% { transform: translate(-30vw, 60vh) scale(0.14) rotate(-22deg); } }
+@keyframes ac-drop { to { transform: translateY(110vh) rotate(26deg); } }
 
 /* 見えない所で 1 回描いて、初めて出る時の引っかかりを無くす */
 .ac-warm { position: absolute; inset: 0; opacity: 0.004; pointer-events: none; overflow: hidden; }
+.ac-warm-tiny { opacity: 1; right: auto; bottom: auto; width: 100vw; height: 100vh; transform: translate(-50%, -50%) scale(0.03); }
 
 /* ───────── 題 ───────── */
 .ac-title { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(4, 5, 10, 0.9), rgba(4, 5, 10, 0) 42%); }
@@ -219,8 +256,10 @@ body {
 
 /* ───────── スマホ縦 ───────── */
 .ac-root[data-layout='portrait'] { --pad: 12px; }
-.ac-root[data-layout='portrait'] .ac-xp { top: env(safe-area-inset-top); }
-.ac-root[data-layout='portrait'] .ac-xp-card { width: 12px; height: 16px; border-width: 2px; right: 12px; top: 5px; }
+.ac-root[data-layout='portrait'] .ac-gauge p { left: calc(var(--gw) * 0.72); top: calc(var(--gw) * -0.1); transform: none; font-size: 13px; }
+.ac-root[data-layout='portrait'] .ac-gauge p b { font-size: 26px; }
+.ac-root[data-layout='landscape'] .ac-gauge p { font-size: 11px; }
+.ac-root[data-layout='portrait'] .ac-combo { font-size: calc(var(--b) * (0.075 + var(--n, 0) * 0.06)); }
 .ac-root[data-layout='portrait'] .ac-time { left: 14px; right: auto; top: calc(env(safe-area-inset-top) + 36px); font-size: 42px; }
 .ac-root[data-layout='portrait'] .ac-scorebox { left: auto; right: 14px; top: calc(env(safe-area-inset-top) + 39px); text-align: right; }
 .ac-root[data-layout='portrait'] .ac-score { font-size: 37px; transform-origin: 80% 50%; }

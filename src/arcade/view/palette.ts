@@ -34,8 +34,8 @@ export const TIER_COLORS: readonly string[] = [
   '#2fa4ff', // 3 氷の海
   '#ff6ba8', // 4 桃色のガスの星
   '#ff9440', // 5 輪のある大きな縞の星
-  '#eef2ff', // 6 白い恒星
-  '#7db8ff', // 7 青い巨星
+  '#b06bff', // 6 紫の恒星
+  '#4fe8e4', // 7 青緑の巨星
   '#ffe08a', // 8 金の巨星
 ] as const;
 
@@ -47,8 +47,8 @@ export const TIER_LIGHT: readonly (readonly [number, number, number])[] = [
   [0.16, 0.86, 2.1],
   [1.9, 0.42, 1.0],
   [2.1, 0.86, 0.2],
-  [1.5, 1.6, 2.0],
-  [0.5, 1.2, 2.9],
+  [1.25, 0.42, 2.5],
+  [0.3, 1.9, 2.1],
   [2.9, 1.8, 0.6],
 ] as const;
 
@@ -60,8 +60,8 @@ export const TIER_ROCK: readonly (readonly [number, number, number])[] = [
   [0.2, 0.55, 0.95],
   [0.92, 0.42, 0.66],
   [0.95, 0.52, 0.2],
-  [1.0, 1.05, 1.25],
-  [0.5, 0.85, 1.7],
+  [0.62, 0.3, 1.2],
+  [0.25, 1.0, 1.1],
   [1.7, 1.2, 0.5],
 ] as const;
 

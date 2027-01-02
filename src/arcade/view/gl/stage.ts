@@ -95,6 +95,10 @@ export class Frame {
   swarmAngle = 0;
   swarmK = 0;
   swarmFull = 0;
+  swarmWarn = 0;
+  /** 曲の拍: 進み 0〜1 と強さ */
+  beat = 0;
+  beatK = 0;
   laserAngles: number[] = [];
   laserInner = 60;
   laserOuter = 346;
@@ -106,6 +110,8 @@ export class Frame {
   curtain = 0;
   sat = 1.08;
   bloom = 1;
+  /** 大技・爆発の間だけ 1 へ近づく。ふだんは光の総量を絞る */
+  peak = 0;
   flash = 0;
   flashRgb: [number, number, number] = [1, 1, 1];
   flashX = 0;
@@ -117,7 +123,7 @@ export class Frame {
   title: TitleDraw | null = null;
   readonly planets = new Batch(260);
   /** 星の下 / 星の上 / ブラックホールの手前 */
-  readonly under = new Batch(1400);
+  readonly under = new Batch(1900);
   readonly over_ = new Batch(4200);
   readonly top = new Batch(1600);
   clear(): void {
@@ -439,7 +445,8 @@ export class GlStage {
     gl.uniform1f(pr.u('uBoard'), f.board);
     gl.uniform1f(pr.u('uSlam'), f.slam);
     gl.uniform3fv(pr.u('uTint'), f.tint);
-    gl.uniform4f(pr.u('uSwarm'), f.swarmAngle, f.swarmK, f.swarmFull, 0);
+    gl.uniform4f(pr.u('uSwarm'), f.swarmAngle, f.swarmK, f.swarmFull, f.swarmWarn);
+    gl.uniform2f(pr.u('uBeat'), f.beat, f.beatK);
     const la = f.laserAngles;
     gl.uniform4f(pr.u('uLaser'), la[0] ?? 0, la[1] ?? 0, la[2] ?? 0, la[3] ?? 0);
     gl.uniform1i(pr.u('uLaserN'), Math.min(4, la.length));
@@ -453,37 +460,7 @@ export class GlStage {
     // 2. 星の下の粒
     this.sprites(f.under, f, t, px);
 
-    // 3. 核
-    if (f.coreShow > 0) {
-      pr = this.use('core');
-      this.cam(pr, f, t, px);
-      this.bind(0, this.noise);
-      gl.uniform1i(pr.u('uNoise'), 0);
-      gl.uniform1f(pr.u('uHeat'), f.heat);
-      gl.uniform1f(pr.u('uBeat'), f.coreBeat);
-      gl.uniform1f(pr.u('uSlam'), f.slam);
-      gl.uniform4f(pr.u('uQ'), 0, 0, f.coreR * f.coreShow * (1 + f.coreBeat * 0.07), 3.3);
-      gl.bindVertexArray(this.vaoN);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-
-    // 4. 星
-    if (f.planets.count > 0) {
-      pr = this.use('planet');
-      this.cam(pr, f, t, px);
-      this.bind(0, this.noise);
-      this.bind(1, this.surf, true);
-      gl.uniform1i(pr.u('uNoise'), 0);
-      gl.uniform1i(pr.u('uSurf'), 1);
-      this.lights(pr, f);
-      gl.bindVertexArray(this.vaoP);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.bufP);
-      gl.bufferData(gl.ARRAY_BUFFER, 260 * STRIDE * 4, gl.DYNAMIC_DRAW);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, f.planets.data, 0, f.planets.count * STRIDE);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.planets.count);
-    }
-
-    // 5. ボス
+    // 3. ボス（星の向こう側にそびえる）
     const b = f.boss;
     if (b) {
       pr = this.use('boss');
@@ -502,6 +479,36 @@ export class GlStage {
       gl.uniform2f(pr.u('uHitDir'), b.hx, b.hy);
       gl.bindVertexArray(this.vaoN);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    // 4. 核
+    if (f.coreShow > 0) {
+      pr = this.use('core');
+      this.cam(pr, f, t, px);
+      this.bind(0, this.noise);
+      gl.uniform1i(pr.u('uNoise'), 0);
+      gl.uniform1f(pr.u('uHeat'), f.heat);
+      gl.uniform1f(pr.u('uBeat'), f.coreBeat);
+      gl.uniform1f(pr.u('uSlam'), f.slam);
+      gl.uniform4f(pr.u('uQ'), 0, 0, f.coreR * f.coreShow * (1 + f.coreBeat * 0.07), 3.3);
+      gl.bindVertexArray(this.vaoN);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    // 5. 星
+    if (f.planets.count > 0) {
+      pr = this.use('planet');
+      this.cam(pr, f, t, px);
+      this.bind(0, this.noise);
+      this.bind(1, this.surf, true);
+      gl.uniform1i(pr.u('uNoise'), 0);
+      gl.uniform1i(pr.u('uSurf'), 1);
+      this.lights(pr, f);
+      gl.bindVertexArray(this.vaoP);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bufP);
+      gl.bufferData(gl.ARRAY_BUFFER, 260 * STRIDE * 4, gl.DYNAMIC_DRAW);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, f.planets.data, 0, f.planets.count * STRIDE);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.planets.count);
     }
 
     // 6. 武器・粒
@@ -590,6 +597,9 @@ export class GlStage {
     this.bind(1, t.mips[0]!.tex);
     this.bind(2, this.noise);
     this.bind(3, t.mips[2]!.tex);
+    this.bind(4, t.mips[5]!.tex);
+    gl.uniform1i(pr.u('uWide'), 4);
+    gl.uniform1f(pr.u('uPeak'), f.peak);
     gl.uniform1i(pr.u('uScene'), 0);
     gl.uniform1i(pr.u('uBloom'), 1);
     gl.uniform1i(pr.u('uNoise'), 2);

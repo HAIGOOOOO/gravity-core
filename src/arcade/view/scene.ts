@@ -97,7 +97,20 @@ export type ComposeView = {
   reduced: boolean;
   /** 題の後ろで勝手に遊ばれている時 */
   attract: boolean;
+  /** 曲の拍（進み 0〜1）。曲が鳴っていない時は null */
+  beat?: number | null;
+  /** カメラの寄り引きを許すか（縦の画面は発射の輪が幅いっぱいなので寄らない） */
+  closeUp?: boolean;
 };
+
+/** ボスの見える体。当たりの円より大きく、核に向いた面をそろえて外側へそびえさせる */
+export function bossBody(b: { x: number; y: number; radius: number; index: number; stage: string; leftSeconds: number }): { x: number; y: number; r: number } {
+  const d = Math.hypot(b.x, b.y) || 1;
+  const r = b.index >= 2 ? 350 : 280;
+  const late = b.stage === 'warning' ? clamp01(b.leftSeconds / 2) : 0;
+  const k = (d + (r - b.radius) + 260 * late * late) / d;
+  return { x: b.x * k, y: b.y * k, r };
+}
 
 export class SceneComposer {
   private time = 0;
@@ -115,9 +128,14 @@ export class SceneComposer {
   private curtain = 0;
   private aimK = 0;
   private emitCarry = 0;
+  private cam = 1;
+  private pile = 200;
+  private warnK = 0;
 
   reset(): void {
     this.time = this.time % 500;
+    this.cam = 1;
+    this.pile = 200;
     this.heat = this.swarmK = this.breaking = this.slamK = this.curtain = 0;
     this.trail.clear();
     this.holeR.clear();
@@ -129,7 +147,19 @@ export class SceneComposer {
     f.clear();
     f.time = t;
     const shake = fx.getShakeOffset();
-    f.scale = v.scale * fx.getZoom();
+    // カメラ: 山が小さい時は寄り、大群とボスの時は引いて外まで見せる
+    let far = 60;
+    for (const q of s.bodies) {
+      const d = Math.hypot(q.x, q.y) + q.radius;
+      if (d < 330 && d > far) far = d;
+    }
+    this.pile += (far - this.pile) * Math.min(1, dt * 1.5);
+    let want = v.closeUp === true ? 1 + 0.05 * ease((250 - this.pile) / 120) : 1;
+    if (s.swarm) want = s.swarm.stage === 'warning' ? 0.93 : 0.96;
+    if (s.boss) want = 0.94;
+    if (v.reduced || v.attract) want = 1;
+    this.cam += (want - this.cam) * Math.min(1, dt * 2.6);
+    f.scale = v.scale * this.cam * fx.getZoom();
     f.cx = v.cx + shake.x * v.scale;
     f.cy = v.cy + shake.y * v.scale;
     f.rot = v.reduced ? 0 : shake.x * 0.0009;
@@ -142,7 +172,11 @@ export class SceneComposer {
     f.slam = this.slamK;
     const hz = 1.1 + this.heat * 3.2;
     const beat = Math.pow(0.5 + 0.5 * Math.sin(t * TAU * hz), 6);
-    f.coreBeat = (v.reduced ? 0.15 : 0.25 + this.heat * 0.75) * beat + fx.getCoreKick();
+    const music = v.beat ?? null;
+    const thump = music === null ? beat : Math.exp(-music * 5.5);
+    f.beat = music ?? 0;
+    f.beatK = music === null || v.reduced ? 0 : 0.55 + this.heat * 0.45;
+    f.coreBeat = (v.reduced ? 0.15 : 0.3 + this.heat * 0.7) * thump + fx.getCoreKick();
     // 3 分で空の色が変わる: 青い静けさ → 琥珀 → 赤
     const p = clamp01(1 - s.timeLeftSeconds / 180);
     const a = ease((p - 0.22) / 0.25);
@@ -157,6 +191,7 @@ export class SceneComposer {
     f.exposure = (v.attract ? 0.9 : 1) * (1 - 0.8 * fx.getHush());
     f.ca = v.reduced ? 0 : fx.getCa();
     f.bloom = 1;
+    f.peak = fx.getPeak();
     this.curtain += ((s.phase === 'choosing' ? 1 : 0) - this.curtain) * Math.min(1, dt * 11);
     f.curtain = this.curtain < 0.01 ? 0 : this.curtain;
 
@@ -167,7 +202,7 @@ export class SceneComposer {
     this.bodies(f, s, v);
     this.weapons(f, s, fx, dt, v);
     this.holes(f, s, dt);
-    this.events(f, s, dt);
+    this.events(f, s, dt, fx, v);
     this.fx(f, fx);
     if (s.phase === 'playing') this.launcher(f, s, v, dt);
   }
@@ -208,7 +243,7 @@ export class SceneComposer {
       let r = q.radius;
       let white = 0;
       if (q.from === 'merge' && age < 1.2) {
-        white = Math.exp(-age * (q.tier >= 6 ? 11 : 9)) * (q.tier >= 6 ? 0.5 : 0.85);
+        white = Math.exp(-age * 12) * 0.8;
         r *= 1 + 0.3 * Math.exp(-age * 9) * Math.cos(age * 26);
       }
       let sa = 0;
@@ -234,6 +269,12 @@ export class SceneComposer {
         const ux = q.vx / sp;
         const uy = q.vy / sp;
         line(f.under, q.x - ux * len, q.y - uy * len, q.x + ux * r * 0.5, q.y + uy * r * 0.5, r * 0.95, c, 0.5, 1);
+        if (s.swarm?.stage === 'active' && d > 200 && q.from === 'auto') {
+          const L = len * 1.9;
+          const wob = Math.sin(t * 31 + q.id * 5) * 0.06;
+          line(f.under, q.x - (ux - uy * wob) * L, q.y - (uy + ux * wob) * L, q.x + ux * r, q.y + uy * r, r * 1.7, [2.3, 0.62, 0.1], 0.62, 1);
+          f.under.push(q.x + ux * r * 0.3, q.y + uy * r * 0.3, r * 1.9, r * 1.9, 0, SPRITE.dot, 0, 0, 1.5, 0.42, 0.06, 0);
+        }
       }
       if (q.comet) {
         const ux = sp > 1 ? q.vx / sp : 0;
@@ -337,35 +378,70 @@ export class SceneComposer {
     if (s.holes.length === 0) this.holeR.clear();
   }
 
-  private events(f: Frame, s: ArcadeSnapshot, dt: number): void {
+  private events(f: Frame, s: ArcadeSnapshot, dt: number, fx: ArcadeEffects, v: ComposeView): void {
     const t = this.time;
     const sw = s.swarm ?? null;
     if (sw) {
       this.swarmAngle = sw.angle ?? 0;
       this.swarmFull = sw.angle === null ? 1 : 0;
     }
-    this.swarmK += ((sw ? (sw.stage === 'warning' ? 1 : 0.45) : 0) - this.swarmK) * Math.min(1, dt * 7);
+    const warn = sw?.stage === 'warning';
+    this.swarmK += ((sw ? (warn ? 1 : 0.8) : 0) - this.swarmK) * Math.min(1, dt * (sw ? 7 : 2.5));
+    this.warnK += ((warn ? 1 : 0) - this.warnK) * Math.min(1, dt * 5);
     if (this.swarmK > 0.01) {
       f.swarmK = this.swarmK;
       f.swarmAngle = this.swarmAngle;
       f.swarmFull = this.swarmFull;
+      f.swarmWarn = this.warnK;
+      this.meteors(f, v.quality, warn ? 1 - clamp01((sw?.leftSeconds ?? 0) / 1.5) : 1);
     }
     const b = s.boss ?? null;
     if (!b) {
       this.breaking = 0;
       return;
     }
-    this.breaking = b.stage === 'breaking' ? Math.min(1, this.breaking + dt * 2.6) : 0;
+    this.breaking = b.stage === 'breaking' ? Math.min(1, this.breaking + dt * 1.7) : 0;
     const dmg = clamp01(1 - b.hp / Math.max(1, b.maxHp));
-    f.boss = {
-      x: b.x + (this.breaking > 0 ? Math.sin(t * 90) * 5 * this.breaking : 0), y: b.y, r: b.radius * (1 + this.breaking * 0.06),
-      dmg, hit: 0, warn: b.stage === 'warning' ? 1 : 0, breaking: this.breaking, spin: t * 0.012, hx: 0, hy: -1,
-    };
+    const o = bossBody(b);
+    fx.setBossBody(o.x, o.y, o.r);
+    const R = o.r * (1 - 0.05 * ease(this.breaking));
+    const jit = this.breaking > 0 ? Math.sin(t * 90) * 4 * this.breaking : 0;
+    f.boss = { x: o.x + jit, y: o.y, r: R, dmg, hit: 0, warn: b.stage === 'warning' ? 1 : 0, breaking: this.breaking, spin: t * 0.012, hx: 0, hy: -1 };
+    // 大きな影が盤面へ落ちる
+    f.under.push(o.x, o.y, R * 1.75, R * 1.75, 0, SPRITE.smoke, 0, 0.3, 0, 0, 0, 1);
     f.lights.splice(4);
-    f.lights.push({ x: b.x, y: b.y, z: 0.35, reach: b.radius * 1.5, r: 0.9 + dmg * 2.2, g: 0.16 + dmg * 0.9, b: 0.04 + dmg * 0.25 });
+    f.lights.push({ x: o.x, y: o.y, z: 0.35, reach: R * 1.1, r: 0.5 + dmg * 1.5, g: 0.1 + dmg * 0.55, b: 0.03 + dmg * 0.14 });
     if (b.stage === 'active') {
-      const R = b.radius * 1.13;
-      f.top.push(b.x, b.y, R, R, 0, SPRITE.arc, -Math.PI / 2, clamp01(b.hp / Math.max(1, b.maxHp)), 2.4, 0.42, 0.08, 0.02);
+      // 残りの体力: 核に向いた面の外側に沿う弧。両端から縮む
+      const left = clamp01(b.hp / Math.max(1, b.maxHp));
+      const span = 0.24;
+      const face = Math.atan2(-o.y, -o.x);
+      const A = R * 1.07;
+      f.top.push(o.x, o.y, A, A, 0, SPRITE.arc, face - (span * TAU) / 2, span, 0.16, 0.04, 0.02, 0.022);
+      f.top.push(o.x, o.y, A, A, 0, SPRITE.arc, face - (span * left * TAU) / 2, span * left, 2.5, 0.5, 0.08, 0.022);
+    }
+  }
+
+  /** 大群の遠景: 本物の星の向こうを、燃える石が何十も流れこむ。限界の輪の手前で燃えつきる */
+  private meteors(f: Frame, quality: number, near: number): void {
+    const t = this.time;
+    const n = Math.floor(120 * quality);
+    for (let i = 0; i < n; i++) {
+      const sp = 0.5 + hash(i * 1.3) * 0.75;
+      const ph = t * sp + hash(i * 7.1);
+      const u = ph % 1;
+      const c = Math.floor(ph);
+      const a = this.swarmFull > 0.5 ? hash(i * 3.7 + c * 1.9) * TAU : this.swarmAngle + (hash(i * 3.7 + c * 1.9) - 0.5) * 1.5;
+      const r0 = 1150 - u * 800;
+      if (r0 < 1150 - 800 * near) continue;
+      const k = Math.min(1, u * 4) * clamp01((r0 - 335) / 130) * this.swarmK;
+      if (k < 0.02) continue;
+      const z = 2.5 + hash(i * 5.3) * 6.5;
+      const L = z * (9 + sp * 8);
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const heat = 0.5 + hash(i * 9.1) * 0.9;
+      line(f.under, ca * (r0 + L), sa * (r0 + L), ca * r0, sa * r0, z, [2.2, 0.55, 0.09], k * heat, 1);
     }
   }
 

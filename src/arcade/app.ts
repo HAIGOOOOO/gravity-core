@@ -21,6 +21,7 @@ import { BOARD_SIZE } from './view/palette';
 import { type ComposeView, SceneComposer, clamp01, dot, ease, line, planet } from './view/scene';
 import { RunStory, momentName } from './view/story';
 import { buildTitleArt } from './view/title-art';
+import type { AnyCardId } from './view/catalog';
 import { ArcadeUi, createArcadeStorage, type ArcadeStorage } from './view/ui';
 
 const FIXED_DT = 1 / ARCADE_TICK_HZ;
@@ -38,7 +39,12 @@ export type ArcadeAppOptions = Readonly<{
   perf?: boolean;
   /** 2D の控えで描く（確かめ用） */
   force2d?: boolean;
+  /** 曲が鳴っているか。鳴り始めを拍の頭として、核と盤面の脈を曲に合わせる */
+  isMusicPlaying?: () => boolean;
 }>;
+
+/** 曲の速さ（sound の BGM と同じ） */
+const BEAT_MS = 60_000 / 124;
 
 export type ArcadePerf = Readonly<{ cpu: readonly number[]; gpu: readonly number[]; quality: number; px: number; gl: boolean }>;
 
@@ -83,6 +89,9 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
   const scene = new SceneComposer();
   const story = new RunStory();
   const attract = new AttractPilot(options.createSim);
+  /** 次の回の計算を、題と結果の間に先に作っておく */
+  let ready: { seed: number; sim: ArcadeSim } | null = null;
+  const nextSeed = (): number => (seed + 1013904223) & 0x7fffffff;
   let photo: HTMLCanvasElement | null = null;
   const photoAt: { at: number }[] = [];
   let clock = 0;
@@ -97,6 +106,9 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
 
   const effects: ArcadeEffects = new ArcadeEffects({
     onScoreArrive: (points) => ui.popScore(points > 0),
+    onGaugeArrive: () => ui.bumpGauge(),
+    onCombo: (chain) => ui.setCombo(chain),
+    onComboEnd: (chain, points) => ui.endCombo(chain, points),
     onHaptic: (pattern) => {
       if (screen === 'play') triggerHaptic(pattern, reduced);
     },
@@ -171,6 +183,14 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     stage = new Canvas2dStage(c);
   }
 
+  let titleSize = '';
+  /** 点とカードの粒が飛んでいく先 */
+  function aimTargets(k: number): void {
+    const t = ui.scoreTarget();
+    effects.setScoreTarget((t.x - ui.cx) / k, (t.y - ui.cy) / k);
+    const g = ui.gaugeTarget();
+    effects.setGaugeTarget((g.x - ui.cx) / k, (g.y - ui.cy) / k);
+  }
   function fit(): void {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -180,8 +200,9 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     stage.resize(w, h, px);
     const u = ui.getLayout();
     const k = u.boardSize / BOARD_SIZE;
-    const t = ui.scoreTarget();
-    effects.setScoreTarget((t.x - ui.cx) / k, (t.y - ui.cy) / k);
+    aimTargets(k);
+    if (titleSize === `${w}x${h}`) return;
+    titleSize = `${w}x${h}`;
     void buildTitleArt(w, h, Math.min(2, window.devicePixelRatio || 1)).then((a) => {
       if (disposed) return;
       stage.setTitleImage(a.canvas);
@@ -204,7 +225,8 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
 
   function startRun(next: number): void {
     seed = next;
-    sim = options.createSim(next);
+    sim = ready && ready.seed === next ? ready.sim : options.createSim(next);
+    ready = null;
     screen = 'play';
     acc = 0;
     effects.reset();
@@ -214,13 +236,13 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     photoAt.length = 0;
     input.resetAim();
     ui.hideTitle();
-    fit();
+    aimTargets(ui.getLayout().boardSize / BOARD_SIZE);
   }
 
   function again(): void {
     sound.unlock();
     sound.ui('start');
-    startRun((seed + 1013904223) & 0x7fffffff);
+    startRun(nextSeed());
   }
 
   const input = createArcadeInput({
@@ -244,7 +266,6 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
   });
 
   // 全部の描き方を 1 回ずつ使っておく（初めてのブラックホールやボスで引っかからないように）
-  ui.warmDom();
   mini.clear();
   mini.cx = mini.cy = 64;
   mini.scale = 0.2;
@@ -263,12 +284,14 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       input.resetAim();
       sound.suspend();
     } else {
+      if (beatFrom !== null) beatFrom += performance.now() - last;
       last = performance.now();
       sound.resume();
     }
   }
   document.addEventListener('visibilitychange', onVisibility);
 
+  let beat: number | null = null;
   const view: ComposeView = { cx: 0, cy: 0, scale: 1, hoverAngle: null, quality: 1, reduced: false, attract: false };
   const setView = (cx: number, cy: number, size: number, isAttract: boolean): void => {
     view.cx = cx;
@@ -278,6 +301,8 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     view.quality = quality;
     view.reduced = reduced;
     view.attract = isAttract;
+    view.beat = isAttract ? null : beat;
+    view.closeUp = ui.getLayout().kind !== 'portrait';
   };
   const toScreen = (x: number, y: number): { x: number; y: number } => ({ x: frame.cx + x * frame.scale, y: frame.cy + y * frame.scale });
 
@@ -377,40 +402,82 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     resultFlags = f.map((m) => ({ at: m.at, score: m.score, name: momentName(m.kind), points: m.kind === 'evolve' ? 0 : m.points, tier: tiers[m.kind] ?? 4, big: m === story.best }));
     effects.reset();
     ui.openResult(s, story, photo);
+    ready = { seed: nextSeed(), sim: options.createSim(nextSeed()) };
   }
 
-  /** いまの画面を写真にする（描いた直後だけ写せる） */
+  /** いまの画面を写真にする（描いた直後だけ写せる）。板は使い回す */
+  const photoBoard = document.createElement('canvas');
+  photoBoard.width = 720;
+  photoBoard.height = 480;
+  const photoCtx = photoBoard.getContext('2d');
   function takePhoto(): void {
-    const c = document.createElement('canvas');
-    c.width = 720;
-    c.height = 480;
-    const g = c.getContext('2d');
-    if (!g) return;
+    if (!photoCtx) return;
     const px = stage.getPx();
     const size = Math.min(window.innerHeight, window.innerWidth) * (ui.getLayout().kind === 'portrait' ? 1 : 0.94) * px;
     const sw = ui.getLayout().kind === 'portrait' ? window.innerWidth * px : size * 1.5;
     const sh = sw / 1.5;
-    g.drawImage(stage.canvas, ui.cx * px - sw / 2, Math.max(0, ui.cy * px - sh / 2), sw, sh, 0, 0, 720, 480);
-    photo = c;
+    photoCtx.drawImage(stage.canvas, ui.cx * px - sw / 2, Math.max(0, ui.cy * px - sh / 2), sw, sh, 0, 0, 720, 480);
+    photo = photoBoard;
+  }
+
+  function paintCard(id: AnyCardId, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, t: number): void {
+    const w = canvas.width;
+    const h = canvas.height;
+    const wide = w > h;
+    mini.clear();
+    mini.time = t;
+    mini.board = 0;
+    mini.coreShow = 0;
+    const k = wide ? h / 225 : w / CARD_WORLD;
+    mini.scale = k;
+    mini.cx = wide ? w * 0.27 : w / 2;
+    mini.cy = wide ? h / 2 : h * 0.37;
+    mini.tint = [1.1, 1, 1];
+    composeCard(mini, id, t, wide ? 225 : (h / k) * 0.76);
+    stage.renderMini(mini, w, h, ctx);
   }
 
   function drawCards(): void {
-    for (const q of ui.cardCanvases) {
-      const w = q.canvas.width;
-      const h = q.canvas.height;
-      const wide = w > h;
-      mini.clear();
-      mini.time = ui.cardTime + 2;
-      mini.board = 0;
-      mini.coreShow = 0;
-      const k = wide ? h / 225 : w / CARD_WORLD;
-      mini.scale = k;
-      mini.cx = wide ? w * 0.27 : w / 2;
-      mini.cy = wide ? h / 2 : h * 0.37;
-      mini.tint = [1.1, 1, 1];
-      composeCard(mini, q.id, ui.cardTime + 2, wide ? 225 : (h / k) * 0.76);
-      stage.renderMini(mini, w, h, q.ctx);
+    for (const q of ui.cardCanvases) paintCard(q.id, q.canvas, q.ctx, ui.cardTime + 2);
+  }
+
+  /** 題の間に、遊びの途中で初めて使う物を 1 コマに 1 つずつ済ませておく */
+  let warmStep = 0;
+  function warmOne(): boolean {
+    if (ui.warmIcons()) return true;
+    switch (warmStep++) {
+      case 0:
+        ui.warmCards((id, canvas, ctx) => paintCard(id, canvas, ctx, 2));
+        return true;
+      case 1:
+        takePhoto();
+        photo = null;
+        return true;
+      case 2:
+        if (!ready && screen === 'title') ready = { seed, sim: options.createSim(seed) };
+        return true;
+      case 3:
+        ui.warmDom();
+        return true;
+      case 4:
+        // 音の読み込みと組み立て（約 0.1 秒）も、押される前に済ませる。鳴り出すのは最初に押した時
+        sound.unlock();
+        return true;
+      default:
+        return false;
     }
+  }
+
+  // 曲の拍。鳴り始めた瞬間を頭として数える
+  let beatFrom: number | null = null;
+  function beatPhase(now: number): number | null {
+    if (!options.isMusicPlaying?.()) {
+      beatFrom = null;
+      return null;
+    }
+    beatFrom ??= now + 12;
+    const p = (now - beatFrom) / BEAT_MS;
+    return p < 0 ? 0 : p % 1;
   }
 
   // ── 速さ ──
@@ -442,7 +509,8 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       gl.beginQuery(timer.TIME_ELAPSED_EXT, query!);
     }
 
-    if (warming) warming = ui.warmIcons();
+    if (warming) warming = warmOne();
+    beat = beatPhase(now);
     if (screen === 'title') drawTitle(dt);
     else if (screen === 'result') drawResult(dt);
     else {

@@ -5,7 +5,7 @@ import type { ArcadeEvent, ArcadeSnapshot, Tier } from '../types';
 import { CARD_CATALOG } from './catalog';
 import { RAINBOW_LIGHT, TAU, TIER_LIGHT, TIER_RADII, TIER_ROCK, shortPoints } from './palette';
 
-export const PK = { spark: 0, ember: 1, shard: 2, smoke: 3, mote: 4, casing: 5 } as const;
+export const PK = { spark: 0, ember: 1, shard: 2, smoke: 3, mote: 4, casing: 5, xp: 6 } as const;
 export const MAX_PARTICLES = 2600;
 const F = 14;
 type Rgb = readonly [number, number, number];
@@ -31,6 +31,12 @@ export type EffectsCallbacks = Readonly<{
   onCallout?: (c: Callout) => void;
   /** この回の見せ場になりうる瞬間（写真を撮る） */
   onMoment?: (kind: ArcadeEvent['kind'], points: number, delay: number) => void;
+  /** 続いている連鎖の段（大きな言葉とは別の、1 か所に居続ける数字） */
+  onCombo?: (chain: number) => void;
+  /** 連鎖が終わり、点がまとまった */
+  onComboEnd?: (chain: number, points: number) => void;
+  /** カードの粒が着いた */
+  onGaugeArrive?: () => void;
 }>;
 
 export class ArcadeEffects {
@@ -77,6 +83,18 @@ export class ArcadeEffects {
   bossHitY = -1;
   private tornCarry = 0;
 
+  /** 大技・爆発の間だけ上がる。画面の明るさの上限をゆるめる */
+  private peak = 0;
+  private gaugeX = 560;
+  private gaugeY = 0;
+  private mergeLoad = 0;
+  private lastChainStop = -9;
+  private lastBurst = -9;
+  private bossQuiet = false;
+  private bossX = 0;
+  private bossY = 0;
+  private bossR = 0;
+
   constructor(private readonly cb: EffectsCallbacks = {}) {}
 
   setReducedMotion(on: boolean): void {
@@ -90,7 +108,19 @@ export class ArcadeEffects {
     this.targetY = y;
   }
 
+  /** カードのたまり具合を見せる場所（論理 px） */
+  setGaugeTarget(x: number, y: number): void {
+    this.gaugeX = x;
+    this.gaugeY = y;
+  }
+  getPeak(): number {
+    return this.peak;
+  }
+
   reset(): void {
+    this.peak = this.mergeLoad = 0;
+    this.lastChainStop = this.lastBurst = -9;
+    this.bossQuiet = false;
     this.p.fill(0);
     this.waves.length = 0;
     this.blasts.length = 0;
@@ -110,6 +140,8 @@ export class ArcadeEffects {
   getSimTimeScale(): number {
     if (this.reduced) return 1;
     if (this.hitstop > 0) return 0;
+    // ボスが割れる直前は、時間ごと息を止める
+    if (this.bossQuiet) return 0.5;
     return this.slowLeft > 0 ? this.slowScale : 1;
   }
   getShakeOffset(): Readonly<{ x: number; y: number }> {
@@ -158,7 +190,7 @@ export class ArcadeEffects {
     this.head = (this.head + 1) % MAX_PARTICLES;
     const p = this.p;
     // 点の粒は途中で消さない（着くまでが気持ちよさ）
-    if (p[o + 4]! > 0 && p[o + 11] === PK.mote && kind !== PK.mote) return;
+    if (p[o + 4]! > 0 && p[o + 11]! >= PK.mote && p[o + 11] !== PK.casing && kind !== PK.mote && kind !== PK.xp) return;
     p[o] = x;
     p[o + 1] = y;
     p[o + 2] = vx;
@@ -190,11 +222,11 @@ export class ArcadeEffects {
   }
 
   /** 点の粒。はじけて、少し漂い、スコアへ吸い込まれる */
-  motes(x: number, y: number, count: number, spread: number, c: Rgb = GOLD): void {
+  motes(x: number, y: number, count: number, spread: number, c: Rgb = GOLD, hang = 0): void {
     for (let i = this.n(count); i > 0; i--) {
       const a = this.rand() * TAU;
       const v = spread * (0.35 + 0.65 * this.rand());
-      this.emit(PK.mote, x, y, Math.cos(a) * v, Math.sin(a) * v, 2.6, 5.5 + this.rand() * 4, c, 4.2);
+      this.emit(PK.mote, x, y, Math.cos(a) * v, Math.sin(a) * v, 2.6 + hang * (0.4 + 0.6 * this.rand()), 5.5 + this.rand() * 4, c, hang > 0 ? 2.6 : 4.2);
     }
   }
 
@@ -312,26 +344,35 @@ export class ArcadeEffects {
         const R = TIER_RADII[res]!;
         const chain = ev.chain ?? 1;
         const big = ev.weight >= 2 || chain >= 2;
+        // 同時に合体が重なるほど、1 つずつの光を小さくする（白い塊にしない）
+        this.mergeLoad += 1;
+        const q = 1 / (1 + this.mergeLoad * 0.34);
         if (ev.fromPoints && big) {
           for (const f of ev.fromPoints) this.bolts.push({ x0: f.x, y0: f.y, x1: x, y1: y, age: 0, life: 0.32, width: 9 + chain * 2, rgb: c });
         }
-        this.wave(x, y, R * 0.9, Math.min(R * (big ? 2.6 : 1.9), R + 105), big ? 0.38 : 0.26, big ? 8 : 6, c);
-        this.burst(PK.spark, x, y, (big ? 14 + chain * 4 : 7) + res, c, 120, big ? 620 : 340, 2.2, big ? 5.5 : 4, 0.16, big ? 0.55 : 0.34, 3);
+        this.wave(x, y, R * 0.9, Math.min(R * (big ? 2.6 : 1.9), R + 105), big ? 0.38 : 0.26, (big ? 8 : 6) * (0.45 + 0.55 * q), c);
+        this.burst(PK.spark, x, y, ((big ? 12 + Math.min(8, chain) * 3 : 7) + res) * (0.4 + 0.6 * q), c, 120, big ? 620 : 340, 2.2, big ? 5.5 : 4, 0.16, big ? 0.55 : 0.34, 3);
         this.burst(PK.ember, x, y, 3 + res, c, 30, 160, 3, 7, 0.25, 0.6, 2.4, 0.7);
-        this.light(x, y, 1.1 + Math.min(4, res) * 0.2 + (big ? 0.5 : 0), 110 + Math.min(5, res) * 20, 0.32, c);
-        this.motes(x, y, big ? 3 + chain : 2, 200);
+        this.light(x, y, (0.9 + Math.min(4, res) * 0.15 + (big ? 0.4 : 0)) * q, 110 + Math.min(5, res) * 20, 0.32, c);
+        this.motes(x, y, big ? 3 + Math.min(9, chain) : 2, 200);
+        // カードの粒。手で起こした合体ほど多い
+        if (!snap.gauge.ready) this.xp(x, y, ev.auto ? 1 : Math.min(4, 1 + chain));
         if (res >= 6) {
           this.blast(x, y, R * 0.9, R * 2.3, 0.6, [c[0] * 0.45, c[1] * 0.45, c[2] * 0.45], true);
           this.shake(5);
         }
         if (chain >= 3) {
-          this.stop(0.05);
-          this.slow(0.8, 0.22);
-          this.shake(Math.min(9, 2.5 + chain));
-          this.kick(0.16 + chain * 0.03);
+          // 止まりは見せ場の合図。続けて起きても 1 秒に 1 回まで（遊びの流れを止めない）
+          if (this.time - this.lastChainStop > 1) {
+            this.lastChainStop = this.time;
+            this.stop(0.05);
+            this.slow(0.8, 0.16);
+          }
+          this.shake(Math.min(7, 2 + chain * 0.5));
+          this.kick((0.12 + Math.min(10, chain) * 0.03) * (0.3 + 0.7 * q));
           this.cb.onHaptic?.(22);
+          this.cb.onCombo?.(chain);
         } else this.cb.onHaptic?.(big ? 15 : 10);
-        if (chain >= 3 && !busyHole) this.say(`${chain}`, '連鎖', chain >= 5 ? 'gold' : 'plain', 1, 0.8, chain < 5 ? 0.62 : Math.min(1.4, 0.62 + chain * 0.1));
         break;
       }
       case 'chainEnd': {
@@ -340,7 +381,7 @@ export class ArcadeEffects {
         if (pts > 0 && chain >= 2) {
           this.deliver(pts);
           this.motes(x, y, 6 + chain * 3, 300);
-          if (chain >= 4 && !busyHole) this.say(`+${shortPoints(pts)}`, `${chain} 連鎖`, 'gold', 1, 0.75, Math.min(1.4, 0.72 + chain * 0.1));
+          if (chain >= 3) this.cb.onComboEnd?.(chain, pts);
           if (chain >= 4) this.cb.onMoment?.('chainEnd', pts, 0.05);
         }
         break;
@@ -407,18 +448,23 @@ export class ArcadeEffects {
         this.cb.onHaptic?.(14);
         break;
       case 'holeCollapse':
-        // ため。音も光も引いて、点だけが残る
-        this.wave(x, y, 420, 8, 0.4, 20, WHITE);
-        this.hushTarget = 1;
-        this.slow(0.55, 0.42);
+        // ため: 0.15 秒で点までつぶれ、0.15 秒だけ何も無くなる（音の無音と同じ所）
+        this.wave(x, y, 420, 8, 0.16, 22, WHITE);
+        this.hitstop = this.slowLeft = 0;
         this.kick(-0.5);
-        this.later(0.8, () => {
+        this.later(0.15, () => {
+          this.hushTarget = 1;
+        });
+        this.later(0.7, () => {
           this.hushTarget = 0;
         });
         break;
       case 'holeBurst': {
         const pts = ev.points ?? 0;
-        const k = Math.min(1.7, 1 + (ev.count ?? 0) * 0.03);
+        const twin = this.time - this.lastBurst < 0.25;
+        this.lastBurst = this.time;
+        const k = Math.min(1.7, 1 + (ev.count ?? 0) * 0.03) * (twin ? 0.6 : 1);
+        this.peak = 1;
         this.hushTarget = 0;
         this.hush = 0;
         this.stop(0.12);
@@ -432,8 +478,8 @@ export class ArcadeEffects {
         this.wave(x, y, 10, 420, 0.8, 12, FIRE, false, 0.14);
         this.bigBoom(x, y, k, [2.6, 1.05, 0.2], [0.9, 1.3, 2.4]);
         // 点の雨: ためた点が噴き上がってスコアへ流れ込む
-        for (let i = 0; i < 6; i++) this.later(0.05 + i * 0.09, () => this.motes(x, y, 30 + (ev.count ?? 0) * 2, 620 - i * 50));
-        this.deliver(pts, 0.9);
+        for (let i = 0; i < 6; i++) this.later(0.05 + i * 0.09, () => this.motes(x, y, 30 + (ev.count ?? 0) * 2, 760 - i * 60, GOLD, 0.5));
+        this.deliver(pts, 1.15);
         if (pts > 0) this.say(`+${shortPoints(pts)}`, '', 'gold', 3, 1.5, 1.55);
         this.cb.onMoment?.('holeBurst', pts, 0.2);
         this.cb.onHaptic?.([35, 25, 50]);
@@ -445,10 +491,14 @@ export class ArcadeEffects {
         this.shake(13);
         this.kick(-0.9);
         this.caK = 0.013;
-        this.flash(0.7, [0.7, 1.3, 1.9], 0, 0);
-        this.wave(0, 0, 760, 44, 0.55, 40, ICE, true);
-        this.wave(0, 0, 44, 620, 0.6, 24, WHITE, true, 0.28);
-        this.wave(0, 0, 520, 30, 0.42, 18, ICE, false, 0.06);
+        this.wave(0, 0, 760, 44, 0.27, 40, ICE, true);
+        this.wave(0, 0, 560, 40, 0.25, 18, ICE);
+        this.wave(0, 0, 44, 700, 0.6, 30, [1.4, 2.2, 2.9], true, 0.26);
+        this.later(0.26, () => {
+          this.peak = Math.max(this.peak, 0.6);
+          this.flash(0.6, [0.5, 1.2, 2.0], 0, 0);
+          this.burst(PK.spark, 0, 0, 70, ICE, 300, 1300, 3, 7, 0.3, 0.8, 2);
+        });
         for (const b of snap.bodies) {
           const d = Math.hypot(b.x, b.y) || 1;
           for (let i = this.n(3); i > 0; i--) this.emit(PK.spark, b.x, b.y, (-b.x / d) * (300 + this.rand() * 700), (-b.y / d) * (300 + this.rand() * 700), 0.2 + this.rand() * 0.25, 4, ICE, 0.5);
@@ -458,8 +508,17 @@ export class ArcadeEffects {
         this.say('重力崩壊', '', 'ice', 3, 0.95, 1);
         this.cb.onHaptic?.([40, 20, 45]);
         break;
+      case 'offer':
+        // 札が台に叩きつけられる瞬間（音の山と同じ 0.15 秒後）
+        this.later(0.15, () => {
+          this.shake(9);
+          this.kick(-0.5);
+          this.cb.onHaptic?.(25);
+        });
+        break;
       case 'evolve': {
         this.stop(0.12);
+        this.peak = 0.8;
         this.shake(13);
         this.kick(1.1);
         this.caK = 0.014;
@@ -476,6 +535,7 @@ export class ArcadeEffects {
       }
       case 'overdrive':
         this.stop(0.14);
+        this.peak = 0.7;
         this.slow(0.5, 0.4);
         this.shake(16);
         this.kick(1.2);
@@ -495,25 +555,25 @@ export class ArcadeEffects {
         break;
       case 'supernova': {
         const pts = ev.points ?? 0;
-        // 一瞬、星が点まで縮んで十字に光る → 大爆発 → 残骸の殻が残る
+        // 音の頭と同じ瞬間に爆発し、残骸の殻が残る
+        this.peak = 1;
         this.stop(0.2);
         this.slow(0.32, 0.95);
         this.shake(20);
         this.caK = 0.02;
-        this.wave(x, y, 340, 6, 0.18, 26, WHITE);
-        this.wave(x, y, 10, 1150, 1.25, 46, WHITE, true, 0.14);
-        this.wave(x, y, 10, 820, 1.05, 30, GOLD, true, 0.22);
-        this.wave(x, y, 10, 560, 0.95, 22, ICE, true, 0.32);
+        this.wave(x, y, 10, 1150, 1.25, 46, WHITE, true, 0);
+        this.wave(x, y, 10, 820, 1.05, 30, GOLD, true, 0.1);
+        this.wave(x, y, 10, 560, 0.95, 22, ICE, true, 0.2);
         this.light(x, y, 9, 700, 1.9, [2.4, 2.0, 1.5]);
         this.star(x, y, 1);
-        this.later(this.reduced ? 0 : 0.15, () => {
+        this.later(0, () => {
           this.flash(1.3, [2.1, 1.5, 0.85], x, y);
           this.kick(1.7);
           this.bigBoom(x, y, 2, [2.7, 1.2, 0.3], [0.5, 1.2, 2.8]);
           this.blast(x, y, 60, 760, 2.5, [2.2, 0.55, 0.9], true, 0.1);
         });
-        for (let i = 0; i < 7; i++) this.later(0.3 + i * 0.1, () => this.motes(x, y, 42, 760 - i * 50));
-        this.deliver(pts, 1.1);
+        for (let i = 0; i < 7; i++) this.later(0.3 + i * 0.1, () => this.motes(x, y, 42, 900 - i * 60, GOLD, 0.7));
+        this.deliver(pts, 1.5);
         this.later(0.16, () => this.say('超新星', pts > 0 ? `+${shortPoints(pts)}` : '', 'gold', 4, 1.9, 1.3));
         this.cb.onMoment?.('supernova', pts, 0.42);
         this.cb.onHaptic?.([60, 30, 80]);
@@ -549,9 +609,14 @@ export class ArcadeEffects {
         const d = Math.hypot(x - bx, y - by) || 1;
         const nx = (x - bx) / d;
         const ny = (y - by) / d;
-        this.bossHit = 1;
-        this.bossHitX = nx;
-        this.bossHitY = ny;
+        this.bossHit = Math.max(this.bossHit, 0.75);
+        if (this.bossR > 0) {
+          this.bossHitX = (x - this.bossX) / this.bossR;
+          this.bossHitY = (y - this.bossY) / this.bossR;
+        } else {
+          this.bossHitX = nx;
+          this.bossHitY = ny;
+        }
         for (let i = this.n(7); i > 0; i--) {
           const a = Math.atan2(ny, nx) + (this.rand() - 0.5) * 1.7;
           const v = 160 + this.rand() * 560;
@@ -565,26 +630,37 @@ export class ArcadeEffects {
       }
       case 'bossBreak': {
         const pts = ev.points ?? 0;
-        this.stop(0.24);
-        this.slow(0.26, 1.25);
+        const bx = this.bossR > 0 ? (this.bossX + x) / 2 : x;
+        const by = this.bossR > 0 ? (this.bossY + y) / 2 : y;
+        this.bossQuiet = false;
+        this.hush = this.hushTarget = 0;
+        this.peak = 1;
+        this.stop(0.2);
+        this.slow(0.3, 1.0);
         this.shake(26);
         this.caK = 0.026;
-        this.star(x, y, 1.5);
-        this.wave(x, y, 10, 1300, 1.3, 60, WHITE, true, 0.12);
-        this.wave(x, y, 10, 980, 1.2, 40, FIRE, true, 0.24);
-        this.wave(x, y, 10, 680, 1.1, 30, GOLD, true, 0.38);
-        this.light(x, y, 11, 900, 2.3, [2.6, 1.7, 0.9]);
-        this.later(this.reduced ? 0 : 0.14, () => {
-          this.flash(1.55, [2.0, 1.55, 1.1], x, y);
-          this.kick(2.1);
-          this.bigBoom(x, y, 2.5, [2.9, 0.95, 0.16], [2.6, 1.9, 0.9]);
-          this.burst(PK.shard, x, y, 90, [0.36, 0.26, 0.21], 180, 1250, 12, 46, 1.0, 2.3, 0.8);
-          this.blast(x, y, 80, 900, 2.8, [2.6, 0.7, 0.16], true, 0.12);
-        });
-        for (let i = 0; i < 9; i++) this.later(0.35 + i * 0.11, () => this.motes(x, y, 48, 900 - i * 60));
-        this.deliver(pts, 1.2);
-        this.later(0.2, () => this.say('粉砕', pts > 0 ? `+${shortPoints(pts)}` : '', 'gold', 5, 2.1, 1.6));
-        this.cb.onMoment?.('bossBreak', pts * 1.5, 0.45);
+        this.star(bx, by, 1.5);
+        this.wave(bx, by, 10, 1400, 1.3, 60, WHITE, true, 0);
+        this.wave(bx, by, 10, 1000, 1.2, 40, FIRE, true, 0.12);
+        this.wave(bx, by, 10, 700, 1.1, 30, GOLD, true, 0.26);
+        this.light(bx, by, 9, 900, 2.0, [2.6, 1.5, 0.6]);
+        this.flash(1.25, [1.9, 1.15, 0.5], bx, by);
+        this.kick(2.1);
+        this.bigBoom(bx, by, 2.4, [2.9, 0.95, 0.16], [2.6, 1.5, 0.5]);
+        // 殻が大きな塊のまま飛び散る
+        const R = this.bossR || 200;
+        for (let i = this.n(34); i > 0; i--) {
+          const a = this.rand() * TAU;
+          const d = R * Math.sqrt(this.rand());
+          const v = 160 + this.rand() * 620;
+          this.emit(PK.shard, this.bossX + Math.cos(a) * d, this.bossY + Math.sin(a) * d, Math.cos(a) * v, Math.sin(a) * v, 1.3 + this.rand() * 1.5, 22 + this.rand() * this.rand() * 74, [0.3, 0.21, 0.17], 0.7);
+        }
+        this.burst(PK.shard, bx, by, 70, [0.36, 0.26, 0.21], 180, 1250, 8, 30, 1.0, 2.3, 0.8);
+        this.blast(bx, by, 80, 950, 2.8, [2.6, 0.7, 0.16], true, 0.06);
+        for (let i = 0; i < 10; i++) this.later(0.12 + i * 0.1, () => this.motes(bx, by, 52, 1150 - i * 80, GOLD, 1.0));
+        this.deliver(pts, 1.9);
+        this.later(0.16, () => this.say('粉砕', pts > 0 ? `+${shortPoints(pts)}` : '', 'gold', 5, 2.1, 1.6));
+        this.cb.onMoment?.('bossBreak', pts * 1.5, 0.3);
         this.cb.onHaptic?.([80, 40, 120]);
         break;
       }
@@ -612,6 +688,7 @@ export class ArcadeEffects {
         break;
       }
       case 'over':
+        this.peak = 1;
         this.flash(1.0, [1.9, 1.35, 0.6], 0, 0);
         this.wave(0, 0, 30, 1100, 1.2, 40, GOLD, true);
         this.bigBoom(0, 0, 1.5, GOLD, WHITE);
@@ -621,7 +698,23 @@ export class ArcadeEffects {
     }
   }
 
-  /** 十字の光。爆発の直前に 1 回だけ */
+  /** カードへ飛ぶ粒 */
+  private xp(x: number, y: number, count: number): void {
+    for (let i = 0; i < count; i++) {
+      const a = this.rand() * TAU;
+      const v = 130 + this.rand() * 190;
+      this.emit(PK.xp, x, y, Math.cos(a) * v, Math.sin(a) * v, 2.6, 6 + this.rand() * 2.5, [1.5, 1.42, 1.2], 4.2);
+    }
+  }
+
+  /** 見えているボスの大きさと場所（計算の当たりより大きく、外側へそびえる） */
+  setBossBody(x: number, y: number, r: number): void {
+    this.bossX = x;
+    this.bossY = y;
+    this.bossR = r;
+  }
+
+  /** 十字の光。爆発と同時に 1 回だけ */
   private star(x: number, y: number, k: number): void {
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI + 0.12;
@@ -647,6 +740,16 @@ export class ArcadeEffects {
         this.cb.onScoreArrive?.(d.points);
       }
     }
+    this.mergeLoad *= Math.exp(-dt * 7);
+    this.peak *= Math.exp(-dt * 1.9);
+    const quiet = snap.boss?.stage === 'breaking';
+    if (quiet && !this.bossQuiet) {
+      this.stop(0.1);
+      this.kick(-0.9);
+      this.hushTarget = 0.72;
+    }
+    if (!quiet && this.bossQuiet) this.hushTarget = 0;
+    this.bossQuiet = quiet;
     let rest = dt;
     if (this.hitstop > 0) {
       const used = Math.min(this.hitstop, rest);
@@ -662,7 +765,7 @@ export class ArcadeEffects {
     let rumble = 0;
     for (const h of snap.holes) rumble = Math.max(rumble, h.stage === 'eating' ? 0.8 + h.frenzy * 5.5 : 0);
     if (snap.swarm) rumble = Math.max(rumble, snap.swarm.stage === 'warning' ? 3.2 : 2.2);
-    if (snap.boss?.stage === 'breaking') rumble = Math.max(rumble, 9);
+    if (this.bossQuiet) rumble = Math.max(rumble, 3.5);
     if (snap.heat > 80) rumble = Math.max(rumble, (snap.heat - 80) * 0.12);
     if (this.reduced) rumble *= 0.15;
     const amp = this.shakeAmp + (snap.phase === 'playing' ? rumble : 0);
@@ -679,7 +782,7 @@ export class ArcadeEffects {
     this.flashK *= Math.exp(-dt * 5.2);
     if (this.flashK < 0.003) this.flashK = 0;
     this.caK *= Math.exp(-dt * 5);
-    this.hush += (this.hushTarget - this.hush) * Math.min(1, dt * 14);
+    this.hush += (this.hushTarget - this.hush) * Math.min(1, dt * 26);
     this.coreKick *= Math.exp(-dt * 5);
     this.bossHit *= Math.exp(-dt * 11);
 
@@ -751,12 +854,14 @@ export class ArcadeEffects {
       const k = Math.exp(-p[o + 10]! * dt);
       vx *= k;
       vy *= k;
-      if (kind === PK.mote) {
+      if (kind === PK.mote || kind === PK.xp) {
+        const tx = kind === PK.xp ? this.gaugeX : this.targetX;
+        const ty = kind === PK.xp ? this.gaugeY : this.targetY;
         const age = p[o + 5]! - nl;
-        const wait = 0.16 + p[o + 12]! * 0.34;
+        const wait = p[o + 5]! - 2.6 + 0.16 + p[o + 12]! * 0.34;
         if (age > wait) {
-          const dx = this.targetX - p[o]!;
-          const dy = this.targetY - p[o + 1]!;
+          const dx = tx - p[o]!;
+          const dy = ty - p[o + 1]!;
           const d = Math.hypot(dx, dy) || 1;
           const v = 260 + (age - wait) * 3400;
           const m = Math.min(1, dt * (5 + (age - wait) * 26));
@@ -764,7 +869,8 @@ export class ArcadeEffects {
           vy += ((dy / d) * v - vy) * m;
           if (d < Math.max(26, v * dt * 1.2)) {
             p[o + 4] = 0;
-            arrived++;
+            if (kind === PK.xp) this.cb.onGaugeArrive?.();
+            else arrived++;
             continue;
           }
         }
