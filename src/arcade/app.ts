@@ -154,7 +154,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       mini.cx = 64;
       mini.cy = 64;
       mini.scale = 128 / 250;
-      composeCard(mini, id, 3.3, 250);
+      composeCard(mini, id, id === 'missile' ? 3.92 : 3.3, 250);
       stage.renderMini(mini, 128, 128, ctx);
     },
   );

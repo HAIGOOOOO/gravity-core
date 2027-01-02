@@ -1,7 +1,7 @@
 // 題の後ろで勝手に遊ぶ人。置きっぱなしでも盤面が育ち、爆発し、人を呼ぶ。
 import { ARCADE_TICK_HZ, type ArcadeEvent, type ArcadeSim, type ArcadeSnapshot, type CreateArcadeSim } from '../types';
 
-const WARM_TICKS = ARCADE_TICK_HZ * 34;
+const WARM_TICKS = ARCADE_TICK_HZ * 52;
 
 export class AttractPilot {
   private sim: ArcadeSim | null = null;

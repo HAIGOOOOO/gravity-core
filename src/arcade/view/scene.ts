@@ -208,7 +208,7 @@ export class SceneComposer {
       let r = q.radius;
       let white = 0;
       if (q.from === 'merge' && age < 1.2) {
-        white = Math.exp(-age * (q.tier >= 6 ? 9 : 6.5)) * (q.tier >= 6 ? 0.55 : 1);
+        white = Math.exp(-age * (q.tier >= 6 ? 11 : 9)) * (q.tier >= 6 ? 0.5 : 0.85);
         r *= 1 + 0.3 * Math.exp(-age * 9) * Math.cos(age * 26);
       }
       let sa = 0;
@@ -487,8 +487,8 @@ export class SceneComposer {
       const gc: Rgb = same ? [2.8, 1.8, 0.35] : [1.1, 1.08, 1.0];
       if (mid) f.top.push(ux * hit, uy * hit, rr, rr, 0, SPRITE.arc, 0, 1, gc[0] * k, gc[1] * k, gc[2] * k, same ? 0.08 : 0.055);
     }
-    const q = Math.max(30, R + 15);
-    f.top.push(x, y, q, q, a + Math.PI, SPRITE.cradle, 0, 0, 1.25, 1.2, 1.08, 1);
+    const q = Math.max(33, R + 18);
+    f.top.push(x, y, q, q, a + Math.PI, SPRITE.cradle, 0, 0, 1.9, 1.8, 1.55, 1);
     dot(f.under, x, y, q * 1.9, c, 0.32 * this.aimK);
     const grow = 0.45 + 0.55 * (1 - Math.pow(1 - load, 3));
     planet(f, x, y, R * grow, s.nextIsComet ? 6 : tier, t * 0.08, { seed: 3, k: 1.25, white: s.nextIsComet ? 0.5 : 0 });

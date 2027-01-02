@@ -180,7 +180,7 @@ void main(){
     vec3 lc=mix(vec3(.10,.15,.27),vec3(.85,.20,.04),smoothstep(.15,.9,uHeat));
     c=mix(c,c*.30,in1*uBoard);
     c+=uBoard*(dens*(in1*1.2+out1*.35)*(dc+lc*core*1.3));
-    c+=uBoard*uSlam*in1*vec3(.16,.62,1.05)*pow(texture(uNoise,vec2(u*16.+r*.0016,r*.0011+uTime*.9)).r,3.)*6.5*smoothstep(30.,300.,r);
+    c+=uBoard*uSlam*in1*vec3(.16,.62,1.05)*pow(texture(uNoise,vec2(u*16.+r*.0016,r*.0011+uTime*.9)).r,3.)*4.*smoothstep(30.,300.,r);
     // 限界の輪。熱がたまると上から時計回りに赤く埋まり、一周で暴走
     float px1=1./uCam.x; float d=abs(r-320.);
     float top=fract((ang+PI*.5)/TAU+1.); float fill=step(top,uHeat)*step(.005,uHeat);
@@ -259,6 +259,7 @@ void main(){
       vec3 L=normalize(vec3(dl/max(dist,1.)*1.0,uLit[i].z)); float nl=dot(n,L);
       lit+=uLitC[i]*fo*max(0.,nl*.86+.14); rimL+=fo*max(0.,nl+.35);
     }
+    lit=lit/(1.+max(lit.r,max(lit.g,lit.b))*.30)*1.22; rimL=min(rimL,1.5);
     if(r<1.+aa){
       vec4 s=textureLod(uSurf,vec3(sph(n,fB.x,tilt),float(t)),lod); vec3 alb=pow(s.rgb,vec3(2.1))*1.12;
       float fres=pow(1.-n.z,2.6);
@@ -444,7 +445,7 @@ void main(){
   else if(k==9){ float w=fC.a; float d=abs(r-(1.-w))-w; float aa=1.3/(fA.z*uCam.x); float an=fract((atan(q.y,q.x)-fB.z)/TAU+1.); float g=smoothstep(aa,-aa,d)*step(an,fB.w); o=vec4(c*g,g); }
   else if(k==10){ float x=(q.x*.5+.5)*fA.z*2.; float g=smoothstep(.34,.26,abs(fract((x+uTime*120.)/17.)-.5))*smoothstep(1.,.5,abs(q.y)); g*=smoothstep(0.,.1,q.x*.5+.5); o=vec4(c*g,a*g); }
   else if(k==11){ // 発射台: 次の星を抱える爪。右 = 核の向き
-    float aa=1.5/(fA.z*uCam.x); float an=atan(q.y,q.x); float ring=abs(r-.80)-.055; float op=step(.62,abs(an)); float d=max(ring,.62-abs(an)); float back=box(q+vec2(.93,0.),vec2(.07,.30)); float g=max(smoothstep(aa,-aa,ring)*op,smoothstep(aa,-aa,back)); float s=max(smoothstep(.10,0.,ring)*op,smoothstep(.1,0.,back))*.6; o=vec4(c*g,max(g,s)); }
+    float aa=1.5/(fA.z*uCam.x); float an=atan(q.y,q.x); float ring=abs(r-.80)-.085; float op=step(.62,abs(an)); float d=max(ring,.62-abs(an)); float back=box(q+vec2(.95,0.),vec2(.10,.34)); float g=max(smoothstep(aa,-aa,ring)*op,smoothstep(aa,-aa,back)); float s=max(smoothstep(.10,0.,ring)*op,smoothstep(.1,0.,back))*.6; o=vec4(c*g,max(g,s)); }
   else if(k==12){ // 爆発の殻: 糸のように裂けて広がる（超新星の残骸）
     float t=fB.z; if(r>1.) discard; vec2 u=q*.5+fB.w; vec2 wv=texture(uNoise,u*.6).rg-.5; float n=texture(uNoise,u*1.1+wv*.6).b; float n2=texture(uNoise,u*2.7+wv*.8).b; float sh=exp(-pow((r-.80+(n-.3)*.22)/mix(.07,.19,t),2.)); float in1=smoothstep(.9,.2,r)*.5;
     float f=(sh*1.5+in1)*pow(n*.9+n2*.55,2.1)*2.3; float ed=smoothstep(1.,.88,r); o=vec4(mix(c,vec3(4.,3.4,2.6)*max(c.r,max(c.g,c.b))*.4,clamp(1.-t*3.,0.,1.))*f*ed*(1.-t)*(1.-t),0.); }
