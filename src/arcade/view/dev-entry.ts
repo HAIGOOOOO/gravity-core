@@ -1,6 +1,8 @@
 // dev/arcade.html 用の起動スクリプト。
-// 今は見本の計算（fake-sim.ts）をつなぐ。URL の ?mode=showcase / ?mode=stress / ?autostart=1 で検証モードも開ける。
+// 本物の計算と音をつなぐ。?mode=showcase / ?mode=stress は見本の計算（演出と速さの確かめ用）。
 import { mountArcadeApp, type ArcadeAppHandle } from '../app';
+import { createArcadeSim } from '../sim';
+import { createArcadeSound } from '../sound';
 import { createFakeArcadeSim } from './fake-sim';
 
 declare global {
@@ -13,15 +15,16 @@ const host = document.getElementById('arcade-app');
 if (host) {
   const params = new URLSearchParams(window.location.search);
   const rawMode = params.get('mode');
-  const mode = rawMode === 'showcase' || rawMode === 'stress' ? rawMode : 'play';
-  const autoStart = params.get('autostart') === '1' || mode === 'showcase' || mode === 'stress';
+  const mode = rawMode === 'showcase' || rawMode === 'stress' ? rawMode : null;
+  const autoStart = params.get('autostart') === '1' || mode !== null;
   const seedParam = Number(params.get('seed'));
-  const seed = Number.isFinite(seedParam) && seedParam > 0 ? Math.floor(seedParam) : 20270102;
+  const seed = Number.isFinite(seedParam) && seedParam > 0 ? Math.floor(seedParam) : undefined;
   const reduced = params.get('reduced') === '1' ? true : undefined;
 
   window.__ARCADE_APP__ = mountArcadeApp(host, {
-    createSim: (s) => createFakeArcadeSim(s, { mode }),
-    seed,
+    createSim: mode ? (s) => createFakeArcadeSim(s, { mode }) : createArcadeSim,
+    createSound: createArcadeSound,
+    ...(seed === undefined ? {} : { seed }),
     autoStart,
     reducedMotion: reduced,
   });

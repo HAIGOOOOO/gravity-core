@@ -78,6 +78,21 @@ export type HoleView = Readonly<{
   maxTier: Tier;
 }>;
 
+/** ボス星。ほかの星とは合体せず、山を押しながら核へ迫る */
+export type BossView = Readonly<{
+  x: number;
+  y: number;
+  radius: number;
+  hp: number;
+  maxHp: number;
+  /** warning = 予告（まだ触れない） / active / breaking = 割れて大爆発する直前のため */
+  stage: 'warning' | 'active' | 'breaking';
+  /** 割れなかった時に去る（または核へ届く）までの秒 */
+  leftSeconds: number;
+  /** 何体目か（1 から） */
+  index: number;
+}>;
+
 export type ArcadeSnapshot = Readonly<{
   tick: number;
   phase: ArcadePhase;
@@ -108,6 +123,10 @@ export type ArcadeSnapshot = Readonly<{
   missiles: readonly Readonly<{ id: number; x: number; y: number; vx: number; vy: number; targetId: number | null }>[];
   magnetLinks: readonly Readonly<{ a: number; b: number }>[];
   holes: readonly HoleView[];
+  /** 巨大なボス星。撃つ・武器で削り、割れば大爆発。居ない時は null（古い見本では付かない） */
+  boss?: BossView | null;
+  /** 星の大群。warning の間は予告、その後に外から一斉に降る。無い時は null */
+  swarm?: Readonly<{ stage: 'warning' | 'active'; leftSeconds: number; /** 来る向き（輪の一部から来る時） */ angle: number | null }> | null;
   stats: Readonly<{
     shots: number;
     autoShots: number;
@@ -116,8 +135,11 @@ export type ArcadeSnapshot = Readonly<{
     maxChain: number;
     supernovas: number;
     slams: number;
+    /** 1 つの穴で入った点の最高 */
     holeBest: number;
     overdrives: number;
+    /** 割ったボスの数 */
+    bosses?: number;
   }>;
 }>;
 
@@ -147,6 +169,14 @@ export type ArcadeEvent = Readonly<{
     | 'overLimitStart'
     | 'overLimitEnd'
     | 'overdrive' // 熱 100。外側の星を吹き飛ばして点に変える
+    | 'swarmWarn' // 大群の予告
+    | 'swarmStart'
+    | 'swarmEnd'
+    | 'bossWarn' // ボスの予告
+    | 'bossAppear'
+    | 'bossHit' // 当たって削れた。points は割れた時にまとめて入る分、ratio は残りの割合
+    | 'bossBreak' // 割れた。points が全部入り、周りの星も巻き込む
+    | 'bossEscape' // 割れなかった
     | 'lastTen' // 残り 10 秒
     | 'finaleStart'
     | 'finaleEat' // 締めで 1 個が点になった
@@ -164,6 +194,10 @@ export type ArcadeEvent = Readonly<{
   card?: CardId | EvolutionId;
   /** holeEat・holeBurst: 飲み込んだ数 */
   count?: number;
+  /** holeOpen〜holeBurst: どの穴か */
+  holeId?: number;
+  /** bossHit: 残りの割合 0〜1 */
+  ratio?: number;
   /** land・merge: ぶつかった速さ */
   speed?: number;
   /** 合体した 2 つの星の位置（光の線を引く） */
