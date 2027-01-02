@@ -190,6 +190,8 @@ export class ArcadeUi {
   private readonly cardRow: HTMLElement;
   private readonly cardTimer: HTMLElement;
   private readonly resultLayer: HTMLElement;
+  /** ブースの見せる遊びの上にかぶせる板。どこを押しても始まる */
+  readonly demoLayer: HTMLElement;
   private readonly muteBtns: HTMLButtonElement[];
   private readonly reducedBtns: HTMLButtonElement[];
 
@@ -238,6 +240,7 @@ export class ArcadeUi {
         <div class="ac-cards-head"><h2>選べ！</h2><div class="ac-cards-timer"><i></i></div></div>
         <div class="ac-cards-row"></div>
       </div>
+      <div class="ac-demo" hidden><p>押すと はじまる</p></div>
       <div class="ac-result" hidden role="dialog" aria-label="結果"></div>
       <div class="ac-title">
         <h1 class="ac-sr">GRAVITY CORE</h1>
@@ -273,6 +276,7 @@ export class ArcadeUi {
     this.cardRow = this.q('.ac-cards-row');
     this.cardTimer = this.q('.ac-cards-timer i');
     this.resultLayer = this.q('.ac-result');
+    this.demoLayer = this.q('.ac-demo');
     this.muteBtns = [this.q('[data-role="mute"]')];
     this.reducedBtns = [this.q('[data-role="reduced"]')];
     this.muteBtns[0]!.addEventListener('click', () => cb.onToggleMute());
@@ -301,9 +305,9 @@ export class ArcadeUi {
     st.setProperty('--cx', `${cx}px`);
     st.setProperty('--cy', `${cy}px`);
     // カードが近づいて来る場所。PC と横は盤面の右、縦は盤面の上
-    const size = kind === 'desktop' ? Math.min(168, (w - boardSize) * 0.34) : kind === 'landscape' ? 66 : 52;
-    const top = kind === 'portrait' ? cy - boardSize * 0.463 - size * 0.78 : kind === 'landscape' ? h * 0.4 : h * 0.43;
-    this.gaugeAt = { x: kind === 'portrait' ? w / 2 : kind === 'landscape' ? w - size * 1.1 - 26 : w - (w - boardSize) * 0.235, y: top };
+    const size = kind === 'desktop' ? Math.min(168, (w - boardSize) * 0.34) : kind === 'landscape' ? 66 : 74;
+    const top = kind === 'portrait' ? cy + boardSize * 0.5 + size * 0.84 : kind === 'landscape' ? h * 0.4 : h * 0.43;
+    this.gaugeAt = { x: kind === 'portrait' ? w * 0.26 : kind === 'landscape' ? w - size * 1.1 - 26 : w - (w - boardSize) * 0.235, y: top };
     st.setProperty('--gx', `${this.gaugeAt.x}px`);
     st.setProperty('--gy', `${this.gaugeAt.y}px`);
     st.setProperty('--gw', `${size}px`);
@@ -385,9 +389,18 @@ export class ArcadeUi {
     this.cardLayer.hidden = true;
     this.resultLayer.hidden = true;
     this.resultOn = false;
+    this.demoLayer.hidden = true;
     this.refreshBest();
   }
+  /** 見せる遊び: 画面は本番と同じで、上に「押すと はじまる」だけを置く */
+  showDemo(): void {
+    this.hideTitle();
+    this.demoLayer.hidden = false;
+  }
   hideTitle(): void {
+    this.demoLayer.hidden = true;
+    this.cardLayer.hidden = true;
+    this.cardCanvases = [];
     this.endRehearsal();
     this.root.dataset.screen = 'play';
     this.titleLayer.hidden = true;
@@ -444,8 +457,9 @@ export class ArcadeUi {
     return !this.cardLayer.hidden && this.picked < 0 && nowMs - this.offerAt >= CARD_PICK_GUARD_MS;
   }
 
-  sync(s: ArcadeSnapshot, dt: number, isTitle: boolean, toScreen: (x: number, y: number) => { x: number; y: number }, nowMs = performance.now(), launcher = -Math.PI / 2): void {
+  sync(s: ArcadeSnapshot, dt: number, isTitle: boolean, toScreen: (x: number, y: number) => { x: number; y: number }, nowMs = performance.now(), launcher = -Math.PI / 2, coaching = false): void {
     if (isTitle) return;
+    if (this.root.dataset.phase !== s.phase) this.root.dataset.phase = s.phase;
     if (this.calloutLeft > 0) {
       this.calloutLeft -= dt;
       if (this.calloutLeft <= 0) this.callout.replaceChildren();
@@ -519,7 +533,7 @@ export class ArcadeUi {
       this.bankShown = 0;
       this.bank.hidden = true;
       // まだ 1 度も撃っていない人には、発射台を押す指を見せる
-      const lost = s.phase === 'playing' && s.stats.shots === 0;
+      const lost = s.phase === 'playing' && coaching;
       this.mash.hidden = !lost;
       if (lost) {
         const p = toScreen(Math.cos(launcher) * 425, Math.sin(launcher) * 425);
@@ -528,7 +542,7 @@ export class ArcadeUi {
         this.mash.dataset.calm = 'false';
       }
     }
-    this.mash.dataset.slow = String(s.stats.shots === 0);
+    this.mash.dataset.slow = String(coaching && !eating);
     this.syncCards(s, dt, nowMs);
   }
 
@@ -898,6 +912,8 @@ export class ArcadeUi {
     const box = this.resultLayer;
     box.replaceChildren();
     const left = el('div', 'ac-res-main');
+    const digits = s.score.toLocaleString('en-US').length;
+    left.style.setProperty('--len', String(Math.max(7, digits)));
     left.append(el('p', 'ac-res-nick', story.nickname(s)), el('div', 'ac-res-score', '0'));
     const diff = s.score - before;
     left.append(el('p', 'ac-res-best', before <= 0 ? '最初の記録' : saved.isNew ? `自己新　前より +${shortPoints(diff)}` : `最高まで あと ${shortPoints(-diff)}`));
@@ -927,7 +943,7 @@ export class ArcadeUi {
     back.type = 'button';
     back.addEventListener('click', () => this.cb.onTitle());
     act.append(again, back);
-    box.append(act);
+    left.append(act);
     box.hidden = false;
   }
 
@@ -951,6 +967,11 @@ export class ArcadeUi {
         f.children[1]!.textContent = m.points > 0 ? `+${shortPoints(m.points)}` : '';
       }
     });
+  }
+
+  finishResult(): void {
+    const n = this.resultLayer.querySelector<HTMLElement>('.ac-res-score');
+    if (n) n.dataset.done = 'true';
   }
 
   setResultScore(v: number): void {

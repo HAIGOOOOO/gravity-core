@@ -29,14 +29,16 @@ describe('この回の物語', () => {
 describe('大きな言葉は 1 つだけ', () => {
   const chain = (n: number): ArcadeEvent => ({ tick: 1, kind: 'merge', weight: 2, x: 0, y: 0, tier: 1, resultTier: 2, chain: n });
 
-  it('格上が出ている間、連鎖の数字は割り込まない', () => {
+  it('連鎖の数字は大きな言葉に割り込まず、いつも決まった 1 か所で数える', () => {
     const said: Callout[] = [];
-    const fx = new ArcadeEffects({ onCallout: (c) => said.push(c) });
+    const combo: number[] = [];
+    const fx = new ArcadeEffects({ onCallout: (c) => said.push(c), onCombo: (n) => combo.push(n) });
     fx.handleEvents([{ tick: 1, kind: 'slam', weight: 3, x: 0, y: 0 }, chain(5)], snap());
     expect(said.map((c) => c.text)).toEqual(['重力崩壊']);
     for (let i = 0; i < 30; i++) fx.update(0.05, snap());
-    fx.handleEvents([chain(5)], snap());
-    expect(said.at(-1)?.text).toBe('5');
+    fx.handleEvents([chain(6)], snap());
+    expect(said.map((c) => c.text)).toEqual(['重力崩壊']);
+    expect(combo).toEqual([5, 6]);
   });
 
   it('穴がある間は、穴の点だけを大きく見せる', () => {

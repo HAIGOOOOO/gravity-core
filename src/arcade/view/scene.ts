@@ -131,11 +131,15 @@ export class SceneComposer {
   private cam = 1;
   private pile = 200;
   private warnK = 0;
+  private idleFor = 0;
+  private ate = 0;
+  private seenFinale = 0;
 
   reset(): void {
     this.time = this.time % 500;
     this.cam = 1;
     this.pile = 200;
+    this.idleFor = this.ate = this.seenFinale = 0;
     this.heat = this.swarmK = this.breaking = this.slamK = this.curtain = 0;
     this.trail.clear();
     this.holeR.clear();
@@ -157,6 +161,7 @@ export class SceneComposer {
     let want = v.closeUp === true ? 1 + 0.05 * ease((250 - this.pile) / 120) : 1;
     if (s.swarm) want = s.swarm.stage === 'warning' ? 0.93 : 0.96;
     if (s.boss) want = 0.94;
+    if (s.phase === 'finale') want = 1.16;
     if (v.reduced || v.attract) want = 1;
     this.cam += (want - this.cam) * Math.min(1, dt * 2.6);
     f.scale = v.scale * this.cam * fx.getZoom();
@@ -176,6 +181,17 @@ export class SceneComposer {
     const thump = music === null ? beat : Math.exp(-music * 5.5);
     f.beat = music ?? 0;
     f.beatK = music === null || v.reduced ? 0 : 0.55 + this.heat * 0.45;
+    // 締め: 星を食べるほど核がふくれ、最後に点まで縮んで、はじける
+    f.coreR = 44;
+    if (s.phase === 'finale') {
+      this.seenFinale = Math.max(this.seenFinale, s.bodies.length);
+      const full = 1 - s.bodies.length / Math.max(1, this.seenFinale);
+      const goal = s.bodies.length === 0 ? 0.28 : 1 + full * 1.5;
+      this.ate += (goal - this.ate) * Math.min(1, dt * (goal < 1 ? 11 : 7));
+      if (this.ate <= 0) this.ate = 1;
+      f.coreR = 44 * Math.max(0.28, this.ate);
+      f.heat = Math.max(f.heat, 0.3 + full * 0.25);
+    } else this.ate = s.phase === 'over' ? this.ate : 1;
     f.coreBeat = (v.reduced ? 0.15 : 0.3 + this.heat * 0.7) * thump + fx.getCoreKick();
     // 3 分で空の色が変わる: 青い静けさ → 琥珀 → 赤
     const p = clamp01(1 - s.timeLeftSeconds / 180);
@@ -519,7 +535,13 @@ export class SceneComposer {
 
   /** 発射台・狙い・次の星。どんな爆発の中でも一番手前 */
   private launcher(f: Frame, s: ArcadeSnapshot, v: ComposeView, dt: number): void {
+    // 押していない人（始めた直後・止まってしまった人）には、次の星と同じ星へ飛ぶ見本を見せ続ける
+    this.idleFor = s.aimAngle === null ? this.idleFor + dt : 0;
+    const coach = !v.attract && (s.stats.shots === 0 || (this.idleFor > 3.5 && s.stats.merges < 12));
+    this.coaching = coach;
+    if (coach) this.coach(f, s);
     if (s.aimAngle !== null) this.aim = s.aimAngle;
+    else if (coach) this.aim = this.coachAngle;
     else if (v.hoverAngle !== null) this.aim = v.hoverAngle;
     this.aimK += ((s.aimAngle !== null ? 1 : 0.55) - this.aimK) * Math.min(1, dt * 12);
     const a = this.aim;
@@ -574,6 +596,50 @@ export class SceneComposer {
     planet(f, Math.cos(b) * (LAUNCH_RADIUS + 4), Math.sin(b) * (LAUNCH_RADIUS + 4), r2, s.next[1], t * 0.05, { seed: 5, k: 0.85 });
   }
 
+  /** 見本を見せている間 true（画面側は発射台の所に押す指を出す） */
+  coaching = false;
+  private coachAngle = -Math.PI / 2;
+  private coach(f: Frame, s: ArcadeSnapshot): void {
+    const t = this.time;
+    const tier = s.next[0];
+    let hit: ArcadeBody | null = null;
+    let best = -1;
+    for (const q of s.bodies) {
+      if (q.tier !== tier) continue;
+      const d = Math.hypot(q.x, q.y);
+      // 今の向きに近い物を選び続ける（見本が飛び回らない）
+      const turn = Math.abs(Math.atan2(Math.sin(Math.atan2(q.y, q.x) - this.coachAngle), Math.cos(Math.atan2(q.y, q.x) - this.coachAngle)));
+      const k = d * 0.2 - turn * 60 + 400;
+      if (k > best) {
+        best = k;
+        hit = q;
+      }
+    }
+    if (!hit) return;
+    const want = Math.atan2(hit.y, hit.x);
+    this.coachAngle += Math.atan2(Math.sin(want - this.coachAngle), Math.cos(want - this.coachAngle)) * 0.2;
+    const R = TIER_RADII[tier]!;
+    const c = TIER_LIGHT[tier]!;
+    const u = (t % 1.1) / 1.1;
+    const end = Math.hypot(hit.x, hit.y) + hit.radius + R;
+    const ca = Math.cos(this.coachAngle);
+    const sa = Math.sin(this.coachAngle);
+    if (u < 0.6) {
+      const r = LAUNCH_RADIUS - (LAUNCH_RADIUS - end) * ease(u / 0.6);
+      line(f.under, ca * (r + 70), sa * (r + 70), ca * r, sa * r, R, c, 0.8, 1);
+      planet(f, ca * r, sa * r, R, tier, t * 0.2, { seed: 3, k: 1.1 });
+    }
+    // 当たる相手を金の輪で示す
+    const p = u < 0.6 ? 0 : (u - 0.6) / 0.4;
+    const w = hit.radius + 7 + p * 26;
+    f.top.push(hit.x, hit.y, w, w, 0, SPRITE.arc, 0, 1, 2.8 * (1 - p), 1.8 * (1 - p), 0.35 * (1 - p), 0.1);
+  }
+
+  /** 結果の画面でも、祝いの粒と輪だけを描く */
+  sparks(f: Frame, fx: ArcadeEffects): void {
+    this.fx(f, fx);
+  }
+
   /** ゲームの外（題・結果）で使う暗い空だけの 1 コマ */
   idle(f: Frame, dt: number, tint: [number, number, number]): void {
     this.time += dt;
@@ -581,6 +647,9 @@ export class SceneComposer {
     f.time = this.time;
     f.board = 0;
     f.coreShow = 0;
+    f.coreR = 44;
+    f.peak = 0;
+    f.beatK = 0;
     f.heat = 0;
     f.over = 0;
     f.slam = 0;

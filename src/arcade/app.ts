@@ -41,6 +41,8 @@ export type ArcadeAppOptions = Readonly<{
   force2d?: boolean;
   /** 曲が鳴っているか。鳴り始めを拍の頭として、核と盤面の脈を曲に合わせる */
   isMusicPlaying?: () => boolean;
+  /** ブースの置きっぱなし用: 放っておくと自動の遊びを見せ、題へ戻る */
+  booth?: boolean;
 }>;
 
 /** 曲の速さ（sound の BGM と同じ） */
@@ -59,7 +61,10 @@ export type ArcadeAppHandle = Readonly<{
 }>;
 
 type Stage = GlStage | Canvas2dStage;
-type Screen = 'title' | 'play' | 'result';
+type Screen = 'title' | 'play' | 'result' | 'demo';
+/** ブース: 触られないまま何秒で次へ移るか、見せる遊びの長さ */
+const BOOTH_IDLE = 20;
+const BOOTH_DEMO = 27;
 
 function createNoopSound(): ArcadeSound {
   return { unlock() {}, setVolume() {}, setMuted() {}, handle() {}, update() {}, ui() {}, suspend() {}, resume() {} };
@@ -89,6 +94,10 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
   const scene = new SceneComposer();
   const story = new RunStory();
   const attract = new AttractPilot(options.createSim);
+  // 見せる遊びは、巨星が来る直前から
+  const demo = new AttractPilot(options.createSim, { warmSeconds: 50, seed: 20270116, pickDelay: 1.3 });
+  let idle = 0;
+  const live = (): boolean => screen === 'play' || screen === 'demo';
   /** 次の回の計算を、題と結果の間に先に作っておく */
   let ready: { seed: number; sim: ArcadeSim } | null = null;
   const nextSeed = (): number => (seed + 1013904223) & 0x7fffffff;
@@ -100,6 +109,8 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
   let quality = 1;
   let slowTime = 0;
   let resultTime = 0;
+  let cheers = 0;
+  let nextCheer = 0;
   let resultFlags: readonly { at: number; score: number; name: string; points: number; tier: number; big: boolean }[] = [];
   const cpu: number[] = [];
   const gpu: number[] = [];
@@ -107,13 +118,17 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
   const effects: ArcadeEffects = new ArcadeEffects({
     onScoreArrive: (points) => ui.popScore(points > 0),
     onGaugeArrive: () => ui.bumpGauge(),
-    onCombo: (chain) => ui.setCombo(chain),
-    onComboEnd: (chain, points) => ui.endCombo(chain, points),
+    onCombo: (chain) => {
+      if (live()) ui.setCombo(chain);
+    },
+    onComboEnd: (chain, points) => {
+      if (live()) ui.endCombo(chain, points);
+    },
     onHaptic: (pattern) => {
       if (screen === 'play') triggerHaptic(pattern, reduced);
     },
     onCallout: (c) => {
-      if (screen === 'play') ui.say(c);
+      if (live()) ui.say(c);
     },
     onMoment: (kind, points, delay) => {
       if (screen === 'play' && story.add(kind, points, sim.snapshot())) photoAt.push({ at: clock + delay });
@@ -132,11 +147,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       onRetry: () => again(),
       onTitle: () => {
         sound.ui('button');
-        screen = 'title';
-        input.resetAim();
-        effects.reset();
-        scene.reset();
-        ui.showTitle();
+        toTitle();
       },
       onPickCard: (index) => {
         sound.ui('button');
@@ -239,6 +250,60 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     aimTargets(ui.getLayout().boardSize / BOARD_SIZE);
   }
 
+  function toTitle(): void {
+    screen = 'title';
+    idle = 0;
+    input.resetAim();
+    effects.reset();
+    scene.reset();
+    ui.showTitle();
+  }
+
+  // ── ブースの置きっぱなし ──
+  let demoTime = 0;
+  function toDemo(): void {
+    screen = 'demo';
+    demoTime = 0;
+    effects.reset();
+    scene.reset();
+    ui.showDemo();
+  }
+  function touched(): void {
+    idle = 0;
+  }
+  function startFromDemo(e: Event): void {
+    if (screen !== 'demo') return;
+    e.preventDefault();
+    sound.unlock();
+    sound.ui('start');
+    startRun(seed);
+  }
+  function drawDemo(dt: number, now: number): void {
+    demoTime += dt;
+    const a = demo.step(dt, effects.getSimTimeScale());
+    effects.handleEvents(a.events, a.snapshot);
+    effects.update(dt, a.snapshot);
+    setView(ui.cx, ui.cy, ui.getLayout().boardSize, false);
+    view.hoverAngle = null;
+    if (ui.cardCanvases.length > 0) drawCards();
+    scene.compose(frame, a.snapshot, effects, dt, view);
+    stage.render(frame);
+    ui.sync(a.snapshot, dt, false, toScreen, now, scene.launcherAngle, false);
+    // 札の途中では切らない
+    if (demoTime > BOOTH_DEMO && a.snapshot.phase === 'playing') {
+      demo.next();
+      toTitle();
+    }
+  }
+  function boothTick(dt: number): void {
+    if (!options.booth || disposed) return;
+    idle += dt;
+    if (screen === 'title') {
+      const ok = demo.prepare(idle > 3 ? 3 : 0);
+      if (idle > BOOTH_IDLE && ok) toDemo();
+    } else if (screen === 'result' && idle > BOOTH_IDLE) toTitle();
+  }
+
   function again(): void {
     sound.unlock();
     sound.ui('start');
@@ -249,7 +314,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     boardCanvas: ui.board,
     surface: ui.canvas,
     slamButton: ui.slamButton,
-    getPhase: () => (screen === 'title' ? 'title' : sim.snapshot().phase),
+    getPhase: () => (screen === 'title' || screen === 'demo' ? 'title' : sim.snapshot().phase),
     canPickCards: () => ui.canPickCards(),
     getOfferCount: () => sim.snapshot().offers?.length ?? 0,
     sendInput,
@@ -257,7 +322,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       hover = a;
     },
     onStartOrRetry: () => {
-      if (screen === 'title') {
+      if (screen === 'title' || screen === 'demo') {
         sound.unlock();
         sound.ui('start');
         startRun(seed);
@@ -290,6 +355,11 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     }
   }
   document.addEventListener('visibilitychange', onVisibility);
+  const TOUCH = ['pointerdown', 'pointermove', 'keydown'] as const;
+  for (const t of TOUCH) window.addEventListener(t, touched);
+  ui.demoLayer.addEventListener('pointerdown', startFromDemo);
+  const onDemoKey = (e: KeyboardEvent): void => startFromDemo(e);
+  window.addEventListener('keydown', onDemoKey);
 
   let beat: number | null = null;
   const view: ComposeView = { cx: 0, cy: 0, scale: 1, hoverAngle: null, quality: 1, reduced: false, attract: false };
@@ -340,10 +410,10 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     frame.cy = 0;
     frame.scale = 1;
     const portrait = ui.getLayout().kind === 'portrait';
-    const base = h * (portrait ? 0.81 : 0.93);
-    const high = h * (portrait ? 0.2 : 0.36);
-    const x0 = portrait ? 16 : w * 0.05;
-    const x1 = w - (portrait ? 22 : w * 0.07);
+    const base = h * (portrait ? 0.845 : 0.97);
+    const high = h * (portrait ? 0.15 : 0.25);
+    const x0 = portrait ? 16 : w * 0.045;
+    const x1 = w - (portrait ? 26 : w * 0.05);
     const top = Math.max(1, s.score);
     const c = story.curve;
     const n = c.length;
@@ -354,7 +424,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     };
     const X = (sec: number): number => x0 + ((x1 - x0) * sec) / Math.max(1, n - 1);
     const Y = (v: number): number => base - Math.pow(Math.max(0, v) / top, 0.8) * high;
-    const run = reduced ? 1 : ease(clamp01((resultTime - 0.25) / 2.6));
+    const run = reduced ? 1 : ease(clamp01((resultTime - 0.6) / 1.9));
     const head = run * (n - 1);
     const steps = 110;
     let px = X(0);
@@ -377,12 +447,32 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     if (run < 1 && run > 0) dot(frame.top, px, py, 60, [3, 1.8, 0.6], 1.2);
     else dot(frame.top, px, py, 30 + 5 * Math.sin(scene.now * 3), [2.6, 1.5, 0.4], 0.8);
     frame.lights.push({ x: w * 0.3, y: 0, z: 0.8, reach: 3000, r: 1.2, g: 1.1, b: 1 });
+    // 登り切ったら頂上で花火。その後も、ときどき上がる
+    if (run >= 1 && cheers === 0) {
+      effects.cheer(px, py, portrait ? 0.8 : 1.3);
+      ui.finishResult();
+      cheers = 1;
+      nextCheer = resultTime + 0.35;
+    } else if (cheers > 0 && resultTime > nextCheer) {
+      const k = cheers < 4 ? 0.9 : 0.55;
+      const r1 = Math.abs(Math.sin(cheers * 12.9898) * 43758.5453) % 1;
+      const r2 = Math.abs(Math.sin(cheers * 78.233) * 12543.123) % 1;
+      effects.cheer(w * (0.08 + r1 * 0.86), h * (portrait ? 0.62 + r2 * 0.12 : 0.56 + r2 * 0.2), k * (portrait ? 0.6 : 1));
+      cheers++;
+      nextCheer = resultTime + (cheers < 4 ? 0.3 : 1.7 + r1);
+    }
+    scene.sparks(frame, effects);
+    const fl = effects.getFlash();
+    frame.flash = fl.k;
+    frame.flashRgb = [fl.rgb[0], fl.rgb[1], fl.rgb[2]];
+    frame.flashX = w / 2;
+    frame.flashY = h / 2;
     const flags = resultFlags.map((m) => {
       const x = X(m.at);
       const y = Y(at(m.at));
       const on = head >= m.at && run > 0;
       if (on) {
-        const since = clamp01((resultTime - 0.25) / 2.6 > 0 ? (head - m.at) / 14 : 0);
+        const since = clamp01((head - m.at) / 14);
         const r = (m.big ? (portrait ? 17 : 27) : portrait ? 9 : 14) * (1 + 1.2 * Math.exp(-since * 9));
         planet(frame, x, y, r, m.tier, scene.now * 0.12, { seed: m.at, white: Math.exp(-since * 8) });
       }
@@ -396,11 +486,14 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
   function enterResult(s: ArcadeSnapshot): void {
     screen = 'result';
     resultTime = 0;
+    cheers = 0;
+    idle = 0;
     input.resetAim();
     const f = story.flags(ui.getLayout().kind === 'portrait' ? 3 : 5);
     const tiers: Record<string, number> = { supernova: 8, holeBurst: 5, bossBreak: 0, chainEnd: 3, evolve: 6 };
     resultFlags = f.map((m) => ({ at: m.at, score: m.score, name: momentName(m.kind), points: m.kind === 'evolve' ? 0 : m.points, tier: tiers[m.kind] ?? 4, big: m === story.best }));
     effects.reset();
+    effects.dawn(window.innerWidth / 2, window.innerHeight / 2);
     ui.openResult(s, story, photo);
     ready = { seed: nextSeed(), sim: options.createSim(nextSeed()) };
   }
@@ -511,7 +604,9 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
 
     if (warming) warming = warmOne();
     beat = beatPhase(now);
+    boothTick(dt);
     if (screen === 'title') drawTitle(dt);
+    else if (screen === 'demo') drawDemo(dt, now);
     else if (screen === 'result') drawResult(dt);
     else {
       const phase = sim.snapshot().phase;
@@ -540,11 +635,11 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
         photoAt.length = 0;
         takePhoto();
       }
-      ui.sync(s, dt, false, toScreen, now, scene.launcherAngle);
+      ui.sync(s, dt, false, toScreen, now, scene.launcherAngle, scene.coaching);
       // 最後の爆発を見せてから結果へ
       if (s.phase === 'over') {
         overFor += dt;
-        if (overFor > (reduced ? 0.1 : 1.0)) enterResult(s);
+        if (overFor > (reduced ? 0.1 : 0.85)) enterResult(s);
       } else overFor = 0;
     }
 
@@ -573,6 +668,8 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       disposed = true;
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', onVisibility);
+      for (const t of TOUCH) window.removeEventListener(t, touched);
+      window.removeEventListener('keydown', onDemoKey);
       input.dispose();
       ui.dispose();
       stage.dispose();

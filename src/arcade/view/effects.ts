@@ -679,23 +679,46 @@ export class ArcadeEffects {
         break;
       case 'finaleEat': {
         const c = TIER_LIGHT[tier]!;
-        this.coreKick = Math.min(1.6, this.coreKick + 0.35);
-        this.wave(0, 0, 50, 130 + tier * 30, 0.35, 12, c);
-        this.burst(PK.spark, 0, 0, 10 + tier * 4, c, 300, 900, 2.6, 6, 0.25, 0.6, 2);
-        this.motes(0, 0, 5 + tier * 2, 420, c);
-        this.light(0, 0, 2.4, 300, 0.25, c);
+        this.coreKick = Math.min(1.2, this.coreKick + 0.3);
+        // 1 個ごとの輪は出さない（重なると的のような縞になる）。飛び散る光の筋と、点の粒で数を見せる
+        this.burst(PK.spark, 0, 0, 12 + tier * 5, c, 420, 1250, 3, 7.5, 0.25, 0.65, 2);
+        if (tier >= 5) this.wave(0, 0, 60, 420 + tier * 30, 0.5, 20, c);
+        this.motes(0, 0, 4 + tier * 2, 620);
+        this.light(0, 0, 2.0, 300, 0.25, c);
         this.shake(2 + tier * 0.8);
         break;
       }
       case 'over':
         this.peak = 1;
+        this.hush = this.hushTarget = 0;
+        this.shake(18);
+        this.kick(1.6);
         this.flash(1.0, [1.9, 1.35, 0.6], 0, 0);
-        this.wave(0, 0, 30, 1100, 1.2, 40, GOLD, true);
-        this.bigBoom(0, 0, 1.5, GOLD, WHITE);
+        this.star(0, 0, 1.3);
+        this.wave(0, 0, 30, 1300, 1.1, 50, WHITE, true);
+        this.wave(0, 0, 20, 900, 1.1, 36, GOLD, true, 0.1);
+        this.bigBoom(0, 0, 2, GOLD, [2.6, 0.9, 0.2]);
+        for (let i = 0; i < 6; i++) this.later(0.05 + i * 0.1, () => this.burst(PK.ember, 0, 0, 40, GOLD, 200, 1400, 4, 9, 0.8, 1.6, 1));
         break;
       default:
         break;
     }
+  }
+
+  /** 結果の画面の祝い。座標は画面の px */
+  cheer(x: number, y: number, k: number): void {
+    const c = [GOLD, [2.6, 0.7, 0.16], [2.3, 2.1, 1.6]] as const;
+    this.burst(PK.spark, x, y, 60 * k, c[0], 200, 980 * k, 2.6, 6, 0.4, 1.1, 2.2);
+    this.burst(PK.spark, x, y, 34 * k, c[1], 160, 760 * k, 2.6, 6, 0.4, 1.2, 2.2);
+    this.burst(PK.ember, x, y, 24 * k, c[2], 90, 420 * k, 2, 5, 0.6, 1.5, 1.6);
+    this.wave(x, y, 12, 240 * k, 0.6, 16 * k, GOLD);
+    this.blast(x, y, 16, 120 * k, 0.7, [2.2, 0.8, 0.15], true);
+  }
+
+  /** 爆発の金の光が引いて、結果の画面が現れる */
+  dawn(x: number, y: number): void {
+    this.lastFlash = -9;
+    this.flash(0.95, [1.9, 1.25, 0.45], x, y);
   }
 
   /** カードへ飛ぶ粒 */
@@ -749,6 +772,8 @@ export class ArcadeEffects {
       this.hushTarget = 0.72;
     }
     if (!quiet && this.bossQuiet) this.hushTarget = 0;
+    // 締めの最後: 全部食べ終えたら、はじけるまで静まる
+    if (snap.phase === 'finale') this.hushTarget = snap.bodies.length === 0 ? 0.6 : 0;
     this.bossQuiet = quiet;
     let rest = dt;
     if (this.hitstop > 0) {
