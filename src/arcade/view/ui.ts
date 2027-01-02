@@ -176,6 +176,7 @@ export class ArcadeUi {
   private comboAge = 9;
   private comboBump = 0;
   private comboSum = false;
+  private comboSize = 0.5;
   private nodes: CardNode[] = [];
   private nodesKind = '';
   private readonly ownNodes = new Map<AnyCardId, { box: HTMLElement; pips: HTMLElement }>();
@@ -345,7 +346,8 @@ export class ArcadeUi {
     this.combo.children[1]!.textContent = unit;
     const c = this.comboChain;
     this.combo.dataset.hot = c >= 12 ? '2' : c >= 5 ? '1' : '0';
-    this.combo.style.setProperty('--n', String(Math.min(1, (c - 3) / 15)));
+    // 字の大きさは変えず、拡大だけで育てる（大きさごとに字を描き起こすと引っかかる）
+    this.comboSize = 0.48 + 0.52 * Math.min(1, Math.max(0, (c - 3) / 15));
   }
 
   measure(): void {
@@ -478,7 +480,10 @@ export class ArcadeUi {
     this.shown += (s.score - this.shown) * (1 - Math.exp(-dt * 8));
     if (Math.abs(s.score - this.shown) < 60) this.shown = s.score;
     const txt = Math.floor(this.shown).toLocaleString('en-US');
-    if (this.scoreEl.textContent !== txt) this.scoreEl.textContent = txt;
+    if (this.scoreEl.textContent !== txt) {
+      if (this.scoreEl.textContent!.length !== txt.length) this.scoreBox.style.setProperty('--len', String(txt.length));
+      this.scoreEl.textContent = txt;
+    }
     this.pop *= Math.exp(-dt * 9);
     this.scoreEl.style.transform = `scale(${(1 + this.pop * 0.13).toFixed(3)})`;
     this.scoreBox.dataset.record = String(this.bestScore > 0 && this.shown > this.bestScore);
@@ -490,7 +495,7 @@ export class ArcadeUi {
     if (this.comboAge > 0.95) this.comboChain = 0;
     if (showCombo) {
       const out = Math.max(0, this.comboAge - 0.62) / 0.33;
-      this.combo.style.transform = `translate(-50%, ${(-50 - out * 40).toFixed(1)}%) scale(${(1 + this.comboBump * 0.42).toFixed(3)})`;
+      this.combo.style.transform = `translate(-50%, ${(-50 - out * 40).toFixed(1)}%) scale(${(this.comboSize * (1 + this.comboBump * 0.42)).toFixed(3)})`;
       this.combo.style.opacity = (1 - Math.min(1, out)).toFixed(2);
     }
     // 大技

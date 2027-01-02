@@ -347,7 +347,10 @@ export class ArcadeEffects {
         // 同時に合体が重なるほど、1 つずつの光を小さくする（白い塊にしない）
         this.mergeLoad += 1;
         const q = 1 / (1 + this.mergeLoad * 0.34);
-        if (ev.fromPoints && big) {
+        if (ev.by === 'slam' && ev.fromPoints) {
+          // 引き合った 2 つを、青白い線で結ぶ
+          for (const f of ev.fromPoints) this.bolts.push({ x0: f.x, y0: f.y, x1: x, y1: y, age: 0, life: 0.26, width: 10, rgb: ICE });
+        } else if (ev.fromPoints && big) {
           for (const f of ev.fromPoints) this.bolts.push({ x0: f.x, y0: f.y, x1: x, y1: y, age: 0, life: 0.32, width: 9 + chain * 2, rgb: c });
         }
         this.wave(x, y, R * 0.9, Math.min(R * (big ? 2.6 : 1.9), R + 105), big ? 0.38 : 0.26, (big ? 8 : 6) * (0.45 + 0.55 * q), c);
@@ -396,6 +399,65 @@ export class ArcadeEffects {
         break;
       }
       case 'explosion': {
+        const n = ev.count ?? 1;
+        if (ev.by === 'starfan' && ev.weight === 1) {
+          // 扇: 核から、撃った向きへ金の光が走り抜ける
+          const a = Math.atan2(y, x);
+          for (let i = -2; i <= 2; i++) {
+            const b = a + i * 0.13;
+            const L = 500 - Math.abs(i) * 46;
+            this.bolts.push({ x0: Math.cos(b) * 56, y0: Math.sin(b) * 56, x1: Math.cos(b) * L, y1: Math.sin(b) * L, age: -Math.abs(i) * 0.02, life: 0.3, width: 26 - Math.abs(i) * 5, rgb: GOLD });
+          }
+          for (let i = this.n(16 + Math.min(14, n * 2)); i > 0; i--) {
+            const b = a + (this.rand() - 0.5) * 0.7;
+            const q = 80 + this.rand() * 360;
+            const v = 300 + this.rand() * 700;
+            this.emit(PK.spark, Math.cos(b) * q, Math.sin(b) * q, Math.cos(b) * v, Math.sin(b) * v, 0.18 + this.rand() * 0.3, 4.2, GOLD, 2);
+          }
+          this.light(x, y, 1.6, 260, 0.3, GOLD);
+          this.shake(3);
+          break;
+        }
+        if (ev.weight === 3) {
+          // 最初のはじけ: ここから降り出す
+          this.peak = Math.max(this.peak, 0.6);
+          this.stop(0.06);
+          this.wave(x, y, 16, 760, 0.8, 30, GOLD, true);
+          this.bigBoom(x, y, 0.8, [2.6, 1.05, 0.2], [0.9, 1.3, 2.4]);
+          this.flash(0.5, [1.7, 1.1, 0.45], x, y);
+          this.motes(x, y, 40, 620, GOLD, 0.4);
+          this.deliver(ev.points ?? 0, 0.9);
+          this.shake(10);
+          this.kick(0.7);
+          break;
+        }
+        if (ev.by === 'slam') {
+          // 大技の押しつぶし: 星が核の側へ薄くつぶれて砕ける
+          const r0 = Math.hypot(x, y) || 1;
+          this.wave(x, y, 130, 8, 0.2, 22, ICE);
+          this.wave(x, y, 12, 190, 0.4, 16, [1.3, 2.1, 2.8], false, 0.16);
+          for (let i = this.n(26); i > 0; i--) {
+            const v = 260 + this.rand() * 760;
+            const s = (this.rand() - 0.5) * 520;
+            this.emit(PK.spark, x, y, (-x / r0) * v - (y / r0) * s, (-y / r0) * v + (x / r0) * s, 0.25 + this.rand() * 0.35, 5, ICE, 1.6);
+          }
+          this.light(x, y, 2.4, 220, 0.35, ICE);
+          this.shake(6);
+          break;
+        }
+        if (ev.weight === 2) {
+          // 誘爆のまとめ: 巻き込んだ数だけ、輪と点の雨が大きくなる
+          const k = Math.min(1, n / 14);
+          this.blast(x, y, 30, 150 + k * 130, 0.75, [2.4, 0.85, 0.16], true);
+          this.wave(x, y, 30, 230 + k * 240, 0.5, 18 + k * 10, FIRE, k > 0.6);
+          this.burst(PK.spark, x, y, 20 + k * 34, FIRE, 260, 900, 2.8, 6.4, 0.25, 0.6, 2.4);
+          this.motes(x, y, 8 + k * 22, 480, GOLD, 0.25);
+          this.light(x, y, 2 + k, 260, 0.4, FIRE);
+          this.shake(5 + k * 5);
+          this.kick(0.15 + k * 0.3);
+          this.cb.onHaptic?.(22);
+          break;
+        }
         this.blast(x, y, 24, 105, 0.5);
         this.blast(x + 22, y - 16, 14, 66, 0.42, [1, 1, 1], false, 0.05);
         this.blast(x - 20, y + 18, 14, 60, 0.46, [1, 1, 1], false, 0.09);
@@ -496,7 +558,7 @@ export class ArcadeEffects {
         this.wave(0, 0, 44, 700, 0.6, 30, [1.4, 2.2, 2.9], true, 0.26);
         this.later(0.26, () => {
           this.peak = Math.max(this.peak, 0.6);
-          this.flash(0.6, [0.5, 1.2, 2.0], 0, 0);
+          this.flash(0.34, [0.5, 1.2, 2.0], 0, 0);
           this.burst(PK.spark, 0, 0, 70, ICE, 300, 1300, 3, 7, 0.3, 0.8, 2);
         });
         for (const b of snap.bodies) {

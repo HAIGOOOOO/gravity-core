@@ -44,11 +44,11 @@ export class RunStory {
   }
 
   /** 山の絵に立てる旗。近すぎる物は大きい方だけ残す */
-  flags(max = 5): readonly Moment[] {
+  flags(max = 5, gap = 16): readonly Moment[] {
     const out: Moment[] = [];
     for (const m of [...this.moments].sort((a, b) => b.points - a.points)) {
       if (out.length >= max) break;
-      if (out.every((o) => Math.abs(o.at - m.at) > 16)) out.push(m);
+      if (out.every((o) => Math.abs(o.at - m.at) > gap)) out.push(m);
     }
     return out.sort((a, b) => a.at - b.at);
   }

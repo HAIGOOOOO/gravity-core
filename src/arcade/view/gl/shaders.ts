@@ -165,7 +165,8 @@ float stars(vec2 p, float cell, float th, float sz){
 void main(){
   vec2 px=fragPx(); vec2 w=pxToWorld(px);
   float mx=max(uRes.x,uRes.y); vec2 n=(px-uRes*.5)/mx; float a=uTime*.006; n=mat2(cos(a),sin(a),-sin(a),cos(a))*n;
-  vec3 neb=texture(uNeb,n*.72+.5).rgb; neb=pow(neb,vec3(3.3))*vec3(.22,.25,.33);
+  vec3 neb=texture(uNeb,n*.72+.5).rgb; { float nl=dot(pow(neb,vec3(3.)),vec3(.34)); float hu=texture(uNoise,n*1.1+.13).r; float hv=texture(uNoise,n*.63+.57).g;
+    neb=nl*mix(vec3(.05,.25,.50),mix(vec3(.50,.13,.14),vec3(.62,.33,.15),smoothstep(.42,.62,hv)),smoothstep(.42,.60,hu))*.85; }
   float scl=uRes.y/900.; vec2 sp=(n*mx)/scl;
   vec3 c=neb*(1.25+uFlash*2.5)*uTint;
   c+=vec3(.80,.88,1.)*stars(sp,34.,.55,.72)*.5+vec3(1.,.90,.78)*stars(sp*1.02+91.,86.,.45,1.15)*1.1;
@@ -436,7 +437,7 @@ void main(){
   else if(k==2){ float th=fB.z; float d=abs(r-(1.-th))/th; float g=exp(-d*d*3.)*step(r,1.); g*=.7+.6*texture(uNoise,vec2(atan(q.y,q.x)/TAU*4.,fB.w)).r; o=vec4(c*g,0.); }
   else if(k==3){ // 火の玉: 熱い芯から冷えて煙になる
     float t=fB.z; if(r>1.) discard; vec2 u=q*.34+fB.w; vec2 wv=texture(uNoise,u*.8).rg-.5; float n=texture(uNoise,u*1.3*(1.-t*.35)+wv*.35).r*1.1+texture(uNoise,u*3.1+wv).b*.35;
-    float z=sqrt(1.-r*r); float body=smoothstep(t*.92,t*.92+.28,n*(.35+z*.9)); float heat=clamp((n*1.15+z*.55-t*1.55),0.,1.3);
+    float z=sqrt(1.-r*r); float bt=max(.50,t*.92); float body=smoothstep(bt,bt+.24,n*(.35+z*.9)); float heat=clamp((n-.58)*3.0+z*.55+.22-t*1.25,0.,1.3);
     vec3 f=mix(vec3(.50,.05,.01),vec3(3.2,1.05,.18),smoothstep(.05,.45,heat)); f=mix(f,vec3(4.4,2.7,1.05),smoothstep(.55,1.15,heat)); f=mix(vec3(.05,.045,.05),f,smoothstep(.0,.16,heat));
     o=vec4(f*c*body,body*a*(1.-t*t)); o.rgb*=1.-t*t*.6; }
   else if(k==4){ // 岩の破片: 切り口が熱い

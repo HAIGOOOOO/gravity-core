@@ -18,7 +18,7 @@ import { Canvas2dStage } from './view/gl/fallback2d';
 import { Frame, GlStage, SPRITE } from './view/gl/stage';
 import { createArcadeInput, triggerHaptic } from './view/input';
 import { BOARD_SIZE } from './view/palette';
-import { type ComposeView, SceneComposer, clamp01, dot, ease, line, planet } from './view/scene';
+import { type ComposeView, SceneComposer, clamp01, dot, ease, planet } from './view/scene';
 import { RunStory, momentName } from './view/story';
 import { buildTitleArt } from './view/title-art';
 import type { AnyCardId } from './view/catalog';
@@ -411,7 +411,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     frame.scale = 1;
     const portrait = ui.getLayout().kind === 'portrait';
     const base = h * (portrait ? 0.845 : 0.97);
-    const high = h * (portrait ? 0.15 : 0.25);
+    const high = h * (portrait ? 0.15 : ui.getLayout().kind === 'landscape' ? 0.13 : 0.25);
     const x0 = portrait ? 16 : w * 0.045;
     const x1 = w - (portrait ? 26 : w * 0.05);
     const top = Math.max(1, s.score);
@@ -439,8 +439,11 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       const bw = (x1 - x0) / steps / 2;
       // 山の中身: 上ほど明るく燃える
       frame.under.push((px + x) / 2, (y + h) / 2, (h - y) / 2, bw, -Math.PI / 2, SPRITE.fill, 0, 0, col[0] * 0.3, col[1] * 0.22, col[2] * 0.2, 0);
-      line(frame.over_, px, py, x, y, 6, col, 1);
-      line(frame.over_, px, py, x, y, 2.4, [3, 2.6, 1.9], 0.8);
+      // 継ぎ目が玉に見えないよう、重なりを端のぼけの分だけにする
+      const half = (Math.hypot(x - px, y - py) / 2) * 1.07;
+      const tilt = Math.atan2(y - py, x - px);
+      frame.over_.push((px + x) / 2, (py + y) / 2, half, 6, tilt, SPRITE.streak, 0, 0, col[0], col[1], col[2], 0);
+      frame.over_.push((px + x) / 2, (py + y) / 2, half, 2.4, tilt, SPRITE.streak, 0, 0, 2.4, 2.1, 1.5, 0);
       px = x;
       py = y;
     }
@@ -489,7 +492,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     cheers = 0;
     idle = 0;
     input.resetAim();
-    const f = story.flags(ui.getLayout().kind === 'portrait' ? 3 : 5);
+    const f = story.flags(ui.getLayout().kind === 'portrait' ? 3 : 5, ui.getLayout().kind === 'portrait' ? 46 : 20);
     const tiers: Record<string, number> = { supernova: 8, holeBurst: 5, bossBreak: 0, chainEnd: 3, evolve: 6 };
     resultFlags = f.map((m) => ({ at: m.at, score: m.score, name: momentName(m.kind), points: m.kind === 'evolve' ? 0 : m.points, tier: tiers[m.kind] ?? 4, big: m === story.best }));
     effects.reset();

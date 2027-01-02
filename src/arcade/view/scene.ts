@@ -8,6 +8,8 @@ import { CORE_RADIUS, LAUNCH_RADIUS, LIMIT_RADIUS, RAINBOW_LIGHT, TAU, TIER_LIGH
 type Rgb = readonly [number, number, number];
 const ICE: Rgb = [0.34, 1.25, 2.7];
 const GOLD: Rgb = [2.5, 1.45, 0.3];
+/** 大群と巨星が来るころ（始まってからの秒） */
+const OMENS = [34, 57, 80, 110, 128, 150, 158, 168] as const;
 
 export const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const ease = (v: number): number => {
@@ -214,6 +216,8 @@ export class SceneComposer {
     this.map.clear();
     for (const q of s.bodies) this.map.set(q.id, q);
 
+    this.belt(f, v.quality);
+    if (!v.attract) this.omen(f, s, v.quality);
     this.lights(f, s, fx);
     this.bodies(f, s, v);
     this.weapons(f, s, fx, dt, v);
@@ -221,6 +225,43 @@ export class SceneComposer {
     this.events(f, s, dt, fx, v);
     this.fx(f, fx);
     if (s.phase === 'playing') this.launcher(f, s, v, dt);
+  }
+
+  /** 限界の輪の外を回り続ける小さな岩の帯。星が少ない時も盤面が生きて見える */
+  private belt(f: Frame, quality: number): void {
+    const t = this.time;
+    const n = Math.floor(150 * quality);
+    const h = this.heat;
+    for (let i = 0; i < n; i++) {
+      const q = hash(i * 2.7);
+      const r = i % 5 === 0 ? 445 + q * 330 : 338 + q * 74;
+      const a = hash(i * 9.3) * TAU + (t * 21) / r * (1 + hash(i * 4.4) * 0.5);
+      const z = 1.6 + Math.pow(hash(i * 6.1), 3) * 7;
+      const k = (r > 440 ? 0.45 : 0.8) * (0.55 + 0.45 * hash(i * 1.1));
+      f.under.push(Math.cos(a) * r, Math.sin(a) * r * 1, z, z, a * 3 + i, SPRITE.shard, h * 0.5, hash(i * 3.3), (0.5 + h * 0.5) * k, (0.46 - h * 0.1) * k, (0.5 - h * 0.25) * k, 0.95);
+    }
+  }
+
+  /**
+   * 次の大群・巨星の気配。予告が出るより前の 10 秒、遠い空に赤い火の粉がにじみ、近づくほど増える。
+   * 時刻は docs/arcade.md の目安（計算の側は数秒ゆらぐので、本番の予告とは別の「遠い景色」として置く）
+   */
+  private omen(f: Frame, s: ArcadeSnapshot, quality: number): void {
+    if (s.swarm || s.boss || s.phase !== 'playing') return;
+    const at = 180 - s.timeLeftSeconds;
+    let k = 0;
+    for (const o of OMENS) if (at < o + 2 && at > o - 10) k = Math.max(k, clamp01((at - o + 10) / 10));
+    if (k <= 0) return;
+    const t = this.time;
+    const n = Math.floor(90 * k * quality);
+    for (let i = 0; i < n; i++) {
+      const u = (t * (0.05 + hash(i * 3.1) * 0.06) + hash(i * 8.7)) % 1;
+      const a = hash(i * 5.9) * TAU + u * 0.12;
+      const r = 980 - u * 330;
+      const z = 1.6 + hash(i * 2.2) * 3.2;
+      const g = Math.min(1, u * 5) * Math.min(1, (1 - u) * 4) * k * (0.6 + 0.4 * Math.sin(t * 5 + i));
+      line(f.under, Math.cos(a) * (r + z * 7), Math.sin(a) * (r + z * 7), Math.cos(a) * r, Math.sin(a) * r, z, [2.2, 0.5, 0.08], g, 1);
+    }
   }
 
   private lights(f: Frame, s: ArcadeSnapshot, fx: ArcadeEffects): void {
@@ -484,6 +525,7 @@ export class SceneComposer {
       f.over_.push(b.x, b.y, r, r, b.seed * 6, b.shell ? SPRITE.shell : SPRITE.fire, u, b.seed, b.rgb[0], b.rgb[1], b.rgb[2], 1);
     }
     for (const b of fx.bolts) {
+      if (b.age < 0) continue;
       const k = Math.pow(1 - b.age / b.life, 1.5);
       line(f.top, b.x0, b.y0, b.x1, b.y1, b.width * (0.4 + k * 0.6), b.rgb, k * 1.2, b.star ? -1 : 0);
       line(f.top, b.x0, b.y0, b.x1, b.y1, b.width * 0.3, [3.2, 3, 2.6], k, b.star ? -1 : 0);
