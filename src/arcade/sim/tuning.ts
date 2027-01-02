@@ -94,7 +94,7 @@ export const OPENING_QUEUE: readonly Tier[] = [0, 0, 1];
 /** 発射するときの初速（核へまっすぐ落とす速さ、px/s） */
 export const DROP_SPEED = 290;
 /** 連射砲 Lv0〜3 ごとの毎秒発射数 */
-export const RAPID_FIRE_RATE: readonly number[] = [4, 6.5, 9, 12];
+export const RAPID_FIRE_RATE: readonly number[] = [4, 7, 10, 13];
 /** 進化「重力機関砲」での毎秒発射数 */
 export const GATLING_FIRE_RATE = 17;
 /** 進化「重力機関砲」の弾が同じ星へ吸い付く範囲（px） */
@@ -255,13 +255,13 @@ export const LASER_WIDTH: readonly number[] = [0, 14, 16, 26];
 /** 回転光線の内側半径（px、中層〜限界付近の小さい星をしっかり刈り取る） */
 export const LASER_INNER_RADIUS = 205;
 /** 回転光線で壊した時の点の倍率（Lv1〜3） */
-export const LASER_DESTROY_BONUS: readonly number[] = [1, 2.4, 2.8, 3.6];
+export const LASER_DESTROY_BONUS: readonly number[] = [1, 3, 3.6, 4.6];
 /** 回転光線の外側半径（px） */
 export const LASER_OUTER_RADIUS = 370;
 /** 進化「星光の扇」の光線発射の最小間隔（秒） */
-export const STARFAN_COOLDOWN = 0.32;
+export const STARFAN_COOLDOWN = 0.22;
 /** 進化「星光の扇」の光線が届く内側半径（px） */
-export const STARFAN_INNER_RADIUS = 140;
+export const STARFAN_INNER_RADIUS = 95;
 /** 進化「星光の扇」の光線の当たり幅（px） */
 export const STARFAN_BEAM_HALF_WIDTH = 28;
 
@@ -422,7 +422,7 @@ export const DRIZZLE_MAX_BOOST = 4;
 export const DRIZZLE_WEIGHTS: readonly number[] = [0.5, 0.33, 0.14, 0.03];
 /** 合体・破壊の点の値打ち。後半ほど同じ 1 回が大きい */
 export const SCORE_SCALE_CURVE: Curve = [
-  [0, 1], [45, 1.3], [75, 2], [120, 4], [150, 7], [180, 12],
+  [0, 1], [45, 1], [75, 1.2], [120, 1.7], [150, 2.3], [180, 3.3],
 ];
 /** 盤面の混み具合（星を詰めた時の推定半径）の詰まり率 */
 export const PACKING = 0.8;
@@ -538,8 +538,8 @@ export const BOSS_DMG_SLAM_RATIO = 0.28;
 export const BOSS_ATTRACT_RANGE = 90;
 export const BOSS_ATTRACT_ACCEL = 2600;
 /** 削った 1 ごとにたまる点と、割れた時の土台の点 */
-export const BOSS_BANK_PER_DAMAGE: readonly number[] = [8000, 20000];
-export const BOSS_BREAK_SCORE: readonly number[] = [10000000, 80000000];
+export const BOSS_BANK_PER_DAMAGE: readonly number[] = [5000, 8000];
+export const BOSS_BREAK_SCORE: readonly number[] = [8000000, 32000000];
 /** 割れる直前のため（秒） */
 export const BOSS_BREAKING_SECONDS = 0.35;
 /** 割れた時に巻き込む半径（px）と最大の Tier */
@@ -584,7 +584,7 @@ export const HOLE_SYNC_DELAY = 4.2;
 export const FINALE_STREAK_STEP = 0.08;
 export const FINALE_STREAK_MAX = 5;
 /** 締めの点の土台の倍率 */
-export const FINALE_SCALE = 45;
+export const FINALE_SCALE = 16;
 
 // ───────── 狙う人へのご褒美 ─────────
 /** 撃った星がそのまま同じ星に当たり続けると、連鎖の数が続いていく。次に当てるまでの猶予（秒） */
@@ -615,15 +615,15 @@ export const SWARM_CHAIN_REACH = 4;
 /** 大群が降っている間、削られた分を足し続ける速さの上限（毎秒） */
 export const SWARM_REFILL_PER_SECOND = 36;
 /** 減らす武器・誘爆の点は、手で当て続けている数で上がる（土台と、続き 1 ごとの増分・上限）。見ているだけの人の点が伸びすぎない */
-export const REAP_HAND_BASE = 0.3;
+export const REAP_HAND_BASE = 0.25;
 export const REAP_HAND_STEP = 0.2;
 export const REAP_HAND_MAX = 2.3;
 /** 前に狙った弾からこの角（rad）以上ねらいを変えた弾か、押し直した弾だけを「狙った弾」とする。置きっぱなしの指では続かない */
 export const AIM_RETARGET_RAD = 0.3;
 /** 手の合体の点も、狙って当て続けている数で上がる（土台・続き 1 ごと・上限） */
-export const HAND_SCORE_BASE = 0.55;
-export const HAND_SCORE_STEP = 0.15;
-export const HAND_SCORE_MAX = 1.75;
+export const HAND_SCORE_BASE = 0.4;
+export const HAND_SCORE_STEP = 0.18;
+export const HAND_SCORE_MAX = 1.9;
 
 // ───────── 大技のしめ・彗星の選び方・ゲージの見え方 ─────────
 /** 大技の終わりに、この Tier 以上の星は押しつぶされて点になる。Tier8 は超新星になる */
@@ -637,3 +637,17 @@ export const SLAM_CRUSH_MULT = 3;
 export const COMET_MAX_TIER: Tier = 4;
 /** ゲージは最短の間隔に合わせて伸びる（早くたまりすぎて「満タンのまま待つ」を長く見せない）。最短のこの割合の所で満タンになれる */
 export const GAUGE_PACE_RATIO = 0.94;
+/** 吸込穴のレベルごとに、吸った星の点が上がる（Lv0〜3） */
+export const HOLE_LEVEL_SCORE: readonly number[] = [1, 1.3, 1.8, 2.3];
+/** 重力機関砲の弾で起こした合体の点の倍率 */
+export const GATLING_SCORE_MULT = 2;
+/** 進化した瞬間、盤面の同じ星が全部引き合う（大技と同じ動きがただで 1 回。秒） */
+export const EVOLVE_COLLAPSE_SECONDS = 1.5;
+/** 穴は、吸い終わってからこの秒数は残るように開く（締めの前に盤面を空にしない） */
+export const HOLE_END_MARGIN = 5;
+/** 連鎖の合計を出すのは、後半はこの段から（小さい連鎖が続く時に数字で埋めない） */
+export const CHAIN_SHOW_FROM: Curve = [[0, 2], [30, 2], [60, 4]];
+/** 連鎖の合計どうしの最短の間（秒）。前より大きい連鎖だけは割り込める */
+export const CHAIN_SHOW_GAP = 0.35;
+/** 最初のはじけが起きる最後の秒（触らずに始めた人に、ずっと後で出さない） */
+export const OPENING_BURST_UNTIL_SECONDS = 20;

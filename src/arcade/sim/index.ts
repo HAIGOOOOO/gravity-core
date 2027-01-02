@@ -90,6 +90,8 @@ import {
   CHAIN_GRACE_SECONDS,
   CHAIN_MULT,
   CHAIN_MULT_MAX,
+  CHAIN_SHOW_FROM,
+  CHAIN_SHOW_GAP,
   CHAIN_WINDOW_SECONDS,
   COMET_CHAIN_RADIUS,
   COMET_INTERVAL_MAX,
@@ -116,6 +118,7 @@ import {
   DROP_SPEED,
   DT,
   EVOLVED_DESTROY_BONUS,
+  EVOLVE_COLLAPSE_SECONDS,
   FALL_VARIETY,
   FALL_VARIETY_RADIUS,
   FINALE_EAT_MIN_STEP,
@@ -138,6 +141,7 @@ import {
   GATLING_FIRE_RATE,
   GATLING_HOMING_ACCEL,
   GATLING_HOMING_RANGE,
+  GATLING_SCORE_MULT,
   GAUGE_AUTO_MERGE,
   GAUGE_DESTROY,
   GAUGE_HAND_CHAIN_CAP,
@@ -171,10 +175,12 @@ import {
   HOLE_EATING_SECONDS,
   HOLE_EAT_GROWTH,
   HOLE_EAT_SCORE,
+  HOLE_END_MARGIN,
   HOLE_FIRST_TIME,
   HOLE_FRENZY_ADD,
   HOLE_FRENZY_DECAY,
   HOLE_INTERVAL,
+  HOLE_LEVEL_SCORE,
   HOLE_MASH_GROWTH,
   HOLE_MAX_SCALE,
   HOLE_OPENING_SECONDS,
@@ -222,6 +228,7 @@ import {
   MULTI_SPREAD_RAD,
   OPENING_BURST_FALLBACK_SECONDS,
   OPENING_BURST_POINTS,
+  OPENING_BURST_UNTIL_SECONDS,
   OPENING_QUEUE,
   OPENING_SHOWER_COUNT,
   OUTER_BOUNDARY,
@@ -553,6 +560,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   let boss: SimBoss | null = null;
   let scoreScale = 1;
   let openingBurstDone = false;
+  let lastChainShowTick = -999;
+  let lastChainShowPoints = 0;
   /** 狙って当て続けている数 */
   let aimCombo = 0;
   let aimComboUntilTick = 0;
@@ -1583,7 +1592,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     const handScore = isSlam
       ? 1
       : isHandMerge
-        ? Math.min(HAND_SCORE_MAX, HAND_SCORE_BASE + HAND_SCORE_STEP * liveCombo())
+        ? Math.min(HAND_SCORE_MAX, HAND_SCORE_BASE + HAND_SCORE_STEP * liveCombo()) *
+          (isFreshHand && hasEvolution('gatling') ? GATLING_SCORE_MULT : 1)
         : AUTO_MERGE_SCORE_RATIO;
     const gained = Math.round(
       basePts * countBoost * chainMultiplier(chain) * slamBoost * handScore * scoreScale,
@@ -1674,7 +1684,12 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       const d = Math.hypot(boss.x - x, boss.y - y) || 1e-6;
       damageBoss(BOSS_DMG_MERGE, boss.x - ((boss.x - x) / d) * boss.radius, boss.y - ((boss.y - y) / d) * boss.radius);
     }
-    if (!openingBurstDone && isHandMerge && (chain >= 3 || playTimeSeconds() >= OPENING_BURST_FALLBACK_SECONDS)) {
+    if (
+      !openingBurstDone &&
+      isHandMerge &&
+      playTimeSeconds() < OPENING_BURST_UNTIL_SECONDS &&
+      (chain >= 3 || playTimeSeconds() >= OPENING_BURST_FALLBACK_SECONDS)
+    ) {
       openingBurst(x, y, shocks);
     }
 
@@ -1862,7 +1877,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     const holeInterval = hasEvolution('devour') ? DEVOUR_HOLE_INTERVAL : HOLE_INTERVAL[levels.hole]!;
     if (holes.length === 0) {
       nextHoleTimer -= DT * (heat >= MERCY_HEAT ? MERCY_HOLE_SPEED : 1);
-      if (nextHoleTimer <= 0 && timeLeftSeconds() > 5) {
+      const eatSeconds = hasEvolution('devour') ? DEVOUR_EATING_SECONDS : HOLE_EATING_SECONDS;
+      if (nextHoleTimer <= 0 && timeLeftSeconds() > eatSeconds + HOLE_END_MARGIN) {
         spawnBlackHoles();
         nextHoleTimer = holeInterval;
       }
@@ -1919,7 +1935,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
           if (b.tier <= h.maxTier && d <= eatReach) {
             b.dead = true;
             h.eaten++;
-            const eatPts = Math.round(HOLE_EAT_SCORE[b.tier]! * scoreScale);
+            const eatPts = Math.round(HOLE_EAT_SCORE[b.tier]! * HOLE_LEVEL_SCORE[levels.hole]! * scoreScale);
             h.bank += eatPts;
             h.scale = Math.min(HOLE_MAX_SCALE, h.scale * HOLE_EAT_GROWTH);
             // 食べるほど吸える上限も少し育つ
@@ -2266,21 +2282,27 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
 
   /** 連鎖の終了判定（期限が切れた 2 連鎖以上を chainEnd として 1 回出す） */
   function flushChains(forceAll: boolean): void {
+    let best: ActiveChain | null = null;
     for (const [id, grp] of activeChains) {
-      if (forceAll || tick > grp.untilTick) {
-        if (grp.maxChain >= 2) {
-          emit({
-            kind: 'chainEnd',
-            weight: 2,
-            x: grp.lastX,
-            y: grp.lastY,
-            chain: grp.maxChain,
-            points: grp.totalPoints,
-          });
-        }
-        activeChains.delete(id);
-      }
+      if (!forceAll && tick <= grp.untilTick) continue;
+      activeChains.delete(id);
+      if (!best || grp.totalPoints > best.totalPoints) best = grp;
     }
+    if (!best || best.maxChain < 2) return;
+    // 同じ時に終わった物はいちばん大きい 1 つだけ。続けざまの小さい連鎖も出さない
+    const enough = best.maxChain >= Math.round(curveAt(CHAIN_SHOW_FROM, playTimeSeconds()));
+    const clear = tick - lastChainShowTick >= CHAIN_SHOW_GAP * ARCADE_TICK_HZ || best.totalPoints > lastChainShowPoints;
+    if (!forceAll && (!enough || !clear)) return;
+    lastChainShowTick = tick;
+    lastChainShowPoints = best.totalPoints;
+    emit({
+      kind: 'chainEnd',
+      weight: 2,
+      x: best.lastX,
+      y: best.lastY,
+      chain: best.maxChain,
+      points: best.totalPoints,
+    });
   }
 
   /** カードゲージと間隔ガード（12 秒未満と 37 秒超を 0 にする） */
@@ -2363,6 +2385,9 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       if (!evolutions.includes(evoId)) evolutions.push(evoId);
       emit({ kind: 'pick', weight: 2, card: evoId });
       emit({ kind: 'evolve', weight: 3, card: evoId });
+      // 進化した瞬間に盤面がひっくり返る
+      slamActiveLeft = Math.max(slamActiveLeft, EVOLVE_COLLAPSE_SECONDS);
+      for (const b of bodies) b.sleepUntilTick = 0;
       // 取った瞬間に違いが分かるよう即座に起動
       if (evoId === 'fortress') {
         syncTurrets(true);
