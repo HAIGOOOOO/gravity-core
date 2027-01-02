@@ -22,6 +22,7 @@ import {
   applyCoreGravityAll,
   applyRadialShock,
   applySameTierPull,
+  createBody,
   finalizeVelocities,
   findMergePairs,
   solvePositions,
@@ -130,6 +131,8 @@ import {
   FINALE_STREAK_MAX,
   FINALE_STREAK_STEP,
   FINALE_TAIL_SECONDS,
+  FINAL_FILL_MAX,
+  FINAL_REFILL_PER_SECOND,
   FINAL_SURGE_TIMES,
   FIRST_CARD_ASSIST_END_SECONDS,
   FIRST_CARD_ASSIST_START_SECONDS,
@@ -234,6 +237,8 @@ import {
   OUTER_BOUNDARY,
   OVERDRIVE_CLEAR_RADIUS_RATIO,
   OVERDRIVE_GRACE_SECONDS,
+  OVERDRIVE_RELIEF_BODIES,
+  OVERDRIVE_RELIEF_MAX,
   OVERDRIVE_RESET_HEAT,
   OVERDRIVE_SCORE_PENALTY_RATIO,
   OVERDRIVE_TARGET_MAX_BODIES,
@@ -635,37 +640,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       aimed?: boolean;
     },
   ): SimBody {
-    const isComet = opts?.comet ?? false;
-    const radius = isComet ? COMET_RADIUS : TIER_RADIUS[tier]!;
-    const body: SimBody = {
-      id: nextEntityId++,
-      tier,
-      x,
-      y,
-      vx,
-      vy,
-      px: x,
-      py: y,
-      radius,
-      growFrom: radius,
-      growLeft: 0,
-      bornTick: tick,
-      overLimit: false,
-      comet: isComet,
-      from,
-      handOrigin: opts?.handOrigin ?? from === 'hand',
-      chain: 0,
-      chainUntilTick: 0,
-      chainGroupId: 0,
-      touching: false,
-      landed: opts?.landed ?? false,
-      dead: false,
-      homing: opts?.homing ?? false,
-      holeGraceUntilTick: 0,
-      volatile: opts?.volatile ?? false,
-      aimed: opts?.aimed ?? false,
-      sleepUntilTick: opts?.sleepUntilTick ?? 0,
-    };
+    const radius = opts?.comet ? COMET_RADIUS : TIER_RADIUS[tier]!;
+    const body = createBody({ ...opts, id: nextEntityId++, tier, x, y, vx, vy, radius, bornTick: tick, from });
     bodies.push(body);
     return body;
   }
@@ -1156,8 +1132,10 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     s.falling -= DT;
     s.refill -= DT;
     if (s.refill > 0) return;
-    s.refill = 1 / SWARM_REFILL_PER_SECOND;
-    if (bodies.length + pendingFalls.length >= s.target || fillRadius(bodies) > SWARM_FILL_MAX) return;
+    const last = s.final && nextSurge === FINAL_SURGE_TIMES.length;
+    s.refill = 1 / (last ? FINAL_REFILL_PER_SECOND : SWARM_REFILL_PER_SECOND);
+    const fillMax = last ? FINAL_FILL_MAX : SWARM_FILL_MAX;
+    if (bodies.length + pendingFalls.length >= s.target || fillRadius(bodies) > fillMax) return;
     const a = s.pattern === 'arc' ? s.angle + (rng() * 2 - 1) * SWARM_ARC_HALF : lowAngle(2);
     spawnFall(
       variedTier(SWARM_WEIGHTS[s.index]!, a),
@@ -1630,32 +1608,25 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     if (resultTier > bestTier) bestTier = resultTier;
 
     const startRadius = Math.max(a.radius, b.radius);
-    const child: SimBody = {
+    const child = createBody({
       id: nextEntityId++,
       tier: resultTier,
       x,
       y,
       vx: (a.vx * ma + b.vx * mb) / total,
       vy: (a.vy * ma + b.vy * mb) / total,
-      px: x,
-      py: y,
       radius: startRadius,
-      growFrom: startRadius,
       growLeft: GROW_SECONDS,
       bornTick: tick,
-      overLimit: false,
-      comet: false,
       from: 'merge',
       handOrigin: isHandMerge,
       chain: isHandMerge ? chain : 0,
       chainUntilTick: isHandMerge ? tick + CHAIN_WINDOW_TICKS : 0,
       chainGroupId: groupId,
-      touching: false,
       landed: true,
-      dead: false,
       mergeAfterTick: isSlam ? 0 : tick + MERGE_BEAT_TICKS,
       holeGraceUntilTick: Math.max(a.holeGraceUntilTick, b.holeGraceUntilTick),
-    };
+    });
     born.push(child);
 
     emit({
@@ -2499,7 +2470,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     pendingFalls.length = 0;
     pendingRainDrops.length = 0;
     blastGroups.clear();
-    for (const b of bodies) delete b.doomTick;
+    for (const b of bodies) b.doomTick = undefined;
     if (swarm) {
       swarm = null;
       emit({ kind: 'swarmEnd', weight: 1 });
@@ -2748,7 +2719,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         ? 0
         : Math.min(1, (playSec - HEAT_RAMP_START_SECONDS) / (ARCADE_SECONDS - HEAT_RAMP_START_SECONDS));
     const earlySoftener = playSec < HEAT_RAMP_START_SECONDS ? 0.55 : 1;
-    const crowd = bodies.length - curveAt(CROWD_HEAT_CURVE, playSec);
+    const relief = Math.min(OVERDRIVE_RELIEF_MAX, OVERDRIVE_RELIEF_BODIES * stats.overdrives);
+    const crowd = bodies.length - curveAt(CROWD_HEAT_CURVE, playSec) - relief;
     const extraOver = Math.min(HEAT_RISE_EXTRA_CAP, Math.max(0, overCount - 1) * HEAT_RISE_PER_EXTRA_BODY);
     let heatRate = anyOver
       ? (HEAT_RISE_BASE + extraOver) * earlySoftener * (1 + HEAT_TIME_PRESSURE_MAX * pressureFrac)
