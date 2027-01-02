@@ -10,6 +10,7 @@ import {
   type ArcadePhase,
   type ArcadeSim,
   type ArcadeSnapshot,
+  type BossView,
   type CardId,
   type CardLevel,
   type CardOffer,
@@ -21,7 +22,8 @@ import { CORE_RADIUS, LAUNCH_RADIUS, LIMIT_RADIUS, TAU, TIER_RADII } from './pal
 
 export type FakeSimOptions = Readonly<{
   /** 'play' = 通常 3 分プレイ、'showcase' = 20 秒で全演出を順に魅せる見本、'stress' = 星 80 個＋全武装負荷計測用 */
-  mode?: 'play' | 'showcase' | 'stress';
+  /** 'climax' = 星の大群 → ボス星 → 粉砕 を 16 秒で見せる見本 */
+  mode?: 'play' | 'showcase' | 'stress' | 'climax';
   /** プレイ時間（秒）。省略時は ARCADE_SECONDS (180) */
   durationSeconds?: number;
 }>;
@@ -286,6 +288,21 @@ export function createFakeArcadeSim(seed: number, options: FakeSimOptions = {}):
       return;
     }
 
+    if (mode === 'climax') {
+      Object.assign(levels, { rapid: 3, turret: 3, multi: 2, laser: 2, missile: 3, magnet: 2 });
+      syncTurrets();
+      score = 6_400_000;
+      slamCharge = 9;
+      timeLeftSeconds = 62;
+      for (let i = 0; i < 34; i++) {
+        const a = (i / 34) * TAU * 2.6;
+        const d = CORE_RADIUS + 26 + (i / 34) * 200;
+        spawnBody((i % 6) as Tier, Math.cos(a) * d, Math.sin(a) * d, 0, 0, 'start');
+      }
+      aimAngle = -Math.PI / 2;
+      return;
+    }
+
     if (mode === 'showcase') {
       // 見本動画モード: 最初から武装が映え、20 秒で全イベントを鮮やかに見せる
       levels.rapid = 3;
@@ -324,6 +341,7 @@ export function createFakeArcadeSim(seed: number, options: FakeSimOptions = {}):
   function addGauge(amount: number, events: ArcadeEvent[]): void {
     if (phase !== 'playing' || timeLeftSeconds <= 8) return;
     gaugeValue = Math.min(gaugeNeed, gaugeValue + amount);
+    if (mode === 'climax') return;
     if (mode === 'showcase') {
       if (gaugeValue >= gaugeNeed && !gaugeReady) {
         gaugeReady = true;
@@ -646,6 +664,85 @@ export function createFakeArcadeSim(seed: number, options: FakeSimOptions = {}):
     }
   }
 
+  // ── 大群とボス（見本） ──
+  let climaxTime = 0;
+  let swarm: { stage: 'warning' | 'active'; leftSeconds: number; angle: number | null } | null = null;
+  let boss: BossView | null = null;
+  let bossHitAt = 0;
+
+  function stepClimax(events: ArcadeEvent[]): void {
+    const before = climaxTime;
+    climaxTime += DT;
+    const at = (t: number): boolean => before < t && climaxTime >= t;
+    aimAngle = -Math.PI / 2 + Math.sin(climaxTime * 1.3) * 1.3;
+    if (at(1)) {
+      swarm = { stage: 'warning', leftSeconds: 1.5, angle: -0.5 };
+      events.push({ tick, kind: 'swarmWarn', weight: 3 });
+    }
+    if (at(2.5)) {
+      swarm = { stage: 'active', leftSeconds: 2.4, angle: -0.5 };
+      events.push({ tick, kind: 'swarmStart', weight: 3 });
+    }
+    if (swarm) swarm.leftSeconds = Math.max(0, swarm.leftSeconds - DT);
+    if (swarm?.stage === 'active' && tick % 5 === 0 && bodies.length < 92) {
+      const a = -0.5 + (rand() - 0.5) * 1.3;
+      const d = LAUNCH_RADIUS + 90 + rand() * 120;
+      const v = 420 + rand() * 180;
+      spawnBody(Math.floor(rand() * 4) as Tier, Math.cos(a) * d, Math.sin(a) * d, -Math.cos(a) * v, -Math.sin(a) * v, 'auto');
+    }
+    if (at(4.9)) {
+      swarm = null;
+      events.push({ tick, kind: 'swarmEnd', weight: 1 });
+    }
+    if (at(6)) {
+      boss = { x: 560, y: -430, radius: 150, hp: 100, maxHp: 100, stage: 'warning', leftSeconds: 9, index: 1 };
+      events.push({ tick, kind: 'bossWarn', weight: 3 });
+    }
+    if (!boss) return;
+    const k = Math.min(1, Math.max(0, (climaxTime - 6.4) / 3.4));
+    boss = { ...boss, x: 560 - 330 * k, y: -430 + 260 * k, leftSeconds: Math.max(0, boss.leftSeconds - DT) };
+    if (at(7.6)) {
+      boss = { ...boss, stage: 'active' };
+      events.push({ tick, kind: 'bossAppear', weight: 3, x: boss.x, y: boss.y });
+    }
+    if (boss.stage === 'active' && climaxTime > 8 && climaxTime - bossHitAt > 0.13) {
+      bossHitAt = climaxTime;
+      const a = 2.4 + (rand() - 0.5) * 1.9;
+      const hp = Math.max(0, boss.hp - 2.6);
+      boss = { ...boss, hp };
+      events.push({ tick, kind: 'bossHit', weight: 1, x: boss.x + Math.cos(a) * boss.radius, y: boss.y + Math.sin(a) * boss.radius, ratio: hp / 100, points: 30000 });
+      if (hp <= 0) boss = { ...boss, stage: 'breaking', leftSeconds: 0.5 };
+    } else if (boss.stage === 'breaking' && boss.leftSeconds <= 0) {
+      events.push({ tick, kind: 'bossBreak', weight: 4, x: boss.x, y: boss.y, points: 3_450_000 });
+      score += 3_450_000;
+      for (let i = bodies.length - 1; i >= 0; i--) {
+        const b = bodies[i]!;
+        if (Math.hypot(b.x - boss.x, b.y - boss.y) > 330 || b.tier > 5) continue;
+        events.push({ tick, kind: 'destroy', weight: 1, x: b.x, y: b.y, tier: b.tier, points: 4000, by: 'missile' });
+        bodies.splice(i, 1);
+      }
+      boss = null;
+    }
+  }
+
+  /** 速さを測る見本: 80 個の山に、さらに大群 30 個が外を飛ぶ */
+  function stepStress(): void {
+    if (tick === 60) {
+      swarm = { stage: 'active', leftSeconds: 99, angle: null };
+      for (let i = 0; i < 30; i++) spawnBody((i % 4) as Tier, 0, 0, 0, 0, 'auto');
+    }
+    for (let i = 80; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      const u = (tick / 200 + i * 0.137) % 1;
+      const a = i * 2.4;
+      const d = 640 - u * 320;
+      b.x = Math.cos(a) * d;
+      b.y = Math.sin(a) * d;
+      b.vx = -Math.cos(a) * 520;
+      b.vy = -Math.sin(a) * 520;
+    }
+  }
+
   function step(): readonly ArcadeEvent[] {
     tick++;
     const events = pendingEventsQueue();
@@ -694,6 +791,9 @@ export function createFakeArcadeSim(seed: number, options: FakeSimOptions = {}):
       timeLeftSeconds = Math.max(0, timeLeftSeconds - DT);
       sinceLastCardSec += DT;
     }
+
+    if (mode === 'climax') stepClimax(events);
+    if (mode === 'stress') stepStress();
 
     if (mode === 'showcase') {
       stepShowcase(events);
@@ -1202,6 +1302,8 @@ export function createFakeArcadeSim(seed: number, options: FakeSimOptions = {}):
         targetId: m.targetId,
       })),
       magnetLinks: [...magnetLinks],
+      boss,
+      swarm: swarm ? { ...swarm } : null,
       holes: holes.map<HoleView>((h) => ({
         id: h.id,
         x: h.x,

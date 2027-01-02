@@ -1,4 +1,6 @@
-export { ArcadeBoardRenderer } from './board-renderer';
+export { SceneComposer } from './scene';
+export { GlStage } from './gl/stage';
+export { RunStory } from './story';
 export { ArcadeEffects } from './effects';
 export {
   ARCADE_BEST_STORAGE_KEY,
@@ -14,8 +16,7 @@ export { createArcadeInput, clientToBoardLogical, triggerHaptic } from './input'
 export type { InputController, InputControllerDeps } from './input';
 export { CARD_CATALOG, CARD_IDS, EVOLUTION_IDS, cardKindColor, cardKindLabel, isEvolutionId } from './catalog';
 export type { AnyCardId, CardMeta } from './catalog';
-export { drawCardArt, drawCardMiniIcon } from './card-art';
-export { drawArcadePlanet, drawRainbowComet, paintArcadePlanet } from './planets';
+export { composeCard } from './card-scenes';
 export {
   ARCADE_COLORS,
   BOARD_SIZE,
