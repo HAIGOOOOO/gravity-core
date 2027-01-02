@@ -86,6 +86,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
   let photo: HTMLCanvasElement | null = null;
   const photoAt: { at: number }[] = [];
   let clock = 0;
+  let warming = true;
   let quality = 1;
   let slowTime = 0;
   let resultTime = 0;
@@ -240,6 +241,18 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       } else if (sim.snapshot().phase === 'over') again();
     },
   });
+
+  // 全部の描き方を 1 回ずつ使っておく（初めてのブラックホールやボスで引っかからないように）
+  ui.warmDom();
+  mini.clear();
+  mini.cx = mini.cy = 64;
+  mini.scale = 0.2;
+  planet(mini, 0, 0, 50, 8, 0);
+  for (let k = 0; k <= 15; k++) mini.over_.push(0, 0, 40, 40, 0, k, 0.5, 0.5, 1, 1, 1, 1);
+  mini.boss = { x: 0, y: 0, r: 90, dmg: 0.5, hit: 0, warn: 0, breaking: 0, spin: 0, hx: 0, hy: 0 };
+  mini.holes.push({ x: 0, y: 0, r: 40, pull: 160, frenzy: 0.5, open: 1, crush: 0, seed: 0, gain: 1 });
+  const warmCtx = document.createElement('canvas').getContext('2d');
+  if (warmCtx) stage.renderMini(mini, 128, 128, warmCtx);
 
   if (options.autoStart) ui.hideTitle();
   else ui.showTitle();
@@ -428,6 +441,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       gl.beginQuery(timer.TIME_ELAPSED_EXT, query!);
     }
 
+    if (warming) warming = ui.warmIcons();
     if (screen === 'title') drawTitle(dt);
     else if (screen === 'result') drawResult(dt);
     else {

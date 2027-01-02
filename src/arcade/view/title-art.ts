@@ -16,7 +16,7 @@ export async function buildTitleArt(vw: number, vh: number, dpr: number): Promis
   g.font = `100px ${fam}`;
   const wid = new Map(['GRAVITY', 'C', 'RE'].map((s) => [s, g.measureText(s).width / 100] as const));
   const m = (s: string): number => wid.get(s)!;
-  const SLOT = 0.86; // O の代わりに空ける幅（字の大きさの倍数）
+  const SLOT = 0.93; // O の代わりに空ける幅（字の大きさの倍数）
   const core = m('C') + SLOT + m('RE');
   if (portrait) {
     const s1 = (vw * 0.9) / m('GRAVITY');
@@ -36,7 +36,7 @@ export async function buildTitleArt(vw: number, vh: number, dpr: number): Promis
     g.fillText('C', x2, y2);
     g.fillText('RE', x2 + (m('C') + SLOT) * s2, y2);
     const y = vh * 0.085;
-    return { canvas: c, x: 0, y, w, h, hx: x2 + (m('C') + SLOT / 2) * s2, hy: y + y2 - s2 * 0.36, hr: s2 * 0.235 };
+    return { canvas: c, x: 0, y, w, h, hx: x2 + (m('C') + SLOT / 2) * s2, hy: y + y2 - s2 * 0.36, hr: s2 * 0.2 };
   }
   const gap = 0.24;
   const total = m('GRAVITY') + gap + core;

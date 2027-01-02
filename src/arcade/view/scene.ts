@@ -208,7 +208,7 @@ export class SceneComposer {
       let r = q.radius;
       let white = 0;
       if (q.from === 'merge' && age < 1.2) {
-        white = Math.exp(-age * 6.5);
+        white = Math.exp(-age * (q.tier >= 6 ? 9 : 6.5)) * (q.tier >= 6 ? 0.55 : 1);
         r *= 1 + 0.3 * Math.exp(-age * 9) * Math.cos(age * 26);
       }
       let sa = 0;
@@ -393,8 +393,8 @@ export class SceneComposer {
     }
     for (const b of fx.bolts) {
       const k = Math.pow(1 - b.age / b.life, 1.5);
-      line(f.top, b.x0, b.y0, b.x1, b.y1, b.width * (0.4 + k * 0.6), b.rgb, k * 1.2);
-      line(f.top, b.x0, b.y0, b.x1, b.y1, b.width * 0.3, [3.2, 3, 2.6], k);
+      line(f.top, b.x0, b.y0, b.x1, b.y1, b.width * (0.4 + k * 0.6), b.rgb, k * 1.2, b.star ? -1 : 0);
+      line(f.top, b.x0, b.y0, b.x1, b.y1, b.width * 0.3, [3.2, 3, 2.6], k, b.star ? -1 : 0);
     }
     const p = fx.p;
     const S = ArcadeEffects.STRIDE;

@@ -10,7 +10,7 @@ export const MAX_PARTICLES = 2600;
 const F = 14;
 type Rgb = readonly [number, number, number];
 
-const GOLD: Rgb = [2.6, 1.55, 0.28];
+const GOLD: Rgb = [2.6, 1.3, 0.2];
 const WHITE: Rgb = [2.6, 2.4, 2.1];
 const FIRE: Rgb = [2.6, 0.85, 0.16];
 const RED: Rgb = [2.8, 0.3, 0.06];
@@ -18,7 +18,7 @@ const ICE: Rgb = [0.6, 1.7, 2.8];
 
 export type Wave = { x: number; y: number; r0: number; r1: number; age: number; life: number; width: number; rgb: Rgb; full: boolean };
 export type Blast = { x: number; y: number; r0: number; r1: number; age: number; life: number; seed: number; shell: boolean; rgb: Rgb };
-export type Bolt = { x0: number; y0: number; x1: number; y1: number; age: number; life: number; width: number; rgb: Rgb };
+export type Bolt = { x0: number; y0: number; x1: number; y1: number; age: number; life: number; width: number; rgb: Rgb; star?: boolean };
 export type FxLight = { x: number; y: number; age: number; life: number; power: number; reach: number; rgb: Rgb };
 export type CalloutTone = 'plain' | 'gold' | 'danger' | 'ice';
 export type Callout = Readonly<{ text: string; sub: string; tone: CalloutTone; pri: number; life: number; size: number }>;
@@ -331,7 +331,7 @@ export class ArcadeEffects {
           this.kick(0.16 + chain * 0.03);
           this.cb.onHaptic?.(22);
         } else this.cb.onHaptic?.(big ? 15 : 10);
-        if (chain >= 3 && !busyHole) this.say(`${chain}`, '連鎖', chain >= 5 ? 'gold' : 'plain', 1, 0.8, Math.min(1.5, 0.72 + chain * 0.12));
+        if (chain >= 3 && !busyHole) this.say(`${chain}`, '連鎖', chain >= 5 ? 'gold' : 'plain', 1, 0.8, chain < 5 ? 0.62 : Math.min(1.4, 0.62 + chain * 0.1));
         break;
       }
       case 'chainEnd': {
@@ -466,7 +466,7 @@ export class ArcadeEffects {
         this.flash(1.0, [2.0, 1.35, 0.35], 0, 0);
         this.wave(0, 0, 30, 900, 0.9, 40, GOLD, true);
         this.wave(0, 0, 20, 620, 0.7, 20, WHITE, true, 0.08);
-        this.blast(0, 0, 40, 620, 1.5, GOLD, true);
+        this.blast(0, 0, 40, 620, 1.5, [2.7, 0.9, 0.12], true);
         for (let i = 0; i < 5; i++) this.later(i * 0.1, () => this.burst(PK.spark, 0, 0, 46, GOLD, 300, 1500, 3, 7, 0.5, 1.2, 1.5));
         this.light(0, 0, 7, 600, 1.2, GOLD);
         this.say(ev.card ? CARD_CATALOG[ev.card].name : '進化', '', 'gold', 4, 1.5, 1.15);
@@ -485,8 +485,8 @@ export class ArcadeEffects {
         this.wave(0, 0, 30, 640, 0.6, 20, WHITE, true, 0.07);
         for (let i = 0; i < 16; i++) {
           const a = (i / 16) * TAU + this.rand() * 0.3;
-          const d = 300 + this.rand() * 70;
-          this.blast(Math.cos(a) * d, Math.sin(a) * d, 20, 90 + this.rand() * 60, 0.7, [1, 1, 1], false, 0.06 + this.rand() * 0.16);
+          const d = 270 + this.rand() * 150;
+          this.blast(Math.cos(a) * d, Math.sin(a) * d, 20, 55 + this.rand() * this.rand() * 170, 0.7, [1, 1, 1], false, 0.06 + this.rand() * 0.16);
         }
         this.burst(PK.spark, 0, 0, 150, RED, 400, 1500, 3, 7, 0.4, 0.9, 1.5);
         this.light(0, 0, 7, 500, 0.9, RED);
@@ -507,7 +507,7 @@ export class ArcadeEffects {
         this.light(x, y, 9, 700, 1.9, [2.4, 2.0, 1.5]);
         this.star(x, y, 1);
         this.later(this.reduced ? 0 : 0.15, () => {
-          this.flash(1.35, [1.9, 1.7, 1.45], x, y);
+          this.flash(1.3, [2.1, 1.5, 0.85], x, y);
           this.kick(1.7);
           this.bigBoom(x, y, 2, [2.7, 1.2, 0.3], [0.5, 1.2, 2.8]);
           this.blast(x, y, 60, 760, 2.5, [2.2, 0.55, 0.9], true, 0.1);
@@ -626,7 +626,7 @@ export class ArcadeEffects {
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI + 0.12;
       const L = (i % 2 === 0 ? 620 : 300) * k;
-      this.bolts.push({ x0: x - Math.cos(a) * L, y0: y - Math.sin(a) * L, x1: x + Math.cos(a) * L, y1: y + Math.sin(a) * L, age: 0, life: 0.34, width: 26 * k, rgb: [3.4, 3.0, 2.5] });
+      this.bolts.push({ x0: x - Math.cos(a) * L, y0: y - Math.sin(a) * L, x1: x + Math.cos(a) * L, y1: y + Math.sin(a) * L, age: 0, life: 0.4, width: 46 * k, rgb: [3.4, 2.9, 2.2], star: true });
     }
   }
 

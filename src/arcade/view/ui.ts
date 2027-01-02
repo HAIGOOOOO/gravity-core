@@ -536,6 +536,49 @@ export class ArcadeUi {
     });
   }
 
+  /** 大きな言葉と札を、見えない薄さで 1 回ずつ描かせておく */
+  warmDom(): void {
+    const box = el('div', 'ac-warm');
+    box.setAttribute('aria-hidden', 'true');
+    const call = el('div', 'ac-callout');
+    for (const tone of ['plain', 'gold', 'danger', 'ice']) {
+      const n = el('div', 'ac-say');
+      n.dataset.tone = tone;
+      n.style.setProperty('--size', '1.5');
+      n.style.setProperty('--life', '1.6s');
+      n.append(el('b', 'ac-num', '+0123456789,.'), el('b', 'ac-unit', '万億連鎖'), el('b', 'ac-word', '超新星重力崩壊暴走大群巨星、来る粉砕逃げられたそこまで'));
+      call.append(n);
+    }
+    const row = el('div', 'ac-cards-row');
+    for (const kind of ['grow', 'evolve']) {
+      const c = el('div', 'ac-card');
+      c.dataset.kind = kind;
+      c.dataset.out = kind === 'grow' ? 'drop' : 'pick';
+      const art = el('canvas', 'ac-card-art');
+      art.width = 300;
+      art.height = 430;
+      art.getContext('2d')?.fillRect(0, 0, 300, 430);
+      const txt = el('div', 'ac-card-txt');
+      txt.append(el('b', 'ac-card-name', '重力機関砲'), el('span', 'ac-card-desc', '撃てば必ずくっつく'));
+      c.append(art, txt);
+      row.append(c);
+    }
+    box.append(call, row);
+    this.root.append(box);
+    window.setTimeout(() => box.remove(), 2200);
+  }
+
+  /** 小さな絵を先に描いておく（カードが開く瞬間に引っかからないように）。全部終わったら false */
+  warmIcons(): boolean {
+    for (const id of Object.keys(CARD_CATALOG) as AnyCardId[]) {
+      if (!this.iconCache.has(id)) {
+        this.icon(id);
+        return true;
+      }
+    }
+    return false;
+  }
+
   private icon(id: AnyCardId): HTMLCanvasElement {
     let src = this.iconCache.get(id);
     if (!src) {

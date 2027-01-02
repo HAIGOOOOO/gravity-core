@@ -150,7 +150,7 @@ export class GlStage {
   private readonly bufP: WebGLBuffer;
   private readonly bufS: WebGLBuffer;
   private main: TargetSet | null = null;
-  private mini: TargetSet | null = null;
+  private readonly minis = new Map<string, TargetSet>();
   private fmt: [number, number, number];
   private titleTex: WebGLTexture | null = null;
   private px = 1;
@@ -347,11 +347,21 @@ export class GlStage {
     if (this.lost || !this.main) return;
     const mw = Math.min(w, this.canvas.width);
     const mh = Math.min(h, this.canvas.height);
-    if (!this.mini || this.mini.w !== mw || this.mini.h !== mh) {
-      this.freeSet(this.mini);
-      this.mini = this.makeSet(mw, mh);
+    const key = `${mw}x${mh}`;
+    let set = this.minis.get(key);
+    if (!set) {
+      // カード用と小さな絵用の 2 つだけ持つ
+      if (this.minis.size >= 2) {
+        const [old] = [...this.minis].filter(([k]) => k !== '128x128');
+        if (old) {
+          this.freeSet(old[1]);
+          this.minis.delete(old[0]);
+        }
+      }
+      set = this.makeSet(mw, mh);
+      this.minis.set(key, set);
     }
-    this.draw(f, this.mini, 1);
+    this.draw(f, set, 1);
     out.drawImage(this.canvas, 0, this.canvas.height - mh, mw, mh, 0, 0, out.canvas.width, out.canvas.height);
   }
 
@@ -616,7 +626,7 @@ export class GlStage {
 
   dispose(): void {
     this.freeSet(this.main);
-    this.freeSet(this.mini);
+    for (const s of this.minis.values()) this.freeSet(s);
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 }
