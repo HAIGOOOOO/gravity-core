@@ -320,10 +320,18 @@ export class ArcadeSoundEngine implements ArcadeSound {
 
     heroBus.connect(masterGain);
 
-    masterGain.connect(softGuard);
+    // 重なった音が割れ止めに当たり続けると、強弱が消えて壁のように鳴る。手前で下げて、山だけが当たるようにする
+    const headroom = ctx.createGain();
+    headroom.gain.value = 0.36;
+    masterGain.connect(headroom);
+    headroom.connect(softGuard);
     softGuard.connect(limiter);
     limiter.connect(brickwall);
-    brickwall.connect(analyser);
+    // 出口の音量。全体をおよそ -18 LUFS に収める（大きすぎると耳が疲れる）
+    const outputTrim = ctx.createGain();
+    outputTrim.gain.value = 0.56;
+    brickwall.connect(outputTrim);
+    outputTrim.connect(analyser);
     analyser.connect(ctx.destination);
 
     this.context = ctx;

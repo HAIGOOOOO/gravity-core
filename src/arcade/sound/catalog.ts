@@ -793,12 +793,17 @@ export function arcadeStemUrl(stem: string, ext: AudioExt, baseUrl: string): str
 }
 
 /** URL クエリ `?merge=a|b|c` から合体案を読む（既定は案 A）。 */
+export const MERGE_STORAGE_KEY = 'gravity_core_arcade_merge_v1';
+
 export function resolveMergeProposalFromUrl(search?: string): MergeProposal {
   const raw = search ?? (typeof window !== 'undefined' ? window.location.search : '');
   try {
     const params = new URLSearchParams(raw);
     const val = (params.get('merge') ?? '').trim().toLowerCase();
     if (val === 'a' || val === 'b' || val === 'c') return val;
+    // 聴き比べのページで「この音にする」を押した案
+    const saved = typeof window !== 'undefined' ? window.localStorage?.getItem(MERGE_STORAGE_KEY) : null;
+    if (search === undefined && (saved === 'a' || saved === 'b' || saved === 'c')) return saved;
   } catch {
     // ignore
   }
