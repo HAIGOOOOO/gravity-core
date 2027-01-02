@@ -2,7 +2,15 @@
 
 import type { CardId, CardLevel, CardOffer, EvolutionId } from '../types';
 import type { Rng } from './rng';
-import { CARD_CROWD_REDUCE_THRESHOLD, CARD_META, EVOLUTION_PAIRS } from './tuning';
+import {
+  CARD_COMPLETE_CHANCE,
+  CARD_CROWD_REDUCE_THRESHOLD,
+  CARD_FOCUS_CHANCE,
+  CARD_META,
+  CARD_OWNED_CHANCE,
+  CARD_REDUCE_FOCUS_CHANCE,
+  EVOLUTION_PAIRS,
+} from './tuning';
 
 const ALL_CARDS: readonly CardId[] = ['rapid', 'turret', 'multi', 'rain', 'laser', 'missile', 'magnet', 'hole'];
 const GROW_CARDS: readonly CardId[] = ['rapid', 'turret', 'multi', 'rain'];
@@ -46,6 +54,26 @@ export function findReadyEvolutions(
     }
   }
   return ready;
+}
+
+/** まだ進化していない組のうち、レベルの合計がいちばん大きい組（同じなら先に 1 枚ずつそろった方） */
+function growingPair(
+  levels: Readonly<Record<CardId, CardLevel>>,
+  evolutions: readonly EvolutionId[],
+): { a: CardId; b: CardId } | null {
+  let best: { a: CardId; b: CardId } | null = null;
+  let bestValue = 0;
+  for (const pair of EVOLUTION_PAIRS) {
+    if (evolutions.includes(pair.id)) continue;
+    const la = levels[pair.a];
+    const lb = levels[pair.b];
+    const value = la + lb + (la > 0 && lb > 0 ? 0.5 : 0);
+    if (value > bestValue) {
+      bestValue = value;
+      best = pair;
+    }
+  }
+  return best;
 }
 
 function makeNormalOffer(
@@ -94,38 +122,36 @@ export function buildCardOffers(
     }
   }
 
+  const focus = growingPair(levels, evolutions);
+
   // 減らす枠の保証（通常 1 枚、星 45 個超なら 2 枚）
   const reduceTarget = bodyCount > CARD_CROWD_REDUCE_THRESHOLD ? 2 : 1;
   for (let i = 0; i < reduceTarget && chosen.length < 3; i++) {
-    const r = takeRandom(availReduce, rng);
-    if (r) chosen.push(r);
+    // 減らす枠も、育っている組の札があれば優先する
+    const wanted = focus ? availReduce.filter((c) => c === focus.a || c === focus.b) : [];
+    const r = takeRandom(wanted.length > 0 && rng() < CARD_REDUCE_FOCUS_CHANCE ? wanted : availReduce, rng);
+    if (r) {
+      chosen.push(r);
+      const ri = availReduce.indexOf(r);
+      if (ri >= 0) availReduce.splice(ri, 1);
+    }
   }
 
-  // 残り枠は進化王手・すでに育てているカード（Lv1〜2）・相方カードを優先してビルドが完成しやすくする
+  // 残り枠は、いちばん育っている組（2 枚 1 組で進化する）を優先する。1 回の遊びで進化が 1〜2 個見られるように。
+  // どの組が伸びるかは最初の 1〜2 枚の選び方で決まるので、遊ぶたびに違う武器になる。
   const rest: CardId[] = [...availGrow, ...availReduce];
   while (chosen.length < 3 && rest.length > 0) {
     const completing = rest.filter((c) => willCompleteEvolution(c, levels, evolutions));
+    const inFocus = focus ? rest.filter((c) => c === focus.a || c === focus.b) : [];
     const owned = rest.filter((c) => levels[c] > 0);
-    const partnerOfStrong = rest.filter((c) => levels[CARD_META[c].partner] >= 2);
-    let pick: CardId | undefined;
     const roll = rng();
-    if (completing.length > 0 && roll < 0.72) {
-      pick = completing[Math.floor(rng() * completing.length)];
-    } else if (owned.length > 0 && roll < 0.78) {
-      // Lv2 を特に優先して Lv3 到達を後押し
-      const lv2 = owned.filter((c) => levels[c] === 2);
-      const pool = lv2.length > 0 && rng() < 0.65 ? lv2 : owned;
-      pick = pool[Math.floor(rng() * pool.length)];
-    } else if (partnerOfStrong.length > 0 && roll < 0.85) {
-      pick = partnerOfStrong[Math.floor(rng() * partnerOfStrong.length)];
-    }
-    if (pick) {
-      rest.splice(rest.indexOf(pick), 1);
-      chosen.push(pick);
-    } else {
-      const fallback = takeRandom(rest, rng);
-      if (fallback) chosen.push(fallback);
-    }
+    let pool: CardId[] = rest;
+    if (completing.length > 0 && roll < CARD_COMPLETE_CHANCE) pool = completing;
+    else if (inFocus.length > 0 && roll < CARD_FOCUS_CHANCE) pool = inFocus;
+    else if (owned.length > 0 && roll < CARD_OWNED_CHANCE) pool = owned;
+    const pick = pool[Math.floor(rng() * pool.length)]!;
+    rest.splice(rest.indexOf(pick), 1);
+    chosen.push(pick);
   }
 
   // 順番をシャッフルして配置が偏らないようにする（ただし 1 枚目の必須枠などが端に固定されないように）

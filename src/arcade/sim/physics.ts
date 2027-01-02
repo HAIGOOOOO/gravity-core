@@ -17,6 +17,7 @@ import {
   OUTER_BOUNDARY,
   SLEEP_SPEED,
   SOLVER_ITERATIONS,
+  SWARM_CHAIN_REACH,
 } from './tuning';
 
 export interface SimBody {
@@ -53,6 +54,27 @@ export interface SimBody {
   homing?: boolean;
   /** ブラックホールに吸い寄せられた後の限界猶予期限 tick */
   holeGraceUntilTick: number;
+  /** 大群・小雨の星か（誘爆し、連打ではじける。合体すると普通の星になる） */
+  volatile?: boolean;
+  /** 手の狙いの弾で、まだ何にも触れていない */
+  aimed?: boolean;
+  /** この tick までは次の合体をしない（連鎖の間合い） */
+  mergeAfterTick?: number;
+  /** この tick までは、眠っている大群の星どうしでは合体しない */
+  sleepUntilTick?: number;
+  /** この tick にはじける予約（誘爆・暴走・ボスの大爆発） */
+  doomTick?: number;
+  /** はじける時の親の武器と、残りの誘爆の深さ・まとめの番号 */
+  doomBy?: 'laser' | 'missile' | 'starfan' | 'fortress' | 'hole' | 'overdrive' | 'slam' | 'hand' | 'supernova' | 'boss';
+  doomDepth?: number;
+  doomGroup?: number;
+}
+
+/** 動かない大きな円（ボス星）。星を押しのける */
+export interface Obstacle {
+  x: number;
+  y: number;
+  radius: number;
 }
 
 /** 広域ペア抽出の余裕距離（8 反復の間に近づくペアを取りこぼさない幅、px） */
@@ -312,16 +334,23 @@ export function applySameTierPull(
   }
 }
 
+/** 眠っている星を起こせる星か（撃ったばかりの手の星・続いている連鎖の星） */
+function isActive(b: SimBody, tick: number): boolean {
+  return b.from === 'hand' || (b.chain > 0 && b.chain <= SWARM_CHAIN_REACH && tick <= b.chainUntilTick);
+}
+
 /** 接触している同 Tier ペアを高速に列挙して合体処理へ渡す */
 export function findMergePairs(
   bodies: readonly SimBody[],
   onPair: (a: SimBody, b: SimBody) => void,
+  /** この tick より先まで眠っている星は、起こせる星としか合体しない */
+  tick = Infinity,
 ): void {
   const slop = CONTACT_SLOP;
   const buckets: number[][] = [[], [], [], [], [], [], [], [], []];
   for (let i = 0; i < bodies.length; i++) {
     const b = bodies[i]!;
-    if (b.dead || b.comet) continue;
+    if (b.dead || b.comet || b.doomTick !== undefined) continue;
     buckets[b.tier]!.push(i);
   }
   for (let t = 0; t < 9; t++) {
@@ -330,10 +359,15 @@ export function findMergePairs(
     if (m < 2) continue;
     for (let u = 0; u < m; u++) {
       const a = bodies[list[u]!]!;
-      if (a.dead) continue;
+      if (a.dead || (a.mergeAfterTick !== undefined && a.mergeAfterTick > tick)) continue;
+      const aSleeps = a.sleepUntilTick !== undefined && a.sleepUntilTick > tick;
       for (let v = u + 1; v < m; v++) {
         const b = bodies[list[v]!]!;
-        if (b.dead) continue;
+        if (b.dead || (b.mergeAfterTick !== undefined && b.mergeAfterTick > tick)) continue;
+        const bSleeps = b.sleepUntilTick !== undefined && b.sleepUntilTick > tick;
+        // 眠っている大群の星は、手の星か続いている連鎖としか合体しない
+        if (aSleeps && (bSleeps || !isActive(b, tick))) continue;
+        if (bSleeps && !isActive(a, tick)) continue;
         const reach = a.radius + b.radius + slop;
         const dx = b.px - a.px;
         const dy = b.py - a.py;
@@ -346,7 +380,7 @@ export function findMergePairs(
 }
 
 /** 押し戻しソルバ（1 回だけ広域ペア抽出し、8 反復はローカル定数＋フラット配列だけで超高速に回す） */
-export function solvePositions(bodies: readonly SimBody[], grid: SpatialGrid): void {
+export function solvePositions(bodies: readonly SimBody[], grid: SpatialGrid, obstacle: Obstacle | null = null): void {
   const n = bodies.length;
   if (n === 0) return;
 
@@ -391,6 +425,19 @@ export function solvePositions(bodies: readonly SimBody[], grid: SpatialGrid): v
     for (let i = 0; i < n; i++) {
       const b = bodies[i]!;
       if (b.dead) continue;
+      if (obstacle) {
+        const ox = b.px - obstacle.x;
+        const oy = b.py - obstacle.y;
+        const reach = obstacle.radius + b.radius;
+        const od2 = ox * ox + oy * oy;
+        if (od2 < reach * reach) {
+          const od = od2 > 1e-12 ? Math.sqrt(od2) : 1e-6;
+          const push = Math.min(maxPush, reach - od) / od;
+          b.px += ox * push;
+          b.py += oy * push;
+          b.touching = true;
+        }
+      }
       const px = b.px;
       const py = b.py;
       const r2 = px * px + py * py;
