@@ -22,19 +22,65 @@ import {
   applyCoreGravityAll,
   applyRadialShock,
   applySameTierPull,
+  createBody,
   finalizeVelocities,
   findMergePairs,
   solvePositions,
   SpatialGrid,
+  type Obstacle,
   type SimBody,
 } from './physics';
+import { buildSchedule, curveAt, fillRadius, pickWeighted, type SwarmPattern } from './director';
 import { createRng, type Rng } from './rng';
 import {
+  AIM_COMBO_MAX,
+  AIM_COMBO_MISS,
+  AIM_COMBO_SECONDS,
+  AIM_RETARGET_RAD,
   ARCADE_TOTAL_TICKS,
+  AUTO_MERGE_SCORE_RATIO,
   AUTO_SOFT_BODY_CAP,
+  BLAST_DELAY,
+  BLAST_DEPTH,
+  BLAST_DEPTH_EVOLVED,
+  BLAST_GAP,
+  BLAST_SHOW_COUNT,
+  BOSS_ATTRACT_ACCEL,
+  BOSS_ATTRACT_RANGE,
+  BOSS_BANK_PER_DAMAGE,
+  BOSS_BREAKING_SECONDS,
+  BOSS_BREAK_COOL,
+  BOSS_BREAK_MAX_TIER,
+  BOSS_BREAK_RADIUS,
+  BOSS_BREAK_SCORE,
+  BOSS_BREAK_SLAM,
+  BOSS_DMG_AUTO,
+  BOSS_DMG_FALL,
+  BOSS_DMG_HAND,
+  BOSS_DMG_HAND_PER_TIER,
+  BOSS_DMG_HOLE_PER_SECOND,
+  BOSS_DMG_LASER_PER_SECOND,
+  BOSS_DMG_MERGE,
+  BOSS_DMG_MISSILE,
+  BOSS_DMG_SLAM_RATIO,
+  BOSS_DMG_STARFAN,
+  BOSS_DMG_TAP,
+  BOSS_END_DISTANCE,
+  BOSS_ENTER_DISTANCE,
+  BOSS_ENTER_SECONDS,
+  BOSS_ESCAPE_HEAT,
+  BOSS_HIT_EVERY_TICKS,
+  BOSS_HP,
+  BOSS_HP_PER_EVOLUTION,
+  BOSS_HP_PER_LEVEL,
+  BOSS_RADIUS,
+  BOSS_START_DISTANCE,
+  BOSS_STAY_SECONDS,
+  BOSS_WARN_SECONDS,
   CARD_ASSIST_END_SECONDS,
   CARD_ASSIST_START_SECONDS,
   CARD_CHOOSE_SECONDS,
+  CARD_CROWD_REDUCE_THRESHOLD,
   CARD_END_BLOCK_SECONDS,
   CARD_GAUGE_EXTRA_STEP,
   CARD_GAUGE_NEEDS,
@@ -43,32 +89,54 @@ import {
   CARD_MIN_INTERVAL_PER_PICK,
   CARD_READY_FORCE_GRACE_SECONDS,
   CHAIN_GRACE_SECONDS,
+  CHAIN_MULT,
   CHAIN_MULT_MAX,
-  CHAIN_STEP,
+  CHAIN_SHOW_FROM,
+  CHAIN_SHOW_GAP,
   CHAIN_WINDOW_SECONDS,
   COMET_CHAIN_RADIUS,
   COMET_INTERVAL_MAX,
   COMET_INTERVAL_MIN,
   COMET_MAX_GROUP,
+  COMET_MAX_TIER,
   COMET_RADIUS,
   COMET_SHOCK_IMPULSE,
   COMET_SHOCK_RADIUS,
   CORE_RADIUS,
-  CROWD_HEAT_RISE_PER_SECOND,
-  CROWD_HEAT_THRESHOLD,
+  CROWD_HEAT_CAP,
+  CROWD_HEAT_CURVE,
+  CROWD_HEAT_PER_BODY,
   DESTROY_SCORE,
+  DEVOUR_BURST_MULT_MAX,
   DEVOUR_EATING_SECONDS,
   DEVOUR_HOLE_INTERVAL,
   DEVOUR_RAIN_INTERVAL,
+  DRIZZLE_DEFICIT,
+  DRIZZLE_FILL_MAX,
+  DRIZZLE_INTERVAL,
+  DRIZZLE_MAX_BOOST,
+  DRIZZLE_WEIGHTS,
   DROP_SPEED,
   DT,
+  EVOLVED_DESTROY_BONUS,
+  EVOLVE_COLLAPSE_SECONDS,
+  FALL_VARIETY,
+  FALL_VARIETY_RADIUS,
   FINALE_EAT_MIN_STEP,
   FINALE_EAT_SCORE,
   FINALE_EAT_WINDOW_SECONDS,
+  FINALE_PER_FEAT,
+  FINALE_SCALE,
   FINALE_SECONDS,
+  FINALE_STREAK_MAX,
+  FINALE_STREAK_STEP,
   FINALE_TAIL_SECONDS,
+  FINAL_FILL_MAX,
+  FINAL_REFILL_PER_SECOND,
+  FINAL_SURGE_TIMES,
   FIRST_CARD_ASSIST_END_SECONDS,
   FIRST_CARD_ASSIST_START_SECONDS,
+  FLOOR_CURVE,
   FORTRESS_MISSILE_COUNT,
   FORTRESS_MISSILE_INTERVAL,
   FORTRESS_TURRET_COUNT,
@@ -76,11 +144,19 @@ import {
   GATLING_FIRE_RATE,
   GATLING_HOMING_ACCEL,
   GATLING_HOMING_RANGE,
+  GATLING_SCORE_MULT,
   GAUGE_AUTO_MERGE,
+  GAUGE_DESTROY,
   GAUGE_HAND_CHAIN_CAP,
   GAUGE_HAND_MERGE,
   GAUGE_MAJOR_EVENT,
+  GAUGE_PACE_RATIO,
   GROW_SECONDS,
+  HAND_ASSIST_ACCEL,
+  HAND_ASSIST_RANGE,
+  HAND_SCORE_BASE,
+  HAND_SCORE_MAX,
+  HAND_SCORE_STEP,
   HARD_BODY_CAP,
   HEAT_CHAIN_COOL,
   HEAT_COOL_BASE,
@@ -89,6 +165,8 @@ import {
   HEAT_RISE_BASE,
   HEAT_RISE_EXTRA_CAP,
   HEAT_RISE_PER_EXTRA_BODY,
+  HEAT_SOFT_RATIO,
+  HEAT_SOFT_START,
   HEAT_TIME_PRESSURE_MAX,
   HOLE_BASE_PULL_RADIUS,
   HOLE_BASE_RADIUS,
@@ -97,13 +175,15 @@ import {
   HOLE_BURST_MULT_PER_EAT,
   HOLE_CAP_MAX_TIER,
   HOLE_COLLAPSING_SECONDS,
+  HOLE_EATING_SECONDS,
   HOLE_EAT_GROWTH,
   HOLE_EAT_SCORE,
-  HOLE_EATING_SECONDS,
+  HOLE_END_MARGIN,
   HOLE_FIRST_TIME,
   HOLE_FRENZY_ADD,
   HOLE_FRENZY_DECAY,
   HOLE_INTERVAL,
+  HOLE_LEVEL_SCORE,
   HOLE_MASH_GROWTH,
   HOLE_MAX_SCALE,
   HOLE_OPENING_SECONDS,
@@ -114,6 +194,8 @@ import {
   HOLE_SIMULTANEOUS_COUNT,
   HOLE_START_MAX_TIER,
   HOLE_SWIRL_ACCEL,
+  HOLE_SYNC_DELAY,
+  HOLE_SYNC_WINDOW,
   LASER_COUNT,
   LASER_DESTROY_BONUS,
   LASER_INNER_RADIUS,
@@ -128,38 +210,71 @@ import {
   MAGNET_ACCEL,
   MAGNET_LINK_CAP,
   MAGNET_RANGE,
+  MAGNET_SLEEP_RATIO,
+  MASH_READY_RATIO,
+  MAX_DESTROY_PER_TICK,
+  MERCY_HEAT,
+  MERCY_HOLE_SPEED,
+  MERCY_SLAM_PER_SECOND,
+  MERGE_BEAT_SECONDS,
+  MISSILE_BLAST_RADIUS,
   MISSILE_COUNT,
   MISSILE_DESTROY_BONUS,
   MISSILE_HIT_RADIUS,
   MISSILE_INTERVAL,
-  MISSILE_LV3_BLAST_RADIUS,
   MISSILE_MAX_LIFE,
   MISSILE_PICK_DELAY,
   MISSILE_SPEED,
   MISSILE_TURN_RATE,
   MULTI_SHOT_COUNT,
+  MULTI_SIDE_MAX_TIER,
   MULTI_SPREAD_RAD,
+  OPENING_BURST_FALLBACK_SECONDS,
+  OPENING_BURST_POINTS,
+  OPENING_BURST_UNTIL_SECONDS,
   OPENING_QUEUE,
+  OPENING_SHOWER_COUNT,
+  OUTER_BOUNDARY,
   OVERDRIVE_CLEAR_RADIUS_RATIO,
   OVERDRIVE_GRACE_SECONDS,
+  OVERDRIVE_RELIEF_BODIES,
+  OVERDRIVE_RELIEF_MAX,
   OVERDRIVE_RESET_HEAT,
   OVERDRIVE_SCORE_PENALTY_RATIO,
   OVERDRIVE_TARGET_MAX_BODIES,
+  PACKING,
   QUEUE_TABLE,
   RAIN_COUNT,
   RAIN_INTERVAL,
   RAIN_PICK_DELAY,
   RAIN_STAGGER_SECONDS,
   RAPID_FIRE_RATE,
+  RAPID_HOMING_RANGE,
+  REAP_HAND_BASE,
+  REAP_HAND_MAX,
+  REAP_HAND_STEP,
+  REAP_MAX,
+  REAP_STEP,
+  REAP_WINDOW,
   REDUCE_MAX_TIER,
+  SCORE_SCALE_CURVE,
+  SIDE_SHOT_BODY_CAP,
   SLAM_ACTIVATE_BONUS,
   SLAM_ACTIVE_SECONDS,
   SLAM_CHARGE_AUTO,
+  SLAM_CHARGE_DESTROY,
   SLAM_CHARGE_HAND_BASE,
+  SLAM_CHARGE_RATE_CAP,
   SLAM_COOL_PER_SECOND,
+  SLAM_CRUSH_AT_SECONDS,
+  SLAM_CRUSH_EVERY_TICKS,
+  SLAM_CRUSH_MIN_TIER,
+  SLAM_CRUSH_MULT,
   SLAM_GRAVITY_MULT,
   SLAM_HEAT_DROP,
   SLAM_MAX_CHARGE,
+  SLAM_MERGE_EVERY_TICKS,
+  SLAM_MERGE_MAX_TIER,
   SLAM_PULL_ACCEL,
   SLAM_PULL_RANGE,
   SLAM_SCORE_MULT,
@@ -174,6 +289,25 @@ import {
   SUPERNOVA_SHOCK_IMPULSE,
   SUPERNOVA_SHOCK_RADIUS,
   SUPERNOVA_SLAM_CHARGE,
+  SWARM_ARC_HALF,
+  SWARM_FALL_SECONDS,
+  SWARM_FILL_MAX,
+  SWARM_MAX_BODIES,
+  SWARM_MIN_COUNT,
+  SWARM_PER_EVOLUTION,
+  SWARM_PER_LEVEL,
+  SWARM_REFILL_PER_SECOND,
+  SWARM_SETTLE_SECONDS,
+  SWARM_SLEEP_MAX,
+  SWARM_SLEEP_MIN,
+  SWARM_SPEED,
+  SWARM_TAP_DEPTH,
+  SWARM_TAP_POPS,
+  SWARM_TARGET_BODIES,
+  SWARM_WAKE_DELAY,
+  SWARM_WAKE_RADIUS,
+  SWARM_WARN_SECONDS,
+  SWARM_WEIGHTS,
   TIER7_ASSIST_COOLDOWN,
   TIER7_ASSIST_LATE_SECONDS,
   TIER_BASE_SCORE,
@@ -182,6 +316,7 @@ import {
   TURRET_INTERVAL,
   TURRET_ORBIT_SPEED,
   TURRET_RADIUS,
+  WAKE_WAVE_SPEED,
 } from './tuning';
 
 interface ActiveChain {
@@ -225,8 +360,11 @@ interface SimMissile {
   vy: number;
   targetId: number | null;
   life: number;
-  blast: boolean;
+  blastRadius: number;
+  depth: number;
   by: 'missile' | 'fortress';
+  /** ボス星を狙っている */
+  atBoss: boolean;
 }
 
 interface PendingShock {
@@ -242,15 +380,79 @@ interface PendingRainDrop {
   angle: number;
 }
 
+/** 大群・最初のはじけの後の星。自動発射の安全弁では止まらない */
+interface PendingFall {
+  delay: number;
+  /** null なら降る瞬間に weights から選ぶ */
+  tier: Tier | null;
+  weights?: readonly number[];
+  angle: number;
+  sleepSeconds: number;
+}
+
+interface SimSwarm {
+  /** 降らせている残り秒と、足し続ける時計・狙いの数 */
+  falling: number;
+  refill: number;
+  target: number;
+  index: number;
+  stage: 'warning' | 'active';
+  left: number;
+  pattern: SwarmPattern;
+  angle: number;
+  spin: number;
+  final: boolean;
+}
+
+interface SimBoss {
+  index: number;
+  stage: 'warning' | 'active' | 'breaking';
+  x: number;
+  y: number;
+  angle: number;
+  drift: number;
+  radius: number;
+  hp: number;
+  maxHp: number;
+  left: number;
+  elapsed: number;
+  bank: number;
+  /** まだ合図を出していない分 */
+  pendingPoints: number;
+  hitX: number;
+  hitY: number;
+  hitTick: number;
+  hasHit: boolean;
+}
+
+/** 誘爆のひとまとまり。終わった時に合計を 1 回だけ出す */
+interface BlastGroup {
+  count: number;
+  points: number;
+  x: number;
+  y: number;
+  by: DoomBy;
+  untilTick: number;
+}
+
+type DoomBy = NonNullable<SimBody['doomBy']>;
+
 const CHAIN_WINDOW_TICKS = Math.round(CHAIN_WINDOW_SECONDS * ARCADE_TICK_HZ);
 const CHAIN_GRACE_TICKS = Math.round(CHAIN_GRACE_SECONDS * ARCADE_TICK_HZ);
 const LIMIT_GRACE_TICKS = Math.round(LIMIT_GRACE_SECONDS * ARCADE_TICK_HZ);
 const HOLE_POST_GRACE_TICKS = Math.round(HOLE_POST_GRACE_SECONDS * ARCADE_TICK_HZ);
 const OVERDRIVE_GRACE_TICKS = Math.round(OVERDRIVE_GRACE_SECONDS * ARCADE_TICK_HZ);
+const REAP_WINDOW_TICKS = Math.round(REAP_WINDOW * ARCADE_TICK_HZ);
+const BLAST_DELAY_TICKS = Math.round(BLAST_DELAY * ARCADE_TICK_HZ);
+const SWARM_WAKE_TICKS = Math.round(SWARM_WAKE_DELAY * ARCADE_TICK_HZ);
+/** 大群・小雨の星が現れる半径（外壁のすぐ内側） */
+const FALL_RADIUS = OUTER_BOUNDARY - 4;
+const AIM_COMBO_TICKS = Math.round(AIM_COMBO_SECONDS * ARCADE_TICK_HZ);
+const MERGE_BEAT_TICKS = Math.round(MERGE_BEAT_SECONDS * ARCADE_TICK_HZ);
 const TWO_PI = Math.PI * 2;
 
 function chainMultiplier(chain: number): number {
-  return Math.min(CHAIN_MULT_MAX, 1 + CHAIN_STEP * Math.max(0, chain - 1));
+  return Math.min(CHAIN_MULT_MAX, CHAIN_MULT[Math.min(CHAIN_MULT.length, Math.max(1, chain)) - 1]!);
 }
 
 function needForPick(picked: number): number {
@@ -265,12 +467,12 @@ function drawTier(bestTier: number, rng: Rng): Tier {
     const row = QUEUE_TABLE[i]!;
     if (bestTier >= row.minBest) weights = row.weights;
   }
-  let x = rng();
-  for (let tier = 0; tier < weights.length; tier++) {
-    x -= weights[tier]!;
-    if (x < 0) return tier as Tier;
-  }
-  return 0;
+  return pickWeighted(weights, rng);
+}
+
+/** 壊した時の点（大きい星は合体の半分） */
+function destroyScore(tier: Tier): number {
+  return tier < DESTROY_SCORE.length ? DESTROY_SCORE[tier]! : Math.round(TIER_BASE_SCORE[tier]! * 0.5);
 }
 
 function normalizeAngleDiff(a: number, b: number): number {
@@ -321,9 +523,12 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   };
   const evolutions: EvolutionId[] = [];
   let offers: CardOffer[] | null = null;
+  const seenCards = new Set<CardId>();
   let chooseLeftSeconds: number | null = null;
 
   let gaugeValue = 0;
+  /** たまった分。見せる値（gaugeValue）は、最短の間隔に合わせてここまで伸びる */
+  let gaugeStock = 0;
   let gaugeNeed = needForPick(0);
   let gaugePicked = 0;
   let gaugeReady = false;
@@ -351,6 +556,36 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   const holes: SimHole[] = [];
   let nextHoleTimer = HOLE_FIRST_TIME;
 
+  // 流れ: 大群・ボス星・小雨
+  const schedule = buildSchedule(seed);
+  let nextSwarm = 0;
+  let swarm: SimSwarm | null = null;
+  const pendingFalls: PendingFall[] = [];
+  let nextSurge = 0;
+  let drizzleTimer = 0;
+  let nextBoss = 0;
+  let boss: SimBoss | null = null;
+  let scoreScale = 1;
+  let openingBurstDone = false;
+  let lastChainShowTick = -999;
+  let lastChainShowPoints = 0;
+  /** 狙って当て続けている数 */
+  let aimCombo = 0;
+  let aimComboUntilTick = 0;
+
+  // 誘爆と「続けて壊す」
+  const blastGroups = new Map<number, BlastGroup>();
+  let nextBlastGroupId = 1;
+  let reapCount = 0;
+  let reapUntilTick = 0;
+
+  // 大技のたまりの上限（毎秒）のための持ち分
+  let slamBudget = 2;
+  let lastShotTick = -999;
+  let lastAim = -Math.PI / 2;
+  let lastTargetAngle = 0;
+  let landsThisTick = 0;
+
   // 締め（finale）
   let finaleElapsed = 0;
   let finaleEatCooldown = 0;
@@ -368,6 +603,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     slams: 0,
     holeBest: 0,
     overdrives: 0,
+    bosses: 0,
   };
   const inputLog: { tick: number; input: ArcadeInput }[] = [];
   let pendingEvents: ArcadeEvent[] = [];
@@ -396,36 +632,18 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     vx: number,
     vy: number,
     from: 'hand' | 'auto' | 'merge' | 'start',
-    opts?: { comet?: boolean; landed?: boolean; homing?: boolean; handOrigin?: boolean },
+    opts?: {
+      comet?: boolean;
+      landed?: boolean;
+      homing?: boolean;
+      handOrigin?: boolean;
+      volatile?: boolean;
+      sleepUntilTick?: number;
+      aimed?: boolean;
+    },
   ): SimBody {
-    const isComet = opts?.comet ?? false;
-    const radius = isComet ? COMET_RADIUS : TIER_RADIUS[tier]!;
-    const body: SimBody = {
-      id: nextEntityId++,
-      tier,
-      x,
-      y,
-      vx,
-      vy,
-      px: x,
-      py: y,
-      radius,
-      growFrom: radius,
-      growLeft: 0,
-      bornTick: tick,
-      overLimit: false,
-      comet: isComet,
-      from,
-      handOrigin: opts?.handOrigin ?? from === 'hand',
-      chain: 0,
-      chainUntilTick: 0,
-      chainGroupId: 0,
-      touching: false,
-      landed: opts?.landed ?? false,
-      dead: false,
-      homing: opts?.homing ?? false,
-      holeGraceUntilTick: 0,
-    };
+    const radius = opts?.comet ? COMET_RADIUS : TIER_RADIUS[tier]!;
+    const body = createBody({ ...opts, id: nextEntityId++, tier, x, y, vx, vy, radius, bornTick: tick, from });
     bodies.push(body);
     return body;
   }
@@ -443,11 +661,16 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     if (amount <= 0) return;
     if (!hasAnyAvailableCard(levels, evolutions)) return;
     if (timeLeftSeconds() <= CARD_END_BLOCK_SECONDS) return;
-    gaugeValue = Math.min(gaugeNeed, gaugeValue + amount);
+    gaugeStock = Math.min(gaugeNeed, gaugeStock + amount);
   }
 
-  function addSlamCharge(amount: number): void {
+  /** 大技をためる。ふだんの合体の分は毎秒の上限つき（capped）、ご褒美の分はそのまま入る */
+  function addSlamCharge(amount: number, capped = true): void {
     if (amount <= 0 || slamActiveLeft > 0) return;
+    if (capped) {
+      amount = Math.min(amount, slamBudget);
+      slamBudget -= amount;
+    }
     const wasReady = slamCharge >= SLAM_MAX_CHARGE;
     slamCharge = Math.min(SLAM_MAX_CHARGE, slamCharge + amount);
     if (!wasReady && slamCharge >= SLAM_MAX_CHARGE) {
@@ -542,7 +765,6 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     const devour = hasEvolution('devour');
     const count = HOLE_SIMULTANEOUS_COUNT[lv]!;
     const rangeMult = HOLE_RANGE_MULT[lv]!;
-    const eatSeconds = devour ? DEVOUR_EATING_SECONDS : HOLE_EATING_SECONDS;
     let firstAngle = 0;
     for (let i = 0; i < count; i++) {
       const pos = chooseHolePosition(i, count, firstAngle);
@@ -564,10 +786,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         devour,
         devourRainCooldown: devour ? 0.25 : 0,
       };
-      // opening 完了時に eating へ遷移するための保持は stage 分岐で行う
       holes.push(hole);
-      emit({ kind: 'holeOpen', weight: 2, x: hole.x, y: hole.y, by: devour ? 'devour' : 'hole' });
-      void eatSeconds;
+      emit({ kind: 'holeOpen', weight: 2, x: hole.x, y: hole.y, by: devour ? 'devour' : 'hole', holeId: hole.id });
     }
   }
 
@@ -598,27 +818,30 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     }
   }
 
-  /** 追尾弾を発射する */
+  /** 追尾弾を発射する。ボス星がいる時は半分がボスへ向かう */
   function fireMissileSalvo(count: number, by: 'missile' | 'fortress'): void {
     const usedTargets = new Set<number>();
-    const blast = levels.missile >= 3 || hasEvolution('fortress');
+    const lv = by === 'fortress' ? 3 : levels.missile;
+    const depth = by === 'fortress' ? BLAST_DEPTH_EVOLVED : BLAST_DEPTH[lv]!;
     for (let m = 0; m < count; m++) {
-      const target = findMissileTarget(usedTargets);
-      if (!target) break;
-      usedTargets.add(target.id);
-      const a = Math.atan2(target.y, target.x) + (m - (count - 1) * 0.5) * 0.25;
-      const sx = Math.cos(a) * (CORE_RADIUS + 10);
-      const sy = Math.sin(a) * (CORE_RADIUS + 10);
+      const atBoss = boss !== null && boss.stage === 'active' && m % 2 === 0;
+      const target = atBoss ? null : findMissileTarget(usedTargets);
+      if (!target && !atBoss) break;
+      if (target) usedTargets.add(target.id);
+      const base = target ? Math.atan2(target.y, target.x) : boss!.angle;
+      const a = base + (m - (count - 1) * 0.5) * 0.25;
       missiles.push({
         id: nextEntityId++,
-        x: sx,
-        y: sy,
+        x: Math.cos(a) * (CORE_RADIUS + 10),
+        y: Math.sin(a) * (CORE_RADIUS + 10),
         vx: Math.cos(a) * MISSILE_SPEED,
         vy: Math.sin(a) * MISSILE_SPEED,
-        targetId: target.id,
+        targetId: target ? target.id : null,
         life: MISSILE_MAX_LIFE,
-        blast,
+        blastRadius: MISSILE_BLAST_RADIUS[lv]!,
+        depth,
         by,
+        atBoss,
       });
     }
   }
@@ -628,7 +851,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     let bestMetric = -1;
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i]!;
-      if (b.dead || b.comet || b.tier > REDUCE_MAX_TIER) continue;
+      if (b.dead || b.comet || b.doomTick !== undefined || b.tier > REDUCE_MAX_TIER) continue;
       if (exclude.has(b.id)) continue;
       if (!b.landed && tick - b.bornTick < 24) continue;
       const dist = Math.hypot(b.x, b.y) + b.radius;
@@ -646,54 +869,588 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   /** 進化「星光の扇」: 発射方向へ光線を走らせて外側の小星を点に変える */
   function fireStarfanBeams(centerAngle: number): void {
     const count = MULTI_SHOT_COUNT[levels.multi]!;
+    const group = nextBlastGroupId++;
     let hitCount = 0;
-    let totalPts = 0;
-    let lastX = 0;
-    let lastY = 0;
     for (let k = 0; k < count; k++) {
-      const offset = (k - (count - 1) / 2) * MULTI_SPREAD_RAD;
-      const beamAngle = centerAngle + offset;
+      const beamAngle = centerAngle + (k - (count - 1) / 2) * MULTI_SPREAD_RAD;
       const ux = Math.cos(beamAngle);
       const uy = Math.sin(beamAngle);
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i]!;
-        if (b.dead || b.comet || b.tier > REDUCE_MAX_TIER) continue;
+        if (b.dead || b.comet || b.doomTick !== undefined || b.tier > REDUCE_MAX_TIER) continue;
         if (!b.landed && tick - b.bornTick < 18) continue;
         const proj = b.x * ux + b.y * uy;
         if (proj < STARFAN_INNER_RADIUS || proj > LASER_OUTER_RADIUS) continue;
-        const perp = Math.abs(-b.x * uy + b.y * ux);
-        if (perp <= b.radius + STARFAN_BEAM_HALF_WIDTH) {
-          const pts = destroyBody(b, 'starfan');
-          totalPts += pts;
-          hitCount++;
-          lastX = b.x;
-          lastY = b.y;
+        if (Math.abs(-b.x * uy + b.y * ux) > b.radius + STARFAN_BEAM_HALF_WIDTH) continue;
+        // 光が外から核へ走る順にはじける
+        doom(b, Math.round((LASER_OUTER_RADIUS - proj) / 12), 'starfan', BLAST_DEPTH_EVOLVED, group);
+        hitCount++;
+      }
+      if (boss && boss.stage === 'active') {
+        const proj = boss.x * ux + boss.y * uy;
+        if (proj > 0 && Math.abs(-boss.x * uy + boss.y * ux) < boss.radius + STARFAN_BEAM_HALF_WIDTH) {
+          damageBoss(BOSS_DMG_STARFAN, boss.x - ux * boss.radius, boss.y - uy * boss.radius);
         }
       }
     }
-    if (hitCount > 0) {
-      emit({ kind: 'explosion', weight: 2, x: lastX, y: lastY, by: 'starfan', points: totalPts, count: hitCount });
+    // 光の向きは (x, y) の向きで分かる
+    emit({
+      kind: 'explosion',
+      weight: 1,
+      x: Math.cos(centerAngle) * LASER_OUTER_RADIUS * 0.7,
+      y: Math.sin(centerAngle) * LASER_OUTER_RADIUS * 0.7,
+      by: 'starfan',
+      count: hitCount,
+    });
+  }
+
+  /** はじける予約を入れる（もう予約がある星・彗星はそのまま） */
+  function doom(b: SimBody, delayTicks: number, by: DoomBy, depth: number, group: number): boolean {
+    if (b.dead || b.comet || b.doomTick !== undefined) return false;
+    b.doomTick = tick + Math.max(0, delayTicks);
+    b.doomBy = by;
+    b.doomDepth = depth;
+    b.doomGroup = group;
+    return true;
+  }
+
+  /** 予約の時刻が来た星をはじけさせる。1 tick の数を絞り、残りは次の tick へ送る */
+  function updateDooms(): void {
+    let left = MAX_DESTROY_PER_TICK;
+    for (let i = 0; i < bodies.length && left > 0; i++) {
+      const b = bodies[i]!;
+      if (b.dead || b.doomTick === undefined || b.doomTick > tick) continue;
+      left--;
+      popBody(b);
+    }
+    for (const [id, g] of blastGroups) {
+      if (tick <= g.untilTick) continue;
+      if (g.count >= BLAST_SHOW_COUNT) {
+        emit({
+          kind: 'explosion',
+          weight: 2,
+          x: g.x / g.count,
+          y: g.y / g.count,
+          points: g.points,
+          count: g.count,
+          ...eventBy(g.by),
+        });
+      }
+      blastGroups.delete(id);
     }
   }
 
-  function destroyBody(b: SimBody, by: CardId | EvolutionId | 'overdrive'): number {
+  function eventBy(by: DoomBy): { by?: ArcadeEvent['by'] } {
+    return by === 'hand' || by === 'boss' || by === 'supernova' ? {} : { by };
+  }
+
+  /** 手で当て続けている間は、武器が刈り取る点も上がる */
+  function handBoost(): number {
+    return Math.min(REAP_HAND_MAX, REAP_HAND_BASE + REAP_HAND_STEP * liveCombo());
+  }
+
+  /** 今続いている「狙って当てた」数（少し休んでも消えない） */
+  function liveCombo(): number {
+    return tick <= aimComboUntilTick + AIM_COMBO_TICKS ? aimCombo : 0;
+  }
+
+  /** 星を点に変える。続けて壊すほど点が上がり、隣の大群の星へ誘爆する */
+  function popBody(b: SimBody): void {
+    const by = b.doomBy!;
+    const depth = b.doomDepth ?? 0;
     b.dead = true;
-    const basePts = b.tier < DESTROY_SCORE.length ? DESTROY_SCORE[b.tier]! : TIER_BASE_SCORE[b.tier]!;
-    const mult =
-      by === 'missile' || by === 'fortress'
-        ? MISSILE_DESTROY_BONUS
-        : by === 'laser' || by === 'starfan'
-          ? LASER_DESTROY_BONUS
-          : 1;
-    const pts = Math.round(basePts * mult);
+    reapCount = tick <= reapUntilTick ? reapCount + 1 : 1;
+    reapUntilTick = tick + REAP_WINDOW_TICKS;
+    const reapMult = Math.min(REAP_MAX, 1 + REAP_STEP * (reapCount - 1));
+    const weaponMult =
+      by === 'fortress' || by === 'starfan'
+        ? EVOLVED_DESTROY_BONUS
+        : by === 'missile'
+          ? MISSILE_DESTROY_BONUS[levels.missile]!
+          : by === 'laser'
+            ? LASER_DESTROY_BONUS[levels.laser]!
+            : 1;
+    const pts = Math.round(destroyScore(b.tier) * weaponMult * reapMult * handBoost() * scoreScale);
     score += pts;
     stats.destroyed++;
-    emit({ kind: 'destroy', weight: 1, x: b.x, y: b.y, tier: b.tier, points: pts, by });
-    return pts;
+    emit({ kind: 'destroy', weight: 1, x: b.x, y: b.y, tier: b.tier, points: pts, ...eventBy(by) });
+    if (by === 'missile' || by === 'fortress' || by === 'laser' || by === 'starfan') {
+      addGauge(GAUGE_DESTROY);
+      addSlamCharge(SLAM_CHARGE_DESTROY);
+    }
+
+    const groupId = b.doomGroup ?? 0;
+    let group = blastGroups.get(groupId);
+    if (!group) {
+      group = { count: 0, points: 0, x: 0, y: 0, by, untilTick: 0 };
+      blastGroups.set(groupId, group);
+    }
+    group.count++;
+    group.points += pts;
+    group.x += b.x;
+    group.y += b.y;
+    group.untilTick = Math.max(group.untilTick, tick + BLAST_DELAY_TICKS * 3);
+
+    if (depth > 0 && b.volatile) {
+      for (let i = 0; i < bodies.length; i++) {
+        const o = bodies[i]!;
+        if (o.dead || !o.volatile || o.doomTick !== undefined || o.tier > REDUCE_MAX_TIER) continue;
+        const reach = b.radius + o.radius + BLAST_GAP;
+        const dx = o.x - b.x;
+        const dy = o.y - b.y;
+        if (dx * dx + dy * dy <= reach * reach) doom(o, BLAST_DELAY_TICKS, by, depth - 1, groupId);
+      }
+    }
+  }
+
+  // ───────── 大群・小雨 ─────────
+
+  function playWeaponLevels(): number {
+    let sum = 0;
+    for (const id of Object.keys(levels) as CardId[]) sum += levels[id];
+    return sum;
+  }
+
+  /** その向きの山の高さ（低い所へ降らせて、塔を作らない） */
+  function pileHeight(angle: number): number {
+    const ux = Math.cos(angle);
+    const uy = Math.sin(angle);
+    let h = CORE_RADIUS;
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      if (b.dead) continue;
+      const proj = b.x * ux + b.y * uy;
+      if (proj > 0 && Math.abs(-b.x * uy + b.y * ux) < b.radius + 14) h = Math.max(h, proj + b.radius);
+    }
+    return h;
+  }
+
+  function lowAngle(tries: number): number {
+    let best = 0;
+    let bestH = Infinity;
+    for (let i = 0; i < tries; i++) {
+      const a = rng() * TWO_PI;
+      const h = pileHeight(a);
+      if (h < bestH) {
+        bestH = h;
+        best = a;
+      }
+    }
+    return best;
+  }
+
+  /** 降る所のまわりに少ない星を選ぶ。同じ星が隣り合わないので、大群は消えずに積み上がる */
+  function variedTier(weights: readonly number[], angle: number): Tier {
+    const h = pileHeight(angle);
+    const lx = Math.cos(angle) * h;
+    const ly = Math.sin(angle) * h;
+    const near = new Array<number>(weights.length).fill(0);
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      if (b.dead || b.comet || b.tier >= near.length) continue;
+      const reach = b.radius + FALL_VARIETY_RADIUS;
+      if ((b.x - lx) * (b.x - lx) + (b.y - ly) * (b.y - ly) < reach * reach) near[b.tier]!++;
+    }
+    let total = 0;
+    const adjusted = weights.map((w, t) => {
+      const v = w / (1 + FALL_VARIETY * near[t]!);
+      total += v;
+      return v;
+    });
+    return pickWeighted(adjusted.map((v) => v / total), rng);
+  }
+
+  function spawnFall(tier: Tier, angle: number, sleepSeconds: number): void {
+    const r = FALL_RADIUS - TIER_RADIUS[tier]!;
+    addBody(
+      tier,
+      Math.cos(angle) * r,
+      Math.sin(angle) * r,
+      -Math.cos(angle) * SWARM_SPEED,
+      -Math.sin(angle) * SWARM_SPEED,
+      'auto',
+      {
+        handOrigin: false,
+        volatile: true,
+        sleepUntilTick: tick + Math.round(sleepSeconds * MAGNET_SLEEP_RATIO[levels.magnet]! * ARCADE_TICK_HZ),
+      },
+    );
+  }
+
+  /** 大群の星を並べる */
+  function queueSwarm(s: SimSwarm, count: number, fallSeconds: number): void {
+    // Tier は降る瞬間に、まわりを見て決める（twins だけは同じ星を 2 個ずつ並べる）
+    const weights = SWARM_WEIGHTS[s.index]!;
+    let pairTier: Tier = 0;
+    let pairAngle = 0;
+    for (let i = 0; i < count; i++) {
+      const frac = i / count;
+      let tier: Tier | null = null;
+      let angle = rng() * TWO_PI;
+      let sleep = SWARM_SLEEP_MIN + rng() * (SWARM_SLEEP_MAX - SWARM_SLEEP_MIN);
+      if (s.pattern === 'arc') {
+        angle = s.angle + (rng() * 2 - 1) * SWARM_ARC_HALF;
+      } else if (s.pattern === 'spiral') {
+        angle = s.angle + s.spin * frac * TWO_PI * 1.5 + (i % 2) * Math.PI + (rng() - 0.5) * 0.2;
+      } else if (s.pattern === 'twins') {
+        if (i % 2 === 0) {
+          pairTier = pickWeighted(weights, rng);
+          tier = pairTier;
+          pairAngle = angle;
+        } else {
+          tier = pairTier;
+          angle = pairAngle + (TIER_RADIUS[tier]! * 2.1) / FALL_RADIUS;
+        }
+        sleep *= 0.5;
+      }
+      pendingFalls.push({ delay: frac * fallSeconds, tier, weights, angle, sleepSeconds: sleep });
+    }
+  }
+
+  /** 盤面を狙いの数まで埋めるのに要る数。武器が育っているほど、後ろの大群ほど多い */
+  function swarmCount(index: number): number {
+    const target = Math.min(
+      SWARM_MAX_BODIES,
+      SWARM_TARGET_BODIES[index]! + SWARM_PER_LEVEL * playWeaponLevels() + SWARM_PER_EVOLUTION * evolutions.length,
+    );
+    const fill = fillRadius(bodies);
+    const weights = SWARM_WEIGHTS[index]!;
+    let area = 0;
+    for (let t = 0; t < weights.length; t++) area += (weights[t]! * TIER_RADIUS[t]! * TIER_RADIUS[t]!) / PACKING;
+    const room = Math.round((SWARM_FILL_MAX * SWARM_FILL_MAX - fill * fill) / area);
+    return Math.max(SWARM_MIN_COUNT, Math.min(target - bodies.length, room));
+  }
+
+  function beginFall(s: SimSwarm, count: number, fallSeconds: number): void {
+    s.falling = fallSeconds;
+    s.target = bodies.length + count;
+    // 長く降らせる時も、初めの分は一斉に来る
+    queueSwarm(s, count, Math.min(fallSeconds, SWARM_FALL_SECONDS[s.index]!));
+  }
+
+  /** 降っている間に削られた分は、降り続けて補う（上手いほど速く刈り取れ、そのぶん多く降る） */
+  function refillSwarm(s: SimSwarm): void {
+    if (s.falling <= 0) return;
+    s.falling -= DT;
+    s.refill -= DT;
+    if (s.refill > 0) return;
+    const last = s.final && nextSurge === FINAL_SURGE_TIMES.length;
+    s.refill = 1 / (last ? FINAL_REFILL_PER_SECOND : SWARM_REFILL_PER_SECOND);
+    const fillMax = last ? FINAL_FILL_MAX : SWARM_FILL_MAX;
+    if (bodies.length + pendingFalls.length >= s.target || fillRadius(bodies) > fillMax) return;
+    const a = s.pattern === 'arc' ? s.angle + (rng() * 2 - 1) * SWARM_ARC_HALF : lowAngle(2);
+    spawnFall(
+      variedTier(SWARM_WEIGHTS[s.index]!, a),
+      a,
+      SWARM_SLEEP_MIN + rng() * (SWARM_SLEEP_MAX - SWARM_SLEEP_MIN),
+    );
+  }
+
+  function updateSwarm(): void {
+    const now = playTimeSeconds();
+    const plan = schedule.swarms[nextSwarm];
+    if (!swarm && plan && now >= plan.at - SWARM_WARN_SECONDS) {
+      swarm = {
+        index: nextSwarm,
+        falling: 0,
+        refill: 0,
+        target: 0,
+        stage: 'warning',
+        left: SWARM_WARN_SECONDS,
+        pattern: plan.pattern,
+        angle: plan.angle,
+        spin: plan.spin,
+        final: nextSwarm === schedule.swarms.length - 1,
+      };
+      nextSwarm++;
+      emit({
+        kind: 'swarmWarn',
+        weight: 2,
+        x: swarm.pattern === 'arc' ? Math.cos(swarm.angle) * LAUNCH_RADIUS : 0,
+        y: swarm.pattern === 'arc' ? Math.sin(swarm.angle) * LAUNCH_RADIUS : 0,
+      });
+    }
+    if (swarm) {
+      swarm.left -= DT;
+      if (swarm.stage === 'warning' && swarm.left <= 0) {
+        swarm.stage = 'active';
+        const fall = SWARM_FALL_SECONDS[swarm.index]!;
+        swarm.left = swarm.final ? timeLeftSeconds() : fall + SWARM_SETTLE_SECONDS;
+        const count = swarmCount(swarm.index);
+        beginFall(swarm, count, fall);
+        // 降り切ったころに穴が開くと、いちばん気持ちよく吸える
+        if (holes.length === 0 && nextHoleTimer < HOLE_SYNC_WINDOW) nextHoleTimer = HOLE_SYNC_DELAY;
+        emit({ kind: 'swarmStart', weight: 3, x: 0, y: 0, count });
+      } else if (swarm.stage === 'active') {
+        if (swarm.final && nextSurge < FINAL_SURGE_TIMES.length && now >= FINAL_SURGE_TIMES[nextSurge]!) {
+          nextSurge++;
+          // 最後の 1 回は 0:00 まで降り続け、ぎっしりのまま締めに入る
+          const last = nextSurge === FINAL_SURGE_TIMES.length;
+          beginFall(swarm, swarmCount(swarm.index), last ? timeLeftSeconds() : SWARM_FALL_SECONDS[swarm.index]!);
+        }
+        refillSwarm(swarm);
+        if (swarm.left <= 0) {
+          swarm = null;
+          emit({ kind: 'swarmEnd', weight: 1 });
+        }
+      }
+    }
+
+    for (let i = 0; i < pendingFalls.length; i++) pendingFalls[i]!.delay -= DT;
+    while (pendingFalls.length > 0 && pendingFalls[0]!.delay <= 0) {
+      const f = pendingFalls.shift()!;
+      if (bodies.length < HARD_BODY_CAP) {
+        spawnFall(f.tier ?? variedTier(f.weights!, f.angle), f.angle, f.sleepSeconds);
+      }
+    }
+
+    // 小雨: 星が少ない時だけ、低い所へ足す
+    drizzleTimer -= DT;
+    if (drizzleTimer <= 0 && pendingFalls.length === 0) {
+      const deficit = curveAt(FLOOR_CURVE, now) - bodies.length;
+      drizzleTimer = DRIZZLE_INTERVAL / Math.max(1, Math.min(DRIZZLE_MAX_BOOST, deficit / DRIZZLE_DEFICIT));
+      if (deficit > 0 && !overLimit && fillRadius(bodies) < DRIZZLE_FILL_MAX) {
+        const a = lowAngle(3);
+        spawnFall(variedTier(DRIZZLE_WEIGHTS, a), a, SWARM_SLEEP_MIN + rng() * (SWARM_SLEEP_MAX - SWARM_SLEEP_MIN));
+      }
+    }
+  }
+
+  /** 最初の 3 連鎖で画面が 1 度はじけ、同じ星が 2 個ずつ降ってくる */
+  function openingBurst(x: number, y: number, shocks: PendingShock[]): void {
+    openingBurstDone = true;
+    score += OPENING_BURST_POINTS;
+    shocks.push({ cx: x, cy: y, radius: COMET_SHOCK_RADIUS, impulse: COMET_SHOCK_IMPULSE });
+    const start = rng() * TWO_PI;
+    for (let i = 0; i < OPENING_SHOWER_COUNT; i++) {
+      const pair = Math.floor(i / 2);
+      const tier = (pair % 3 === 2 ? 1 : 0) as Tier;
+      pendingFalls.push({
+        delay: 0.1 + i * 0.05,
+        tier,
+        angle: start + (pair / (OPENING_SHOWER_COUNT / 2)) * TWO_PI + (i % 2) * 0.075,
+        sleepSeconds: 0,
+      });
+    }
+    emit({ kind: 'explosion', weight: 3, x, y, points: OPENING_BURST_POINTS, count: OPENING_SHOWER_COUNT });
+  }
+
+  // ───────── ボス星 ─────────
+
+  function damageBoss(amount: number, x: number, y: number): void {
+    if (!boss || boss.stage !== 'active' || amount <= 0) return;
+    const dealt = Math.min(boss.hp, amount);
+    boss.hp -= dealt;
+    const pts = Math.round(dealt * BOSS_BANK_PER_DAMAGE[boss.index]!);
+    boss.bank += pts;
+    boss.pendingPoints += pts;
+    boss.hasHit = true;
+    boss.hitX = x;
+    boss.hitY = y;
+  }
+
+  function updateBoss(): void {
+    const plan = schedule.bosses[nextBoss];
+    if (!boss && plan && playTimeSeconds() >= plan.at) {
+      const maxHp = Math.round(
+        BOSS_HP[nextBoss]! *
+          (1 + BOSS_HP_PER_LEVEL * playWeaponLevels() + BOSS_HP_PER_EVOLUTION * evolutions.length),
+      );
+      boss = {
+        index: nextBoss,
+        stage: 'warning',
+        x: Math.cos(plan.angle) * BOSS_START_DISTANCE,
+        y: Math.sin(plan.angle) * BOSS_START_DISTANCE,
+        angle: plan.angle,
+        drift: plan.drift,
+        radius: BOSS_RADIUS[nextBoss]!,
+        hp: maxHp,
+        maxHp,
+        left: BOSS_WARN_SECONDS,
+        elapsed: 0,
+        bank: 0,
+        pendingPoints: 0,
+        hitX: 0,
+        hitY: 0,
+        hitTick: 0,
+        hasHit: false,
+      };
+      nextBoss++;
+      emit({ kind: 'bossWarn', weight: 2, x: boss.x, y: boss.y, ratio: 1 });
+    }
+    if (!boss) return;
+    boss.left -= DT;
+
+    if (boss.stage === 'warning') {
+      if (boss.left <= 0) {
+        boss.stage = 'active';
+        boss.left = BOSS_STAY_SECONDS[boss.index]!;
+        emit({ kind: 'bossAppear', weight: 3, x: boss.x, y: boss.y, ratio: 1 });
+      }
+      return;
+    }
+    if (boss.stage === 'breaking') {
+      if (boss.left <= 0) breakBoss(boss);
+      return;
+    }
+
+    // ゆっくり迫る（出だしだけ速く画面へ入る）
+    boss.elapsed += DT;
+    boss.angle += boss.drift * 0.05 * DT;
+    const stay = BOSS_STAY_SECONDS[boss.index]!;
+    let dist: number;
+    if (boss.elapsed < BOSS_ENTER_SECONDS) {
+      const f = 1 - boss.elapsed / BOSS_ENTER_SECONDS;
+      dist = BOSS_ENTER_DISTANCE + (BOSS_START_DISTANCE - BOSS_ENTER_DISTANCE) * f * f;
+    } else {
+      const f = Math.min(1, (boss.elapsed - BOSS_ENTER_SECONDS) / (stay - BOSS_ENTER_SECONDS));
+      dist = BOSS_ENTER_DISTANCE + (BOSS_END_DISTANCE[boss.index]! - BOSS_ENTER_DISTANCE) * f;
+    }
+    boss.x = Math.cos(boss.angle) * dist;
+    boss.y = Math.sin(boss.angle) * dist;
+
+    // 飛んでいる星が当たる（手の星はボスへ少し吸い寄せられる）
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      if (b.dead || b.landed) continue;
+      const dx = boss.x - b.x;
+      const dy = boss.y - b.y;
+      const d = Math.hypot(dx, dy) || 1e-6;
+      const gap = d - boss.radius - b.radius;
+      if (gap <= 2) {
+        b.dead = true;
+        const hx = boss.x - (dx / d) * boss.radius;
+        const hy = boss.y - (dy / d) * boss.radius;
+        if (b.from === 'hand') damageBoss((BOSS_DMG_HAND + BOSS_DMG_HAND_PER_TIER * b.tier) * (b.comet ? 4 : 1), hx, hy);
+        else damageBoss(b.volatile ? BOSS_DMG_FALL : BOSS_DMG_AUTO, hx, hy);
+      } else if (b.from === 'hand' && gap < BOSS_ATTRACT_RANGE) {
+        b.vx += (dx / d) * BOSS_ATTRACT_ACCEL * DT;
+        b.vy += (dy / d) * BOSS_ATTRACT_ACCEL * DT;
+      }
+    }
+
+    // 回転光線・ブラックホール
+    if (levels.laser > 0) {
+      const count = LASER_COUNT[levels.laser]!;
+      const half = LASER_WIDTH[levels.laser]! * 0.5;
+      for (let k = 0; k < count; k++) {
+        const a = laserBaseAngle + (TWO_PI * k) / count;
+        const ux = Math.cos(a);
+        const uy = Math.sin(a);
+        if (boss.x * ux + boss.y * uy > 0 && Math.abs(-boss.x * uy + boss.y * ux) < boss.radius + half) {
+          damageBoss(BOSS_DMG_LASER_PER_SECOND * DT, boss.x - ux * boss.radius, boss.y - uy * boss.radius);
+        }
+      }
+    }
+    for (let i = 0; i < holes.length; i++) {
+      const h = holes[i]!;
+      if (h.stage !== 'eating') continue;
+      const d = Math.hypot(h.x - boss.x, h.y - boss.y) || 1e-6;
+      if (d < h.basePullRadius * h.scale + boss.radius) {
+        damageBoss(
+          BOSS_DMG_HOLE_PER_SECOND * (1 + 2 * h.frenzy) * DT,
+          boss.x + ((h.x - boss.x) / d) * boss.radius,
+          boss.y + ((h.y - boss.y) / d) * boss.radius,
+        );
+      }
+    }
+
+    if (boss.hasHit && (tick - boss.hitTick >= BOSS_HIT_EVERY_TICKS || boss.hp <= 0)) {
+      emit({
+        kind: 'bossHit',
+        weight: 1,
+        x: boss.hitX,
+        y: boss.hitY,
+        points: boss.pendingPoints,
+        ratio: boss.hp / boss.maxHp,
+      });
+      boss.hasHit = false;
+      boss.hitTick = tick;
+      boss.pendingPoints = 0;
+    }
+
+    if (boss.hp <= 0) {
+      boss.stage = 'breaking';
+      boss.left = BOSS_BREAKING_SECONDS;
+    } else if (boss.left <= 0) {
+      emit({ kind: 'bossEscape', weight: 2, x: boss.x, y: boss.y, ratio: boss.hp / boss.maxHp });
+      heat = Math.min(HEAT_MAX - 1, heat + BOSS_ESCAPE_HEAT);
+      boss = null;
+    }
+  }
+
+  /** ボスが割れる: ためた点が全部入り、まわりの星を巻き込んではじける */
+  function breakBoss(b: SimBoss): void {
+    const own = b.bank + BOSS_BREAK_SCORE[b.index]!;
+    score += own;
+    stats.bosses++;
+    const swept = sweep(b.x, b.y, BOSS_BREAK_RADIUS, BOSS_BREAK_MAX_TIER, 'boss', 900);
+    heat = Math.max(0, heat - BOSS_BREAK_COOL);
+    addGauge(GAUGE_MAJOR_EVENT);
+    addSlamCharge(BOSS_BREAK_SLAM, false);
+    emit({ kind: 'bossBreak', weight: 4, x: b.x, y: b.y, points: own + swept.points, count: swept.count, ratio: 0 });
+    boss = null;
+  }
+
+  /** 円の中の星を、中心から広がる波の順にはじけさせる。戻り値は合計の見込み */
+  function sweep(
+    cx: number,
+    cy: number,
+    radius: number,
+    maxTier: number,
+    by: DoomBy,
+    speed: number,
+  ): { count: number; points: number } {
+    const group = nextBlastGroupId++;
+    let count = 0;
+    let points = 0;
+    for (let i = 0; i < bodies.length; i++) {
+      const o = bodies[i]!;
+      if (o.tier > maxTier) continue;
+      const d = Math.hypot(o.x - cx, o.y - cy);
+      if (d > radius) continue;
+      if (doom(o, Math.round((d / speed) * ARCADE_TICK_HZ), by, 0, group)) {
+        count++;
+        points += Math.round(destroyScore(o.tier) * handBoost() * scoreScale);
+      }
+    }
+    // 大きい出来事が自分で合計を出すので、まとめの合計は出さない
+    blastGroups.set(group, { count: -9999, points: 0, x: 0, y: 0, by, untilTick: tick + ARCADE_TICK_HZ * 2 });
+    return { count, points };
+  }
+
+  /** 連打 1 回で、狙っている向きの大群の星がはじける */
+  function tapSwarm(): boolean {
+    if (!swarm || swarm.stage !== 'active') return false;
+    const aim = aimAngle ?? lastAim;
+    const group = nextBlastGroupId++;
+    let hit = false;
+    for (let n = 0; n < SWARM_TAP_POPS; n++) {
+      let best: SimBody | null = null;
+      let bestMetric = Infinity;
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i]!;
+        if (b.dead || !b.volatile || b.doomTick !== undefined || b.tier > REDUCE_MAX_TIER) continue;
+        const metric =
+          Math.abs(normalizeAngleDiff(aim, Math.atan2(b.y, b.x))) * 220 - Math.hypot(b.x, b.y);
+        if (metric < bestMetric) {
+          bestMetric = metric;
+          best = b;
+        }
+      }
+      if (!best) break;
+      hit = doom(best, 1, 'hand', SWARM_TAP_DEPTH, group) || hit;
+    }
+    return hit;
   }
 
   /** 手の発射（1 回分。三方弾なら扇状に複数撃つ） */
   function fireHandShot(rawAngle: number): void {
+    lastShotTick = tick;
+    lastAim = rawAngle;
+    const retargeted =
+      pendingPressAngle !== null || Math.abs(normalizeAngleDiff(lastTargetAngle, rawAngle)) >= AIM_RETARGET_RAD;
+    if (retargeted) lastTargetAngle = rawAngle;
     const tier = nextQueue[0];
     const isComet = nextCometFlags[0];
     refillNextSlot();
@@ -709,7 +1466,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     for (let k = 0; k < multiCount; k++) {
       // 星が非常に多い時は中心弾だけ撃ち、脇弾で 90 個超えが張り付くのを防ぐ
       if (bodies.length >= HARD_BODY_CAP) break;
-      if (k !== centerIdx && bodies.length >= CROWD_HEAT_THRESHOLD + 12) continue;
+      if (k !== centerIdx && bodies.length >= SIDE_SHOT_BODY_CAP) continue;
       const offset = (k - (multiCount - 1) / 2) * MULTI_SPREAD_RAD;
       const angle = rawAngle + offset + LAUNCH_SYMMETRY_NUDGE;
       const sx = Math.cos(angle) * LAUNCH_RADIUS;
@@ -718,11 +1475,13 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       const vy = -Math.sin(angle) * DROP_SPEED;
       const shotComet = isComet && k === centerIdx;
       // 三方弾の脇の弾は 1 段下げて超新星の連発を抑えつつ盤面を賑やかにする
-      const shotTier: Tier = k === centerIdx ? tier : (Math.max(0, tier - 1) as Tier);
+      const shotTier: Tier =
+        k === centerIdx ? tier : (Math.min(MULTI_SIDE_MAX_TIER, Math.max(0, tier - 1)) as Tier);
       addBody(shotTier, sx, sy, vx, vy, 'hand', {
         comet: shotComet,
         homing: gatling && !shotComet,
         handOrigin: true,
+        aimed: k === centerIdx && (retargeted || gatling),
       });
       stats.shots++;
       emit({ kind: 'shot', weight: 1, x: sx, y: sy, tier: shotTier, auto: false });
@@ -741,7 +1500,13 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     born: SimBody[],
     shocks: PendingShock[],
     fromTier: Tier,
-    opts?: { fromPoints?: readonly { x: number; y: number }[]; extraCount?: number; comet?: boolean },
+    opts?: {
+      fromPoints?: readonly { x: number; y: number }[];
+      extraCount?: number;
+      comet?: boolean;
+      /** 生まれる星を a の場所に置く（大技で離れた星どうしを引き合わせる時） */
+      atFirst?: boolean;
+    },
   ): void {
     a.dead = true;
     b.dead = true;
@@ -749,8 +1514,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     const ma = a.radius * a.radius;
     const mb = b.radius * b.radius;
     const total = ma + mb;
-    const x = (a.px * ma + b.px * mb) / total;
-    const y = (a.py * ma + b.py * mb) / total;
+    const x = opts?.atFirst ? a.px : (a.px * ma + b.px * mb) / total;
+    const y = opts?.atFirst ? a.py : (a.py * ma + b.py * mb) / total;
     const impactSpeed = Math.hypot(a.vx - b.vx, a.vy - b.vy);
 
     const aChainActive = a.handOrigin && a.chain > 0 && tick <= a.chainUntilTick + CHAIN_GRACE_TICKS;
@@ -765,6 +1530,14 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       const ca = aChainActive ? a.chain : 0;
       const cb = bChainActive ? b.chain : 0;
       chain = Math.max(ca, cb) + 1;
+      // 狙って当て続けている間は、前の 1 発の数から続く
+      if (isFreshHand && !isSlam) {
+        if (a.aimed || b.aimed) {
+          if (tick <= aimComboUntilTick) chain = Math.max(chain, Math.min(AIM_COMBO_MAX, aimCombo) + 1);
+          aimCombo = chain;
+          aimComboUntilTick = tick + AIM_COMBO_TICKS;
+        }
+      }
       // 既存のアクティブ連鎖グループを引き継ぐ
       const ga = aChainActive ? a.chainGroupId : 0;
       const gb = bChainActive ? b.chainGroupId : 0;
@@ -796,7 +1569,15 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     const basePts = TIER_BASE_SCORE[fromTier]!;
     const countBoost = opts?.extraCount ? opts.extraCount : 1;
     const slamBoost = isSlam ? SLAM_SCORE_MULT : 1;
-    const gained = Math.round(basePts * countBoost * chainMultiplier(chain) * slamBoost);
+    const handScore = isSlam
+      ? 1
+      : isHandMerge
+        ? Math.min(HAND_SCORE_MAX, HAND_SCORE_BASE + HAND_SCORE_STEP * liveCombo()) *
+          (isFreshHand && hasEvolution('gatling') ? GATLING_SCORE_MULT : 1)
+        : AUTO_MERGE_SCORE_RATIO;
+    const gained = Math.round(
+      basePts * countBoost * chainMultiplier(chain) * slamBoost * handScore * scoreScale,
+    );
     score += gained;
 
     if (groupId !== 0) {
@@ -815,37 +1596,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
 
     // 超新星（Tier 8 + Tier 8）
     if (fromTier === 8) {
-      stats.supernovas++;
-      heat = Math.max(0, heat - SUPERNOVA_HEAT_DROP);
-      shocks.push({ cx: x, cy: y, radius: SUPERNOVA_SHOCK_RADIUS, impulse: SUPERNOVA_SHOCK_IMPULSE });
-      // 周囲の小さい星を点に変えて盤面を大きく開ける
-      const r2 = SUPERNOVA_CLEAR_RADIUS * SUPERNOVA_CLEAR_RADIUS;
-      for (let i = 0; i < bodies.length; i++) {
-        const other = bodies[i]!;
-        if (other.dead || other.comet || other.tier > SUPERNOVA_CLEAR_MAX_TIER) continue;
-        const dx = other.x - x;
-        const dy = other.y - y;
-        if (dx * dx + dy * dy <= r2) {
-          other.dead = true;
-          const pts =
-            other.tier < DESTROY_SCORE.length ? DESTROY_SCORE[other.tier]! : Math.round(TIER_BASE_SCORE[other.tier]! * 0.5);
-          score += pts;
-          stats.destroyed++;
-          emit({ kind: 'destroy', weight: 1, x: other.x, y: other.y, tier: other.tier, points: pts });
-        }
-      }
-      emit({
-        kind: 'supernova',
-        weight: 4,
-        x,
-        y,
-        tier: 8,
-        points: gained,
-        chain,
-        fromPoints,
-      });
-      addGauge(SUPERNOVA_GAUGE_GAIN);
-      addSlamCharge(SUPERNOVA_SLAM_CHARGE);
+      score -= gained;
+      supernova(x, y, gained, chain, shocks, fromPoints);
       return;
     }
 
@@ -858,31 +1610,25 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     if (resultTier > bestTier) bestTier = resultTier;
 
     const startRadius = Math.max(a.radius, b.radius);
-    const child: SimBody = {
+    const child = createBody({
       id: nextEntityId++,
       tier: resultTier,
       x,
       y,
       vx: (a.vx * ma + b.vx * mb) / total,
       vy: (a.vy * ma + b.vy * mb) / total,
-      px: x,
-      py: y,
       radius: startRadius,
-      growFrom: startRadius,
       growLeft: GROW_SECONDS,
       bornTick: tick,
-      overLimit: false,
-      comet: false,
       from: 'merge',
       handOrigin: isHandMerge,
       chain: isHandMerge ? chain : 0,
       chainUntilTick: isHandMerge ? tick + CHAIN_WINDOW_TICKS : 0,
       chainGroupId: groupId,
-      touching: false,
       landed: true,
-      dead: false,
+      mergeAfterTick: isSlam ? 0 : tick + MERGE_BEAT_TICKS,
       holeGraceUntilTick: Math.max(a.holeGraceUntilTick, b.holeGraceUntilTick),
-    };
+    });
     born.push(child);
 
     emit({
@@ -897,7 +1643,28 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       auto: !isHandMerge,
       speed: impactSpeed,
       fromPoints,
+      ...(isSlam
+        ? { by: 'slam' as const }
+        : (a.homing || b.homing) && hasEvolution('gatling')
+          ? { by: 'gatling' as const }
+          : !isHandMerge && levels.magnet > 0
+            ? { by: 'magnet' as const }
+            : {}),
     });
+
+    if (isHandMerge) wakeSwarm(x, y, TIER_RADIUS[resultTier]!, chain, groupId);
+    if (boss && boss.stage === 'active') {
+      const d = Math.hypot(boss.x - x, boss.y - y) || 1e-6;
+      damageBoss(BOSS_DMG_MERGE, boss.x - ((boss.x - x) / d) * boss.radius, boss.y - ((boss.y - y) / d) * boss.radius);
+    }
+    if (
+      !openingBurstDone &&
+      isHandMerge &&
+      playTimeSeconds() < OPENING_BURST_UNTIL_SECONDS &&
+      (chain >= 3 || playTimeSeconds() >= OPENING_BURST_FALLBACK_SECONDS)
+    ) {
+      openingBurst(x, y, shocks);
+    }
 
     // ゲージと大技チャージ
     if (isHandMerge && !isSlam) {
@@ -913,13 +1680,142 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     }
   }
 
+  /** 合体のまわりで眠っている大群の星が目を覚ます。2 連鎖以上なら連鎖も受け継ぐ（1 発で大群がはじけていく） */
+  function wakeSwarm(x: number, y: number, radius: number, chain: number, groupId: number): void {
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      if (b.dead || !b.volatile || !b.sleepUntilTick || b.sleepUntilTick <= tick) continue;
+      const dx = b.x - x;
+      const dy = b.y - y;
+      const reach = radius + b.radius + SWARM_WAKE_RADIUS;
+      if (dx * dx + dy * dy > reach * reach) continue;
+      b.sleepUntilTick = Math.min(b.sleepUntilTick, tick + SWARM_WAKE_TICKS);
+      if (chain >= 2 && groupId !== 0) {
+        b.handOrigin = true;
+        b.chain = chain;
+        b.chainGroupId = groupId;
+        b.chainUntilTick = tick + CHAIN_WINDOW_TICKS;
+      }
+    }
+  }
+
+  /** 眠っている星を、核から外へ広がる順に全部起こす（同じ瞬間に何十組も合体させない） */
+  function wakeAll(): void {
+    for (const b of bodies) {
+      const at = tick + Math.round((Math.hypot(b.x, b.y) / WAKE_WAVE_SPEED) * ARCADE_TICK_HZ);
+      if (b.sleepUntilTick !== undefined && b.sleepUntilTick > at) b.sleepUntilTick = at;
+    }
+  }
+
+  /** 大技の間、離れた同じ星を小さい方から 1 組ずつ引き合わせる */
+  function slamMergeOne(born: SimBody[], shocks: PendingShock[]): void {
+    for (let t = 0; t <= SLAM_MERGE_MAX_TIER; t++) {
+      let a: SimBody | null = null;
+      let b: SimBody | null = null;
+      let best = Infinity;
+      for (let i = 0; i < bodies.length; i++) {
+        const u = bodies[i]!;
+        if (u.dead || u.comet || u.tier !== t || u.doomTick !== undefined) continue;
+        for (let j = i + 1; j < bodies.length; j++) {
+          const v = bodies[j]!;
+          if (v.dead || v.comet || v.tier !== t || v.doomTick !== undefined) continue;
+          const d2 = (u.x - v.x) * (u.x - v.x) + (u.y - v.y) * (u.y - v.y);
+          if (d2 < best) {
+            best = d2;
+            a = u;
+            b = v;
+          }
+        }
+      }
+      if (!a || !b) continue;
+      const aNear = a.px * a.px + a.py * a.py <= b.px * b.px + b.py * b.py;
+      mergePair(aNear ? a : b, aNear ? b : a, born, shocks, t as Tier, { atFirst: true });
+      return;
+    }
+  }
+
+  /** 彗星がまとめる星を選ぶ。小さい星に当たればその星、大きい星に当たったら、まわりでいちばん多い小さい星 */
+  function cometTarget(comet: SimBody, touched: SimBody, r2: number): SimBody {
+    if (touched.tier <= COMET_MAX_TIER) return touched;
+    const count = new Array<number>(COMET_MAX_TIER + 1).fill(0);
+    const nearest = new Array<SimBody | null>(COMET_MAX_TIER + 1).fill(null);
+    const nearestD2 = new Array<number>(COMET_MAX_TIER + 1).fill(Infinity);
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      if (b === comet || b.dead || b.comet || b.doomTick !== undefined || b.tier > COMET_MAX_TIER) continue;
+      const d2 = (b.px - comet.px) * (b.px - comet.px) + (b.py - comet.py) * (b.py - comet.py);
+      if (d2 > r2) continue;
+      count[b.tier]!++;
+      if (d2 < nearestD2[b.tier]!) {
+        nearestD2[b.tier] = d2;
+        nearest[b.tier] = b;
+      }
+    }
+    let best = -1;
+    for (let t = 0; t <= COMET_MAX_TIER; t++) {
+      if (count[t]! > 0 && (best < 0 || count[t]! >= count[best]!)) best = t;
+    }
+    return best >= 0 ? nearest[best]! : touched;
+  }
+
+  /** 大技の終わり: 大きい星から 1 個ずつ押しつぶして点にする。Tier8 は超新星になる */
+  function slamCrushOne(shocks: PendingShock[]): void {
+    let big: SimBody | null = null;
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      if (b.dead || b.comet || b.doomTick !== undefined || b.tier < SLAM_CRUSH_MIN_TIER) continue;
+      if (!big || b.tier > big.tier) big = b;
+    }
+    if (!big) return;
+    big.dead = true;
+    if (big.tier === 8) {
+      supernova(big.x, big.y, Math.round(TIER_BASE_SCORE[8]! * SLAM_CRUSH_MULT * scoreScale), 1, shocks);
+      return;
+    }
+    const pts = Math.round(TIER_BASE_SCORE[big.tier]! * SLAM_CRUSH_MULT * scoreScale);
+    score += pts;
+    stats.destroyed++;
+    emit({ kind: 'destroy', weight: 1, x: big.x, y: big.y, tier: big.tier, points: pts, by: 'slam' });
+    emit({ kind: 'explosion', weight: 2, x: big.x, y: big.y, points: pts, count: 1, by: 'slam' });
+  }
+
+  /** 超新星: 熱が下がり、まわりの小さい星が波の順にはじける（own は score へここで足す） */
+  function supernova(
+    x: number,
+    y: number,
+    own: number,
+    chain: number,
+    shocks: PendingShock[],
+    fromPoints?: readonly { x: number; y: number }[],
+  ): void {
+    score += own;
+    stats.supernovas++;
+    heat = Math.max(0, heat - SUPERNOVA_HEAT_DROP);
+    shocks.push({ cx: x, cy: y, radius: SUPERNOVA_SHOCK_RADIUS, impulse: SUPERNOVA_SHOCK_IMPULSE });
+    const swept = sweep(x, y, SUPERNOVA_CLEAR_RADIUS, SUPERNOVA_CLEAR_MAX_TIER, 'supernova', 800);
+    emit({
+      kind: 'supernova',
+      weight: 4,
+      x,
+      y,
+      tier: 8,
+      points: own + swept.points,
+      count: swept.count,
+      chain,
+      ...(fromPoints ? { fromPoints } : {}),
+    });
+    addGauge(SUPERNOVA_GAUGE_GAIN);
+    addSlamCharge(SUPERNOVA_SLAM_CHARGE, false);
+  }
+
   /** 虹の彗星の着弾処理（当たった星と同じ Tier を半径 190 以内で最大 4 個まとめて合体） */
-  function resolveCometHit(comet: SimBody, target: SimBody, born: SimBody[], shocks: PendingShock[]): void {
+  function resolveCometHit(comet: SimBody, touched: SimBody, born: SimBody[], shocks: PendingShock[]): void {
     const r2 = COMET_CHAIN_RADIUS * COMET_CHAIN_RADIUS;
+    const target = cometTarget(comet, touched, r2);
     const candidates: { body: SimBody; d2: number }[] = [{ body: target, d2: 0 }];
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i]!;
-      if (b === comet || b === target || b.dead || b.comet || b.tier !== target.tier) continue;
+      if (b === comet || b === target || b.dead || b.comet || b.doomTick !== undefined || b.tier !== target.tier) continue;
       const dx = b.px - target.px;
       const dy = b.py - target.py;
       const d2 = dx * dx + dy * dy;
@@ -935,7 +1831,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     }
 
     const resultTier = target.tier === 8 ? 8 : ((target.tier + 1) as Tier);
-    const previewPoints = Math.round(TIER_BASE_SCORE[target.tier]! * matched.length);
+    const previewPoints = Math.round(TIER_BASE_SCORE[target.tier]! * matched.length * scoreScale);
 
     emit({
       kind: 'cometHit',
@@ -961,8 +1857,9 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   function updateHoles(): void {
     const holeInterval = hasEvolution('devour') ? DEVOUR_HOLE_INTERVAL : HOLE_INTERVAL[levels.hole]!;
     if (holes.length === 0) {
-      nextHoleTimer -= DT;
-      if (nextHoleTimer <= 0 && timeLeftSeconds() > 5) {
+      nextHoleTimer -= DT * (heat >= MERCY_HEAT ? MERCY_HOLE_SPEED : 1);
+      const eatSeconds = hasEvolution('devour') ? DEVOUR_EATING_SECONDS : HOLE_EATING_SECONDS;
+      if (nextHoleTimer <= 0 && timeLeftSeconds() > eatSeconds + HOLE_END_MARGIN) {
         spawnBlackHoles();
         nextHoleTimer = holeInterval;
       }
@@ -1006,7 +1903,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         const pull2 = curPull * curPull;
         for (let i = 0; i < bodies.length; i++) {
           const b = bodies[i]!;
-          if (b.dead || b.comet) continue;
+          if (b.dead || b.comet || b.doomTick !== undefined) continue;
           const dx = h.x - b.x;
           const dy = h.y - b.y;
           const d2 = dx * dx + dy * dy;
@@ -1019,7 +1916,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
           if (b.tier <= h.maxTier && d <= eatReach) {
             b.dead = true;
             h.eaten++;
-            const eatPts = HOLE_EAT_SCORE[b.tier]!;
+            const eatPts = Math.round(HOLE_EAT_SCORE[b.tier]! * HOLE_LEVEL_SCORE[levels.hole]! * scoreScale);
             h.bank += eatPts;
             h.scale = Math.min(HOLE_MAX_SCALE, h.scale * HOLE_EAT_GROWTH);
             // 食べるほど吸える上限も少し育つ
@@ -1035,6 +1932,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
               points: eatPts,
               count: h.eaten,
               by: byTag,
+              holeId: h.id,
             });
             continue;
           }
@@ -1061,6 +1959,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
             count: h.eaten,
             points: h.bank,
             by: byTag,
+            holeId: h.id,
           });
         }
       } else {
@@ -1074,7 +1973,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   }
 
   function burstHole(h: SimHole): void {
-    const mult = Math.min(HOLE_BURST_MULT_MAX, 1 + HOLE_BURST_MULT_PER_EAT * h.eaten);
+    const mult = Math.min(h.devour ? DEVOUR_BURST_MULT_MAX : HOLE_BURST_MULT_MAX, 1 + HOLE_BURST_MULT_PER_EAT * h.eaten);
     const totalPts = Math.round(h.bank * mult);
     score += totalPts;
     if (totalPts > stats.holeBest) stats.holeBest = totalPts;
@@ -1082,7 +1981,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       heat = Math.max(0, heat - HOLE_BURST_COOL_HEAT);
     }
     addGauge(GAUGE_MAJOR_EVENT);
-    addSlamCharge(2);
+    addSlamCharge(2, false);
 
     // 穴が消えた直後に山が限界を越えて損をしないよう、外側の星を核方向へ優しく落ち着かせる
     for (let i = 0; i < bodies.length; i++) {
@@ -1104,6 +2003,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       points: totalPts,
       count: h.eaten,
       by: h.devour ? 'devour' : 'hole',
+      holeId: h.id,
     });
   }
 
@@ -1130,6 +2030,9 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
           aim = Math.atan2(b.y - ty, b.x - tx);
         }
       }
+      // ボス星がいる時は、1 つおきにボスを撃つ
+      const atBoss = boss !== null && boss.stage === 'active' && i % 2 === 0;
+      if (atBoss) aim = Math.atan2(boss!.y - ty, boss!.x - tx);
       t.aim = aim;
 
       if (canAutoSpawn) {
@@ -1142,7 +2045,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
           let nearest = Infinity;
           for (let j = 0; j < bodies.length; j++) {
             const b = bodies[j]!;
-            if (b.dead || b.comet || b.tier > 2) continue;
+            if (atBoss || b.dead || b.comet || b.tier > 2) continue;
             const d2 = (b.x - tx) * (b.x - tx) + (b.y - ty) * (b.y - ty);
             if (d2 < nearest) {
               nearest = d2;
@@ -1158,7 +2061,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
             Math.cos(targetAngle) * DROP_SPEED,
             Math.sin(targetAngle) * DROP_SPEED,
             'auto',
-            { handOrigin: false },
+            { handOrigin: false, homing: true },
           );
           stats.autoShots++;
           emit({
@@ -1198,7 +2101,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
               -Math.cos(drop.angle) * DROP_SPEED,
               -Math.sin(drop.angle) * DROP_SPEED,
               'auto',
-              { handOrigin: false },
+              { handOrigin: false, volatile: true },
             );
             stats.autoShots++;
             emit({ kind: 'shot', weight: 1, x: sx, y: sy, tier: drop.tier, auto: true, by: 'rain' });
@@ -1221,14 +2124,14 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         const uy = Math.sin(a);
         for (let i = 0; i < bodies.length; i++) {
           const b = bodies[i]!;
-          if (b.dead || b.comet || b.tier > REDUCE_MAX_TIER) continue;
+          if (b.dead || b.comet || b.doomTick !== undefined || b.tier > REDUCE_MAX_TIER) continue;
           // 撃った直後に空中で消えないよう、着地済みか一定時間経過した星だけ刈り取る
           if (!b.landed && tick - b.bornTick < 26) continue;
           const proj = b.x * ux + b.y * uy;
           if (proj < LASER_INNER_RADIUS - b.radius || proj > LASER_OUTER_RADIUS + b.radius) continue;
           const perp = Math.abs(-b.x * uy + b.y * ux);
           if (perp <= b.radius + halfW) {
-            destroyBody(b, 'laser');
+            doom(b, 0, 'laser', BLAST_DEPTH[levels.laser]!, nextBlastGroupId++);
           }
         }
       }
@@ -1256,22 +2159,26 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         missiles.splice(i, 1);
         continue;
       }
+      if (m.atBoss && (!boss || boss.stage !== 'active')) m.atBoss = false;
       let target: SimBody | null = null;
-      if (m.targetId !== null) {
-        for (let j = 0; j < bodies.length; j++) {
-          const b = bodies[j]!;
-          if (b.id === m.targetId && !b.dead && b.tier <= REDUCE_MAX_TIER) {
-            target = b;
-            break;
+      if (!m.atBoss) {
+        if (m.targetId !== null) {
+          for (let j = 0; j < bodies.length; j++) {
+            const b = bodies[j]!;
+            if (b.id === m.targetId && !b.dead && b.doomTick === undefined && b.tier <= REDUCE_MAX_TIER) {
+              target = b;
+              break;
+            }
           }
         }
+        if (!target) {
+          target = findMissileTarget(new Set());
+          m.targetId = target ? target.id : null;
+        }
       }
-      if (!target) {
-        target = findMissileTarget(new Set());
-        m.targetId = target ? target.id : null;
-      }
-      if (target) {
-        const desired = Math.atan2(target.y - m.y, target.x - m.x);
+      const goal = m.atBoss ? boss : target;
+      if (goal) {
+        const desired = Math.atan2(goal.y - m.y, goal.x - m.x);
         const cur = Math.atan2(m.vy, m.vx);
         const diff = normalizeAngleDiff(cur, desired);
         const maxTurn = MISSILE_TURN_RATE * DT;
@@ -1281,39 +2188,31 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       }
       m.x += m.vx * DT;
       m.y += m.vy * DT;
+      if (!goal) continue;
 
-      if (target) {
-        const dx = target.x - m.x;
-        const dy = target.y - m.y;
-        const hitR = target.radius + MISSILE_HIT_RADIUS;
-        if (dx * dx + dy * dy <= hitR * hitR) {
-          let blastPts = destroyBody(target, m.by);
-          let blastCount = 1;
-          if (m.blast) {
-            const br2 = MISSILE_LV3_BLAST_RADIUS * MISSILE_LV3_BLAST_RADIUS;
-            for (let j = 0; j < bodies.length; j++) {
-              const other = bodies[j]!;
-              if (other.dead || other.comet || other.tier > REDUCE_MAX_TIER) continue;
-              const bx = other.x - target.x;
-              const by = other.y - target.y;
-              if (bx * bx + by * by <= br2) {
-                blastPts += destroyBody(other, m.by);
-                blastCount++;
-              }
-            }
-            emit({
-              kind: 'explosion',
-              weight: 2,
-              x: target.x,
-              y: target.y,
-              by: m.by,
-              points: blastPts,
-              count: blastCount,
-            });
-          }
-          missiles.splice(i, 1);
-        }
+      const gx = goal.x - m.x;
+      const gy = goal.y - m.y;
+      const hitR = goal.radius + MISSILE_HIT_RADIUS;
+      if (gx * gx + gy * gy > hitR * hitR) continue;
+      missiles.splice(i, 1);
+      if (m.atBoss) {
+        damageBoss(BOSS_DMG_MISSILE, m.x, m.y);
+        emit({ kind: 'explosion', weight: 1, x: m.x, y: m.y, by: m.by });
+        continue;
       }
+      // 当たった星とまわりの小さい星がはじけ、大群の中なら隣へ誘爆していく
+      const group = nextBlastGroupId++;
+      let blastCount = 0;
+      if (target && doom(target, 0, m.by, m.depth, group)) blastCount++;
+      const br2 = m.blastRadius * m.blastRadius;
+      for (let j = 0; j < bodies.length; j++) {
+        const other = bodies[j]!;
+        if (other.dead || other.doomTick !== undefined || other.tier > REDUCE_MAX_TIER) continue;
+        const bx = other.x - goal.x;
+        const by = other.y - goal.y;
+        if (bx * bx + by * by <= br2 && doom(other, 3, m.by, Math.max(0, m.depth - 1), group)) blastCount++;
+      }
+      emit({ kind: 'explosion', weight: 1, x: goal.x, y: goal.y, by: m.by, count: blastCount });
     }
 
     // 5. 重力磁石（同じ星を引き寄せて合体させる）
@@ -1322,20 +2221,35 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       const rawLinks: { a: number; b: number; dist2: number }[] = [];
       applySameTierPull(bodies, MAGNET_RANGE[levels.magnet]!, MAGNET_ACCEL[levels.magnet]!, rawLinks);
       if (rawLinks.length > MAGNET_LINK_CAP) {
-        rawLinks.sort((u, v) => u.dist2 - v.dist2);
+        // 近い順に上限の数だけ残す（全部は並べ替えない。順番は並べ替えた時と同じ）
+        let kept = 0;
+        for (let i = 0; i < rawLinks.length; i++) {
+          const link = rawLinks[i]!;
+          if (kept === MAGNET_LINK_CAP && link.dist2 >= rawLinks[kept - 1]!.dist2) continue;
+          let at = kept < MAGNET_LINK_CAP ? kept++ : kept - 1;
+          while (at > 0 && rawLinks[at - 1]!.dist2 > link.dist2) {
+            rawLinks[at] = rawLinks[at - 1]!;
+            at--;
+          }
+          rawLinks[at] = link;
+        }
         rawLinks.length = MAGNET_LINK_CAP;
       }
       magnetLinks = rawLinks.map((l) => ({ a: l.a, b: l.b }));
     }
 
-    // 6. 進化「重力機関砲」の飛行中誘導
-    if (hasEvolution('gatling')) {
-      const r2 = GATLING_HOMING_RANGE * GATLING_HOMING_RANGE;
+    // 6. 進化「重力機関砲」と自動砲台の弾は、飛びながら同じ星へ曲がる
+    // 手の狙いの弾も、ごく近い同じ星へは少しだけ曲がる
+    {
+      const strong2 = GATLING_HOMING_RANGE * GATLING_HOMING_RANGE;
+      const assist2 = HAND_ASSIST_RANGE * HAND_ASSIST_RANGE;
+      const rapid2 = RAPID_HOMING_RANGE[levels.rapid]! * RAPID_HOMING_RANGE[levels.rapid]!;
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i]!;
-        if (b.dead || !b.homing || b.landed || b.comet) continue;
+        if (b.dead || b.landed || b.comet || (!b.homing && !b.aimed && !(rapid2 > 0 && b.from === 'hand'))) continue;
+        const accel = b.homing ? GATLING_HOMING_ACCEL : HAND_ASSIST_ACCEL;
         let best: SimBody | null = null;
-        let bestD2 = r2;
+        let bestD2 = b.homing ? strong2 : Math.max(b.aimed ? assist2 : 0, rapid2);
         for (let j = 0; j < bodies.length; j++) {
           const other = bodies[j]!;
           if (other === b || other.dead || other.comet || other.tier !== b.tier) continue;
@@ -1351,8 +2265,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
           const dx = best.x - b.x;
           const dy = best.y - b.y;
           const d = Math.hypot(dx, dy) || 1e-6;
-          b.vx += (dx / d) * GATLING_HOMING_ACCEL * DT;
-          b.vy += (dy / d) * GATLING_HOMING_ACCEL * DT;
+          b.vx += (dx / d) * accel * DT;
+          b.vy += (dy / d) * accel * DT;
         }
       }
     }
@@ -1360,21 +2274,27 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
 
   /** 連鎖の終了判定（期限が切れた 2 連鎖以上を chainEnd として 1 回出す） */
   function flushChains(forceAll: boolean): void {
+    let best: ActiveChain | null = null;
     for (const [id, grp] of activeChains) {
-      if (forceAll || tick > grp.untilTick) {
-        if (grp.maxChain >= 2) {
-          emit({
-            kind: 'chainEnd',
-            weight: 2,
-            x: grp.lastX,
-            y: grp.lastY,
-            chain: grp.maxChain,
-            points: grp.totalPoints,
-          });
-        }
-        activeChains.delete(id);
-      }
+      if (!forceAll && tick <= grp.untilTick) continue;
+      activeChains.delete(id);
+      if (!best || grp.totalPoints > best.totalPoints) best = grp;
     }
+    if (!best || best.maxChain < 2) return;
+    // 同じ時に終わった物はいちばん大きい 1 つだけ。続けざまの小さい連鎖も出さない
+    const enough = best.maxChain >= Math.round(curveAt(CHAIN_SHOW_FROM, playTimeSeconds()));
+    const clear = tick - lastChainShowTick >= CHAIN_SHOW_GAP * ARCADE_TICK_HZ || best.totalPoints > lastChainShowPoints;
+    if (!forceAll && (!enough || !clear)) return;
+    lastChainShowTick = tick;
+    lastChainShowPoints = best.totalPoints;
+    emit({
+      kind: 'chainEnd',
+      weight: 2,
+      x: best.lastX,
+      y: best.lastY,
+      chain: best.maxChain,
+      points: best.totalPoints,
+    });
   }
 
   /** カードゲージと間隔ガード（12 秒未満と 37 秒超を 0 にする） */
@@ -1394,12 +2314,15 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     const assistStart = isFirst ? FIRST_CARD_ASSIST_START_SECONDS : CARD_ASSIST_START_SECONDS;
     const assistEnd = isFirst ? FIRST_CARD_ASSIST_END_SECONDS : CARD_ASSIST_END_SECONDS;
 
+    gaugeValue = Math.min(gaugeStock, gaugeNeed * Math.min(1, elapsed / (minInterval * GAUGE_PACE_RATIO)));
+
     // 25→35 秒（1 枚目は 10→14.5 秒）で残りを自動で満たす
     if (elapsed >= assistStart && gaugeValue < gaugeNeed) {
       gaugeAssist = true;
       const remain = Math.max(DT, assistEnd - elapsed);
       const fill = ((gaugeNeed - gaugeValue) / remain) * DT;
       gaugeValue = Math.min(gaugeNeed, gaugeValue + fill);
+      gaugeStock = Math.max(gaugeStock, gaugeValue);
     }
 
     if (gaugeValue >= gaugeNeed) {
@@ -1422,8 +2345,16 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   }
 
   function openCardOffer(): void {
-    const nextOffers = buildCardOffers(levels, evolutions, gaugePicked, bodies.length, rng);
+    const nextOffers = buildCardOffers(
+      levels,
+      evolutions,
+      gaugePicked,
+      heat >= MERCY_HEAT ? CARD_CROWD_REDUCE_THRESHOLD + 1 : bodies.length,
+      rng,
+      seenCards,
+    );
     if (nextOffers.length === 0) return;
+    for (const o of nextOffers) if (o.kind !== 'evolve') seenCards.add(o.id as CardId);
     phase = 'choosing';
     offers = nextOffers;
     chooseLeftSeconds = CARD_CHOOSE_SECONDS;
@@ -1431,6 +2362,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     pendingPressAngle = null;
     lastOfferPlayTime = playTimeSeconds();
     gaugeValue = 0;
+    gaugeStock = 0;
     gaugeReady = false;
     gaugeAssist = false;
     readyWaitElapsed = 0;
@@ -1447,6 +2379,9 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       if (!evolutions.includes(evoId)) evolutions.push(evoId);
       emit({ kind: 'pick', weight: 2, card: evoId });
       emit({ kind: 'evolve', weight: 3, card: evoId });
+      // 進化した瞬間に盤面がひっくり返る
+      slamActiveLeft = Math.max(slamActiveLeft, EVOLVE_COLLAPSE_SECONDS);
+      wakeAll();
       // 取った瞬間に違いが分かるよう即座に起動
       if (evoId === 'fortress') {
         syncTurrets(true);
@@ -1493,43 +2428,30 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   function triggerOverdrive(): void {
     const penalty = Math.floor(score * OVERDRIVE_SCORE_PENALTY_RATIO);
     score = Math.max(0, score - penalty);
+    // 外側の星から、残す数になるまで全部はじける。核から外へ広がる波の順に
     const clearThreshold = LIMIT_RADIUS * OVERDRIVE_CLEAR_RADIUS_RATIO;
+    const group = nextBlastGroupId++;
+    const ranked = bodies
+      .filter((b) => !b.dead && b.doomTick === undefined)
+      .map((b) => ({ b, edge: Math.hypot(b.x, b.y) + b.radius }))
+      .sort((u, v) => v.edge - u.edge);
     let clearedCount = 0;
     let clearedPts = 0;
-    for (let i = 0; i < bodies.length; i++) {
-      const b = bodies[i]!;
-      if (b.dead) continue;
-      if (Math.hypot(b.x, b.y) + b.radius > clearThreshold) {
-        b.dead = true;
-        const pts =
-          b.tier < DESTROY_SCORE.length ? DESTROY_SCORE[b.tier]! : Math.round(TIER_BASE_SCORE[b.tier]! * 0.5);
-        score += pts;
-        clearedPts += pts;
-        clearedCount++;
-        stats.destroyed++;
-        emit({ kind: 'destroy', weight: 1, x: b.x, y: b.y, tier: b.tier, points: pts, by: 'overdrive' });
-      }
+    for (let i = 0; i < ranked.length; i++) {
+      const { b, edge } = ranked[i]!;
+      if (edge <= clearThreshold && ranked.length - i <= OVERDRIVE_TARGET_MAX_BODIES) break;
+      if (!doom(b, Math.round((edge / 700) * ARCADE_TICK_HZ), 'overdrive', 0, group)) continue;
+      clearedCount++;
+      clearedPts += Math.round(destroyScore(b.tier) * handBoost() * scoreScale);
     }
-    compactBodies();
-    // 小星が内側に密集してまだ目標上限を超えている場合は外側から追加で吹き飛ばして爽快にリセットする
-    if (bodies.length > OVERDRIVE_TARGET_MAX_BODIES) {
-      const ranked = bodies
-        .map((b, idx) => ({ idx, dist: b.x * b.x + b.y * b.y, tier: b.tier }))
-        .sort((u, v) => (u.tier !== v.tier ? u.tier - v.tier : v.dist - u.dist));
-      const excess = bodies.length - OVERDRIVE_TARGET_MAX_BODIES;
-      for (let i = 0; i < excess; i++) {
-        const b = bodies[ranked[i]!.idx]!;
-        b.dead = true;
-        const pts =
-          b.tier < DESTROY_SCORE.length ? DESTROY_SCORE[b.tier]! : Math.round(TIER_BASE_SCORE[b.tier]! * 0.5);
-        score += pts;
-        clearedPts += pts;
-        clearedCount++;
-        stats.destroyed++;
-        emit({ kind: 'destroy', weight: 1, x: b.x, y: b.y, tier: b.tier, points: pts, by: 'overdrive' });
-      }
-      compactBodies();
-    }
+    blastGroups.set(group, {
+      count: -9999,
+      points: 0,
+      x: 0,
+      y: 0,
+      by: 'overdrive',
+      untilTick: tick + ARCADE_TICK_HZ * 2,
+    });
     heat = OVERDRIVE_RESET_HEAT;
     overdriveGraceUntilTick = tick + OVERDRIVE_GRACE_TICKS;
     stats.overdrives++;
@@ -1568,6 +2490,15 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     holes.length = 0;
     missiles.length = 0;
     magnetLinks = [];
+    pendingFalls.length = 0;
+    pendingRainDrops.length = 0;
+    blastGroups.clear();
+    for (const b of bodies) b.doomTick = undefined;
+    if (swarm) {
+      swarm = null;
+      emit({ kind: 'swarmEnd', weight: 1 });
+    }
+    boss = null;
 
     finaleElapsed = 0;
     finaleEatCooldown = 0.15;
@@ -1578,6 +2509,13 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         : 0.1;
 
     emit({ kind: 'finaleStart', weight: 4, x: 0, y: 0 });
+  }
+
+  /** 締めで吸った星の点。1 個ごとに上がっていく */
+  function finalePoints(tier: Tier): number {
+    const streak = Math.min(FINALE_STREAK_MAX, 1 + FINALE_STREAK_STEP * (finaleEatCount - 1));
+    const feats = 1 + FINALE_PER_FEAT * (stats.bosses + evolutions.length);
+    return Math.round(FINALE_EAT_SCORE[tier]! * FINALE_SCALE * feats * streak);
   }
 
   /** 締め（finale）の 1 tick */
@@ -1617,7 +2555,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       const target = bodies[bestIdx]!;
       bodies.splice(bestIdx, 1);
       finaleEatCount++;
-      const pts = FINALE_EAT_SCORE[target.tier]!;
+      const pts = finalePoints(target.tier);
       score += pts;
       emit({
         kind: 'finaleEat',
@@ -1630,7 +2568,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       });
 
       const remainTime = Math.max(0.2, FINALE_SECONDS - FINALE_TAIL_SECONDS - finaleElapsed);
-      finaleEatCooldown = Math.min(
+      // 余りを持ち越して、数が多い時も 3 秒の中で 1 個ずつ吸い切る（最後の 1 tick に残りをまとめて出さない）
+      finaleEatCooldown += Math.min(
         finaleEatInterval,
         bodies.length > 0 ? Math.max(FINALE_EAT_MIN_STEP * 0.5, remainTime / bodies.length) : FINALE_EAT_MIN_STEP,
       );
@@ -1641,7 +2580,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       while (bodies.length > 0) {
         const b = bodies.pop()!;
         finaleEatCount++;
-        const pts = FINALE_EAT_SCORE[b.tier]!;
+        const pts = finalePoints(b.tier);
         score += pts;
         emit({
           kind: 'finaleEat',
@@ -1660,6 +2599,11 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
 
   function stepPlaying(): void {
     playTicks++;
+
+    scoreScale = curveAt(SCORE_SCALE_CURVE, playTimeSeconds());
+    landsThisTick = 0;
+    slamBudget = Math.min(3, slamBudget + SLAM_CHARGE_RATE_CAP * DT);
+    if (heat >= MERCY_HEAT) addSlamCharge(MERCY_SLAM_PER_SECOND * DT, false);
 
     if (handCooldown > 0) handCooldown = Math.max(0, handCooldown - DT);
     if (starfanCooldown > 0) starfanCooldown = Math.max(0, starfanCooldown - DT);
@@ -1682,8 +2626,11 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     }
 
     // 1. 武器（砲台・雨・光線・追尾弾・磁石・重力機関砲）とブラックホール
+    updateSwarm();
     updateWeapons();
     updateHoles();
+    updateBoss();
+    updateDooms();
 
     // 2. 生まれたばかりの星の成長と重力・大技の引き寄せ
     const gravityMult = slamActiveLeft > 0 ? SLAM_GRAVITY_MULT : 1;
@@ -1707,8 +2654,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i]!;
       if (b.dead) continue;
-      b.px = b.x + b.vx * DT;
-      b.py = b.y + b.vy * DT;
+      b.px = b.x + b.vx * dt;
+      b.py = b.y + b.vy * dt;
       b.touching = false;
     }
 
@@ -1724,7 +2671,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       let target: SimBody | null = null;
       for (let j = 0; j < bodies.length; j++) {
         const b = bodies[j]!;
-        if (b === c || b.dead || b.comet) continue;
+        if (b === c || b.dead || b.comet || b.doomTick !== undefined) continue;
         const reach = c.radius + b.radius + 1.0;
         const dx = b.px - c.px;
         const dy = b.py - c.py;
@@ -1741,7 +2688,12 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     findMergePairs(bodies, (a, b) => {
       mergePair(a, b, born, shocks, a.tier);
       mergedThisTick = true;
-    });
+    }, tick);
+    if (slamActiveLeft > SLAM_CRUSH_AT_SECONDS) {
+      if (tick % SLAM_MERGE_EVERY_TICKS === 0) slamMergeOne(born, shocks);
+    } else if (slamActiveLeft > 0 && tick % SLAM_CRUSH_EVERY_TICKS === 0) {
+      slamCrushOne(shocks);
+    }
 
     compactBodies();
     for (let i = 0; i < born.length; i++) {
@@ -1749,8 +2701,16 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     }
 
     // 4. 押し戻しソルバと速度確定
-    solvePositions(bodies, grid);
+    const obstacle: Obstacle | null = boss !== null && (boss as SimBoss).stage !== 'warning' ? boss : null;
+    solvePositions(bodies, grid, obstacle);
     finalizeVelocities(bodies, (b, impactSpeed) => {
+      // 手の星がそのまま着地した（同じ星に当たらなかった）= はずれ
+      if (b.aimed) {
+        b.aimed = false;
+        aimCombo = Math.max(0, aimCombo - AIM_COMBO_MISS);
+      }
+      // 大群がいっぺんに着いても、音と画面は 1 tick に 2 個まで
+      if (++landsThisTick > 2) return;
       emit({ kind: 'land', weight: 1, x: b.x, y: b.y, tier: b.tier, speed: impactSpeed });
     });
 
@@ -1765,10 +2725,17 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     // 6. 限界リング・熱量・暴走（overdrive）
     let overCount = 0;
     const inGlobalGrace = tick < overdriveGraceUntilTick;
+    const limit = LIMIT_RADIUS;
+    const graceTicks = LIMIT_GRACE_TICKS;
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i]!;
-      const inGrace = inGlobalGrace || tick - b.bornTick < LIMIT_GRACE_TICKS || tick < b.holeGraceUntilTick;
-      b.overLimit = !inGrace && !b.comet && Math.sqrt(b.x * b.x + b.y * b.y) + b.radius > LIMIT_RADIUS;
+      const inner = limit - b.radius;
+      b.overLimit =
+        b.x * b.x + b.y * b.y > inner * inner &&
+        !inGlobalGrace &&
+        !b.comet &&
+        tick - b.bornTick >= graceTicks &&
+        tick >= b.holeGraceUntilTick;
       if (b.overLimit) overCount++;
     }
     const anyOver = overCount > 0;
@@ -1783,13 +2750,14 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         ? 0
         : Math.min(1, (playSec - HEAT_RAMP_START_SECONDS) / (ARCADE_SECONDS - HEAT_RAMP_START_SECONDS));
     const earlySoftener = playSec < HEAT_RAMP_START_SECONDS ? 0.55 : 1;
-    const crowded = bodies.length >= CROWD_HEAT_THRESHOLD;
+    const relief = Math.min(OVERDRIVE_RELIEF_MAX, OVERDRIVE_RELIEF_BODIES * stats.overdrives);
+    const crowd = bodies.length - curveAt(CROWD_HEAT_CURVE, playSec) - relief;
     const extraOver = Math.min(HEAT_RISE_EXTRA_CAP, Math.max(0, overCount - 1) * HEAT_RISE_PER_EXTRA_BODY);
     let heatRate = anyOver
       ? (HEAT_RISE_BASE + extraOver) * earlySoftener * (1 + HEAT_TIME_PRESSURE_MAX * pressureFrac)
       : -HEAT_COOL_BASE;
-    if (crowded) {
-      heatRate = Math.max(heatRate, CROWD_HEAT_RISE_PER_SECOND);
+    if (crowd > 0 && !inGlobalGrace) {
+      heatRate = Math.max(heatRate, 0) + Math.min(CROWD_HEAT_CAP, crowd * CROWD_HEAT_PER_BODY);
     }
 
     if (slamActiveLeft > 0) {
@@ -1797,6 +2765,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       slamActiveLeft = Math.max(0, slamActiveLeft - DT);
     }
 
+    // 危ない所から先はゆっくり上がる（助けを押す時間がある）
+    if (heatRate > 0 && heat >= HEAT_SOFT_START) heatRate *= HEAT_SOFT_RATIO;
     heat = Math.max(0, Math.min(HEAT_MAX, heat + heatRate * DT));
     if (heat >= HEAT_MAX) {
       triggerOverdrive();
@@ -1831,19 +2801,14 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       });
     }
 
-    const bodiesOut: ArcadeBody[] = bodies.map((b) => ({
-      id: b.id,
-      tier: b.tier,
-      x: b.x,
-      y: b.y,
-      vx: b.vx,
-      vy: b.vy,
-      radius: b.radius,
-      bornTick: b.bornTick,
-      overLimit: b.overLimit,
-      ...(b.comet ? { comet: true } : {}),
-      from: b.from,
-    }));
+    const bodiesOut: ArcadeBody[] = new Array(bodies.length);
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      const { id, tier, x, y, vx, vy, radius, bornTick, overLimit: over, from } = b;
+      bodiesOut[i] = b.comet
+        ? { id, tier, x, y, vx, vy, radius, bornTick, overLimit: over, comet: true, from }
+        : { id, tier, x, y, vx, vy, radius, bornTick, overLimit: over, from };
+    }
 
     const holesOut: HoleView[] = holes.map((h) => ({
       id: h.id,
@@ -1904,6 +2869,25 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       })),
       magnetLinks: magnetLinks.map((l) => ({ ...l })),
       holes: holesOut,
+      boss: boss
+        ? {
+            x: boss.x,
+            y: boss.y,
+            radius: boss.radius,
+            hp: boss.hp,
+            maxHp: boss.maxHp,
+            stage: boss.stage,
+            leftSeconds: Math.max(0, boss.left),
+            index: boss.index + 1,
+          }
+        : null,
+      swarm: swarm
+        ? {
+            stage: swarm.stage,
+            leftSeconds: Math.max(0, swarm.left),
+            angle: swarm.pattern === 'arc' ? normalizeAngleDiff(0, swarm.angle) : null,
+          }
+        : null,
       stats: { ...stats },
     };
     return snapshotCache;
@@ -1927,6 +2911,9 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       aimAngle = cmd.angle;
       if (wasNull && cmd.angle !== null) {
         pendingPressAngle = cmd.angle;
+        // 押し直した時は待ちを短くする（連打する人は押しっぱなしより速く撃てる）
+        const rate = hasEvolution('gatling') ? GATLING_FIRE_RATE : RAPID_FIRE_RATE[levels.rapid]!;
+        if ((tick - lastShotTick) * DT >= MASH_READY_RATIO / rate) handCooldown = 0;
       }
       inputLog.push({ tick, input: cmd });
       snapshotCache = null;
@@ -1934,7 +2921,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     }
 
     if (cmd.kind === 'tap') {
-      // 穴が開いている（opening / eating）間は連打として効く
+      // 穴・ボス星・大群のどれかがいる間は連打として効く
       let mashed = false;
       for (let i = 0; i < holes.length; i++) {
         const h = holes[i]!;
@@ -1953,8 +2940,14 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
           y: h.y,
           count: h.mashes,
           by: h.devour ? 'devour' : 'hole',
+          holeId: h.id,
         });
       }
+      if (boss && boss.stage === 'active') {
+        mashed = true;
+        damageBoss(BOSS_DMG_TAP, boss.x - Math.cos(boss.angle) * boss.radius, boss.y - Math.sin(boss.angle) * boss.radius);
+      }
+      if (tapSwarm()) mashed = true;
       if (!mashed) return false;
       inputLog.push({ tick, input: cmd });
       snapshotCache = null;
@@ -1966,15 +2959,24 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       slamCharge = 0;
       slamActiveLeft = SLAM_ACTIVE_SECONDS;
       heat = Math.max(0, heat - SLAM_HEAT_DROP);
-      score += SLAM_ACTIVATE_BONUS;
+      const slamPts = Math.round(SLAM_ACTIVATE_BONUS * scoreScale);
+      score += slamPts;
       stats.slams++;
       addGauge(GAUGE_MAJOR_EVENT);
+      wakeAll();
+      if (boss && boss.stage === 'active') {
+        damageBoss(
+          boss.maxHp * BOSS_DMG_SLAM_RATIO,
+          boss.x - Math.cos(boss.angle) * boss.radius,
+          boss.y - Math.sin(boss.angle) * boss.radius,
+        );
+      }
       emit({
         kind: 'slam',
         weight: 3,
         x: 0,
         y: 0,
-        points: SLAM_ACTIVATE_BONUS,
+        points: slamPts,
         by: 'slam',
       });
       inputLog.push({ tick, input: cmd });
