@@ -1,16 +1,37 @@
 /**
- * マスター出力のソフトクリッパーと音量正規化ユーティリティ。
- * 発振器は一切使わず、実録音サンプルが重なっても音割れ（> 1.0）しない安全段のみを提供する。
+ * マスター出力のソフトクリッパー・ブリックウォール安全段・音量正規化ユーティリティ。
+ * 発振器は一切使わず、実録音サンプルが大量に重なっても真のピーク -1 dBTP 以下（音割れゼロ）を保つ。
  */
 
-/** ソフトクリッパー用 WaveShaper カーブ（-0.92〜+0.92 の範囲へ滑らかに丸める）。 */
+/** ソフトクリッパー用 WaveShaper カーブ（-0.80〜+0.80 ≈ -1.94 dBFS へ滑らかに丸める）。 */
 export function makeOutputGuardCurve(samples = 1024): Float32Array<ArrayBuffer> {
   const curve = new Float32Array(new ArrayBuffer(samples * 4));
-  const k = 1.65;
+  const k = 1.75;
   const norm = Math.tanh(k);
   for (let i = 0; i < samples; i++) {
     const x = (i * 2) / (samples - 1) - 1;
-    curve[i] = (Math.tanh(k * x) / norm) * 0.94;
+    curve[i] = (Math.tanh(k * x) / norm) * 0.80;
+  }
+  return curve;
+}
+
+/**
+ * 最終段ブリックウォール安全カーブ（4x オーバーサンプリング WaveShaper 用）。
+ * コンプレッサー後の瞬間的な突き抜けでも ±0.835（約 -1.56 dBFS）を超えず、
+ * インターサンプルを含めた真のピークを余裕を持って -1.0 dBTP 以下に抑え込む。
+ */
+export function makeBrickwallCurve(samples = 1024, ceiling = 0.835): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(new ArrayBuffer(samples * 4));
+  const c = Math.max(0.5, Math.min(0.89, ceiling));
+  for (let i = 0; i < samples; i++) {
+    const x = (i * 2) / (samples - 1) - 1;
+    if (Math.abs(x) <= c * 0.92) {
+      curve[i] = x;
+    } else {
+      const sign = x < 0 ? -1 : 1;
+      const excess = (Math.abs(x) - c * 0.92) / (1 - c * 0.92);
+      curve[i] = sign * (c * 0.92 + Math.tanh(excess * 1.8) * (c * 0.08));
+    }
   }
   return curve;
 }

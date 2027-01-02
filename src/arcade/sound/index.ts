@@ -47,5 +47,5 @@ export {
   type MergeProposal,
   type MergeProposalInfo,
 } from './catalog';
-export { ArcadeSoundEngine, bgmLayerStatesForElapsed, mergeSubGainForTier } from './engine';
-export { makeOutputGuardCurve, normalizeVolumeInput, pentatonicStepSemitones, semitonesToRate, volumeToGain } from './guard';
+export { ArcadeSoundEngine, bgmLayerStatesForElapsed, bgmLayerStatesForState, mergeSubGainForTier, type BgmLayerTuple } from './engine';
+export { makeBrickwallCurve, makeOutputGuardCurve, normalizeVolumeInput, pentatonicStepSemitones, semitonesToRate, volumeToGain } from './guard';

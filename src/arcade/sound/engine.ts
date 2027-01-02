@@ -21,6 +21,7 @@ import {
   type VoiceGroup,
 } from './catalog';
 import {
+  makeBrickwallCurve,
   makeOutputGuardCurve,
   normalizeVolumeInput,
   pentatonicStepSemitones,
@@ -28,26 +29,30 @@ import {
   volumeToGain,
 } from './guard';
 
-const MAX_CONCURRENT_VOICES = 16;
+const MAX_CONCURRENT_VOICES = 18;
 const GROUP_VOICE_CAPS: Readonly<Record<VoiceGroup, number>> = {
-  merge: 6,
+  merge: 5,
   merge_sub: 2,
   shot_hand: 2,
   shot_auto: 1,
-  land: 2,
+  land: 1,
   laser: 2,
-  explosion: 3,
+  explosion: 2,
+  score_grain: 3,
   hole_eat: 3,
   hole_mash: 2,
+  boss_hit: 2,
+  boss_crack: 2,
   finale_eat: 4,
   default: 6,
 };
 
 const STEAL_FADE_SECONDS = 0.014;
-const BGM_DUCK_GAIN = 0.24;
-const BGM_DUCK_ATTACK_S = 0.015;
-const BGM_DUCK_HOLD_S = 0.14;
-const BGM_DUCK_RELEASE_S = 0.42;
+const BGM_DUCK_GAIN = 0.20;
+const BGM_DUCK_ATTACK_S = 0.012;
+const BGM_DUCK_HOLD_S = 0.16;
+const BGM_DUCK_RELEASE_S = 0.44;
+const SUPPORT_DUCK_GAIN = 0.42;
 const BGM_FILTER_OPEN_HZ = 20000;
 const BGM_FILTER_MUFFLE_HZ = 720;
 
@@ -58,6 +63,8 @@ export type PlayArcadeSlotOptions = {
   takeIndex?: number;
   bypassCooldown?: boolean;
 };
+
+export type BgmLayerTuple = readonly [boolean, boolean, boolean, boolean, boolean];
 
 export type ArcadeSoundDiagnostics = {
   state: string;
@@ -71,7 +78,7 @@ export type ArcadeSoundDiagnostics = {
   musicEnabled: boolean;
   muted: boolean;
   bgmPlaying: boolean;
-  activeBgmLayers: readonly [boolean, boolean, boolean, boolean];
+  activeBgmLayers: BgmLayerTuple;
   bgmMuffled: boolean;
   holeHumActive: boolean;
 };
@@ -102,7 +109,6 @@ export type ArcadeSoundEngineOptions = {
 
 /**
  * Tier 3 以上の大きい星が合体した時、音程を下げずに下に短い「ドン」を足す音量倍率を返す。
- * Tier 0〜2 は 0（足さない）。Tier 3〜8 で 0.36 → 1.00 へ増える。
  */
 export function mergeSubGainForTier(tier: Tier | undefined): number {
   if (tier === undefined || tier < 3) return 0;
@@ -110,22 +116,36 @@ export function mergeSubGainForTier(tier: Tier | undefined): number {
   return 0.36 + ((t - 3) / 5) * 0.64;
 }
 
-/** 経過秒から BGM の 4 層オン/オフ（0:00 / 0:45 / 1:30 / 2:30）を返す。 */
+/** 経過秒から基本 4 層（0:00 / 0:45 / 1:30 / 2:30）のオン/オフを返す。 */
 export function bgmLayerStatesForElapsed(elapsedSeconds: number): readonly [boolean, boolean, boolean, boolean] {
   const e = Math.max(0, Number.isFinite(elapsedSeconds) ? elapsedSeconds : 0);
   return [true, e >= 45, e >= 90, e >= 150];
 }
 
+/** 経過秒＋ボス・大群状態から 5 層 BGM（層 5 はボス戦・大群・残り 30 秒で参戦）のオン/オフを返す。 */
+export function bgmLayerStatesForState(
+  elapsedSeconds: number,
+  flags?: { bossActive?: boolean; swarmActive?: boolean },
+): BgmLayerTuple {
+  const e = Math.max(0, Number.isFinite(elapsedSeconds) ? elapsedSeconds : 0);
+  const boss = Boolean(flags?.bossActive);
+  const swarm = Boolean(flags?.swarmActive);
+  const last30 = e >= 150;
+  return [true, e >= 45, e >= 90, last30, boss || last30 || swarm];
+}
+
 /**
- * GRAVITY CORE 新 3 分アーケード向け 100% 実録音オーディオエンジン。
+ * GRAVITY CORE 新 3 分アーケード向け 100% 実録音オーディオエンジン（2 周目）。
  * - 発振器（合成音）は一切使わない。
- * - 合体音は 3 案（?merge=a|b|c）を即座に切り替え可能。
- * - 4 層同期 BGM（カード中こもり・大技/穴爆発で一時ダッキング・オンオフ可）。
- * - 同時発音数と似た音を間引き、重要イベントを優先し、ソフトクリッパー＋リミッターで音割れゼロ。
+ * - 主役バス（合体・穴・大技・ボス・大群）と脇役バスを分離し、星 70 個＋全武器同時でも主役が抜ける。
+ * - 穴の爆発直前に 0.15 秒の無音の一瞬を自動で作り、爆発後に点の雨（score_grain）を降らせる。
+ * - ソフトクリッパー → リミッター → 4x ブリックウォールで真のピーク -1 dBTP 以下を保証。
  */
 export class ArcadeSoundEngine implements ArcadeSound {
   private context: AudioContext | null = null;
-  private sfxBus: GainNode | null = null;
+  private heroBus: GainNode | null = null;
+  private supportBus: GainNode | null = null;
+  private supportDuckBus: GainNode | null = null;
   private bgmBus: GainNode | null = null;
   private bgmDuckBus: GainNode | null = null;
   private bgmFilter: BiquadFilterNode | null = null;
@@ -147,22 +167,25 @@ export class ArcadeSoundEngine implements ArcadeSound {
 
   private proposal: MergeProposal;
   private masterVol = 0.85;
-  private musicVol = 0.65;
+  private musicVol = 0.62;
   private musicEnabled: boolean;
   private muted = false;
   private suspended = false;
   private preloadStarted = false;
 
-  // BGM 状態
+  // BGM 状態（5 層）
   private bgm: BgmRuntime | null = null;
   private bgmDesired = false;
   private bgmStarting = false;
-  private bgmLayerTargets: [boolean, boolean, boolean, boolean] = [true, false, false, false];
-  private bgmManualLayers: [boolean, boolean, boolean, boolean] | null = null;
+  private bgmLayerTargets: [boolean, boolean, boolean, boolean, boolean] = [true, false, false, false, false];
+  private bgmManualLayers: [boolean, boolean, boolean, boolean, boolean] | null = null;
   private bgmMuffled = false;
   private bgmDuckTimer: ReturnType<typeof setTimeout> | null = null;
+  private supportDuckTimer: ReturnType<typeof setTimeout> | null = null;
+  private holeSilenceTimer: ReturnType<typeof setTimeout> | null = null;
+  private holeSilenceReleaseTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // 連続音・盤面トラッキング（update 用）
+  // 連続音・盤面トラッキング
   private holeHumSource: AudioBufferSourceNode | null = null;
   private holeHumGain: GainNode | null = null;
   private holeHumActive = false;
@@ -171,6 +194,8 @@ export class ArcadeSoundEngine implements ArcadeSound {
   private dangerTimer = 0;
   private lastCountdownSec: number | null = null;
   private finaleEatCounter = 0;
+  private destroyStreak = 0;
+  private lastDestroyAtMs = -1e9;
   private lastPhase: ArcadeSnapshot['phase'] | null = null;
   private lastSnapshotTick = -1;
 
@@ -201,7 +226,6 @@ export class ArcadeSoundEngine implements ArcadeSound {
     document.addEventListener('keydown', warm, { once: true, passive: true });
   }
 
-  /** AudioContext 未作成のうちから全音声バイト列を裏で先読みし、初回操作時の遅延をなくす。 */
   prefetchAllRaw(): void {
     if (this.preloadStarted || !this.fetchFn) return;
     this.preloadStarted = true;
@@ -246,8 +270,14 @@ export class ArcadeSoundEngine implements ArcadeSound {
     if (!Ctor) return null;
 
     const ctx = new Ctor();
-    const sfxBus = ctx.createGain();
-    sfxBus.gain.value = 1;
+    const heroBus = ctx.createGain();
+    heroBus.gain.value = 1;
+
+    const supportBus = ctx.createGain();
+    supportBus.gain.value = 1;
+
+    const supportDuckBus = ctx.createGain();
+    supportDuckBus.gain.value = 1;
 
     const bgmFilter = ctx.createBiquadFilter();
     bgmFilter.type = 'lowpass';
@@ -263,16 +293,20 @@ export class ArcadeSoundEngine implements ArcadeSound {
     const masterGain = ctx.createGain();
     masterGain.gain.value = this.muted || this.suspended ? 0 : volumeToGain(this.masterVol);
 
-    const guard = ctx.createWaveShaper();
-    guard.curve = makeOutputGuardCurve();
-    guard.oversample = '2x';
+    const softGuard = ctx.createWaveShaper();
+    softGuard.curve = makeOutputGuardCurve();
+    softGuard.oversample = '2x';
 
     const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -4.5;
+    limiter.threshold.value = -8.0;
     limiter.knee.value = 6;
-    limiter.ratio.value = 10;
-    limiter.attack.value = 0.002;
-    limiter.release.value = 0.12;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.10;
+
+    const brickwall = ctx.createWaveShaper();
+    brickwall.curve = makeBrickwallCurve(1024, 0.835);
+    brickwall.oversample = '4x';
 
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
@@ -280,15 +314,22 @@ export class ArcadeSoundEngine implements ArcadeSound {
     bgmBus.connect(bgmDuckBus);
     bgmDuckBus.connect(bgmFilter);
     bgmFilter.connect(masterGain);
-    sfxBus.connect(masterGain);
 
-    masterGain.connect(guard);
-    guard.connect(limiter);
-    limiter.connect(analyser);
+    supportBus.connect(supportDuckBus);
+    supportDuckBus.connect(masterGain);
+
+    heroBus.connect(masterGain);
+
+    masterGain.connect(softGuard);
+    softGuard.connect(limiter);
+    limiter.connect(brickwall);
+    brickwall.connect(analyser);
     analyser.connect(ctx.destination);
 
     this.context = ctx;
-    this.sfxBus = sfxBus;
+    this.heroBus = heroBus;
+    this.supportBus = supportBus;
+    this.supportDuckBus = supportDuckBus;
     this.bgmBus = bgmBus;
     this.bgmDuckBus = bgmDuckBus;
     this.bgmFilter = bgmFilter;
@@ -397,15 +438,21 @@ export class ArcadeSoundEngine implements ArcadeSound {
     return this.bufferCache.get(stem) ?? null;
   }
 
-  /** 試聴ページ向け: BGM の 4 層を個別にオン/オフして確認する。null で自動モードへ戻す。 */
-  setManualBgmLayers(layers: readonly [boolean, boolean, boolean, boolean] | null): void {
+  /** 試聴ページ向け: BGM の 5 層を個別にオン/オフして確認する。null で自動モードへ戻す。 */
+  setManualBgmLayers(layers: readonly boolean[] | null): void {
     if (layers === null) {
       this.bgmManualLayers = null;
       this.applyBgmLayerGains();
       return;
     }
-    this.bgmManualLayers = [layers[0], layers[1], layers[2], layers[3]];
-    const anyOn = layers.some(Boolean);
+    this.bgmManualLayers = [
+      Boolean(layers[0]),
+      Boolean(layers[1]),
+      Boolean(layers[2]),
+      Boolean(layers[3]),
+      Boolean(layers[4]),
+    ];
+    const anyOn = this.bgmManualLayers.some(Boolean);
     this.bgmDesired = anyOn;
     if (anyOn) {
       this.musicEnabled = true;
@@ -416,13 +463,11 @@ export class ArcadeSoundEngine implements ArcadeSound {
     this.applyBgmLayerGains();
   }
 
-  /** 試聴ページ向け: カード中のこもりフィルターを手動切り替え。 */
   setBgmMuffled(muffled: boolean): void {
     this.bgmMuffled = Boolean(muffled);
     this.applyBgmFilter();
   }
 
-  /** 試聴ページ向け: 穴のうなりループを手動で試聴。 */
   setHoleHumPreview(active: boolean, frenzy = 0.4): void {
     this.updateHoleHum(active, frenzy);
   }
@@ -449,13 +494,13 @@ export class ArcadeSoundEngine implements ArcadeSound {
     this.bgmFilter.frequency.setTargetAtTime(hz, now, 0.06);
   }
 
-  private triggerBgmDuck(): void {
+  private triggerBgmDuck(depth = BGM_DUCK_GAIN, holdSec = BGM_DUCK_HOLD_S): void {
     const ctx = this.context;
     if (!ctx || !this.bgmDuckBus) return;
     const now = ctx.currentTime;
     this.bgmDuckBus.gain.cancelScheduledValues(now);
     this.bgmDuckBus.gain.setValueAtTime(this.bgmDuckBus.gain.value, now);
-    this.bgmDuckBus.gain.linearRampToValueAtTime(BGM_DUCK_GAIN, now + BGM_DUCK_ATTACK_S);
+    this.bgmDuckBus.gain.linearRampToValueAtTime(depth, now + BGM_DUCK_ATTACK_S);
     if (this.bgmDuckTimer !== null) {
       clearTimeout(this.bgmDuckTimer);
     }
@@ -465,7 +510,90 @@ export class ArcadeSoundEngine implements ArcadeSound {
       const t = this.context.currentTime;
       this.bgmDuckBus.gain.cancelScheduledValues(t);
       this.bgmDuckBus.gain.setTargetAtTime(1.0, t, BGM_DUCK_RELEASE_S * 0.4);
-    }, Math.round((BGM_DUCK_ATTACK_S + BGM_DUCK_HOLD_S) * 1000));
+    }, Math.round((BGM_DUCK_ATTACK_S + holdSec) * 1000));
+  }
+
+  private triggerSupportDuck(depth = SUPPORT_DUCK_GAIN, holdSec = 0.28): void {
+    const ctx = this.context;
+    if (!ctx || !this.supportDuckBus) return;
+    const now = ctx.currentTime;
+    this.supportDuckBus.gain.cancelScheduledValues(now);
+    this.supportDuckBus.gain.setValueAtTime(this.supportDuckBus.gain.value, now);
+    this.supportDuckBus.gain.linearRampToValueAtTime(depth, now + 0.01);
+    if (this.supportDuckTimer !== null) {
+      clearTimeout(this.supportDuckTimer);
+    }
+    this.supportDuckTimer = setTimeout(() => {
+      this.supportDuckTimer = null;
+      if (!this.context || !this.supportDuckBus) return;
+      const t = this.context.currentTime;
+      this.supportDuckBus.gain.cancelScheduledValues(t);
+      this.supportDuckBus.gain.setTargetAtTime(1.0, t, 0.14);
+    }, Math.round(holdSec * 1000));
+  }
+
+  /**
+   * 穴の大爆発直前に約 0.15 秒の「無音の一瞬」を作る。
+   * holeCollapse の 0.16 秒後に BGM・うなり・脇役音を一気に落とし、直後の holeBurst を 3 分で一番際立たせる。
+   */
+  private scheduleHolePreBurstSilence(): void {
+    this.clearHoleSilenceTimers();
+    this.holeSilenceTimer = setTimeout(() => {
+      this.holeSilenceTimer = null;
+      const ctx = this.context;
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      if (this.bgmDuckBus) {
+        this.bgmDuckBus.gain.cancelScheduledValues(now);
+        this.bgmDuckBus.gain.setValueAtTime(this.bgmDuckBus.gain.value, now);
+        this.bgmDuckBus.gain.linearRampToValueAtTime(0.01, now + 0.01);
+      }
+      if (this.supportDuckBus) {
+        this.supportDuckBus.gain.cancelScheduledValues(now);
+        this.supportDuckBus.gain.setValueAtTime(this.supportDuckBus.gain.value, now);
+        this.supportDuckBus.gain.linearRampToValueAtTime(0.01, now + 0.01);
+      }
+      // 無音の一瞬をくっきり際立たせるため、直前の吸い込み・連打・脇役ボイスもスッと切る
+      for (const v of [...this.activeVoices]) {
+        if (v.slotId !== 'hole_collapse' && v.slotId !== 'hole_burst') {
+          this.fadeOutVoice(v, 0.012);
+        }
+      }
+      this.updateHoleHum(false, 0);
+      // 万が一 holeBurst が来なくても 0.24 秒で自然復帰させる安全弁
+      this.holeSilenceReleaseTimer = setTimeout(() => {
+        this.holeSilenceReleaseTimer = null;
+        if (!this.context) return;
+        const t = this.context.currentTime;
+        this.bgmDuckBus?.gain.setTargetAtTime(1.0, t, 0.14);
+        this.supportDuckBus?.gain.setTargetAtTime(1.0, t, 0.10);
+      }, 240);
+    }, 155);
+  }
+
+  private clearHoleSilenceTimers(): void {
+    if (this.holeSilenceTimer !== null) {
+      clearTimeout(this.holeSilenceTimer);
+      this.holeSilenceTimer = null;
+    }
+    if (this.holeSilenceReleaseTimer !== null) {
+      clearTimeout(this.holeSilenceReleaseTimer);
+      this.holeSilenceReleaseTimer = null;
+    }
+  }
+
+  /** 穴の大爆発・ボス撃破の直後に「点の雨」きらめきを連打する。 */
+  private scheduleScoreRain(count: number, startDelaySec = 0.20, stepSec = 0.058): void {
+    const n = Math.max(2, Math.min(10, Math.round(count)));
+    for (let i = 0; i < n; i++) {
+      const st = Math.min(12, i * 1.35);
+      this.playSlot('score_grain', {
+        delay: startDelaySec + i * stepSec,
+        gain: 0.95,
+        playbackRate: semitonesToRate(st, 0, 12),
+        bypassCooldown: true,
+      });
+    }
   }
 
   private async ensureBgmStarted(): Promise<void> {
@@ -518,12 +646,15 @@ export class ArcadeSoundEngine implements ArcadeSound {
     const now = ctx.currentTime;
     const layers = this.bgmManualLayers ?? this.bgmLayerTargets;
     const muffleScale = this.bgmMuffled ? 0.72 : 1.0;
-    for (let i = 0; i < 4; i++) {
+    // 層数が多い時（4〜5層同時）は 1 層あたりの音量をわずかに下げてヘッドルームを確保
+    const activeCount = layers.filter(Boolean).length;
+    const densityScale = activeCount >= 5 ? 0.78 : activeCount === 4 ? 0.86 : 1.0;
+    for (let i = 0; i < BGM_LAYER_STEMS.length; i++) {
       const g = this.bgm.gains[i];
       if (!g) continue;
       const spec = ARCADE_SLOT_MAP[BGM_LAYER_STEMS[i]!];
-      const target = layers[i] ? spec.gain * muffleScale : 0;
-      g.gain.setTargetAtTime(target, now, 0.22);
+      const target = layers[i] ? spec.gain * muffleScale * densityScale : 0;
+      g.gain.setTargetAtTime(target, now, 0.20);
     }
   }
 
@@ -552,17 +683,17 @@ export class ArcadeSoundEngine implements ArcadeSound {
     if (!active || this.suspended || this.muted) {
       this.holeHumActive = false;
       if (this.holeHumGain && this.context) {
-        this.holeHumGain.gain.setTargetAtTime(0, this.context.currentTime, 0.08);
+        this.holeHumGain.gain.setTargetAtTime(0, this.context.currentTime, 0.05);
       }
       return;
     }
     this.holeHumActive = true;
     const ctx = this.ensureContext();
-    if (!ctx || !this.sfxBus) return;
+    if (!ctx || !this.supportBus) return;
 
     const spec = ARCADE_SLOT_MAP.hole_hum;
     const targetGain = spec.gain * (0.72 + Math.min(1, Math.max(0, frenzy)) * 0.45);
-    const targetRate = 0.94 + Math.min(1, Math.max(0, frenzy)) * 0.2;
+    const targetRate = 0.94 + Math.min(1, Math.max(0, frenzy)) * 0.22;
 
     if (this.holeHumSource && this.holeHumGain) {
       const now = ctx.currentTime;
@@ -587,7 +718,7 @@ export class ArcadeSoundEngine implements ArcadeSound {
     g.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.12);
 
     src.connect(g);
-    g.connect(this.sfxBus);
+    g.connect(this.supportBus);
     src.start(ctx.currentTime);
     this.holeHumSource = src;
     this.holeHumGain = g;
@@ -629,7 +760,6 @@ export class ArcadeSoundEngine implements ArcadeSound {
   }
 
   private enforceVoiceCaps(voiceGroup: VoiceGroup, incomingPriority: number): boolean {
-    // 1. 同一グループの上限チェック（古い声を滑らかにフェードして間引く）
     const groupCap = GROUP_VOICE_CAPS[voiceGroup] ?? 6;
     const sameGroup = [...this.activeVoices].filter((v) => v.voiceGroup === voiceGroup && !v.fading);
     if (sameGroup.length >= groupCap) {
@@ -640,7 +770,6 @@ export class ArcadeSoundEngine implements ArcadeSound {
       }
     }
 
-    // 2. 全体の上限チェック（優先度の低い古い声から譲る）
     const live = [...this.activeVoices].filter((v) => !v.fading);
     if (live.length >= MAX_CONCURRENT_VOICES) {
       live.sort((a, b) => a.priority - b.priority || a.startedAt - b.startedAt);
@@ -661,7 +790,7 @@ export class ArcadeSoundEngine implements ArcadeSound {
     if (!spec) return false;
 
     const ctx = this.ensureContext();
-    if (!ctx || !this.sfxBus) return false;
+    if (!ctx || !this.heroBus || !this.supportBus) return false;
     if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
       void ctx.resume().catch(() => {});
     }
@@ -699,11 +828,11 @@ export class ArcadeSoundEngine implements ArcadeSound {
     options?: PlayArcadeSlotOptions,
   ): boolean {
     const ctx = this.context;
-    if (!ctx || !this.sfxBus) return false;
+    if (!ctx || !this.heroBus || !this.supportBus) return false;
     if (!this.enforceVoiceCaps(spec.voiceGroup, spec.priority)) return false;
 
     const startAt = ctx.currentTime + Math.max(0, options?.delay ?? 0);
-    const gainValue = Math.max(0, Math.min(1.5, spec.gain * (options?.gain ?? 1)));
+    const gainValue = Math.max(0, Math.min(1.4, spec.gain * (options?.gain ?? 1)));
     const rate = Math.max(0.5, Math.min(2.4, options?.playbackRate ?? 1));
 
     const src = ctx.createBufferSource();
@@ -713,8 +842,9 @@ export class ArcadeSoundEngine implements ArcadeSound {
     const g = ctx.createGain();
     g.gain.setValueAtTime(gainValue, startAt);
 
+    const destBus = spec.hero ? this.heroBus : this.supportBus;
     src.connect(g);
-    g.connect(this.sfxBus);
+    g.connect(destBus);
 
     const voice: ActiveVoice = {
       slotId: spec.id,
@@ -740,6 +870,9 @@ export class ArcadeSoundEngine implements ArcadeSound {
     if (spec.duckBgm) {
       this.triggerBgmDuck();
     }
+    if (spec.duckSupport) {
+      this.triggerSupportDuck();
+    }
     return true;
   }
 
@@ -748,7 +881,7 @@ export class ArcadeSoundEngine implements ArcadeSound {
     const prop = options?.proposal ?? this.proposal;
     const slot = mergeSlotId(prop, chain);
     const ok = this.playSlot(slot, {
-      playbackRate: 1.0, // 高さは絶対に下げない（曲の C メジャーと完全一致）
+      playbackRate: 1.0,
       delay: options?.delay,
       bypassCooldown: options?.bypassCooldown,
     });
@@ -767,15 +900,15 @@ export class ArcadeSoundEngine implements ArcadeSound {
   handle(events: readonly ArcadeEvent[], snapshot: ArcadeSnapshot): void {
     if (events.length === 0) return;
 
-    // 1 tick 内で複数合体が起きた時は微細にずらして（16ms）濁りを防ぐ
     let mergeInBatch = 0;
+    const activeMerges = [...this.activeVoices].filter((v) => v.voiceGroup === 'merge' && !v.fading).length;
+    const denseBoard = snapshot.bodies.length >= 45;
+    const nowMs = (this.context?.currentTime ?? 0) * 1000;
 
     for (const ev of events) {
       switch (ev.kind) {
         case 'shot': {
-          // 合体が連続して鳴っている最中は射出音をさらに抑え、合体音と曲を主役に保つ
-          const activeMerges = [...this.activeVoices].filter((v) => v.voiceGroup === 'merge' && !v.fading).length;
-          const crowdScale = activeMerges >= 2 ? 0.62 : 1.0;
+          const crowdScale = activeMerges >= 2 || denseBoard ? 0.55 : 1.0;
           if (ev.auto) {
             this.playSlot('shot_auto', { gain: crowdScale });
           } else {
@@ -785,19 +918,19 @@ export class ArcadeSoundEngine implements ArcadeSound {
         }
         case 'land': {
           const speed = ev.speed ?? 120;
-          if (speed >= 55) {
-            const g = Math.min(1.0, 0.45 + (speed / 500) * 0.55);
+          if (speed >= 65 && !denseBoard) {
+            const g = Math.min(0.95, 0.42 + (speed / 500) * 0.53);
             this.playSlot('land', { gain: g });
           }
           break;
         }
         case 'merge': {
           const chain = ev.chain ?? 1;
-          const delay = mergeInBatch > 0 ? Math.min(0.06, mergeInBatch * 0.016) : 0;
+          const delay = mergeInBatch > 0 ? Math.min(0.064, mergeInBatch * 0.016) : 0;
           mergeInBatch += 1;
           this.playMerge(chain, ev.resultTier ?? ev.tier, { delay });
           if (ev.by === 'magnet' || ev.by === 'gatling') {
-            this.playSlot('magnet_pull', { gain: 0.7 });
+            this.playSlot('magnet_pull', { gain: 0.65 });
           }
           break;
         }
@@ -812,17 +945,32 @@ export class ArcadeSoundEngine implements ArcadeSound {
           break;
         }
         case 'destroy': {
+          const weaponGain = denseBoard || activeMerges >= 2 ? 0.68 : 0.92;
           if (ev.by === 'laser' || ev.by === 'starfan') {
-            this.playSlot('laser_sizzle');
+            this.playSlot('laser_sizzle', { gain: weaponGain });
           } else if (ev.by === 'missile' || ev.by === 'fortress') {
-            this.playSlot('explosion', { gain: 0.85 });
-          } else {
-            this.playSlot('explosion', { gain: 0.65 });
+            this.playSlot('explosion', { gain: weaponGain * 0.85 });
+          } else if (ev.by !== 'overdrive') {
+            this.playSlot('explosion', { gain: weaponGain * 0.65 });
           }
+
+          // 点の粒がスコアへ吸い込まれる極小きらめき（続くほど上がる、毎秒 10〜20 粒でもうるさくない）
+          if (nowMs - this.lastDestroyAtMs <= 460) {
+            this.destroyStreak = Math.min(18, this.destroyStreak + 1);
+          } else {
+            this.destroyStreak = 0;
+          }
+          this.lastDestroyAtMs = nowMs;
+          const grainSt = Math.min(12, this.destroyStreak * 0.72);
+          const grainGain = activeMerges >= 2 ? 0.68 : 0.90;
+          this.playSlot('score_grain', {
+            gain: grainGain,
+            playbackRate: semitonesToRate(grainSt, 0, 12),
+          });
           break;
         }
         case 'explosion': {
-          this.playSlot('explosion', { gain: 1.0 });
+          this.playSlot('explosion', { gain: denseBoard ? 0.75 : 1.0 });
           break;
         }
         case 'cometHit': {
@@ -835,22 +983,70 @@ export class ArcadeSoundEngine implements ArcadeSound {
         }
         case 'holeEat': {
           const count = Math.max(1, ev.count ?? 1);
-          // 吸うほど音程が上がる（最大 +12 半音）
-          const st = Math.min(12, (count - 1) * 0.75);
-          this.playSlot('hole_eat', { playbackRate: semitonesToRate(st, 0, 12) });
+          const st = Math.min(14, (count - 1) * 0.85);
+          this.playSlot('hole_eat', { playbackRate: semitonesToRate(st, 0, 14) });
           break;
         }
         case 'holeMash': {
-          const frenzy = snapshot.holes[0]?.frenzy ?? 0.3;
-          this.playSlot('hole_mash', { playbackRate: semitonesToRate(frenzy * 4, 0, 5) });
+          const frenzy = snapshot.holes[0]?.frenzy ?? 0.35;
+          this.playSlot('hole_mash', { playbackRate: semitonesToRate(frenzy * 4.5, 0, 5.5) });
           break;
         }
         case 'holeCollapse': {
           this.playSlot('hole_collapse', { bypassCooldown: true });
+          this.scheduleHolePreBurstSilence();
           break;
         }
         case 'holeBurst': {
+          this.clearHoleSilenceTimers();
+          this.updateHoleHum(false, 0);
           this.playSlot('hole_burst', { bypassCooldown: true });
+          this.scheduleScoreRain(Math.max(5, Math.min(10, ev.count ?? 7)), 0.22, 0.055);
+          break;
+        }
+        case 'swarmWarn': {
+          this.playSlot('swarm_warn', { bypassCooldown: true });
+          break;
+        }
+        case 'swarmStart': {
+          this.playSlot('swarm_start', { bypassCooldown: true });
+          break;
+        }
+        case 'swarmEnd': {
+          this.playSlot('swarm_end', { bypassCooldown: true });
+          this.scheduleScoreRain(4, 0.14, 0.055);
+          break;
+        }
+        case 'bossWarn': {
+          this.playSlot('boss_warn', { bypassCooldown: true });
+          break;
+        }
+        case 'bossAppear': {
+          this.playSlot('boss_appear', { bypassCooldown: true });
+          break;
+        }
+        case 'bossHit': {
+          const ratio = Math.max(0, Math.min(1, ev.ratio ?? 0.5));
+          const progress = 1 - ratio;
+          const hitSt = progress * 8.5;
+          this.playSlot('boss_hit', { playbackRate: semitonesToRate(hitSt, 0, 9.5) });
+          if (ratio < 0.65) {
+            const crackGain = Math.min(1.1, 0.42 + (0.65 - ratio) * 0.95);
+            this.playSlot('boss_crack', {
+              gain: crackGain,
+              playbackRate: semitonesToRate(progress * 6.0, 0, 7.0),
+              delay: 0.006,
+            });
+          }
+          break;
+        }
+        case 'bossBreak': {
+          this.playSlot('boss_break', { bypassCooldown: true });
+          this.scheduleScoreRain(8, 0.24, 0.058);
+          break;
+        }
+        case 'bossEscape': {
+          this.playSlot('boss_escape', { bypassCooldown: true });
           break;
         }
         case 'gaugeReady': {
@@ -915,24 +1111,28 @@ export class ArcadeSoundEngine implements ArcadeSound {
   update(snapshot: ArcadeSnapshot, deltaSeconds: number): void {
     const dt = Math.max(0, Math.min(0.25, Number.isFinite(deltaSeconds) ? deltaSeconds : 0));
 
-    // 新規ゲーム開始時のトラッキングリセット
     if (snapshot.tick < this.lastSnapshotTick) {
       this.seenMissileIds.clear();
       this.hadMagnetLinks = false;
       this.lastCountdownSec = null;
       this.finaleEatCounter = 0;
+      this.destroyStreak = 0;
+      this.lastDestroyAtMs = -1e9;
       this.dangerTimer = 0;
+      this.clearHoleSilenceTimers();
     }
     this.lastSnapshotTick = snapshot.tick;
 
-    // 1. BGM の 4 層制御とカード中のこもり
+    // 1. BGM の 5 層制御（ボス滞在・大群・ラスト 30 秒で熱い打楽器層 5 を追加）とカード中こもり
     if (this.bgmManualLayers === null) {
       const playingOrChoosing = snapshot.phase === 'playing' || snapshot.phase === 'choosing';
       this.bgmDesired = playingOrChoosing;
       if (playingOrChoosing && this.musicEnabled && !this.suspended) {
         const elapsed = ARCADE_SECONDS - snapshot.timeLeftSeconds;
-        const [l1, l2, l3, l4] = bgmLayerStatesForElapsed(elapsed);
-        this.bgmLayerTargets = [l1, l2, l3, l4];
+        const bossActive = Boolean(snapshot.boss && (snapshot.boss.stage === 'active' || snapshot.boss.stage === 'breaking'));
+        const swarmActive = Boolean(snapshot.swarm && snapshot.swarm.stage === 'active');
+        const [l1, l2, l3, l4, l5] = bgmLayerStatesForState(elapsed, { bossActive, swarmActive });
+        this.bgmLayerTargets = [l1, l2, l3, l4, l5];
         this.bgmMuffled = snapshot.phase === 'choosing';
         if (!this.bgm?.started) {
           void this.ensureBgmStarted();
@@ -941,14 +1141,13 @@ export class ArcadeSoundEngine implements ArcadeSound {
           this.applyBgmFilter();
         }
       } else if (this.bgm?.started) {
-        // finale / over で静かにフェードアウト
-        this.bgmLayerTargets = [false, false, false, false];
+        this.bgmLayerTargets = [false, false, false, false, false];
         this.applyBgmLayerGains();
       }
     }
 
-    // 2. 追尾弾の新規発射検出
     if (snapshot.phase === 'playing') {
+      // 2. 追尾弾の新規発射検出
       let launched = false;
       const currentIds = new Set<number>();
       for (const m of snapshot.missiles) {
@@ -969,10 +1168,11 @@ export class ArcadeSoundEngine implements ArcadeSound {
       }
       this.hadMagnetLinks = hasMag;
 
-      // 4. 穴のうなり連続音
-      if (snapshot.holes.length > 0) {
+      // 4. 穴のうなり連続音（collapsing の無音の一瞬中は鳴らさない）
+      const activeHoles = snapshot.holes.filter((h) => h.stage !== 'collapsing');
+      if (activeHoles.length > 0) {
         let maxFrenzy = 0;
-        for (const h of snapshot.holes) {
+        for (const h of activeHoles) {
           if (h.frenzy > maxFrenzy) maxFrenzy = h.frenzy;
         }
         this.updateHoleHum(true, maxFrenzy);
@@ -980,7 +1180,7 @@ export class ArcadeSoundEngine implements ArcadeSound {
         this.updateHoleHum(false, 0);
       }
 
-      // 5. 危険警告パルス（スマホ可聴帯 1〜2.5kHz）
+      // 5. 危険警告パルス
       const inDanger = snapshot.overLimit || snapshot.heat >= 75;
       if (inDanger) {
         const heatRatio = Math.max(0, Math.min(1, (snapshot.heat - 65) / 35));
@@ -1026,6 +1226,7 @@ export class ArcadeSoundEngine implements ArcadeSound {
 
   suspend(): void {
     this.suspended = true;
+    this.clearHoleSilenceTimers();
     this.applyVolumes();
     this.stopHoleHumImmediate();
     if (this.context && this.context.state === 'running' && typeof this.context.suspend === 'function') {
@@ -1045,6 +1246,7 @@ export class ArcadeSoundEngine implements ArcadeSound {
   }
 
   stopAllPreview(): void {
+    this.clearHoleSilenceTimers();
     for (const v of [...this.activeVoices]) {
       this.fadeOutVoice(v, 0.01);
     }
@@ -1052,6 +1254,11 @@ export class ArcadeSoundEngine implements ArcadeSound {
     this.bgmManualLayers = null;
     this.bgmDesired = false;
     this.stopBgmInternal();
+    if (this.context) {
+      const now = this.context.currentTime;
+      this.bgmDuckBus?.gain.setTargetAtTime(1.0, now, 0.02);
+      this.supportDuckBus?.gain.setTargetAtTime(1.0, now, 0.02);
+    }
   }
 
   inspect(): ArcadeSoundDiagnostics {
@@ -1068,7 +1275,7 @@ export class ArcadeSoundEngine implements ArcadeSound {
       musicEnabled: this.musicEnabled,
       muted: this.muted,
       bgmPlaying: Boolean(this.bgm?.started),
-      activeBgmLayers: [layers[0], layers[1], layers[2], layers[3]],
+      activeBgmLayers: [layers[0], layers[1], layers[2], layers[3], layers[4]],
       bgmMuffled: this.bgmMuffled,
       holeHumActive: this.holeHumActive,
     };

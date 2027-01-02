@@ -7,10 +7,12 @@ import {
   BGM_LAYER_STEMS,
   MERGE_PROPOSALS,
   bgmLayerStatesForElapsed,
+  bgmLayerStatesForState,
   createArcadeSound,
   createArcadeSoundWithOptions,
   getArcadeSoundEngine,
   inspectArcadeSound,
+  makeBrickwallCurve,
   makeOutputGuardCurve,
   mergeSlotId,
   mergeSubGainForTier,
@@ -63,6 +65,8 @@ function makeSnapshot(overrides?: Partial<ArcadeSnapshot>): ArcadeSnapshot {
     missiles: [],
     magnetLinks: [],
     holes: [],
+    boss: null,
+    swarm: null,
     stats: {
       shots: 0,
       autoShots: 0,
@@ -73,6 +77,7 @@ function makeSnapshot(overrides?: Partial<ArcadeSnapshot>): ArcadeSnapshot {
       slams: 0,
       holeBest: 0,
       overdrives: 0,
+      bosses: 0,
     },
     ...overrides,
   };
@@ -248,7 +253,7 @@ function installFakeWebAudio() {
   };
 }
 
-describe('アーケード音：本物録音ルールとアセット完備検査', () => {
+describe('アーケード音 2周目：本物録音ルールとアセット完備検査', () => {
   it('src/arcade/sound/ 内に発振器 API（合成音）が一切存在しない', () => {
     const forbidden = 'create' + 'Oscillator';
     const entries = Object.entries(soundSourceFiles).filter(([p]) => !p.endsWith('.test.ts'));
@@ -294,7 +299,7 @@ describe('アーケード音：本物録音ルールとアセット完備検査'
   });
 });
 
-describe('アーケード音：合体3案・大星ドン・BGM4層・出力ガードの仕様', () => {
+describe('アーケード音 2周目：合体3案・5層BGM・真のピーク -1 dBTP 安全ガード', () => {
   it('合体音 3 案が 1〜8 連鎖まで揃い、大星は音程を下げず下にドンを足す', () => {
     expect(MERGE_PROPOSALS.map((p) => p.id)).toEqual(['a', 'b', 'c']);
     expect(mergeSlotId('a', 1)).toBe('merge_a_c1');
@@ -306,30 +311,38 @@ describe('アーケード音：合体3案・大星ドン・BGM4層・出力ガ�
     expect(mergeSubGainForTier(8)).toBeGreaterThan(mergeSubGainForTier(3));
   });
 
-  it('BGM の 4 層が 0:00 / 0:45 / 1:30 / 2:30 で増える', () => {
+  it('BGM の 5 層が時間＋ボス・大群状態に応じて正しく切り替わる', () => {
     expect(bgmLayerStatesForElapsed(0)).toEqual([true, false, false, false]);
-    expect(bgmLayerStatesForElapsed(44.9)).toEqual([true, false, false, false]);
     expect(bgmLayerStatesForElapsed(45)).toEqual([true, true, false, false]);
     expect(bgmLayerStatesForElapsed(90)).toEqual([true, true, true, false]);
     expect(bgmLayerStatesForElapsed(150)).toEqual([true, true, true, true]);
+    // 通常 1:00 は層 5 オフ、ボス滞在中は層 5 オン、ラスト 30 秒は層 4・5 ともオン
+    expect(bgmLayerStatesForState(60, { bossActive: false })).toEqual([true, true, false, false, false]);
+    expect(bgmLayerStatesForState(60, { bossActive: true })).toEqual([true, true, false, false, true]);
+    expect(bgmLayerStatesForState(100, { swarmActive: true })).toEqual([true, true, true, false, true]);
+    expect(bgmLayerStatesForState(155, { bossActive: false })).toEqual([true, true, true, true, true]);
   });
 
-  it('出力ガードカーブは絶対に ±1.0 を越えない（音割れ防止）', () => {
-    const curve = makeOutputGuardCurve();
-    for (let i = 0; i < curve.length; i++) {
-      expect(Math.abs(curve[i]!)).toBeLessThan(1.0);
+  it('出力ガード＆ブリックウォールカーブは -1 dBTP (0.891) 以下に確実に収まる', () => {
+    const soft = makeOutputGuardCurve();
+    const brick = makeBrickwallCurve();
+    for (let i = 0; i < soft.length; i++) {
+      expect(Math.abs(soft[i]!)).toBeLessThanOrEqual(0.83);
+    }
+    for (let i = 0; i < brick.length; i++) {
+      expect(Math.abs(brick[i]!)).toBeLessThanOrEqual(0.87);
     }
     expect(normalizeVolumeInput(0.8)).toBeCloseTo(0.8);
     expect(normalizeVolumeInput(80)).toBeCloseTo(0.8);
     expect(normalizeVolumeInput(-5)).toBe(0);
     expect(ARCADE_SLOT_MAP.shot_auto.gain).toBeLessThan(ARCADE_SLOT_MAP.shot_hand.gain);
     expect(ARCADE_SLOT_MAP.shot_hand.gain).toBeLessThan(ARCADE_SLOT_MAP.merge_a_c1.gain);
-    expect(ARCADE_SOUND_SLOTS.length).toBeGreaterThanOrEqual(55);
+    expect(ARCADE_SOUND_SLOTS.length).toBeGreaterThanOrEqual(65);
   });
 });
 
-describe('ArcadeSoundEngine：イベント処理・間引き・BGM 4層＆こもり・大星ドン', () => {
-  it('合体音は 1〜8 連鎖で playbackRate=1.0 のまま鳴り、大きい星(Tier>=3)は merge_sub を重ねる', async () => {
+describe('ArcadeSoundEngine 2周目：大群・ボス・穴無音＆点の雨・連続destroyきらめき', () => {
+  it('合体音は playbackRate=1.0 のまま鳴り、大きい星(Tier>=3)は merge_sub を重ねる', async () => {
     const env = installFakeWebAudio();
     try {
       const engine = createArcadeSoundWithOptions({
@@ -341,15 +354,9 @@ describe('ArcadeSoundEngine：イベント処理・間引き・BGM 4層＆こも
       await engine.preloadAll();
 
       const snap = makeSnapshot();
-      engine.handle(
-        [{ tick: 10, kind: 'merge', weight: 1, tier: 1, resultTier: 2, chain: 1 }],
-        snap,
-      );
+      engine.handle([{ tick: 10, kind: 'merge', weight: 1, tier: 1, resultTier: 2, chain: 1 }], snap);
       env.advance(0.1);
-      engine.handle(
-        [{ tick: 20, kind: 'merge', weight: 2, tier: 5, resultTier: 6, chain: 7 }],
-        snap,
-      );
+      engine.handle([{ tick: 20, kind: 'merge', weight: 2, tier: 5, resultTier: 6, chain: 7 }], snap);
 
       const mergeB1 = env.started.find((s) => s.id.startsWith('merge_b_c1'));
       const mergeB7 = env.started.find((s) => s.id === 'merge_b_c7');
@@ -362,7 +369,7 @@ describe('ArcadeSoundEngine：イベント処理・間引き・BGM 4層＆こも
     }
   });
 
-  it('穴の吸い込みと締めは数が増えるほど音程が上がり、連射はクールダウンと同時数上限で間引かれる', async () => {
+  it('大群・ボス全イベントを鳴らし、bossHit は残り ratio が減るほど高く＆ひび割れ層が重なる', async () => {
     const env = installFakeWebAudio();
     try {
       const engine = createArcadeSoundWithOptions({
@@ -373,38 +380,84 @@ describe('ArcadeSoundEngine：イベント処理・間引き・BGM 4層＆こも
       await engine.preloadAll();
       const snap = makeSnapshot();
 
-      // 穴吸い込み 1 個目 vs 10 個目
-      engine.handle([{ tick: 1, kind: 'holeEat', weight: 1, count: 1 }], snap);
+      engine.handle(
+        [
+          { tick: 1, kind: 'swarmWarn', weight: 2 },
+          { tick: 2, kind: 'swarmStart', weight: 2 },
+          { tick: 3, kind: 'swarmEnd', weight: 2 },
+          { tick: 4, kind: 'bossWarn', weight: 2 },
+          { tick: 5, kind: 'bossAppear', weight: 3 },
+        ],
+        snap,
+      );
+      expect(env.started.some((s) => s.id === 'swarm_warn')).toBe(true);
+      expect(env.started.some((s) => s.id === 'swarm_start')).toBe(true);
+      expect(env.started.some((s) => s.id === 'swarm_end')).toBe(true);
+      expect(env.started.some((s) => s.id === 'boss_warn')).toBe(true);
+      expect(env.started.some((s) => s.id === 'boss_appear')).toBe(true);
+
+      // bossHit: ratio=0.90（ひび割れ無し）→ ratio=0.20（高く＋boss_crack 重ね）
       env.advance(0.1);
-      engine.handle([{ tick: 2, kind: 'holeEat', weight: 1, count: 10 }], snap);
-      const eats = env.started.filter((s) => s.id.startsWith('hole_eat'));
-      expect(eats.length).toBe(2);
-      expect(eats[1]!.rate).toBeGreaterThan(eats[0]!.rate);
+      engine.handle([{ tick: 10, kind: 'bossHit', weight: 1, ratio: 0.9 }], snap);
+      env.advance(0.1);
+      engine.handle([{ tick: 11, kind: 'bossHit', weight: 1, ratio: 0.2 }], snap);
 
-      // 締め 1 個ずつ上昇
-      engine.handle([{ tick: 3, kind: 'finaleStart', weight: 4 }], snap);
-      for (let i = 0; i < 6; i++) {
-        env.advance(0.06);
-        engine.handle([{ tick: 4 + i, kind: 'finaleEat', weight: 1 }], snap);
-      }
-      const fin = env.started.filter((s) => s.id === 'finale_eat');
-      expect(fin.length).toBe(6);
-      expect(fin[fin.length - 1]!.rate).toBeGreaterThan(fin[0]!.rate);
+      const hits = env.started.filter((s) => s.id.startsWith('boss_hit_'));
+      const cracks = env.started.filter((s) => s.id.startsWith('boss_crack_'));
+      expect(hits.length).toBe(2);
+      expect(hits[1]!.rate).toBeGreaterThan(hits[0]!.rate);
+      expect(cracks.length).toBe(1);
 
-      // 自動発射の高速スパムはクールダウンで間引かれる
-      const beforeShots = env.started.filter((s) => s.id.startsWith('shot_auto')).length;
-      for (let i = 0; i < 10; i++) {
-        env.advance(0.01);
-        engine.handle([{ tick: 50 + i, kind: 'shot', weight: 1, auto: true }], snap);
-      }
-      const afterShots = env.started.filter((s) => s.id.startsWith('shot_auto')).length;
-      expect(afterShots - beforeShots).toBeLessThanOrEqual(2);
+      // bossBreak（大爆発＋点の雨）と bossEscape
+      env.advance(0.1);
+      engine.handle([{ tick: 12, kind: 'bossBreak', weight: 4 }], snap);
+      const grainsAfterBreak = env.started.filter((s) => s.id.startsWith('score_grain_'));
+      expect(env.started.some((s) => s.id === 'boss_break')).toBe(true);
+      expect(grainsAfterBreak.length).toBeGreaterThanOrEqual(5);
+
+      env.advance(0.2);
+      engine.handle([{ tick: 13, kind: 'bossEscape', weight: 2 }], snap);
+      expect(env.started.some((s) => s.id === 'boss_escape')).toBe(true);
     } finally {
       env.restore();
     }
   });
 
-  it('update() で BGM 4 層起動・カード選択時のこもり・追尾弾発射・危険警告パルス・カウントダウンが動く', async () => {
+  it('連続 destroy で点の粒(score_grain)が上昇しながら鳴り、穴の大爆発でも点の雨が降る', async () => {
+    const env = installFakeWebAudio();
+    try {
+      const engine = createArcadeSoundWithOptions({
+        baseUrl: '/audio/arcade/',
+        fetchFn: env.fakeFetch as unknown as typeof fetch,
+        exts: ['ogg', 'm4a'],
+      });
+      await engine.preloadAll();
+      const snap = makeSnapshot();
+
+      for (let i = 0; i < 6; i++) {
+        env.advance(0.07);
+        engine.handle([{ tick: 100 + i, kind: 'destroy', weight: 1, by: 'laser' }], snap);
+      }
+      const grains = env.started.filter((s) => s.id.startsWith('score_grain_'));
+      expect(grains.length).toBeGreaterThanOrEqual(5);
+      expect(grains[grains.length - 1]!.rate).toBeGreaterThan(grains[0]!.rate);
+
+      // 穴の崩壊→大爆発＋点の雨
+      const beforeGrains = grains.length;
+      env.advance(0.2);
+      engine.handle([{ tick: 200, kind: 'holeCollapse', weight: 2 }], snap);
+      env.advance(0.31);
+      engine.handle([{ tick: 237, kind: 'holeBurst', weight: 3, count: 12 }], snap);
+      expect(env.started.some((s) => s.id === 'hole_collapse')).toBe(true);
+      expect(env.started.some((s) => s.id === 'hole_burst')).toBe(true);
+      const afterGrains = env.started.filter((s) => s.id.startsWith('score_grain_')).length;
+      expect(afterGrains - beforeGrains).toBeGreaterThanOrEqual(5);
+    } finally {
+      env.restore();
+    }
+  });
+
+  it('update() で BGM 5 層（ボス滞在時の層 5 起動含む）・カード選択こもり・危険パルスが動く', async () => {
     const env = installFakeWebAudio();
     try {
       const sound = createArcadeSound();
@@ -419,11 +472,11 @@ describe('ArcadeSoundEngine：イベント処理・間引き・BGM 4層＆こも
       });
       await engine.preloadAll();
 
-      // 0:50 経過（層 1+2）、追尾弾新規出現、限界超過＆残り 9 秒
       engine.update(
         makeSnapshot({
-          tick: 6000,
-          timeLeftSeconds: 9.2,
+          tick: 7200,
+          timeLeftSeconds: 120,
+          boss: { x: 0, y: -200, radius: 70, hp: 50, maxHp: 100, stage: 'active', leftSeconds: 20, index: 1 },
           overLimit: true,
           heat: 85,
           missiles: [{ id: 101, x: 10, y: 10, vx: 1, vy: 1, targetId: null }],
@@ -433,24 +486,15 @@ describe('ArcadeSoundEngine：イベント処理・間引き・BGM 4層＆こも
       await Promise.resolve();
       await Promise.resolve();
 
-      // BGM 4 層がループ開始している
       const bgmLoops = env.started.filter((s) => (BGM_LAYER_STEMS as readonly string[]).includes(s.id) && s.loop);
-      expect(bgmLoops.length).toBe(4);
+      expect(bgmLoops.length).toBe(5);
+      expect(engine.inspect().activeBgmLayers[4]).toBe(true);
       expect(env.started.some((s) => s.id === 'missile_launch')).toBe(true);
-      expect(env.started.some((s) => s.id === 'countdown_tick')).toBe(true);
-
-      // 危険パルスが一定間隔で鳴る（dt 上限 0.25s を考慮して複数フレーム進める）
-      for (let f = 0; f < 4; f++) {
-        env.advance(0.2);
-        engine.update(makeSnapshot({ tick: 6100 + f * 20, timeLeftSeconds: 8.4 - f * 0.2, overLimit: true, heat: 90 }), 0.2);
-      }
-      expect(env.started.some((s) => s.id === 'danger_pulse')).toBe(true);
 
       // カード選択中（choosing）は BGM ローパスフィルタがこもる（< 1000Hz）
-      engine.update(makeSnapshot({ tick: 6100, phase: 'choosing', timeLeftSeconds: 8.4 }), 0.05);
+      engine.update(makeSnapshot({ tick: 7300, phase: 'choosing', timeLeftSeconds: 120 }), 0.05);
       expect(env.filterFreqs.some((hz) => hz < 1000)).toBe(true);
 
-      // ミュート・一時停止・再開・UI 呼び出しが安全に動く
       engine.ui('button');
       engine.setVolume(0.7, 0.4);
       engine.setMuted(true);

@@ -5,22 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#05060a" />
   <link rel="icon" href="data:," />
-  <title>アーケード音の試聴盤（合体3案・全効果音・4層曲） | GRAVITY CORE</title>
+  <title>合体音の聴き比べ | GRAVITY CORE</title>
   <style>
     :root {
       color-scheme: dark;
       --bg: #05060a;
       --dot: rgba(200, 210, 235, 0.07);
-      --line: rgba(236, 235, 230, 0.09);
+      --line: rgba(236, 235, 230, 0.10);
       --line-strong: rgba(236, 235, 230, 0.28);
       --text: #eeede8;
-      --text-sub: #a8a79f;
+      --text-sub: #b0afa7;
       --text-dim: #8d8c84;
       --accent: #fff1d0;
       --danger: #ff5a3c;
-      --cool: #8fb0ff;
       --font: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
-      --mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
       --ease: cubic-bezier(.23, 1, .32, 1);
     }
 
@@ -35,16 +33,16 @@
       color: var(--text);
       font-family: var(--font);
       font-size: 15px;
-      line-height: 1.55;
+      line-height: 1.5;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
     .page {
-      max-width: 1120px;
+      max-width: 1060px;
       margin: 0 auto;
-      padding: 20px 16px 72px;
+      padding: 16px 14px 72px;
     }
 
     header {
@@ -52,28 +50,27 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 10px 20px;
-      padding-bottom: 16px;
+      gap: 8px 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--line);
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(20px, 4.5vw, 28px);
+      font-size: clamp(20px, 5vw, 26px);
       font-weight: 600;
       letter-spacing: 0.03em;
     }
 
     .subtitle {
-      margin: 4px 0 0;
+      margin: 2px 0 0;
       color: var(--text-sub);
       font-size: 13px;
     }
 
     nav {
       display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
+      gap: 14px;
       font-size: 13px;
     }
 
@@ -91,27 +88,45 @@
       z-index: 20;
       background: rgba(5, 6, 10, 0.94);
       border-bottom: 1px solid var(--line);
-      padding: 12px 0;
+      padding: 10px 0;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px 14px;
+      gap: 8px 12px;
     }
 
-    .telemetry {
+    .meter-wrap {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      font-family: var(--mono);
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      min-width: 120px;
+    }
+    .meter-track {
+      flex: 1;
+      width: 96px;
+      height: 6px;
+      background: rgba(236, 235, 230, 0.10);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 60ms linear;
+    }
+    .now-playing {
       font-size: 12px;
       color: var(--text-sub);
-      margin-left: auto;
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .telemetry strong { color: var(--text); font-weight: 500; }
 
     button {
       font: inherit;
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text);
       background: transparent;
       border: 1px solid var(--line-strong);
@@ -125,24 +140,24 @@
       gap: 6px;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 110ms var(--ease);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 100ms var(--ease);
     }
 
     button:hover {
-      background: rgba(236, 235, 230, 0.06);
+      background: rgba(236, 235, 230, 0.07);
       border-color: var(--text);
     }
     button:active { transform: scale(0.97); }
     button[aria-pressed="true"], button.is-active {
       border-color: var(--accent);
       color: var(--accent);
-      background: rgba(255, 241, 208, 0.08);
+      background: rgba(255, 241, 208, 0.09);
     }
     button.btn-primary {
       border-color: var(--accent);
       color: var(--accent);
       font-weight: 600;
-      min-height: 52px;
+      min-height: 54px;
     }
     button.btn-danger {
       border-color: rgba(255, 90, 60, 0.55);
@@ -152,76 +167,30 @@
     .vol-control {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-size: 13px;
       color: var(--text-sub);
     }
     .vol-control input[type="range"] {
-      width: 96px;
+      width: 84px;
       accent-color: var(--accent);
       min-height: 36px;
     }
-    .vol-control output {
-      font-family: var(--mono);
-      font-size: 12px;
-      min-width: 34px;
-      color: var(--text);
-    }
 
-    section {
-      padding: 24px 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    h2 {
-      margin: 0 0 6px;
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-    }
-
-    .section-desc {
-      margin: 0 0 16px;
-      color: var(--text-sub);
-      font-size: 13px;
-    }
-
-    /* 合体音 3 案セクション */
-    .tier-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 18px;
-    }
-    .tier-strip .label {
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-right: 6px;
-    }
-    .tier-btn {
-      min-height: 40px;
-      min-width: 44px;
-      padding: 4px 10px;
-      font-family: var(--mono);
-      font-size: 13px;
-    }
-    .tier-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
+    /* ── 主役: 合体音 3 案（箱で囲わず 1px 罫線と余白で分ける） ── */
+    .merge-section {
+      padding: 18px 0 24px;
     }
 
     .proposal-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
     }
 
     .proposal-block {
-      padding-top: 14px;
       border-top: 1px solid var(--line-strong);
+      padding: 14px 0 8px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -237,70 +206,89 @@
     }
     .proposal-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 19px;
       font-weight: 600;
+      letter-spacing: 0.02em;
     }
     .proposal-badge {
-      font-family: var(--mono);
       font-size: 12px;
+      font-weight: 600;
       color: var(--accent);
     }
     .proposal-tag {
       margin: 0;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-sub);
     }
-    .proposal-mat {
-      margin: 0;
-      font-size: 12px;
-      color: var(--text-dim);
-    }
+
     .proposal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 2px;
     }
     .proposal-actions button {
-      min-height: 54px;
+      min-height: 56px;
       font-size: 15px;
       font-weight: 600;
     }
-    .proposal-chain-row {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 4px;
-    }
-    .proposal-chain-row button {
-      min-height: 40px;
-      padding: 4px 0;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
     .proposal-pick-btn {
-      min-height: 44px;
+      min-height: 46px;
       width: 100%;
-      font-size: 13px;
+      font-size: 14px;
+      margin-top: 2px;
     }
 
-    /* BGM 4 層セクション */
+    /* ── 畳むセクション（曲・山場・そのほか） ── */
+    .fold-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+      margin-top: 8px;
+    }
+
+    details {
+      border-bottom: 1px solid var(--line);
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 4px;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      min-height: 54px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "開く";
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-sub);
+    }
+    details[open] > summary::after {
+      content: "閉じる";
+    }
+
+    .fold-body {
+      padding: 8px 0 22px;
+    }
+
     .bgm-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
       margin-bottom: 12px;
     }
     .bgm-grid button {
-      min-height: 54px;
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 10px 14px;
+      min-height: 52px;
+      justify-content: flex-start;
       text-align: left;
-    }
-    .bgm-grid .layer-time {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-sub);
+      font-size: 14px;
     }
     .bgm-tools {
       display: flex;
@@ -308,48 +296,38 @@
       gap: 8px;
     }
 
-    /* 波形・メーター */
-    .scope-wrap {
+    .demo-row {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px;
-      align-items: center;
-      padding: 12px 0;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
     }
-    #wave-canvas {
-      width: 100%;
-      height: 76px;
-      display: block;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+    .demo-row button {
+      min-height: 56px;
+      font-weight: 600;
+      border-color: rgba(255, 241, 208, 0.45);
+      color: var(--accent);
+      text-align: left;
+      justify-content: flex-start;
     }
-    .scope-meta {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--text-sub);
-      min-width: 180px;
-    }
-    .scope-meta div { margin: 2px 0; }
-    .scope-meta strong { color: var(--text); font-weight: 500; }
 
-    /* カテゴリ別効果音ボタン */
     .sfx-group {
-      margin-top: 20px;
+      margin-top: 16px;
     }
+    .sfx-group:first-child { margin-top: 0; }
     .sfx-group h3 {
-      margin: 0 0 10px;
-      font-size: 14px;
+      margin: 0 0 8px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-sub);
-      letter-spacing: 0.04em;
     }
     .sfx-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
       gap: 8px;
     }
     .sfx-grid button {
-      min-height: 52px;
+      min-height: 50px;
       justify-content: flex-start;
       text-align: left;
       padding: 8px 12px;
@@ -357,12 +335,18 @@
       line-height: 1.3;
     }
 
+    @media (max-width: 820px) {
+      .proposal-list {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
     @media (max-width: 640px) {
-      .page { padding: 14px 12px 64px; }
-      .sticky-bar { padding: 8px 0; gap: 8px; }
-      .sticky-bar button { min-height: 42px; padding: 6px 10px; font-size: 13px; }
-      .telemetry { width: 100%; margin-left: 0; font-size: 11px; }
-      .scope-wrap { grid-template-columns: 1fr; }
+      .page { padding: 12px 12px 64px; }
+      .sticky-bar { padding: 8px 0; gap: 6px 10px; }
+      .sticky-bar button { min-height: 42px; padding: 6px 11px; font-size: 13px; }
+      .meter-wrap { width: 100%; margin-left: 0; }
       .sfx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
@@ -371,100 +355,72 @@
   <div class="page">
     <header>
       <div>
-        <h1>アーケード音の試聴盤</h1>
-        <p class="subtitle">100% 実録音 CC0（合体音 3 案・全効果音・C メジャー 124 BPM 4 層曲）</p>
+        <h1>合体音の聴き比べ</h1>
+        <p class="subtitle">いちばん気持ちいい 1 つを選んでください</p>
       </div>
       <nav>
-        <a href="./arcade.html">アーケード本体</a>
-        <a href="./sound.html">旧・音の試聴盤</a>
-        <a href="../index.html">通常ゲーム</a>
+        <a href="./arcade.html">ゲーム本体へ</a>
       </nav>
     </header>
 
-    <div class="sticky-bar" role="region" aria-label="全体操作">
-      <button id="btn-mute" type="button" aria-pressed="false">消音 OFF</button>
-      <button id="btn-stop" type="button" class="btn-danger">全停止</button>
+    <div class="sticky-bar" role="region" aria-label="音量と停止">
+      <button id="btn-stop" type="button" class="btn-danger">音を止める</button>
+      <button id="btn-mute" type="button" aria-pressed="false">消音</button>
       <label class="vol-control">
-        全体
+        音量
         <input id="vol-master" type="range" min="0" max="100" value="85" />
-        <output id="out-master">85%</output>
       </label>
-      <label class="vol-control">
-        曲
-        <input id="vol-music" type="range" min="0" max="100" value="65" />
-        <output id="out-music">65%</output>
-      </label>
-      <div class="telemetry">
-        <span>状態 <strong id="t-state">待機</strong></span>
-        <span>読込 <strong id="t-loaded">0/0</strong></span>
-        <span>発音 <strong id="t-voices">0</strong></span>
-        <span>合体案 <strong id="t-prop">A</strong></span>
+      <div class="meter-wrap" aria-live="polite">
+        <span class="now-playing" id="now-playing">待機中</span>
+        <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
       </div>
     </div>
 
-    <section aria-labelledby="sec-merge">
-      <h2 id="sec-merge">1. 合体音 3 案の聴き比べ（1〜8 連鎖・連射・大星ドン）</h2>
-      <p class="section-desc">
-        オーケストラ打楽器から離れ、軽くて短く、頭に 2〜5 kHz の粒があり、毎秒 8 回でも濁らない 3 案。大きい星（Tier 3 以上）は高さを下げず下に短い「ドン」を足します。
-      </p>
-
-      <div class="tier-strip" id="tier-strip" role="group" aria-label="星の大きさ Tier">
-        <span class="label">星の大きさ:</span>
-      </div>
-
+    <section class="merge-section" aria-label="合体音 3 案">
       <div class="proposal-list" id="proposal-list"></div>
     </section>
 
-    <section aria-labelledby="sec-bgm">
-      <h2 id="sec-bgm">2. 4 層同期 BGM（124 BPM・C メジャー・消せる設計）</h2>
-      <p class="section-desc">
-        実録音打楽器・マリンバ・ハープ・木琴の 1 音ずつで組んだ 8 小節ループ。曲を流したまま上の合体音を押すと、音階が曲に乗って鳴るのを確認できます。
-      </p>
-      <div class="bgm-grid" id="bgm-layers">
-        <button type="button" data-layer="0" aria-pressed="false">
-          <span class="layer-time">0:00〜 層 1</span>
-          <span>リズム隊（カホン・ハイハット）</span>
-        </button>
-        <button type="button" data-layer="1" aria-pressed="false">
-          <span class="layer-time">0:45〜 層 2</span>
-          <span>ベース＆裏拍ハープ</span>
-        </button>
-        <button type="button" data-layer="2" aria-pressed="false">
-          <span class="layer-time">1:30〜 層 3</span>
-          <span>アーケード主旋律</span>
-        </button>
-        <button type="button" data-layer="3" aria-pressed="false">
-          <span class="layer-time">2:30〜 層 4</span>
-          <span>最終 30 秒クライマックス</span>
-        </button>
-      </div>
-      <div class="bgm-tools">
-        <button id="btn-bgm-all" type="button" class="btn-primary">全 4 層 ON</button>
-        <button id="btn-bgm-off" type="button">BGM 停止（OFF）</button>
-        <button id="btn-bgm-muffle" type="button" aria-pressed="false">カード中のこもり</button>
-        <button id="btn-bgm-duck" type="button">大技で一瞬引くデモ</button>
-      </div>
-    </section>
-
-    <section aria-labelledby="sec-scope">
-      <h2 id="sec-scope">波形・鳴動モニター</h2>
-      <div class="scope-wrap">
-        <canvas id="wave-canvas" width="760" height="76"></canvas>
-        <div class="scope-meta">
-          <div>再生中: <strong id="m-label">—</strong></div>
-          <div>長さ: <strong id="m-dur">—</strong></div>
-          <div>最大: <strong id="m-peak">—</strong></div>
+    <div class="fold-list">
+      <details id="fold-climax">
+        <summary>大群・ボス・穴・大技の音</summary>
+        <div class="fold-body">
+          <div class="demo-row">
+            <button id="demo-hole" type="button">穴の通し（吸う → 無音 → 大爆発と点の雨）</button>
+            <button id="demo-slam" type="button">大技（ため → 炸裂 → 余韻）</button>
+            <button id="demo-swarm" type="button">星の大群（地鳴り → 降る → 終わり）</button>
+            <button id="demo-boss" type="button">ボス星（予告 → 登場 → 削れて割れる）</button>
+          </div>
+          <div id="climax-root"></div>
         </div>
-      </div>
-    </section>
+      </details>
 
-    <section aria-labelledby="sec-sfx">
-      <h2 id="sec-sfx">3. その他の全効果音・UI 音</h2>
-      <p class="section-desc">
-        危険警告音はスマホの小さいスピーカーでも通る 1〜2.5 kHz 帯。「穴・吸う」「締め・1 個ずつ」は押すたびに音程が上がります。
-      </p>
-      <div id="sfx-root"></div>
-    </section>
+      <details id="fold-bgm">
+        <summary>曲の聴き比べ（通常〜ボス・終盤）</summary>
+        <div class="fold-body">
+          <div class="bgm-grid" id="bgm-layers">
+            <button type="button" data-layer="0" aria-pressed="false">1　リズム</button>
+            <button type="button" data-layer="1" aria-pressed="false">2　ベースとハープ</button>
+            <button type="button" data-layer="2" aria-pressed="false">3　主旋律</button>
+            <button type="button" data-layer="3" aria-pressed="false">4　終盤の疾走</button>
+            <button type="button" data-layer="4" aria-pressed="false">5　ボス・終盤の熱い打楽器</button>
+          </div>
+          <div class="bgm-tools">
+            <button id="btn-bgm-normal" type="button" class="btn-primary">通常（1〜3）</button>
+            <button id="btn-bgm-boss" type="button" class="btn-primary">ボス戦（1〜3＋熱い打楽器）</button>
+            <button id="btn-bgm-all" type="button" class="btn-primary">終盤クライマックス（全部）</button>
+            <button id="btn-bgm-muffle" type="button" aria-pressed="false">カード中のこもり</button>
+            <button id="btn-bgm-off" type="button">曲を止める</button>
+          </div>
+        </div>
+      </details>
+
+      <details id="fold-other">
+        <summary>そのほかの効果音（武器・点の粒・カード・危険・締め）</summary>
+        <div class="fold-body">
+          <div id="other-root"></div>
+        </div>
+      </details>
+    </div>
   </div>
 
   <script type="module" src="../src/dev/arcade-sound.ts"></script>
