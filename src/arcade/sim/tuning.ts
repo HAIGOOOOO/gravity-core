@@ -518,7 +518,7 @@ export const BOSS_END_DISTANCE: readonly number[] = [255, 270];
 export const BOSS_ENTER_SECONDS = 1.6;
 export const BOSS_ENTER_DISTANCE = 430;
 /** 固さの土台と、武器のレベル・進化ごとの増え方 */
-export const BOSS_HP: readonly number[] = [470, 860];
+export const BOSS_HP: readonly number[] = [470, 1000];
 export const BOSS_HP_PER_LEVEL = 0.12;
 export const BOSS_HP_PER_EVOLUTION = 0.3;
 /** 攻撃の強さ */
