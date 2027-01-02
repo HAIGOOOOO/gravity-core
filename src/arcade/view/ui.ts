@@ -420,7 +420,8 @@ export class ArcadeUi {
       const r = (top.radius * this.layout.boardSize) / 960;
       const H = window.innerHeight;
       const up = p.y - r * 1.5 > H * 0.2;
-      this.bank.hidden = top.bank <= 0 || top.stage === 'collapsing';
+      // 大きな言葉が出ている間は、穴の点を引っ込める（重ねない）
+      this.bank.hidden = top.bank <= 0 || top.stage === 'collapsing' || this.calloutLeft > 0;
       const b = Math.floor(this.bankShown);
       this.bank.textContent = `+${b.toLocaleString('en-US')}`;
       const k = Math.min(1, Math.log10(Math.max(1, b / 1500)) / 2.5);
