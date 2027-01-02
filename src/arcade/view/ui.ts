@@ -371,7 +371,7 @@ export class ArcadeUi {
     return !this.cardLayer.hidden && this.picked < 0 && nowMs - this.offerAt >= CARD_PICK_GUARD_MS;
   }
 
-  sync(s: ArcadeSnapshot, dt: number, isTitle: boolean, toScreen: (x: number, y: number) => { x: number; y: number }, nowMs = performance.now()): void {
+  sync(s: ArcadeSnapshot, dt: number, isTitle: boolean, toScreen: (x: number, y: number) => { x: number; y: number }, nowMs = performance.now(), launcher = -Math.PI / 2): void {
     if (isTitle) return;
     if (this.calloutLeft > 0) {
       this.calloutLeft -= dt;
@@ -384,7 +384,7 @@ export class ArcadeUi {
       this.lastSecond = sec;
       this.timeEl.textContent = formatTimeLeft(sec);
       this.timeEl.dataset.urgent = String(last);
-      if (last && sec > 0) this.count.replaceChildren(el('b', '', String(sec)));
+      if (sec <= 5 && sec > 0 && last) this.count.replaceChildren(el('b', '', String(sec)));
       else this.count.replaceChildren();
     }
     // 点。数字は回りながら追いつく
@@ -437,8 +437,17 @@ export class ArcadeUi {
     } else {
       this.bankShown = 0;
       this.bank.hidden = true;
-      this.mash.hidden = true;
+      // まだ 1 度も撃っていない人には、発射台を押す指を見せる
+      const lost = s.phase === 'playing' && s.stats.shots === 0;
+      this.mash.hidden = !lost;
+      if (lost) {
+        const p = toScreen(Math.cos(launcher) * 425, Math.sin(launcher) * 425);
+        this.mash.style.left = `${p.x}px`;
+        this.mash.style.top = `${Math.min(window.innerHeight - 90, p.y)}px`;
+        this.mash.dataset.calm = 'false';
+      }
     }
+    this.mash.dataset.slow = String(s.stats.shots === 0);
     this.syncCards(s, dt, nowMs);
   }
 

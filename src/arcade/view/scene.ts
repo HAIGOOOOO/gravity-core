@@ -517,6 +517,11 @@ export class SceneComposer {
     f.tint = tint;
   }
 
+  /** いま発射台がある向き */
+  get launcherAngle(): number {
+    return this.aim;
+  }
+
   get now(): number {
     return this.time;
   }

@@ -226,9 +226,20 @@ export class Canvas2dStage {
         c.moveTo(-w, 0);
         c.lineTo(w, 0);
         c.stroke();
+      } else if (k === SPRITE.fill) {
+        c.globalAlpha = 0.25;
+        c.fillRect(-w, -h, w * 2, h * 2);
       } else {
         const q = k === SPRITE.laser ? h * 0.3 : h * 0.6;
-        c.fillRect(-w, -q, w * 2, q * 2);
+        if (k === SPRITE.streak && d[o + 6]! > 0) {
+          // 尾を引く三角
+          c.globalAlpha *= 0.6;
+          c.beginPath();
+          c.moveTo(w, -q);
+          c.lineTo(w, q);
+          c.lineTo(-w, 0);
+          c.fill();
+        } else c.fillRect(-w, -q, w * 2, q * 2);
       }
       c.restore();
     }

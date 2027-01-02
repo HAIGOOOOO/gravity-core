@@ -15,7 +15,7 @@ import { AttractPilot } from './view/attract';
 import { CARD_WORLD, composeCard } from './view/card-scenes';
 import { ArcadeEffects } from './view/effects';
 import { Canvas2dStage } from './view/gl/fallback2d';
-import { Frame, GlStage } from './view/gl/stage';
+import { Frame, GlStage, SPRITE } from './view/gl/stage';
 import { createArcadeInput, triggerHaptic } from './view/input';
 import { BOARD_SIZE } from './view/palette';
 import { type ComposeView, SceneComposer, clamp01, dot, ease, line, planet } from './view/scene';
@@ -87,6 +87,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
   const photoAt: { at: number }[] = [];
   let clock = 0;
   let warming = true;
+  let overFor = 0;
   let quality = 1;
   let slowTime = 0;
   let resultTime = 0;
@@ -314,7 +315,7 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
     frame.cy = 0;
     frame.scale = 1;
     const portrait = ui.getLayout().kind === 'portrait';
-    const base = h * (portrait ? 0.865 : 0.93);
+    const base = h * (portrait ? 0.81 : 0.93);
     const high = h * (portrait ? 0.2 : 0.36);
     const x0 = portrait ? 16 : w * 0.05;
     const x1 = w - (portrait ? 22 : w * 0.07);
@@ -340,9 +341,9 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
       const y = Y(at(sec));
       const u = sec / (n - 1);
       const col = [1.3 + u * 1.5, 0.42 + u * 0.95, 0.1 + u * 0.14] as const;
-      const bw = ((x1 - x0) / steps) * 0.98;
+      const bw = (x1 - x0) / steps / 2;
       // 山の中身: 上ほど明るく燃える
-      frame.under.push((px + x) / 2, (y + h) / 2, (h - y) / 2, bw, -Math.PI / 2, 1, 1, 0, col[0] * 0.13, col[1] * 0.1, col[2] * 0.1, 0);
+      frame.under.push((px + x) / 2, (y + h) / 2, (h - y) / 2, bw, -Math.PI / 2, SPRITE.fill, 0, 0, col[0] * 0.3, col[1] * 0.22, col[2] * 0.2, 0);
       line(frame.over_, px, py, x, y, 6, col, 1);
       line(frame.over_, px, py, x, y, 2.4, [3, 2.6, 1.9], 0.8);
       px = x;
@@ -471,8 +472,12 @@ export function mountArcadeApp(host: HTMLElement, options: ArcadeAppOptions): Ar
         photoAt.length = 0;
         takePhoto();
       }
-      ui.sync(s, dt, false, toScreen, now);
-      if (s.phase === 'over') enterResult(s);
+      ui.sync(s, dt, false, toScreen, now, scene.launcherAngle);
+      // 最後の爆発を見せてから結果へ
+      if (s.phase === 'over') {
+        overFor += dt;
+        if (overFor > (reduced ? 0.1 : 1.0)) enterResult(s);
+      } else overFor = 0;
     }
 
     if (query && timer && gl) {

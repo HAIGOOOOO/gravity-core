@@ -38,6 +38,7 @@ export const SPRITE = {
   missile: 13,
   chevron: 14,
   casing: 15,
+  fill: 16,
 } as const;
 
 const STRIDE = 12;

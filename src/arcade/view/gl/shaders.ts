@@ -180,7 +180,7 @@ void main(){
     vec3 lc=mix(vec3(.10,.15,.27),vec3(.85,.20,.04),smoothstep(.15,.9,uHeat));
     c=mix(c,c*.30,in1*uBoard);
     c+=uBoard*(dens*(in1*1.2+out1*.35)*(dc+lc*core*1.3));
-    c+=uBoard*uSlam*in1*vec3(.16,.62,1.05)*pow(texture(uNoise,vec2(u*7.+r*.0009,r*.0032+uTime*1.5)).b,2.2)*2.1*smoothstep(30.,300.,r);
+    c+=uBoard*uSlam*in1*vec3(.16,.62,1.05)*pow(texture(uNoise,vec2(u*16.+r*.0016,r*.0011+uTime*.9)).r,3.)*6.5*smoothstep(30.,300.,r);
     // 限界の輪。熱がたまると上から時計回りに赤く埋まり、一周で暴走
     float px1=1./uCam.x; float d=abs(r-320.);
     float top=fract((ang+PI*.5)/TAU+1.); float fill=step(top,uHeat)*step(.005,uHeat);
@@ -450,6 +450,7 @@ void main(){
     float f=(sh*1.5+in1)*pow(n*.9+n2*.55,2.1)*2.3; float ed=smoothstep(1.,.88,r); o=vec4(mix(c,vec3(4.,3.4,2.6)*max(c.r,max(c.g,c.b))*.4,clamp(1.-t*3.,0.,1.))*f*ed*(1.-t)*(1.-t),0.); }
   else if(k==13){ vec2 p=q*vec2(1.5,1.); float bd=box(p-vec2(-.1,0.),vec2(.72,.26))-.16; float ns=length(vec2((p.x-.7)*.62,p.y))-.40; float fn=box(vec2(p.x+.86,abs(p.y)-.50),vec2(.22,.20)); float m=min(min(bd,ns),fn); float al=smoothstep(.05,-.05,m); vec3 b=mix(vec3(.22),vec3(1.05,1.02,.98),clamp(.6-p.y,0.,1.)); b=mix(b,c,step(.52,p.x)+step(p.x,-.66)); o=vec4(b*al,max(al,.5*smoothstep(.2,0.,m))); }
   else if(k==14){ float d=abs(q.x*.55-.25+abs(q.y)*.75)-.17; float aa=2./(fA.w*uCam.x); float g=smoothstep(aa,-aa,d)*smoothstep(1.,.96,abs(q.y)); o=vec4(c*g,g*a); }
+  else if(k==16){ float t=q.x*.5+.5; o=vec4(c*t*t*(.75+.5*texture(uNoise,vec2(fA.x*.004,t*.6-uTime*.05)).r),0.); }
   else { float d=box(q,vec2(.7,.42)); float g=smoothstep(.12,-.1,d); o=vec4(c*(.45+.8*smoothstep(.5,-.4,q.y))*g*a,g*a); }
 }`;
 
@@ -489,7 +490,7 @@ void main(){
   vec2 uv=vUv+vec2(off.x,-off.y)/uRes; vec2 ce=(vUv-.5); vec2 ca=ce*uCa; vec3 c;
   c=vec3(texture(uScene,uv+ca).r,texture(uScene,uv).g,texture(uScene,uv-ca).b); float pit=1.; for(int i=0;i<2;i++) if(uPit[i].z>0.) pit*=mix(.05,1.,smoothstep(uPit[i].z*.90,uPit[i].z*1.02,distance(px,uPit[i].xy))); c+=texture(uBloom,uv).rgb*uBloomK*pit; c*=1.+ridge*9.;
   if(uCurtain>0.) { vec3 bl=texture(uBlur,vUv).rgb*.17; c=mix(c,bl/(1.+bl*1.6),uCurtain); }
-  c*=uExpo; float fd=distance(px,uFlashAt)/uRes.y; c+=(1.-uCurtain)*uFlash.rgb*pow(vec3(min(uFlash.a,1.6)),vec3(1.1,1.9,2.9))*(.10+1.5*exp(-fd*2.6));
+  c*=uExpo; float fd=distance(px,uFlashAt)/uRes.y; c+=(1.-uCurtain)*uFlash.rgb*pow(vec3(min(uFlash.a,1.6)),vec3(1.1,1.55,2.1))*(.10+1.5*exp(-fd*2.6));
   // 危ない時は画面のふちまで熱が来る
   float asp=uRes.x/uRes.y; vec2 e=abs(ce)*2.; float ed=max(pow(e.x,asp>1.?7.:4.),pow(e.y,asp>1.?4.:8.)); float hz=smoothstep(.45,1.,uHeat); if(hz>0.){ float n=texture(uNoise,vec2(ce.x*asp*.9,ce.y*.9)+vec2(0.,uTime*.13)).r; float n2=texture(uNoise,vec2(ce.x*asp*2.1,ce.y*2.1)+vec2(uTime*.03,uTime*.31)).b; float f=smoothstep(.86,1.5,ed*(.80+hz*.42)+n*.42+n2*.25); c+=(1.-uCurtain)*hz*f*mix(vec3(.55,.022,.002),vec3(1.9,.36,.03),smoothstep(.35,1.,f)); }
   c*=1.-.34*dot(ce,ce)*1.6; c=aces(c*.86); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uSat); c=pow(c,vec3(1./2.2));

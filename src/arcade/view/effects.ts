@@ -376,7 +376,7 @@ export class ArcadeEffects {
         this.stop(0.055);
         this.shake(7);
         this.kick(0.3);
-        this.flash(0.22, WHITE, x, y);
+        this.flash(0.12, WHITE, x, y);
         this.motes(x, y, 22, 420);
         this.deliver(ev.points ?? 0);
         if ((ev.points ?? 0) >= 40000 && !busyHole) this.say(`+${shortPoints(ev.points ?? 0)}`, '虹の彗星', 'gold', 2, 0.9, 0.95);
