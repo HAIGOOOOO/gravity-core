@@ -1,0 +1,1257 @@
+/* GRAVITY CORE 3分アーケード画面スタイル
+ * 設計: 宇宙黒 #05060a × 精密観測計器（直角 0〜2px・極細区切り・意味色 3 種のみ）。
+ * 紫グラデーション・角丸カード並び・すりガラス・絵文字・飾り文は一切使わない。
+ */
+
+:root {
+  color-scheme: dark;
+  --ac-bg: #05060a;
+  --ac-panel: #0b0e16;
+  --ac-line: rgba(236, 235, 230, 0.14);
+  --ac-line-strong: rgba(236, 235, 230, 0.34);
+  --ac-ink: #eeede8;
+  --ac-sub: #a6a59d;
+  --ac-dim: #6c6b65;
+  --ac-grow: #ffb84d;
+  --ac-reduce: #42d8ff;
+  --ac-evolve: #ffe052;
+  --ac-danger: #ff4238;
+  --ac-font: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', sans-serif;
+  --ac-mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  --ac-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ac-board-size: 480px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ac-bg);
+  color: var(--ac-ink);
+  font-family: var(--ac-font);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ac-reduce);
+  outline-offset: 2px;
+}
+
+/* ── メイン骨格（desktop / portrait / landscape） ── */
+.ac-root {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--ac-bg);
+  display: grid;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* デスクトップ: 中央大盤面（上に太く長いゲージ）＋右計器列 */
+.ac-root[data-layout='desktop'] {
+  grid-template-columns: var(--ac-board-size) 300px;
+  grid-template-rows: auto var(--ac-board-size);
+  justify-content: center;
+  align-content: center;
+  column-gap: 28px;
+  row-gap: 10px;
+  padding: 16px 24px;
+}
+
+.ac-root[data-layout='desktop'] .ac-gauge-bar {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ac-root[data-layout='desktop'] .ac-stage {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.ac-root[data-layout='desktop'] .ac-side {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 1px solid var(--ac-line);
+  padding-left: 24px;
+  min-height: 0;
+}
+
+/* スマホ縦: 盤面を幅いっぱい、上の空きにスコア・時間・太いゲージ、下の空きに次天体・所持カード・右下大技丸ボタン */
+.ac-root[data-layout='portrait'] {
+  grid-template-columns: 100%;
+  grid-template-rows: auto auto var(--ac-board-size) 1fr;
+  align-content: start;
+  justify-items: center;
+  row-gap: 0;
+}
+
+.ac-root[data-layout='portrait'] .ac-top-mobile {
+  grid-row: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: 10px;
+  padding: 8px 12px 6px;
+}
+
+.ac-root[data-layout='portrait'] .ac-gauge-bar {
+  grid-row: 2;
+  width: 100%;
+  padding: 0 8px 6px;
+}
+
+.ac-root[data-layout='portrait'] .ac-stage {
+  grid-row: 3;
+}
+
+.ac-root[data-layout='portrait'] .ac-side {
+  grid-row: 4;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--ac-line);
+}
+
+/* スマホ横: 左にスコア・時間・熱、中央に高さ目一杯の盤面（上にゲージ）、右に次天体・所持・右下大技丸ボタン */
+.ac-root[data-layout='landscape'] {
+  grid-template-columns: 174px var(--ac-board-size) 186px;
+  grid-template-rows: auto var(--ac-board-size);
+  justify-content: center;
+  align-content: center;
+  column-gap: 12px;
+  row-gap: 4px;
+  padding: 4px 12px;
+}
+
+.ac-root[data-layout='landscape'] .ac-top-mobile {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  border-right: 1px solid var(--ac-line);
+  padding-right: 12px;
+}
+
+.ac-root[data-layout='landscape'] .ac-gauge-bar {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ac-root[data-layout='landscape'] .ac-gauge-track {
+  height: 12px;
+}
+
+.ac-root[data-layout='landscape'] .ac-stage {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.ac-root[data-layout='landscape'] .ac-side {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6px;
+  border-left: 1px solid var(--ac-line);
+  padding: 4px 0 4px 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ac-root[data-layout='landscape'] .ac-next-main {
+  width: 44px;
+  height: 44px;
+}
+
+.ac-root[data-layout='landscape'] .ac-next-sub {
+  width: 26px;
+  height: 26px;
+}
+
+.ac-root[data-layout='landscape'] .ac-owned-list {
+  max-height: 132px;
+  overflow: hidden;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.ac-root[data-layout='landscape'] .ac-owned-chip {
+  padding: 2px 4px 2px 2px;
+  gap: 3px;
+}
+
+.ac-root[data-layout='landscape'] .ac-owned-name {
+  display: none;
+}
+
+.ac-root[data-layout='landscape'] .ac-slam-btn {
+  width: 78px;
+  height: 78px;
+}
+
+.ac-root[data-layout='landscape'] .ac-slam-hint {
+  display: none;
+}
+
+.ac-desktop-metrics {
+  display: grid;
+  gap: 14px;
+}
+
+.ac-root[data-layout='desktop'] .ac-top-mobile {
+  display: none;
+}
+
+.ac-root[data-layout='portrait'] .ac-desktop-only,
+.ac-root[data-layout='landscape'] .ac-desktop-only {
+  display: none !important;
+}
+
+/* ── 強化カードゲージ（盤面の上に太く長く、満ちる時に光る） ── */
+.ac-gauge-bar {
+  width: var(--ac-board-size);
+  display: grid;
+  gap: 4px;
+}
+
+.ac-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--ac-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ac-sub);
+}
+
+.ac-gauge-status {
+  font-weight: 700;
+  color: var(--ac-ink);
+}
+
+.ac-gauge-track {
+  position: relative;
+  height: 16px;
+  width: 100%;
+  background: #101420;
+  border: 1px solid var(--ac-line-strong);
+  overflow: hidden;
+}
+
+.ac-gauge-fill {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  background: var(--ac-grow);
+  transition: width 90ms linear, background-color 180ms ease;
+}
+
+.ac-gauge-bar[data-assist='true'] .ac-gauge-fill {
+  background: var(--ac-reduce);
+}
+
+.ac-gauge-bar[data-ready='true'] .ac-gauge-fill {
+  background: var(--ac-evolve);
+  animation: ac-gauge-pulse 520ms var(--ac-ease) infinite alternate;
+}
+
+.ac-gauge-bar[data-flash='true'] .ac-gauge-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0.65;
+  animation: ac-flash-fade 240ms ease-out forwards;
+}
+
+@keyframes ac-gauge-pulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.45); }
+}
+
+@keyframes ac-flash-fade {
+  from { opacity: 0.72; }
+  to { opacity: 0; }
+}
+
+/* ── 盤面ステージ ── */
+.ac-stage {
+  position: relative;
+  width: var(--ac-board-size);
+  height: var(--ac-board-size);
+  touch-action: none;
+  border: 1px solid var(--ac-line);
+  background: var(--ac-bg);
+}
+
+.ac-board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* ── HUD 共通ブロック ── */
+.ac-metric {
+  display: grid;
+  gap: 2px;
+}
+
+.ac-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ac-sub);
+}
+
+.ac-time {
+  font-family: var(--ac-mono);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ac-ink);
+}
+
+.ac-time[data-urgent='true'] {
+  color: var(--ac-danger);
+}
+
+.ac-score {
+  font-family: var(--ac-mono);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ac-ink);
+  transform-origin: left center;
+  transition: transform 110ms var(--ac-ease), color 140ms ease;
+}
+
+.ac-score[data-pop='true'] {
+  transform: scale(1.18);
+  color: var(--ac-evolve);
+}
+
+.ac-best-line {
+  font-family: var(--ac-mono);
+  font-size: 12px;
+  color: var(--ac-sub);
+}
+
+.ac-heat-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ac-heat-track {
+  flex: 1;
+  height: 8px;
+  background: #101420;
+  border: 1px solid var(--ac-line);
+  overflow: hidden;
+  min-width: 72px;
+}
+
+.ac-heat-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--ac-reduce);
+  transition: width 90ms linear, background-color 140ms ease;
+}
+
+.ac-heat-val {
+  font-family: var(--ac-mono);
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 34px;
+  text-align: right;
+  color: var(--ac-sub);
+}
+
+/* モバイル時のコンパクト調整 */
+.ac-root[data-layout='portrait'] .ac-time {
+  font-size: 26px;
+}
+
+.ac-root[data-layout='portrait'] .ac-score {
+  font-size: 26px;
+  text-align: right;
+  transform-origin: right center;
+}
+
+.ac-root[data-layout='landscape'] .ac-time {
+  font-size: 28px;
+}
+
+.ac-root[data-layout='landscape'] .ac-score {
+  font-size: 24px;
+}
+
+/* ── 次の天体（大1個＋小1個） ── */
+.ac-next-block {
+  display: grid;
+  gap: 4px;
+}
+
+.ac-next-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ac-next-main {
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--ac-line-strong);
+  background: #080b12;
+  display: block;
+}
+
+.ac-next-sub {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ac-line);
+  background: #080b12;
+  opacity: 0.78;
+  display: block;
+}
+
+.ac-root[data-layout='portrait'] .ac-next-main {
+  width: 48px;
+  height: 48px;
+}
+
+.ac-root[data-layout='portrait'] .ac-next-sub {
+  width: 26px;
+  height: 26px;
+}
+
+/* ── 所持カード一覧 ── */
+.ac-owned-block {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ac-owned-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 36px;
+  align-content: flex-start;
+}
+
+.ac-owned-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px 3px 3px;
+  background: #0d111c;
+  border: 1px solid var(--ac-line-strong);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ac-owned-chip[data-kind='grow'] {
+  border-color: var(--ac-grow);
+}
+
+.ac-owned-chip[data-kind='reduce'] {
+  border-color: var(--ac-reduce);
+}
+
+.ac-owned-chip[data-kind='evolve'] {
+  border-color: var(--ac-evolve);
+  background: rgba(255, 224, 82, 0.14);
+  color: var(--ac-evolve);
+}
+
+.ac-owned-chip canvas {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.ac-owned-pips {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.ac-owned-pip {
+  width: 5px;
+  height: 5px;
+  background: var(--ac-line);
+}
+
+.ac-owned-pip[data-on='true'] {
+  background: currentColor;
+}
+
+.ac-root[data-layout='portrait'] .ac-owned-block .ac-label {
+  display: none;
+}
+
+.ac-root[data-layout='portrait'] .ac-owned-list {
+  max-height: 116px;
+  overflow: hidden;
+  gap: 4px;
+}
+
+.ac-root[data-layout='portrait'] .ac-owned-chip {
+  padding: 2px 4px 2px 2px;
+  gap: 3px;
+}
+
+.ac-root[data-layout='portrait'] .ac-owned-name {
+  display: none;
+}
+
+/* ── 大技ボタン「重力崩壊」（スマホ右下 76px 以上の丸・PC は Space） ── */
+.ac-slam-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ac-slam-btn {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 3px solid var(--ac-line-strong);
+  background: #0c101a;
+  color: var(--ac-sub);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  touch-action: none;
+  overflow: hidden;
+  transition: transform 90ms var(--ac-ease), border-color 140ms ease, color 140ms ease;
+}
+
+.ac-root[data-layout='desktop'] .ac-slam-btn {
+  width: 96px;
+  height: 96px;
+}
+
+.ac-slam-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ac-slam-text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.ac-slam-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.ac-slam-pct {
+  font-family: var(--ac-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ac-slam-btn[data-ready='true'] {
+  border-color: var(--ac-reduce);
+  background: #0e2538;
+  color: #ffffff;
+  animation: ac-slam-ready 680ms var(--ac-ease) infinite alternate;
+}
+
+.ac-slam-btn[data-ready='true']:active {
+  transform: scale(0.92);
+}
+
+.ac-slam-hint {
+  font-family: var(--ac-mono);
+  font-size: 11px;
+  color: var(--ac-sub);
+  letter-spacing: 0.08em;
+}
+
+.ac-root[data-layout='portrait'] .ac-slam-hint {
+  display: none;
+}
+
+@keyframes ac-slam-ready {
+  from {
+    border-color: var(--ac-reduce);
+    transform: scale(1);
+  }
+  to {
+    border-color: #ffffff;
+    transform: scale(1.06);
+  }
+}
+
+/* 補助ボタン（音・動き軽減） */
+.ac-util-row {
+  display: flex;
+  gap: 6px;
+}
+
+.ac-util-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--ac-line-strong);
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ac-sub);
+}
+
+.ac-util-btn[aria-pressed='true'] {
+  border-color: var(--ac-ink);
+  color: var(--ac-ink);
+}
+
+/* ── オーバーレイ共通（タイトル / カード選び / 結果） ── */
+.ac-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 6, 10, 0.88);
+  padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+}
+
+.ac-overlay[hidden] {
+  display: none;
+}
+
+/* ── タイトル画面（「はじめる」1 つが主役） ── */
+.ac-title-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ac-bg);
+}
+
+.ac-title-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ac-title-panel {
+  position: relative;
+  z-index: 1;
+  width: min(460px, 100%);
+  padding: 32px 28px;
+  background: rgba(5, 6, 10, 0.86);
+  border: 1px solid var(--ac-line-strong);
+  display: grid;
+  gap: 18px;
+}
+
+.ac-title-heading {
+  margin: 0;
+  font-size: clamp(34px, 7vw, 52px);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: 0.04em;
+  color: var(--ac-ink);
+}
+
+.ac-title-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ac-sub);
+}
+
+.ac-title-best {
+  font-family: var(--ac-mono);
+  font-size: 14px;
+  color: var(--ac-evolve);
+  letter-spacing: 0.06em;
+}
+
+.ac-primary-btn {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 24px;
+  border: 2px solid var(--ac-ink);
+  border-radius: 2px;
+  background: var(--ac-ink);
+  color: #05060a;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  transition: transform 90ms var(--ac-ease), background-color 120ms ease;
+}
+
+.ac-primary-btn:hover {
+  background: #ffffff;
+}
+
+.ac-primary-btn:active {
+  transform: scale(0.98);
+}
+
+.ac-title-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ac-line);
+  font-size: 12px;
+  color: var(--ac-sub);
+}
+
+/* ── カード選び画面（3 枚 / 進化時は金の 4 枚目） ── */
+.ac-card-modal {
+  width: min(1040px, 100%);
+  max-height: 100%;
+  display: grid;
+  gap: 12px;
+  align-content: center;
+}
+
+.ac-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ac-card-heading {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.ac-card-timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--ac-mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ac-evolve);
+}
+
+.ac-card-timer-track {
+  width: 140px;
+  height: 8px;
+  background: #101420;
+  border: 1px solid var(--ac-line-strong);
+  overflow: hidden;
+}
+
+.ac-card-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--ac-evolve);
+}
+
+.ac-card-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ac-offer-count, 3), minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.ac-card-btn {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 0;
+  background: #090c14;
+  border: 2px solid var(--ac-line-strong);
+  border-radius: 2px;
+  text-align: left;
+  overflow: hidden;
+  animation: ac-card-in 260ms var(--ac-ease) both;
+  animation-delay: calc(var(--ac-idx, 0) * 55ms);
+  transition: transform 110ms var(--ac-ease), border-color 120ms ease, background-color 120ms ease;
+}
+
+.ac-card-btn[data-kind='grow'] {
+  border-color: var(--ac-grow);
+}
+
+.ac-card-btn[data-kind='reduce'] {
+  border-color: var(--ac-reduce);
+}
+
+.ac-card-btn[data-kind='evolve'] {
+  border-color: var(--ac-evolve);
+  border-width: 3px;
+  background: #151208;
+  animation: ac-card-gold-in 380ms var(--ac-ease) both;
+  animation-delay: calc(var(--ac-idx, 0) * 65ms);
+}
+
+.ac-card-btn[data-kind='evolve']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 224, 82, 0.28) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: ac-gold-sweep 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.ac-card-modal[data-guarded='true'] .ac-card-btn {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.ac-card-btn:hover {
+  transform: translateY(-4px);
+  background: #101624;
+}
+
+.ac-card-btn[data-picked='true'] {
+  border-color: #ffffff;
+  background: #1b2438;
+  transform: scale(1.04);
+}
+
+.ac-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ac-line);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.ac-card-btn[data-kind='grow'] .ac-card-top {
+  background: rgba(255, 184, 77, 0.16);
+  color: var(--ac-grow);
+}
+
+.ac-card-btn[data-kind='reduce'] .ac-card-top {
+  background: rgba(66, 216, 255, 0.16);
+  color: var(--ac-reduce);
+}
+
+.ac-card-btn[data-kind='evolve'] .ac-card-top {
+  background: rgba(255, 224, 82, 0.28);
+  color: var(--ac-evolve);
+}
+
+.ac-card-key {
+  font-family: var(--ac-mono);
+  font-size: 12px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+}
+
+.ac-card-art-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #070911;
+  border-bottom: 1px solid var(--ac-line);
+}
+
+.ac-card-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ac-card-body {
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ac-card-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ac-card-name {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ac-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ac-card-lv {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--ac-mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ac-ink);
+}
+
+.ac-lv-pip {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ac-line-strong);
+}
+
+.ac-lv-pip[data-state='owned'] {
+  background: var(--ac-ink);
+  border-color: var(--ac-ink);
+}
+
+.ac-lv-pip[data-state='next'] {
+  background: var(--ac-evolve);
+  border-color: var(--ac-evolve);
+}
+
+.ac-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ac-sub);
+}
+
+.ac-card-partner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ac-line);
+  font-size: 12px;
+  color: var(--ac-sub);
+  min-width: 0;
+}
+
+.ac-card-partner span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-card-partner[data-ready='true'] {
+  color: var(--ac-evolve);
+  font-weight: 700;
+}
+
+.ac-card-partner canvas {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--ac-line-strong);
+  flex: 0 0 auto;
+}
+
+@keyframes ac-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ac-card-gold-in {
+  0% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.9);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ac-gold-sweep {
+  0% { transform: translateX(-110%); }
+  55%, 100% { transform: translateX(120%); }
+}
+
+/* スマホ縦のカード画面: 画面高 844px に 3〜4 枚が収まる横長カード積み */
+@media (max-width: 680px) and (orientation: portrait) {
+  .ac-card-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .ac-card-btn {
+    grid-template-columns: 124px 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .ac-card-top {
+    grid-column: 1 / 3;
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .ac-card-art-wrap {
+    grid-column: 1;
+    grid-row: 2;
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 108px;
+    border-bottom: 0;
+    border-right: 1px solid var(--ac-line);
+  }
+  .ac-card-body {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  .ac-card-name {
+    font-size: 17px;
+  }
+  .ac-card-desc {
+    font-size: 12px;
+  }
+  .ac-card-key {
+    display: none;
+  }
+}
+
+/* スマホ横のカード画面: 高さ 390px・幅 844px に 4 枚が欠けず収まるコンパクト横並び */
+@media (max-height: 460px) {
+  .ac-card-modal {
+    gap: 6px;
+    padding: 0 2px;
+  }
+  .ac-card-heading {
+    font-size: 17px;
+  }
+  .ac-card-grid {
+    gap: 8px;
+  }
+  .ac-card-top {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+  .ac-card-key {
+    padding: 0 4px;
+    font-size: 10px;
+  }
+  .ac-card-art-wrap {
+    aspect-ratio: 16 / 7.5;
+  }
+  .ac-card-body {
+    padding: 6px 7px;
+    gap: 4px;
+  }
+  .ac-card-name {
+    font-size: 14px;
+  }
+  .ac-card-lv {
+    font-size: 11px;
+    gap: 2px;
+  }
+  .ac-lv-pip {
+    width: 6px;
+    height: 6px;
+  }
+  .ac-card-desc {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .ac-card-partner {
+    padding-top: 4px;
+    font-size: 10px;
+  }
+  .ac-card-partner canvas {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ── 結果画面（点・見せ場 3 つ・大きな「もう一度」。名前入力無し） ── */
+.ac-result-panel {
+  width: min(520px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--ac-panel);
+  border: 1px solid var(--ac-line-strong);
+  padding: 26px 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.ac-result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--ac-line);
+  padding-bottom: 12px;
+}
+
+.ac-result-kicker {
+  font-family: var(--ac-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--ac-sub);
+}
+
+.ac-result-new {
+  font-family: var(--ac-mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ac-evolve);
+  border-bottom: 2px solid var(--ac-evolve);
+  padding-bottom: 2px;
+}
+
+.ac-result-score-wrap {
+  display: grid;
+  gap: 4px;
+}
+
+.ac-result-score {
+  font-family: var(--ac-mono);
+  font-size: clamp(42px, 8vw, 60px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ac-ink);
+}
+
+.ac-result-best {
+  font-family: var(--ac-mono);
+  font-size: 13px;
+  color: var(--ac-sub);
+}
+
+.ac-highlights {
+  display: grid;
+  border-top: 1px solid var(--ac-line);
+}
+
+.ac-highlight-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--ac-line);
+}
+
+.ac-highlight-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ac-sub);
+}
+
+.ac-highlight-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--ac-grow);
+  flex: 0 0 auto;
+}
+
+.ac-highlight-row[data-tone='reduce'] .ac-highlight-dot {
+  background: var(--ac-reduce);
+}
+
+.ac-highlight-row[data-tone='evolve'] .ac-highlight-dot {
+  background: var(--ac-evolve);
+}
+
+.ac-highlight-value {
+  font-family: var(--ac-mono);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ac-ink);
+}
+
+.ac-result-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.ac-sub-btn {
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  border: 1px solid var(--ac-line-strong);
+  border-radius: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ac-sub);
+}
+
+.ac-sub-btn:hover {
+  border-color: var(--ac-ink);
+  color: var(--ac-ink);
+}
+
+/* 動きを減らす設定 */
+.ac-root[data-reduced='true'] *,
+.ac-root[data-reduced='true'] *::before,
+.ac-root[data-reduced='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
