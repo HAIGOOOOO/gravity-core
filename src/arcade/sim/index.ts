@@ -22,6 +22,7 @@ import {
   applyCoreGravityAll,
   applyRadialShock,
   applySameTierPull,
+  createBody,
   finalizeVelocities,
   findMergePairs,
   solvePositions,
@@ -130,6 +131,8 @@ import {
   FINALE_STREAK_MAX,
   FINALE_STREAK_STEP,
   FINALE_TAIL_SECONDS,
+  FINAL_FILL_MAX,
+  FINAL_REFILL_PER_SECOND,
   FINAL_SURGE_TIMES,
   FIRST_CARD_ASSIST_END_SECONDS,
   FIRST_CARD_ASSIST_START_SECONDS,
@@ -234,6 +237,8 @@ import {
   OUTER_BOUNDARY,
   OVERDRIVE_CLEAR_RADIUS_RATIO,
   OVERDRIVE_GRACE_SECONDS,
+  OVERDRIVE_RELIEF_BODIES,
+  OVERDRIVE_RELIEF_MAX,
   OVERDRIVE_RESET_HEAT,
   OVERDRIVE_SCORE_PENALTY_RATIO,
   OVERDRIVE_TARGET_MAX_BODIES,
@@ -311,6 +316,7 @@ import {
   TURRET_INTERVAL,
   TURRET_ORBIT_SPEED,
   TURRET_RADIUS,
+  WAKE_WAVE_SPEED,
 } from './tuning';
 
 interface ActiveChain {
@@ -517,6 +523,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   };
   const evolutions: EvolutionId[] = [];
   let offers: CardOffer[] | null = null;
+  const seenCards = new Set<CardId>();
   let chooseLeftSeconds: number | null = null;
 
   let gaugeValue = 0;
@@ -635,37 +642,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       aimed?: boolean;
     },
   ): SimBody {
-    const isComet = opts?.comet ?? false;
-    const radius = isComet ? COMET_RADIUS : TIER_RADIUS[tier]!;
-    const body: SimBody = {
-      id: nextEntityId++,
-      tier,
-      x,
-      y,
-      vx,
-      vy,
-      px: x,
-      py: y,
-      radius,
-      growFrom: radius,
-      growLeft: 0,
-      bornTick: tick,
-      overLimit: false,
-      comet: isComet,
-      from,
-      handOrigin: opts?.handOrigin ?? from === 'hand',
-      chain: 0,
-      chainUntilTick: 0,
-      chainGroupId: 0,
-      touching: false,
-      landed: opts?.landed ?? false,
-      dead: false,
-      homing: opts?.homing ?? false,
-      holeGraceUntilTick: 0,
-      volatile: opts?.volatile ?? false,
-      aimed: opts?.aimed ?? false,
-      sleepUntilTick: opts?.sleepUntilTick ?? 0,
-    };
+    const radius = opts?.comet ? COMET_RADIUS : TIER_RADIUS[tier]!;
+    const body = createBody({ ...opts, id: nextEntityId++, tier, x, y, vx, vy, radius, bornTick: tick, from });
     bodies.push(body);
     return body;
   }
@@ -1156,8 +1134,10 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     s.falling -= DT;
     s.refill -= DT;
     if (s.refill > 0) return;
-    s.refill = 1 / SWARM_REFILL_PER_SECOND;
-    if (bodies.length + pendingFalls.length >= s.target || fillRadius(bodies) > SWARM_FILL_MAX) return;
+    const last = s.final && nextSurge === FINAL_SURGE_TIMES.length;
+    s.refill = 1 / (last ? FINAL_REFILL_PER_SECOND : SWARM_REFILL_PER_SECOND);
+    const fillMax = last ? FINAL_FILL_MAX : SWARM_FILL_MAX;
+    if (bodies.length + pendingFalls.length >= s.target || fillRadius(bodies) > fillMax) return;
     const a = s.pattern === 'arc' ? s.angle + (rng() * 2 - 1) * SWARM_ARC_HALF : lowAngle(2);
     spawnFall(
       variedTier(SWARM_WEIGHTS[s.index]!, a),
@@ -1630,32 +1610,25 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     if (resultTier > bestTier) bestTier = resultTier;
 
     const startRadius = Math.max(a.radius, b.radius);
-    const child: SimBody = {
+    const child = createBody({
       id: nextEntityId++,
       tier: resultTier,
       x,
       y,
       vx: (a.vx * ma + b.vx * mb) / total,
       vy: (a.vy * ma + b.vy * mb) / total,
-      px: x,
-      py: y,
       radius: startRadius,
-      growFrom: startRadius,
       growLeft: GROW_SECONDS,
       bornTick: tick,
-      overLimit: false,
-      comet: false,
       from: 'merge',
       handOrigin: isHandMerge,
       chain: isHandMerge ? chain : 0,
       chainUntilTick: isHandMerge ? tick + CHAIN_WINDOW_TICKS : 0,
       chainGroupId: groupId,
-      touching: false,
       landed: true,
-      dead: false,
       mergeAfterTick: isSlam ? 0 : tick + MERGE_BEAT_TICKS,
       holeGraceUntilTick: Math.max(a.holeGraceUntilTick, b.holeGraceUntilTick),
-    };
+    });
     born.push(child);
 
     emit({
@@ -1723,6 +1696,14 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         b.chainGroupId = groupId;
         b.chainUntilTick = tick + CHAIN_WINDOW_TICKS;
       }
+    }
+  }
+
+  /** 眠っている星を、核から外へ広がる順に全部起こす（同じ瞬間に何十組も合体させない） */
+  function wakeAll(): void {
+    for (const b of bodies) {
+      const at = tick + Math.round((Math.hypot(b.x, b.y) / WAKE_WAVE_SPEED) * ARCADE_TICK_HZ);
+      if (b.sleepUntilTick !== undefined && b.sleepUntilTick > at) b.sleepUntilTick = at;
     }
   }
 
@@ -2240,7 +2221,18 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       const rawLinks: { a: number; b: number; dist2: number }[] = [];
       applySameTierPull(bodies, MAGNET_RANGE[levels.magnet]!, MAGNET_ACCEL[levels.magnet]!, rawLinks);
       if (rawLinks.length > MAGNET_LINK_CAP) {
-        rawLinks.sort((u, v) => u.dist2 - v.dist2);
+        // 近い順に上限の数だけ残す（全部は並べ替えない。順番は並べ替えた時と同じ）
+        let kept = 0;
+        for (let i = 0; i < rawLinks.length; i++) {
+          const link = rawLinks[i]!;
+          if (kept === MAGNET_LINK_CAP && link.dist2 >= rawLinks[kept - 1]!.dist2) continue;
+          let at = kept < MAGNET_LINK_CAP ? kept++ : kept - 1;
+          while (at > 0 && rawLinks[at - 1]!.dist2 > link.dist2) {
+            rawLinks[at] = rawLinks[at - 1]!;
+            at--;
+          }
+          rawLinks[at] = link;
+        }
         rawLinks.length = MAGNET_LINK_CAP;
       }
       magnetLinks = rawLinks.map((l) => ({ a: l.a, b: l.b }));
@@ -2359,8 +2351,10 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       gaugePicked,
       heat >= MERCY_HEAT ? CARD_CROWD_REDUCE_THRESHOLD + 1 : bodies.length,
       rng,
+      seenCards,
     );
     if (nextOffers.length === 0) return;
+    for (const o of nextOffers) if (o.kind !== 'evolve') seenCards.add(o.id as CardId);
     phase = 'choosing';
     offers = nextOffers;
     chooseLeftSeconds = CARD_CHOOSE_SECONDS;
@@ -2387,7 +2381,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       emit({ kind: 'evolve', weight: 3, card: evoId });
       // 進化した瞬間に盤面がひっくり返る
       slamActiveLeft = Math.max(slamActiveLeft, EVOLVE_COLLAPSE_SECONDS);
-      for (const b of bodies) b.sleepUntilTick = 0;
+      wakeAll();
       // 取った瞬間に違いが分かるよう即座に起動
       if (evoId === 'fortress') {
         syncTurrets(true);
@@ -2499,7 +2493,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     pendingFalls.length = 0;
     pendingRainDrops.length = 0;
     blastGroups.clear();
-    for (const b of bodies) delete b.doomTick;
+    for (const b of bodies) b.doomTick = undefined;
     if (swarm) {
       swarm = null;
       emit({ kind: 'swarmEnd', weight: 1 });
@@ -2574,7 +2568,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       });
 
       const remainTime = Math.max(0.2, FINALE_SECONDS - FINALE_TAIL_SECONDS - finaleElapsed);
-      finaleEatCooldown = Math.min(
+      // 余りを持ち越して、数が多い時も 3 秒の中で 1 個ずつ吸い切る（最後の 1 tick に残りをまとめて出さない）
+      finaleEatCooldown += Math.min(
         finaleEatInterval,
         bodies.length > 0 ? Math.max(FINALE_EAT_MIN_STEP * 0.5, remainTime / bodies.length) : FINALE_EAT_MIN_STEP,
       );
@@ -2659,8 +2654,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i]!;
       if (b.dead) continue;
-      b.px = b.x + b.vx * DT;
-      b.py = b.y + b.vy * DT;
+      b.px = b.x + b.vx * dt;
+      b.py = b.y + b.vy * dt;
       b.touching = false;
     }
 
@@ -2730,10 +2725,17 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     // 6. 限界リング・熱量・暴走（overdrive）
     let overCount = 0;
     const inGlobalGrace = tick < overdriveGraceUntilTick;
+    const limit = LIMIT_RADIUS;
+    const graceTicks = LIMIT_GRACE_TICKS;
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i]!;
-      const inGrace = inGlobalGrace || tick - b.bornTick < LIMIT_GRACE_TICKS || tick < b.holeGraceUntilTick;
-      b.overLimit = !inGrace && !b.comet && Math.sqrt(b.x * b.x + b.y * b.y) + b.radius > LIMIT_RADIUS;
+      const inner = limit - b.radius;
+      b.overLimit =
+        b.x * b.x + b.y * b.y > inner * inner &&
+        !inGlobalGrace &&
+        !b.comet &&
+        tick - b.bornTick >= graceTicks &&
+        tick >= b.holeGraceUntilTick;
       if (b.overLimit) overCount++;
     }
     const anyOver = overCount > 0;
@@ -2748,7 +2750,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         ? 0
         : Math.min(1, (playSec - HEAT_RAMP_START_SECONDS) / (ARCADE_SECONDS - HEAT_RAMP_START_SECONDS));
     const earlySoftener = playSec < HEAT_RAMP_START_SECONDS ? 0.55 : 1;
-    const crowd = bodies.length - curveAt(CROWD_HEAT_CURVE, playSec);
+    const relief = Math.min(OVERDRIVE_RELIEF_MAX, OVERDRIVE_RELIEF_BODIES * stats.overdrives);
+    const crowd = bodies.length - curveAt(CROWD_HEAT_CURVE, playSec) - relief;
     const extraOver = Math.min(HEAT_RISE_EXTRA_CAP, Math.max(0, overCount - 1) * HEAT_RISE_PER_EXTRA_BODY);
     let heatRate = anyOver
       ? (HEAT_RISE_BASE + extraOver) * earlySoftener * (1 + HEAT_TIME_PRESSURE_MAX * pressureFrac)
@@ -2798,19 +2801,14 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       });
     }
 
-    const bodiesOut: ArcadeBody[] = bodies.map((b) => ({
-      id: b.id,
-      tier: b.tier,
-      x: b.x,
-      y: b.y,
-      vx: b.vx,
-      vy: b.vy,
-      radius: b.radius,
-      bornTick: b.bornTick,
-      overLimit: b.overLimit,
-      ...(b.comet ? { comet: true } : {}),
-      from: b.from,
-    }));
+    const bodiesOut: ArcadeBody[] = new Array(bodies.length);
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      const { id, tier, x, y, vx, vy, radius, bornTick, overLimit: over, from } = b;
+      bodiesOut[i] = b.comet
+        ? { id, tier, x, y, vx, vy, radius, bornTick, overLimit: over, comet: true, from }
+        : { id, tier, x, y, vx, vy, radius, bornTick, overLimit: over, from };
+    }
 
     const holesOut: HoleView[] = holes.map((h) => ({
       id: h.id,
@@ -2965,7 +2963,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       score += slamPts;
       stats.slams++;
       addGauge(GAUGE_MAJOR_EVENT);
-      for (const b of bodies) b.sleepUntilTick = 0;
+      wakeAll();
       if (boss && boss.stage === 'active') {
         damageBoss(
           boss.maxHp * BOSS_DMG_SLAM_RATIO,

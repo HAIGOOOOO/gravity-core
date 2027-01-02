@@ -63,11 +63,65 @@ export interface SimBody {
   /** この tick までは、眠っている大群の星どうしでは合体しない */
   sleepUntilTick?: number;
   /** この tick にはじける予約（誘爆・暴走・ボスの大爆発） */
-  doomTick?: number;
+  doomTick?: number | undefined;
   /** はじける時の親の武器と、残りの誘爆の深さ・まとめの番号 */
-  doomBy?: 'laser' | 'missile' | 'starfan' | 'fortress' | 'hole' | 'overdrive' | 'slam' | 'hand' | 'supernova' | 'boss';
-  doomDepth?: number;
-  doomGroup?: number;
+  doomBy?:
+    | 'laser'
+    | 'missile'
+    | 'starfan'
+    | 'fortress'
+    | 'hole'
+    | 'overdrive'
+    | 'slam'
+    | 'hand'
+    | 'supernova'
+    | 'boss'
+    | undefined;
+  doomDepth?: number | undefined;
+  doomGroup?: number | undefined;
+}
+
+/**
+ * 星を 1 個作る。全部の星がいつも同じ並びの項目を持つようにする
+ * （後から項目を足すと、押し戻しの計算が何倍も遅くなるため。消す時も delete でなく undefined を入れる）。
+ */
+export function createBody(
+  spec: Pick<SimBody, 'id' | 'tier' | 'x' | 'y' | 'vx' | 'vy' | 'radius' | 'bornTick' | 'from'> & Partial<SimBody>,
+): SimBody {
+  return {
+    id: spec.id,
+    tier: spec.tier,
+    x: spec.x,
+    y: spec.y,
+    vx: spec.vx,
+    vy: spec.vy,
+    px: spec.x,
+    py: spec.y,
+    radius: spec.radius,
+    growFrom: spec.growFrom ?? spec.radius,
+    growLeft: spec.growLeft ?? 0,
+    bornTick: spec.bornTick,
+    overLimit: false,
+    comet: spec.comet ?? false,
+    from: spec.from,
+    handOrigin: spec.handOrigin ?? spec.from === 'hand',
+    chain: spec.chain ?? 0,
+    chainUntilTick: spec.chainUntilTick ?? 0,
+    chainGroupId: spec.chainGroupId ?? 0,
+    touching: false,
+    landed: spec.landed ?? false,
+    dead: false,
+    homing: spec.homing ?? false,
+    holeGraceUntilTick: spec.holeGraceUntilTick ?? 0,
+    volatile: spec.volatile ?? false,
+    aimed: spec.aimed ?? false,
+    mergeAfterTick: spec.mergeAfterTick ?? 0,
+    sleepUntilTick: spec.sleepUntilTick ?? 0,
+    doomTick: undefined,
+    doomBy: undefined,
+    doomDepth: undefined,
+    doomGroup: undefined,
+  };
 }
 
 /** 動かない大きな円（ボス星）。星を押しのける */

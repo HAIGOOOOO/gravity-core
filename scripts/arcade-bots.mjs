@@ -623,6 +623,7 @@ function summarizeCombo(bot, policy, results) {
     hole3Rate,
     climaxRate,
     highlightRate,
+    evolvedRate: mean(results.map((r) => (r.evolutions > 0 ? 1 : 0))),
     bodiesBand: Array.from({ length: 12 }, (_, k) => band(results.map((r) => r.bodiesBy15s[k]))),
     bodiesEvery2s: Array.from({ length: 89 }, (_, k) => band(results.map((r) => r.bodiesEvery2s[k])).med),
     scoreCurve: Array.from({ length: 12 }, (_, k) => band(results.map((r) => r.scoreBy15s[k])).med),
@@ -742,7 +743,7 @@ function formatFeel(summaries) {
   lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const s of summaries) {
     lines.push(
-      `| ${s.bot}/${s.policy} | ${fmtBand(s.heatPeaks)} (${s.heatPeaksAvg.toFixed(1)}) | ${s.overdrivesAvg.toFixed(2)} | ${s.bossRate.map((v) => `${Math.round(v * 100)}%`).join(' / ')} | ${fmtBand(s.slamsBand)} | ${s.supernovasAvg.toFixed(1)} / ${s.evolutionsAvg.toFixed(2)} | ${fmtBand(s.maxChain)} (${s.meanChain.toFixed(1)}) | ${fmtBand(s.finaleEaten)} | ${man(s.finalePoints.med)} | ${man(s.scoreBand.med)} [${man(s.scoreBand.p10)}-${man(s.scoreBand.p90)}] | ${s.firstBurst.med.toFixed(1)} | ${s.maxSmallPerTick} |`,
+      `| ${s.bot}/${s.policy} | ${fmtBand(s.heatPeaks)} (${s.heatPeaksAvg.toFixed(1)}) | ${s.overdrivesAvg.toFixed(2)} | ${s.bossRate.map((v) => `${Math.round(v * 100)}%`).join(' / ')} | ${fmtBand(s.slamsBand)} | ${s.supernovasAvg.toFixed(1)} / ${s.evolutionsAvg.toFixed(2)} (1 個以上 ${Math.round(s.evolvedRate * 100)}%) | ${fmtBand(s.maxChain)} (${s.meanChain.toFixed(1)}) | ${fmtBand(s.finaleEaten)} | ${man(s.finalePoints.med)} | ${man(s.scoreBand.med)} [${man(s.scoreBand.p10)}-${man(s.scoreBand.p90)}] | ${s.firstBurst.med.toFixed(1)} | ${s.maxSmallPerTick} |`,
     );
   }
   const times = Array.from({ length: 12 }, (_, k) => `${Math.floor(((k + 1) * 15) / 60)}:${String(((k + 1) * 15) % 60).padStart(2, '0')}`);

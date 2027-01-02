@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { ArcadeEvent, ArcadeInput, ArcadeSim, ArcadeSnapshot } from '../types';
+import type { ArcadeEvent, ArcadeInput, ArcadeSim, ArcadeSnapshot, CardId, CardLevel } from '../types';
 import { ARCADE_SECONDS, ARCADE_TICK_HZ } from '../types';
+import { buildCardOffers } from './cards';
 import { buildSchedule } from './director';
 import { createArcadeSim } from './index';
+import { createRng } from './rng';
 import { OUTER_BOUNDARY } from './tuning';
 
 type Play = (sim: ArcadeSim, snap: ArcadeSnapshot, tick: number) => void;
@@ -140,11 +142,11 @@ describe('arcade sim: ボス星', () => {
   }, LONG);
 
   it('何もしないと割れずに去り、熱が上がる', () => {
-    let heatBefore = 0;
+    let heatBefore = -1;
     let heatAfter = -1;
     const { events } = run(32, nobody, 90, (snap) => {
       if (snap.boss) heatBefore = snap.heat;
-      else if (heatBefore > 0 && heatAfter < 0) heatAfter = snap.heat;
+      else if (heatBefore >= 0 && heatAfter < 0) heatAfter = snap.heat;
     });
     expect(events.some((e) => e.kind === 'bossEscape')).toBe(true);
     expect(events.some((e) => e.kind === 'bossBreak')).toBe(false);
@@ -233,6 +235,8 @@ describe('arcade sim: 手応え', () => {
   it('1 tick の小さい出来事は 24 個まで。3 分の記録からの再生は完全に同じ', () => {
     const first = run(81, aimer);
     expect(first.perTick).toBeLessThanOrEqual(24);
+    // 触らない人は星が 90 個近く残る。それでも締めは 1 個ずつ
+    expect(run(82, nobody).perTick).toBeLessThanOrEqual(24);
 
     const log = first.sim.log();
     const replay = createArcadeSim(81);
@@ -248,4 +252,22 @@ describe('arcade sim: 手応え', () => {
     expect(replayed).toEqual(first.events);
     expect(replay.snapshot()).toEqual(first.sim.snapshot());
   }, LONG);
+
+  it('1 回の遊びで、ほとんどの種類の武器の札が 1 度は出る', () => {
+    let total = 0;
+    const games = 12;
+    for (let k = 0; k < games; k++) {
+      const levels: Record<CardId, CardLevel> = { rapid: 0, turret: 0, multi: 0, rain: 0, laser: 0, missile: 0, magnet: 0, hole: 0 };
+      const seen = new Set<CardId>();
+      const rng = createRng(500 + k);
+      for (let n = 0; n < 9; n++) {
+        const normal = buildCardOffers(levels, [], n, 20, rng, seen).filter((o) => o.kind !== 'evolve');
+        for (const o of normal) seen.add(o.id as CardId);
+        const pick = normal[n % normal.length]!;
+        levels[pick.id as CardId] = pick.nextLevel as CardLevel;
+      }
+      total += seen.size;
+    }
+    expect(total / games).toBeGreaterThanOrEqual(7);
+  });
 });

@@ -179,9 +179,9 @@ export const HEAT_TIME_PRESSURE_MAX = 0.5;
 
 // ───────── カードゲージと間隔（最重要パラメータ）─────────
 /** n 枚目のカードを出すのに必要なゲージ量（1〜8 枚目） */
-export const CARD_GAUGE_NEEDS: readonly number[] = [11, 26, 48, 76, 108, 144, 180, 220];
+export const CARD_GAUGE_NEEDS: readonly number[] = [11, 30, 58, 96, 138, 184, 232, 282];
 /** 9 枚目以降、1 枚ごとに増える必要ゲージ量 */
-export const CARD_GAUGE_EXTRA_STEP = 40;
+export const CARD_GAUGE_EXTRA_STEP = 54;
 /** 手で撃った星の合体で増えるゲージ量 */
 export const GAUGE_HAND_MERGE = 1.0;
 /** 手の連鎖の n 段目で増えるゲージ量の上限 */
@@ -411,13 +411,13 @@ export const EVOLUTION_PAIRS: readonly Readonly<{ id: EvolutionId; a: CardId; b:
 export type Curve = readonly (readonly [number, number])[];
 /** 星がこの数より少ない時だけ、外から小雨のように星が足される（盤面を空にしない） */
 export const FLOOR_CURVE: Curve = [
-  [0, 0], [12, 10], [30, 20], [60, 31], [90, 39], [120, 47], [150, 54], [165, 66], [180, 80],
+  [0, 0], [12, 10], [30, 21], [45, 29], [60, 34], [90, 43], [120, 50], [150, 56], [165, 68], [180, 84],
 ];
 /** 小雨の 1 粒ごとの最小間隔（秒） */
 export const DRIZZLE_INTERVAL = 0.25;
 /** 足りない数がこれだけあるごとに、小雨が 1 倍ずつ強くなる（上限つき） */
 export const DRIZZLE_DEFICIT = 6;
-export const DRIZZLE_MAX_BOOST = 4;
+export const DRIZZLE_MAX_BOOST = 5;
 /** 小雨の Tier の割合（同じ星ばかりだとすぐ消えるので散らす） */
 export const DRIZZLE_WEIGHTS: readonly number[] = [0.5, 0.33, 0.14, 0.03];
 /** 合体・破壊の点の値打ち。後半ほど同じ 1 回が大きい */
@@ -518,7 +518,7 @@ export const BOSS_END_DISTANCE: readonly number[] = [255, 270];
 export const BOSS_ENTER_SECONDS = 1.6;
 export const BOSS_ENTER_DISTANCE = 430;
 /** 固さの土台と、武器のレベル・進化ごとの増え方 */
-export const BOSS_HP: readonly number[] = [470, 860];
+export const BOSS_HP: readonly number[] = [470, 1000];
 export const BOSS_HP_PER_LEVEL = 0.12;
 export const BOSS_HP_PER_EVOLUTION = 0.3;
 /** 攻撃の強さ */
@@ -651,3 +651,13 @@ export const CHAIN_SHOW_FROM: Curve = [[0, 2], [30, 2], [60, 4]];
 export const CHAIN_SHOW_GAP = 0.35;
 /** 最初のはじけが起きる最後の秒（触らずに始めた人に、ずっと後で出さない） */
 export const OPENING_BURST_UNTIL_SECONDS = 20;
+/** 暴走するたびに、混み合いで熱が上がり始める数をこれだけゆるめる（続けて不利にならない）と、その上限 */
+export const OVERDRIVE_RELIEF_BODIES = 8;
+export const OVERDRIVE_RELIEF_MAX = 24;
+/** 最後の大群（2:48〜0:00）だけは、削られた分を足す速さと埋める深さをもっと上げる */
+export const FINAL_REFILL_PER_SECOND = 60;
+export const FINAL_FILL_MAX = 312;
+/** 大技・進化で、眠っている星が起きていく波の速さ（px/s） */
+export const WAKE_WAVE_SPEED = 700;
+/** 候補の 3 枚目を、まだ 1 度も見せていない札から選ぶ割合 */
+export const CARD_FRESH_CHANCE = 0.6;
