@@ -61,7 +61,7 @@ export const TIER_BASE_SCORE: readonly number[] = [1000, 2200, 4800, 10000, 2100
 /** 減らす武器で星を壊したときの得点（Tier0〜3 のみ対象） */
 export const DESTROY_SCORE: readonly number[] = [1100, 2600, 6000, 13000];
 /** 追尾弾で壊したときの得点倍率（限界付近のピンポイント刈り取りのご褒美） */
-export const MISSILE_DESTROY_BONUS = 1.35;
+export const MISSILE_DESTROY_BONUS = 1.6;
 /** ブラックホールが吸い込んだときの基礎貯金点（Tier0〜8） */
 export const HOLE_EAT_SCORE: readonly number[] = [1600, 3500, 7500, 16000, 34000, 70000, 145000, 290000, 580000];
 /** 締めで核に吸い込まれた星の得点（Tier0〜8） */
@@ -75,8 +75,8 @@ export const REDUCE_MAX_TIER: Tier = 3;
 export const QUEUE_TABLE: readonly Readonly<{ minBest: number; weights: readonly number[] }>[] = [
   { minBest: 0, weights: [0.70, 0.30] },
   { minBest: 2, weights: [0.48, 0.34, 0.18] },
-  { minBest: 3, weights: [0.38, 0.32, 0.20, 0.10] },
-  { minBest: 5, weights: [0.32, 0.28, 0.22, 0.12, 0.06] },
+  { minBest: 3, weights: [0.42, 0.33, 0.18, 0.07] },
+  { minBest: 5, weights: [0.38, 0.33, 0.20, 0.09] },
 ];
 
 /** 開始時に並べる 4 個の星（最初の 3 投が必ず合体し、3 投目で 3 連鎖になる配置） */
@@ -93,9 +93,9 @@ export const OPENING_QUEUE: readonly Tier[] = [0, 0, 1];
 /** 発射するときの初速（核へまっすぐ落とす速さ、px/s） */
 export const DROP_SPEED = 290;
 /** 連射砲 Lv0〜3 ごとの毎秒発射数 */
-export const RAPID_FIRE_RATE: readonly number[] = [4, 6, 8, 10];
+export const RAPID_FIRE_RATE: readonly number[] = [4, 6.5, 9, 12];
 /** 進化「重力機関砲」での毎秒発射数 */
-export const GATLING_FIRE_RATE = 11;
+export const GATLING_FIRE_RATE = 14;
 /** 進化「重力機関砲」の弾が同じ星へ吸い付く範囲（px） */
 export const GATLING_HOMING_RANGE = 290;
 /** 進化「重力機関砲」の弾が同じ星へ曲がる加速度（px/s²） */
@@ -105,23 +105,28 @@ export const MULTI_SHOT_COUNT: readonly number[] = [1, 3, 4, 5];
 /** 三方弾の隣の弾との角度差（rad、約 13 度） */
 export const MULTI_SPREAD_RAD = 0.22;
 /** 射出リング上で同時に星が多すぎる時の安全上限（自動発射を止める） */
-export const AUTO_SOFT_BODY_CAP = 68;
+export const AUTO_SOFT_BODY_CAP = 84;
 /** 星がこの数を越えたら新規の脇弾・自動生成を止めて盤面崩壊を防ぐ上限 */
-export const HARD_BODY_CAP = 96;
-/** 星がこの数を越えたら密集熱圧力をかけて暴走で自然に減らすしきい値 */
-export const CROWD_HEAT_THRESHOLD = 72;
-/** 密集熱圧力による追加熱上昇（毎秒） */
-export const CROWD_HEAT_RISE_PER_SECOND = 38;
+export const HARD_BODY_CAP = 104;
+/** 星がこの数を越えると、限界の内側でも熱が上がり始める [経過秒, 数]（あふれる = 危ない、を目で見て分かるように） */
+export const CROWD_HEAT_CURVE: readonly (readonly [number, number])[] = [
+  [0, 30], [34, 33], [80, 40], [112, 46], [150, 54], [180, 66],
+];
+/** 越えた 1 個ごとの熱の上がり方（毎秒）と上限 */
+export const CROWD_HEAT_PER_BODY = 1.7;
+export const CROWD_HEAT_CAP = 34;
+/** 星がこの数を越えたら、三方弾の脇の弾を止める */
+export const SIDE_SHOT_BODY_CAP = 88;
 
 // ───────── 連鎖・超新星・Tier7 助け ─────────
 /** 連鎖が続く猶予時間（秒） */
-export const CHAIN_WINDOW_SECONDS = 2.5;
+export const CHAIN_WINDOW_SECONDS = 1.3;
 /** 連鎖の見えない猶予（秒、ぎりぎり間に合う側へ倒す） */
 export const CHAIN_GRACE_SECONDS = 0.085;
-/** 連鎖 1 段ごとの得点倍率の増分（1.0, 1.5, 2.0 ...） */
-export const CHAIN_STEP = 0.5;
+/** 連鎖の段ごとの得点倍率（1 段目から。上限は CHAIN_MULT_MAX）。狙う人が深い連鎖で一気に伸びる */
+export const CHAIN_MULT: readonly number[] = [1, 1.4, 1.9, 2.5, 3.2, 4, 5, 6, 7, 8, 9, 10];
 /** 連鎖倍率の上限 */
-export const CHAIN_MULT_MAX = 4.0;
+export const CHAIN_MULT_MAX = 10;
 /** 連鎖 2 段以上での核の冷却量（1 段あたり） */
 export const HEAT_CHAIN_COOL = 3.5;
 /** 超新星で下がる熱量 */
@@ -131,9 +136,9 @@ export const SUPERNOVA_SHOCK_RADIUS = 360;
 /** 超新星の衝撃波の初速（px/s） */
 export const SUPERNOVA_SHOCK_IMPULSE = 240;
 /** 超新星で周囲の星を点に変える半径（px） */
-export const SUPERNOVA_CLEAR_RADIUS = 360;
+export const SUPERNOVA_CLEAR_RADIUS = 280;
 /** 超新星で点に変える最大の Tier */
-export const SUPERNOVA_CLEAR_MAX_TIER: Tier = 5;
+export const SUPERNOVA_CLEAR_MAX_TIER: Tier = 3;
 /** 超新星でたまるカードゲージ量 */
 export const SUPERNOVA_GAUGE_GAIN = 5;
 /** 超新星でたまる大技チャージ量 */
@@ -149,27 +154,27 @@ export const HEAT_MAX = 100;
 /** 暴走後に戻る熱量 */
 export const OVERDRIVE_RESET_HEAT = 50;
 /** 暴走時に減るスコアの割合（-10%） */
-export const OVERDRIVE_SCORE_PENALTY_RATIO = 0.1;
+export const OVERDRIVE_SCORE_PENALTY_RATIO = 0.05;
 /** 暴走で吹き飛ばす外側の境界（LIMIT_RADIUS に対する倍率。しっかり内側まで減らす） */
 export const OVERDRIVE_CLEAR_RADIUS_RATIO = 0.68;
 /** 暴走後に残す星の目標上限（これより多い場合は外側から追加で点に変えて吹き飛ばす） */
-export const OVERDRIVE_TARGET_MAX_BODIES = 48;
+export const OVERDRIVE_TARGET_MAX_BODIES = 34;
 /** 暴走の吹き飛ばし後に一時的に限界判定を猶予する秒数 */
-export const OVERDRIVE_GRACE_SECONDS = 1.6;
+export const OVERDRIVE_GRACE_SECONDS = 2.2;
 /** 生まれた直後の星を限界判定から外す秒数 */
 export const LIMIT_GRACE_SECONDS = 1.1;
 /** 限界を越えている間の基本熱上昇（毎秒） */
-export const HEAT_RISE_BASE = 22;
+export const HEAT_RISE_BASE = 17;
 /** 限界を越えている星が 2 個目以降、1 個ごとに追加される熱上昇（毎秒） */
-export const HEAT_RISE_PER_EXTRA_BODY = 2.8;
+export const HEAT_RISE_PER_EXTRA_BODY = 1.6;
 /** 限界超過による追加熱上昇の上限（毎秒） */
-export const HEAT_RISE_EXTRA_CAP = 28;
+export const HEAT_RISE_EXTRA_CAP = 18;
 /** 限界を越えていない間の基本冷却（毎秒） */
 export const HEAT_COOL_BASE = 15;
 /** 熱が本気になり始める経過秒（最初の 45 秒はゆるやか） */
 export const HEAT_RAMP_START_SECONDS = 45;
 /** 時間経過による熱上昇の最大倍率増分（後半 3 分に向けて +1.0 倍） */
-export const HEAT_TIME_PRESSURE_MAX = 1.0;
+export const HEAT_TIME_PRESSURE_MAX = 0.5;
 
 // ───────── カードゲージと間隔（最重要パラメータ）─────────
 /** n 枚目のカードを出すのに必要なゲージ量（1〜8 枚目） */
@@ -181,7 +186,7 @@ export const GAUGE_HAND_MERGE = 1.0;
 /** 手の連鎖の n 段目で増えるゲージ量の上限 */
 export const GAUGE_HAND_CHAIN_CAP = 5;
 /** 自動の合体（砲台・雨・磁石のみ）で増えるゲージ量 */
-export const GAUGE_AUTO_MERGE = 0.5;
+export const GAUGE_AUTO_MERGE = 0.3;
 /** ブラックホール爆発・大技で増えるゲージ量 */
 export const GAUGE_MAJOR_EVENT = 3;
 /** カード間の最短間隔の基本秒数（どの人も 12 秒未満にならない下限） */
@@ -206,12 +211,16 @@ export const CARD_END_BLOCK_SECONDS = 8;
 export const CARD_CHOOSE_SECONDS = 6.0;
 /** 星がこの数を越えたら候補 3 枚のうち 2 枚を減らすカードにする */
 export const CARD_CROWD_REDUCE_THRESHOLD = 45;
+/** 自由枠の選び方（上から順に試す。数は累積の確率）: 進化がそろう札・育っている組の札・持っている札・残り全部 */
+export const CARD_COMPLETE_CHANCE = 0.75;
+export const CARD_FOCUS_CHANCE = 0.8;
+export const CARD_OWNED_CHANCE = 0.9;
 
 // ───────── 強化カード 8 種＋進化 4 種 ─────────
 /** 自動砲台 Lv1〜3 の基数 */
 export const TURRET_COUNT: readonly number[] = [0, 1, 2, 3];
 /** 自動砲台 Lv1〜3 の発射間隔（秒） */
-export const TURRET_INTERVAL: readonly number[] = [0, 1.0, 0.88, 0.74];
+export const TURRET_INTERVAL: readonly number[] = [0, 0.5, 0.44, 0.38];
 /** 自動砲台が輪の上を回る角速度（rad/s） */
 export const TURRET_ORBIT_SPEED = 0.55;
 /** 自動砲台が配置される半径（px） */
@@ -219,18 +228,18 @@ export const TURRET_RADIUS = 385;
 /** 進化「衛星要塞」の砲台数 */
 export const FORTRESS_TURRET_COUNT = 6;
 /** 進化「衛星要塞」の発射間隔（秒） */
-export const FORTRESS_TURRET_INTERVAL = 0.95;
+export const FORTRESS_TURRET_INTERVAL = 0.5;
 /** 進化「衛星要塞」の追尾弾の発射間隔（秒） */
-export const FORTRESS_MISSILE_INTERVAL = 1.6;
+export const FORTRESS_MISSILE_INTERVAL = 1.1;
 /** 進化「衛星要塞」の追尾弾の同時発射数 */
-export const FORTRESS_MISSILE_COUNT = 3;
+export const FORTRESS_MISSILE_COUNT = 5;
 
 /** 星の雨 Lv1〜3 の間隔（秒） */
-export const RAIN_INTERVAL: readonly number[] = [0, 10, 8, 6];
+export const RAIN_INTERVAL: readonly number[] = [0, 8, 7, 5.5];
 /** 星の雨 Lv1〜3 の 1 回に降る星の数 */
-export const RAIN_COUNT: readonly number[] = [0, 10, 14, 18];
+export const RAIN_COUNT: readonly number[] = [0, 14, 22, 32];
 /** 星の雨の 1 粒ごとの時間ずらし（秒、重なり防止） */
-export const RAIN_STAGGER_SECONDS = 0.045;
+export const RAIN_STAGGER_SECONDS = 0.035;
 /** 星の雨を取った直後に最初の雨が降るまでの待ち（秒） */
 export const RAIN_PICK_DELAY = 0.7;
 
@@ -241,9 +250,9 @@ export const LASER_PERIOD: readonly number[] = [0, 3.2, 2.5, 2.2];
 /** 回転光線 Lv1〜3 の太さ（論理 px） */
 export const LASER_WIDTH: readonly number[] = [0, 14, 16, 26];
 /** 回転光線の内側半径（px、中層〜限界付近の小さい星をしっかり刈り取る） */
-export const LASER_INNER_RADIUS = 135;
+export const LASER_INNER_RADIUS = 205;
 /** 回転光線で壊したときの得点倍率 */
-export const LASER_DESTROY_BONUS = 1.35;
+export const LASER_DESTROY_BONUS = 1.4;
 /** 回転光線の外側半径（px） */
 export const LASER_OUTER_RADIUS = 370;
 /** 進化「星光の扇」の光線発射の最小間隔（秒） */
@@ -254,11 +263,11 @@ export const STARFAN_INNER_RADIUS = 140;
 export const STARFAN_BEAM_HALF_WIDTH = 28;
 
 /** 追尾弾 Lv1〜3 の発射間隔（秒） */
-export const MISSILE_INTERVAL: readonly number[] = [0, 2.2, 2.0, 1.9];
+export const MISSILE_INTERVAL: readonly number[] = [0, 1.9, 1.7, 1.5];
 /** 追尾弾 Lv1〜3 の同時発射数 */
-export const MISSILE_COUNT: readonly number[] = [0, 2, 3, 4];
-/** 追尾弾 Lv3 の爆発半径（px） */
-export const MISSILE_LV3_BLAST_RADIUS = 65;
+export const MISSILE_COUNT: readonly number[] = [0, 2, 4, 6];
+/** 追尾弾 Lv1〜3 の爆発半径（px。当たった所のまわりも一緒にはじける） */
+export const MISSILE_BLAST_RADIUS: readonly number[] = [0, 42, 58, 84];
 /** 追尾弾の飛行速度（px/s） */
 export const MISSILE_SPEED = 560;
 /** 追尾弾の最大旋回角速度（rad/s） */
@@ -303,7 +312,7 @@ export const HOLE_COLLAPSING_SECONDS = 0.3;
 /** ブラックホールの初期本体半径（px） */
 export const HOLE_BASE_RADIUS = 30;
 /** ブラックホールの初期吸い寄せ半径（px） */
-export const HOLE_BASE_PULL_RADIUS = 240;
+export const HOLE_BASE_PULL_RADIUS = 215;
 /** ブラックホールの中心吸い寄せ加速度（px/s²） */
 export const HOLE_PULL_ACCEL = 3200;
 /** ブラックホールの吸い寄せ渦巻き加速度（px/s²） */
@@ -317,7 +326,7 @@ export const HOLE_MAX_SCALE = 2.1;
 /** ブラックホールの初期吸い込み上限 Tier */
 export const HOLE_START_MAX_TIER: Tier = 2;
 /** ブラックホールの最大吸い込み上限 Tier */
-export const HOLE_CAP_MAX_TIER: Tier = 6;
+export const HOLE_CAP_MAX_TIER: Tier = 7;
 /** 連打の強さ frenzy の 1 回の増分 */
 export const HOLE_FRENZY_ADD = 0.32;
 /** 連打の強さ frenzy の毎秒減衰 */
@@ -335,11 +344,11 @@ export const HOLE_POST_GRACE_SECONDS = 1.0;
 /** 大技の発動に必要なチャージ量 */
 export const SLAM_MAX_CHARGE = 25;
 /** 手の合体 1 回でたまる大技チャージ基本量（3 分で 4〜7 回発動するペース） */
-export const SLAM_CHARGE_HAND_BASE = 0.35;
+export const SLAM_CHARGE_HAND_BASE = 0.55;
 /** 自動合体 1 回でたまる大技チャージ量 */
-export const SLAM_CHARGE_AUTO = 0.12;
+export const SLAM_CHARGE_AUTO = 0.16;
 /** 大技の発動継続秒数 */
-export const SLAM_ACTIVE_SECONDS = 1.6;
+export const SLAM_ACTIVE_SECONDS = 1.8;
 /** 大技発動時の即座の熱低下 */
 export const SLAM_HEAT_DROP = 35;
 /** 大技発動中の毎秒追加冷却 */
@@ -351,7 +360,7 @@ export const SLAM_PULL_RANGE = 280;
 /** 大技発動中に同じ星を引き寄せる加速度（px/s²） */
 export const SLAM_PULL_ACCEL = 4800;
 /** 大技発動中の合体得点倍率（熱 0 でも得にする） */
-export const SLAM_SCORE_MULT = 1.5;
+export const SLAM_SCORE_MULT = 1.6;
 /** 大技発動時の即座のボーナス点（盤面が空でも損をしない最低保証） */
 export const SLAM_ACTIVATE_BONUS = 2500;
 
@@ -393,3 +402,205 @@ export const EVOLUTION_PAIRS: readonly Readonly<{ id: EvolutionId; a: CardId; b:
   { id: 'devour', a: 'rain', b: 'hole' },
   { id: 'starfan', a: 'multi', b: 'laser' },
 ];
+
+// ───────── 流れ（時間ごとの星の数・点の値打ち）─────────
+/** [経過秒, 値] の折れ線 */
+export type Curve = readonly (readonly [number, number])[];
+/** 星がこの数より少ない時だけ、外から小雨のように星が足される（盤面を空にしない） */
+export const FLOOR_CURVE: Curve = [
+  [0, 0], [14, 9], [30, 16], [60, 24], [90, 31], [120, 38], [150, 46], [165, 58], [180, 72],
+];
+/** 小雨の 1 粒ごとの最小間隔（秒） */
+export const DRIZZLE_INTERVAL = 0.25;
+/** 足りない数がこれだけあるごとに、小雨が 1 倍ずつ強くなる（上限つき） */
+export const DRIZZLE_DEFICIT = 8;
+export const DRIZZLE_MAX_BOOST = 3;
+/** 小雨の Tier の割合（同じ星ばかりだとすぐ消えるので散らす） */
+export const DRIZZLE_WEIGHTS: readonly number[] = [0.42, 0.33, 0.19, 0.06];
+/** 合体・破壊の点の値打ち。後半ほど同じ 1 回が大きい */
+export const SCORE_SCALE_CURVE: Curve = [
+  [0, 1], [45, 1.3], [75, 2], [120, 4], [150, 7], [180, 12],
+];
+/** 盤面の混み具合（星を詰めた時の推定半径）の詰まり率 */
+export const PACKING = 0.8;
+/** 小雨が止まる推定半径（px）。これ以上は足さない */
+export const DRIZZLE_FILL_MAX = 290;
+
+// ───────── 星の大群 ─────────
+/** 予告の秒数 */
+export const SWARM_WARN_SECONDS = 1.5;
+/** 大群が来る時刻（降り始める秒）。最後は 3:00 まで降り続ける */
+export const SWARM_TIMES: readonly number[] = [34, 80, 110, 150];
+/** 時刻のゆらぎ（±秒）。最後の大群はずらさない */
+export const SWARM_TIME_JITTER = 2.5;
+/** 各大群が降り切った時の、盤面の星の数の目安。後ろほど多い */
+export const SWARM_TARGET_BODIES: readonly number[] = [40, 56, 68, 70];
+/** 武器のレベル合計 1・進化 1 つごとに増やす数（武器が育つほど来る星も増える） */
+export const SWARM_PER_LEVEL = 1;
+export const SWARM_PER_EVOLUTION = 4;
+/** 大きい星で盤面が狭い時も、詰めた時の推定半径がこれを越えない（px。限界は 320） */
+export const SWARM_FILL_MAX = 300;
+/** 大群が降り切った時に、盤面がこの数を越えないようにする */
+export const SWARM_MAX_BODIES = 90;
+/** 大群が来ても最低これだけは降る */
+export const SWARM_MIN_COUNT = 18;
+/** 降っている時間（秒） */
+export const SWARM_FALL_SECONDS: readonly number[] = [2.4, 3.4, 4.2, 4.2];
+/** 降り終わってから「大群」が終わった事にするまで（秒） */
+export const SWARM_SETTLE_SECONDS = 2;
+/** 大群の星の速さ（px/s） */
+export const SWARM_SPEED = 430;
+/** 各大群の Tier の割合（降る所のまわりと同じ星は避けるので、すぐには消えずに積み上がる） */
+export const SWARM_WEIGHTS: readonly (readonly number[])[] = [
+  [0.42, 0.34, 0.24],
+  [0.36, 0.31, 0.23, 0.1],
+  [0.33, 0.29, 0.23, 0.12, 0.03],
+  [0.37, 0.31, 0.23, 0.09],
+];
+/** 降る所のまわり（px）に同じ星が 1 個あるごとに、その Tier を選びにくくする強さ */
+export const FALL_VARIETY_RADIUS = 78;
+export const FALL_VARIETY = 2.5;
+/** 一方向から来る大群の扇の半分の角（rad） */
+export const SWARM_ARC_HALF = 0.75;
+/** 大群の星は、降ってからこの秒数（最短・最長）は自分からは合体しない（手の星・続いている連鎖・彗星・大技とは合体する）。あふれる → 刈り取る、の山を作る */
+export const SWARM_SLEEP_MIN = 4;
+export const SWARM_SLEEP_MAX = 9;
+/** 手から始まった合体が起きると、縁からこの距離の大群の星が目を覚ます（px） */
+export const SWARM_WAKE_RADIUS = 26;
+/** 目を覚ますまでの遅れ（秒。波のように広がる） */
+export const SWARM_WAKE_DELAY = 0.07;
+/** 大群の間の連打 1 回ではじける星の数 */
+export const SWARM_TAP_POPS = 1;
+/** 連打ではじけた星の誘爆の深さ */
+export const SWARM_TAP_DEPTH = 1;
+/** 最後の 30 秒の中で、もう一度どっと来る時刻（秒） */
+export const FINAL_SURGE_TIMES: readonly number[] = [159, 169];
+
+// ───────── 誘爆（壊した星の隣の大群の星がはじける）─────────
+/** 隣とみなす隙間（px） */
+export const BLAST_GAP = 16;
+/** 1 段ごとの遅れ（秒） */
+export const BLAST_DELAY = 0.06;
+/** 武器のレベルごとの誘爆の深さ */
+export const BLAST_DEPTH: readonly number[] = [0, 1, 2, 3];
+/** 進化した武器の誘爆の深さ */
+export const BLAST_DEPTH_EVOLVED = 4;
+/** 1 tick に壊す星の上限（同じ瞬間に何十個も鳴らさず、ジッパーのように続けて壊す） */
+export const MAX_DESTROY_PER_TICK = 2;
+/** 続けて壊すほど点が上がる。1 個ごとの増分・上限・切れるまでの秒 */
+export const REAP_STEP = 0.05;
+export const REAP_MAX = 4;
+export const REAP_WINDOW = 0.9;
+/** まとめて壊した時に合計を出す最小の数 */
+export const BLAST_SHOW_COUNT = 5;
+/** 減らす武器で壊した星 1 個でたまるカードゲージ */
+export const GAUGE_DESTROY = 0.35;
+/** 減らす武器で壊した星 1 個でたまる大技 */
+export const SLAM_CHARGE_DESTROY = 0.12;
+
+// ───────── ボス星 ─────────
+/** 予告の秒数 */
+export const BOSS_WARN_SECONDS = 2;
+/** 現れる時刻（予告の始まり、秒） */
+export const BOSS_TIMES: readonly number[] = [57, 128];
+export const BOSS_TIME_JITTER = 2;
+/** 居る時間（秒） */
+export const BOSS_STAY_SECONDS: readonly number[] = [15, 16];
+/** 半径（px） */
+export const BOSS_RADIUS: readonly number[] = [92, 118];
+/** 中心の距離: 現れる所 → 迫り切った所（px） */
+export const BOSS_START_DISTANCE = 590;
+export const BOSS_END_DISTANCE: readonly number[] = [255, 270];
+/** 出てきてすぐ画面に入るまでの秒 */
+export const BOSS_ENTER_SECONDS = 1.6;
+export const BOSS_ENTER_DISTANCE = 430;
+/** 固さの土台と、武器のレベル・進化ごとの増え方 */
+export const BOSS_HP: readonly number[] = [600, 1050];
+export const BOSS_HP_PER_LEVEL = 0.12;
+export const BOSS_HP_PER_EVOLUTION = 0.3;
+/** 攻撃の強さ */
+export const BOSS_DMG_HAND = 8;
+export const BOSS_DMG_HAND_PER_TIER = 3;
+export const BOSS_DMG_AUTO = 4;
+export const BOSS_DMG_FALL = 1.5;
+export const BOSS_DMG_TAP = 4;
+export const BOSS_DMG_MISSILE = 14;
+export const BOSS_DMG_LASER_PER_SECOND = 75;
+export const BOSS_DMG_STARFAN = 16;
+export const BOSS_DMG_HOLE_PER_SECOND = 22;
+export const BOSS_DMG_MERGE = 1.2;
+/** 大技は最大の固さのこの割合を一気に削る */
+export const BOSS_DMG_SLAM_RATIO = 0.28;
+/** 手の星がボスへ吸い寄せられる距離（縁から、px）と加速度 */
+export const BOSS_ATTRACT_RANGE = 90;
+export const BOSS_ATTRACT_ACCEL = 2600;
+/** 削った 1 ごとにたまる点と、割れた時の土台の点 */
+export const BOSS_BANK_PER_DAMAGE: readonly number[] = [8000, 20000];
+export const BOSS_BREAK_SCORE: readonly number[] = [10000000, 80000000];
+/** 割れる直前のため（秒） */
+export const BOSS_BREAKING_SECONDS = 0.35;
+/** 割れた時に巻き込む半径（px）と最大の Tier */
+export const BOSS_BREAK_RADIUS = 420;
+export const BOSS_BREAK_MAX_TIER: Tier = 4;
+/** 割れた時の熱の低下・大技とゲージのたまり */
+export const BOSS_BREAK_COOL = 45;
+export const BOSS_BREAK_SLAM = 6;
+/** 割れなかった時に上がる熱 */
+export const BOSS_ESCAPE_HEAT = 32;
+/** 当たった合図を出す最小の間隔（tick） */
+export const BOSS_HIT_EVERY_TICKS = 5;
+
+// ───────── 手の連打・大技・助け ─────────
+/** 押し直した時、待ちのこの割合が過ぎていればすぐ撃てる（連打する人は押しっぱなしより速い） */
+export const MASH_READY_RATIO = 0.4;
+/** 大技のたまりの上限（毎秒）。早くたまりすぎず、3 分で 5〜7 回 */
+export const SLAM_CHARGE_RATE_CAP = 1.0;
+/** 熱がこれを越えたら助けが入る */
+export const MERCY_HEAT = 55;
+/** 助け: 大技が毎秒これだけ余分にたまる */
+export const MERCY_SLAM_PER_SECOND = 1.6;
+/** 助け: 穴が来る時計がこの倍で進む */
+export const MERCY_HOLE_SPEED = 2.5;
+/** 熱がこれを越えると上がり方がゆるむ（危ない、の時間を長く見せる） */
+export const HEAT_SOFT_START = 62;
+export const HEAT_SOFT_RATIO = 0.45;
+/** 大技の間、離れた同じ星を 1 組ずつ引き合わせる間隔（tick）と、まとめる最大の Tier */
+export const SLAM_MERGE_EVERY_TICKS = 4;
+export const SLAM_MERGE_MAX_TIER: Tier = 5;
+
+// ───────── 最初の 10 秒 ─────────
+/** 初めの 3 連鎖で、画面が 1 度はじける。連鎖が無い人も、この秒を過ぎた最初の手の合体ではじける */
+export const OPENING_BURST_FALLBACK_SECONDS = 7;
+export const OPENING_BURST_POINTS = 30000;
+/** はじけた後に降る星の数 */
+export const OPENING_SHOWER_COUNT = 16;
+/** 大群が来た時、穴がこの秒以内に来る予定なら早めて刈り取らせる */
+export const HOLE_SYNC_WINDOW = 16;
+export const HOLE_SYNC_DELAY = 4.2;
+/** 締めで吸った星は 1 個ごとに点が上がる（増分・上限） */
+export const FINALE_STREAK_STEP = 0.08;
+export const FINALE_STREAK_MAX = 5;
+/** 締めの点の土台の倍率 */
+export const FINALE_SCALE = 20;
+
+// ───────── 狙う人へのご褒美 ─────────
+/** 撃った星がそのまま同じ星に当たり続けると、連鎖の数が続いていく。次に当てるまでの猶予（秒） */
+export const AIM_COMBO_SECONDS = 1.1;
+/** はずすと、続いていた数がこの割合になる */
+export const AIM_COMBO_MISS_KEEP = 0.4;
+/** 続きとして数える上限（ここからは盤面の連鎖だけで伸びる） */
+export const AIM_COMBO_MAX = 12;
+/** 自動の合体の点の割合（手で起こした合体より小さい） */
+export const AUTO_MERGE_SCORE_RATIO = 0.35;
+/** 三方弾の脇の弾の最大の Tier（重い星だけが増えて盤面が空くのを防ぐ） */
+export const MULTI_SIDE_MAX_TIER: Tier = 1;
+/** 締めの点に、割ったボス・進化 1 つごとに足す倍率 */
+export const FINALE_PER_FEAT = 0.8;
+/** 重力磁石があると、大群の星が早く目を覚ます（Lv0〜3 の割合） */
+export const MAGNET_SLEEP_RATIO: readonly number[] = [1, 0.5, 0.3, 0.15];
+/** 合体で生まれた星が次に合体できるまでの間（秒）。連鎖が「ポン・ポン・ポン」と目で追える速さになる */
+export const MERGE_BEAT_SECONDS = 0.09;
+/** 連鎖が眠っている大群を巻き込んで続く段の上限（1 発で全部は消えない） */
+export const SWARM_CHAIN_REACH = 5;
+/** 大群が降っている間、削られた分を足し続ける速さの上限（毎秒） */
+export const SWARM_REFILL_PER_SECOND = 24;
