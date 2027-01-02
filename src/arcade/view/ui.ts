@@ -720,6 +720,16 @@ export class ArcadeUi {
       n.append(el('b', 'ac-num', '+0123456789,.'), el('b', 'ac-unit', '万億連鎖'), el('b', 'ac-word', '超新星重力崩壊暴走大群巨星、来る粉砕逃げられたそこまで'));
       call.append(n);
     }
+    // 進化の名は、出る大きさのままで先に描いておく（進化の瞬間に引っかからないように）
+    const names = Object.keys(CARD_CATALOG).filter((id) => isEvolutionId(id as AnyCardId));
+    for (const id of names) {
+      const n = el('div', 'ac-say');
+      n.dataset.tone = 'gold';
+      n.style.setProperty('--size', '1.15');
+      n.style.setProperty('--life', '1.5s');
+      n.append(el('b', 'ac-word', CARD_CATALOG[id as AnyCardId].name));
+      call.append(n);
+    }
     // 札: 配る・選ぶ・落ちる・金の 4 つの状態
     const row = el('div', 'ac-cards-row');
     for (const out of ['', 'drop', 'pick', 'evolve']) {
@@ -815,6 +825,8 @@ export class ArcadeUi {
     this.rehearsal = plan.map(([ms, fn]) => window.setTimeout(fn, ms));
   }
   private endRehearsal(): void {
+    // すぐ始めた時に、豆粒が盤面に残らないようにする
+    this.root.querySelectorAll('.ac-warm, .ac-warm-tiny').forEach((n) => n.remove());
     if (this.rehearsal.length === 0) return;
     for (const t of this.rehearsal) window.clearTimeout(t);
     this.rehearsal = [];

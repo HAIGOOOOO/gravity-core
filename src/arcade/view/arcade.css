@@ -237,7 +237,7 @@ body {
 /* PC・横: 左に名前と点と「もう一度」、右に大きな写真、下いっぱいに点の山 */
 .ac-res-main { position: absolute; left: 4.5vw; top: 6vh; width: 47vw; }
 .ac-res-nick { margin: 0; font-size: clamp(30px, 7.6vh, 76px); line-height: 1.05; transform-origin: 0 100%; animation: ac-stamp 0.26s 0.35s both cubic-bezier(0.3, 0, 0.3, 1); }
-.ac-res-score { margin: 0.14em 0 0.14em; font: 400 min(9vw, calc(47vw / var(--len) / 0.6)) / 1 var(--num); color: var(--gold); text-shadow: 0 0.055em 0 #6a3200; white-space: nowrap; transform-origin: 0 60%; }
+.ac-res-score { margin: 0.14em 0 0.14em; font: 400 min(9vw, calc(43vw / var(--len) / 0.67)) / 1 var(--num); color: var(--gold); text-shadow: 0 0.055em 0 #6a3200; white-space: nowrap; transform-origin: 0 60%; }
 .ac-res-score[data-done='true'] { animation: ac-done 0.42s cubic-bezier(0.2, 0.8, 0.3, 1); }
 .ac-res-best { margin: 0; font-size: clamp(16px, 2.6vh, 24px); color: var(--sub); }
 .ac-res-best[data-new='true'] { display: inline-block; color: var(--deep); background: var(--gold); padding: 0.3em 0.8em 0.34em; transform: skewX(-9deg); }
@@ -278,7 +278,7 @@ body {
 .ac-root[data-layout='portrait'] .ac-time[data-urgent='true'] { font-size: 34px; }
 .ac-root[data-layout='portrait'] .ac-time { left: 14px; right: auto; top: calc(env(safe-area-inset-top) + 36px); font-size: 42px; }
 .ac-root[data-layout='portrait'] .ac-scorebox { left: auto; right: 14px; top: calc(env(safe-area-inset-top) + 39px); text-align: right; }
-.ac-root[data-layout='portrait'] .ac-score { font-size: min(37px, calc((100vw - 142px) / var(--len, 7) / 0.6)); transform-origin: 80% 50%; }
+.ac-root[data-layout='portrait'] .ac-score { font-size: min(37px, calc((100vw - 150px) / var(--len, 7) / 0.68)); transform-origin: 80% 50%; }
 .ac-root[data-layout='portrait'] .ac-best { font-size: 13px; margin-top: 5px; }
 .ac-root[data-layout='portrait'] .ac-owned { max-width: calc(100vw - 160px); bottom: calc(env(safe-area-inset-bottom) + 18px); gap: 9px; }
 .ac-root[data-layout='portrait'] .ac-icon { width: 46px; height: 46px; }
@@ -307,7 +307,7 @@ body {
 .ac-root[data-layout='portrait'] .ac-scorebox { transform-origin: 100% 0; }
 .ac-root[data-layout='portrait'] .ac-res-main { position: static; width: auto; }
 .ac-root[data-layout='portrait'] .ac-res-nick { position: absolute; left: 20px; top: calc(env(safe-area-inset-top) + 24px); font-size: 40px; }
-.ac-root[data-layout='portrait'] .ac-res-score { position: absolute; left: 20px; top: calc(env(safe-area-inset-top) + 76px); margin: 0; font-size: min(17vw, calc(90vw / var(--len) / 0.6)); }
+.ac-root[data-layout='portrait'] .ac-res-score { position: absolute; left: 20px; top: calc(env(safe-area-inset-top) + 76px); margin: 0; font-size: min(17vw, calc(88vw / var(--len) / 0.67)); }
 .ac-root[data-layout='portrait'] .ac-res-best { position: absolute; left: 21px; top: calc(env(safe-area-inset-top) + 142px); font-size: 16px; }
 .ac-root[data-layout='portrait'] .ac-res-own { position: absolute; left: 20px; top: calc(env(safe-area-inset-top) + 178px); bottom: auto; margin: 0; max-width: none; }
 .ac-root[data-layout='portrait'] .ac-res-own .ac-icon { width: 40px; height: 40px; }
@@ -328,7 +328,7 @@ body {
 .ac-root[data-layout='landscape'] .ac-time { right: calc(max(10px, env(safe-area-inset-right)) + 30px); }
 .ac-root[data-layout='landscape'] .ac-slam { right: calc(max(10px, env(safe-area-inset-right)) + 6px); bottom: max(10px, env(safe-area-inset-bottom)); }
 .ac-root[data-layout='landscape'][data-phase='choosing'] .ac-scorebox { visibility: hidden; }
-.ac-root[data-layout='landscape'] .ac-score { font-size: min(34px, calc((50vw - var(--b) * 0.3) / var(--len, 7) / 0.6)); }
+.ac-root[data-layout='landscape'] .ac-score { font-size: min(34px, calc((50vw - var(--b) * 0.3) / var(--len, 7) / 0.68)); }
 .ac-root[data-layout='landscape'] .ac-icon { width: 42px; height: 42px; }
 .ac-root[data-layout='landscape'] .ac-own[data-evo='true'] .ac-icon { width: 54px; height: 54px; }
 .ac-root[data-layout='landscape'] .ac-own .ac-pips i { width: 12px; height: 5px; }
