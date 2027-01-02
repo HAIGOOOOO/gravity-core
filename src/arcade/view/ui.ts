@@ -1,9 +1,10 @@
-// アーケード版 UI コントローラ（レイアウト計算・HUD・タイトル・動くカード選び・結果画面）。
-import type { ArcadeSnapshot, CardOffer, Tier } from '../types';
-import { CARD_CATALOG, CARD_IDS, cardKindLabel, isEvolutionId } from './catalog';
-import { drawCardArt, drawCardMiniIcon } from './card-art';
-import { ARCADE_COLORS, TAU, TIER_COLORS, heatColor } from './palette';
-import { drawArcadePlanet, drawRainbowComet } from './planets';
+// 画面の文字と部品（HTML）。盤面・カードの絵・背景は WebGL 側。
+// 決まり: 枠や箱で囲まない。数字は自作の書体 GC Mass、点は金、危険は赤。大きな言葉は同時に 1 つ。
+import type { ArcadeSnapshot, CardId, CardOffer } from '../types';
+import { CARD_CATALOG, CARD_IDS, type AnyCardId, isEvolutionId } from './catalog';
+import type { Callout } from './effects';
+import { shortPoints } from './palette';
+import { type RunStory, momentName } from './story';
 
 export const ARCADE_BEST_STORAGE_KEY = 'gravity_core_arcade_best_v1';
 /** 連打中の押し間違いを防ぐガード時間（ms） */
@@ -11,20 +12,15 @@ export const CARD_PICK_GUARD_MS = 350;
 
 export type ArcadeLayoutKind = 'desktop' | 'portrait' | 'landscape';
 
-export function measureArcadeLayout(width: number, height: number): { kind: ArcadeLayoutKind; boardSize: number } {
+export function measureArcadeLayout(width: number, height: number): { kind: ArcadeLayoutKind; boardSize: number; cx: number; cy: number } {
   if (width > height && height < 520) {
-    // スマホ横（844×390 など）
-    const avail = Math.min(height - 44, width - 384);
-    return { kind: 'landscape', boardSize: Math.max(220, Math.floor(avail)) };
+    return { kind: 'landscape', boardSize: Math.max(220, Math.floor(Math.min(height * 1.02, width - 300))), cx: width / 2, cy: height * 0.51 };
   }
   if (width >= 900 && height >= 520) {
-    // デスクトップ（1440×900 など）
-    const avail = Math.min(height - 76, width - 380);
-    return { kind: 'desktop', boardSize: Math.max(360, Math.floor(avail)) };
+    return { kind: 'desktop', boardSize: Math.max(360, Math.floor(Math.min(height * 1.0, width * 0.74))), cx: width / 2, cy: height * 0.512 };
   }
-  // スマホ縦（390×844 など）: 盤面を幅いっぱいに広げる
-  const avail = Math.min(width - 2, height - 210);
-  return { kind: 'portrait', boardSize: Math.max(240, Math.floor(avail)) };
+  // スマホ縦: 盤面を幅いっぱい、画面のまん中へ。下は親指の大技と武器
+  return { kind: 'portrait', boardSize: Math.max(240, Math.floor(Math.min(width * 1.07, height * 0.66))), cx: width / 2, cy: height * 0.465 };
 }
 
 export type HighlightItem = Readonly<{
@@ -38,21 +34,21 @@ export function buildHighlights(snapshot: ArcadeSnapshot): readonly [HighlightIt
   const s = snapshot.stats;
   const candidates: Array<{ priority: number; item: HighlightItem }> = [
     {
-      priority: s.holeBest > 0 ? 100 + s.holeBest : 10,
-      item: { label: '穴の最高吸収', value: `${s.holeBest}個`, tone: 'reduce' },
+      priority: s.holeBest > 0 ? 110 : 10,
+      item: { label: '穴の大爆発', value: `+${shortPoints(s.holeBest)}`, tone: 'reduce' },
     },
     {
       priority: s.maxChain >= 2 ? 95 + s.maxChain * 5 : 20,
-      item: { label: '最大連鎖', value: `${s.maxChain} CHAIN`, tone: 'grow' },
+      item: { label: '最大連鎖', value: `${s.maxChain}連鎖`, tone: 'grow' },
     },
     {
       priority: snapshot.evolutions.length > 0 ? 120 + snapshot.evolutions.length * 10 : 5,
       item: {
-        label: '武装進化',
+        label: '進化',
         value:
           snapshot.evolutions.length > 0
             ? snapshot.evolutions.map((id) => CARD_CATALOG[id].name).join(' / ')
-            : '0件',
+            : 'なし',
         tone: 'evolve',
       },
     },
@@ -123,745 +119,535 @@ export type ArcadeUiCallbacks = Readonly<{
   onPickCard: (index: number) => void;
   onToggleMute: () => void;
   onToggleReduced: () => void;
-  onResize: (boardSize: number, layout: ArcadeLayoutKind) => void;
+  onResize: () => void;
   onButtonHover?: () => void;
 }>;
 
-type CardCanvasEntry = { id: CardOffer['id']; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
+export type CardCanvas = { id: AnyCardId; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
+/** 所持の一覧の小さな絵。WebGL 側が 1 回だけ描いて返す */
+export type IconPainter = (id: AnyCardId, ctx: CanvasRenderingContext2D) => void;
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = ''): HTMLElementTagNameMap[K] => {
+  const n = document.createElement(tag);
+  n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+
+const HAND = `<svg viewBox="0 0 64 80" aria-hidden="true"><path d="M22 74c-3-9-12-17-16-26-2-5 4-8 8-4l6 7V12c0-8 11-8 11 0v22c1-6 10-5 10 1v3c1-5 9-4 9 1v4c2-4 8-2 8 2v11c0 8-3 12-5 18z" fill="#f1ede2" stroke="#120c08" stroke-width="4" stroke-linejoin="round"/></svg>`;
 
 export class ArcadeUi {
   readonly root: HTMLElement;
-  readonly boardCanvas: HTMLCanvasElement;
+  readonly canvas: HTMLCanvasElement;
+  /** 盤面の四角（押した場所 → 向きの計算にだけ使う） */
+  readonly board: HTMLElement;
   readonly slamButton: HTMLButtonElement;
+  cardCanvases: CardCanvas[] = [];
+  cardTime = 0;
+  /** 題字の中の穴の場所（CSS px） */
+  title = { x: 0, y: 0, w: 1, h: 1, hx: 0, hy: 0, hr: 30 };
+  cx = 0;
+  cy = 0;
 
-  private readonly callbacks: ArcadeUiCallbacks;
-  private readonly storage: ArcadeStorage;
+  private readonly q: <T extends Element = HTMLElement>(s: string) => T;
+  private readonly hud: HTMLElement;
+  private readonly timeEl: HTMLElement;
+  private readonly scoreEl: HTMLElement;
+  private readonly scoreBox: HTMLElement;
+  private readonly bestEl: HTMLElement;
+  private readonly xpFill: HTMLElement;
+  private readonly xp: HTMLElement;
+  private readonly owned: HTMLElement;
+  private readonly slamArc: SVGCircleElement;
+  private readonly callout: HTMLElement;
+  private readonly bank: HTMLElement;
+  private readonly mash: HTMLElement;
+  private readonly count: HTMLElement;
+  private readonly titleLayer: HTMLElement;
+  private readonly cardLayer: HTMLElement;
+  private readonly cardRow: HTMLElement;
+  private readonly cardTimer: HTMLElement;
+  private readonly resultLayer: HTMLElement;
+  private readonly muteBtns: HTMLButtonElement[];
+  private readonly reducedBtns: HTMLButtonElement[];
 
-  private readonly gaugeWrap: HTMLElement;
-  private readonly gaugeStatus: HTMLElement;
-  private readonly gaugeFill: HTMLElement;
-  private readonly timeEls: HTMLElement[] = [];
-  private readonly scoreEls: HTMLElement[] = [];
-  private readonly bestEls: HTMLElement[] = [];
-  private readonly heatFills: HTMLElement[] = [];
-  private readonly heatVals: HTMLElement[] = [];
-  private readonly nextMainCanvas: HTMLCanvasElement;
-  private readonly nextSubCanvas: HTMLCanvasElement;
-  private readonly ownedList: HTMLElement;
-  private readonly slamCircle: SVGCircleElement;
-  private readonly slamTitle: HTMLElement;
-  private readonly slamPct: HTMLElement;
-  private readonly muteBtn: HTMLButtonElement;
-  private readonly reducedBtn: HTMLButtonElement;
+  private layout = measureArcadeLayout(1440, 900);
+  private shown = 0;
+  private bestScore = 0;
+  private pop = 0;
+  private offerSig = '';
+  private offerAt = 0;
+  private picked = -1;
+  private ownedSig = '';
+  private lastSecond = -1;
+  private calloutLeft = 0;
+  private bankShown = 0;
+  private resultOn = false;
+  private iconCache = new Map<AnyCardId, HTMLCanvasElement>();
+  private readonly onResizeWin = (): void => this.measure();
 
-  private readonly titleOverlay: HTMLElement;
-  private readonly titleBgCanvas: HTMLCanvasElement;
-  private readonly titleBestEl: HTMLElement;
-  private readonly cardOverlay: HTMLElement;
-  private readonly cardModal: HTMLElement;
-  private readonly cardGrid: HTMLElement;
-  private readonly cardTimerText: HTMLElement;
-  private readonly cardTimerFill: HTMLElement;
-  private readonly resultOverlay: HTMLElement;
-  private readonly resultScoreEl: HTMLElement;
-  private readonly resultBestEl: HTMLElement;
-  private readonly resultNewEl: HTMLElement;
-  private readonly resultHighlightsEl: HTMLElement;
-  private readonly resultOwnedEl: HTMLElement;
-
-  private layout: ArcadeLayoutKind = 'desktop';
-  private boardSize = 480;
-  private lastGaugeValue = -1;
-  private gaugeFlashTimer = 0;
-  private scorePopTimer = 0;
-  private lastOwnedSignature = '';
-  private lastNextSignature = '';
-  private lastOffersSignature = '';
-  private offerShownAtMs = 0;
-  private cardCanvases: CardCanvasEntry[] = [];
-  private cardAnimTime = 0;
-  private titleAnimTime = 0;
-  private reducedMotion = false;
-  private resultShownForSeedTick = '';
-  private readonly resizeHandler: () => void;
-
-  constructor(host: HTMLElement, callbacks: ArcadeUiCallbacks, storage: ArcadeStorage = createArcadeStorage()) {
-    this.callbacks = callbacks;
-    this.storage = storage;
-
-    host.innerHTML = '';
-    const root = document.createElement('div');
-    root.className = 'ac-root';
-    root.dataset.layout = 'desktop';
-    root.dataset.reduced = 'false';
+  constructor(
+    host: HTMLElement,
+    private readonly cb: ArcadeUiCallbacks,
+    private readonly storage: ArcadeStorage,
+    private readonly paintIcon: IconPainter,
+  ) {
+    const root = el('div', 'ac-root');
     this.root = root;
-
-    // 1. モバイル用上部ヘッダー（時間・熱・スコア）
-    const topMobile = document.createElement('div');
-    topMobile.className = 'ac-top-mobile';
-    topMobile.innerHTML = `
-      <div class="ac-metric">
-        <span class="ac-label">残り時間</span>
-        <span class="ac-time" data-role="time">3:00</span>
-      </div>
-      <div class="ac-metric">
-        <span class="ac-label">核熱量</span>
-        <div class="ac-heat-bar">
-          <div class="ac-heat-track"><div class="ac-heat-fill" data-role="heat-fill"></div></div>
-          <span class="ac-heat-val" data-role="heat-val">0</span>
-        </div>
-      </div>
-      <div class="ac-metric">
-        <span class="ac-label" style="text-align:right">スコア</span>
-        <span class="ac-score" data-role="score">0</span>
-      </div>
-    `;
-
-    // 2. 強化カードゲージ（盤面の真上に太く長く配置）
-    const gaugeWrap = document.createElement('div');
-    gaugeWrap.className = 'ac-gauge-bar';
-    gaugeWrap.dataset.ready = 'false';
-    gaugeWrap.dataset.assist = 'false';
-    gaugeWrap.dataset.flash = 'false';
-    gaugeWrap.innerHTML = `
-      <div class="ac-gauge-head">
-        <span>強化ゲージ</span>
-        <span class="ac-gauge-status" data-role="gauge-status">0%</span>
-      </div>
-      <div class="ac-gauge-track">
-        <div class="ac-gauge-fill" data-role="gauge-fill"></div>
-      </div>
-    `;
-    this.gaugeWrap = gaugeWrap;
-    this.gaugeStatus = gaugeWrap.querySelector('[data-role="gauge-status"]')!;
-    this.gaugeFill = gaugeWrap.querySelector('[data-role="gauge-fill"]')!;
-
-    // 3. 盤面ステージ
-    const stage = document.createElement('div');
-    stage.className = 'ac-stage';
-    const boardCanvas = document.createElement('canvas');
-    boardCanvas.className = 'ac-board';
-    boardCanvas.setAttribute('aria-label', 'GRAVITY CORE 盤面');
-    stage.append(boardCanvas);
-    this.boardCanvas = boardCanvas;
-
-    // 4. サイド / 下部計器パネル
-    const side = document.createElement('aside');
-    side.className = 'ac-side';
-    side.innerHTML = `
-      <div class="ac-desktop-only ac-desktop-metrics">
-        <div class="ac-metric">
-          <span class="ac-label">残り時間</span>
-          <span class="ac-time" data-role="time">3:00</span>
-        </div>
-        <div class="ac-metric">
-          <span class="ac-label">スコア</span>
-          <span class="ac-score" data-role="score">0</span>
-          <span class="ac-best-line" data-role="best">BEST 0</span>
-        </div>
-        <div class="ac-metric">
-          <span class="ac-label">核熱量</span>
-          <div class="ac-heat-bar">
-            <div class="ac-heat-track"><div class="ac-heat-fill" data-role="heat-fill"></div></div>
-            <span class="ac-heat-val" data-role="heat-val">0</span>
-          </div>
-        </div>
-      </div>
-      <div class="ac-next-block">
-        <span class="ac-label">次</span>
-        <div class="ac-next-row">
-          <canvas class="ac-next-main" width="112" height="112"></canvas>
-          <canvas class="ac-next-sub" width="64" height="64"></canvas>
-        </div>
-      </div>
-      <div class="ac-owned-block">
-        <span class="ac-label">所持武装</span>
-        <div class="ac-owned-list" data-role="owned"></div>
-      </div>
-      <div class="ac-slam-wrap">
-        <button type="button" class="ac-slam-btn" data-role="slam" data-ready="false" aria-label="大技 重力崩壊">
-          <svg class="ac-slam-ring" viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(238,237,232,0.14)" stroke-width="6"></circle>
-            <circle data-role="slam-arc" cx="50" cy="50" r="44" fill="none" stroke="#42d8ff" stroke-width="6"
-              stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 50 50)"></circle>
-          </svg>
-          <span class="ac-slam-text">
-            <span class="ac-slam-title" data-role="slam-title">重力崩壊</span>
-            <span class="ac-slam-pct" data-role="slam-pct">0%</span>
-          </span>
+    root.innerHTML = `
+      <canvas class="ac-gl" aria-label="GRAVITY CORE 盤面"></canvas>
+      <div class="ac-board"></div>
+      <div class="ac-hud">
+        <div class="ac-xp" aria-label="次のカードまで"><div class="ac-xp-fill"></div><i class="ac-xp-card"></i></div>
+        <div class="ac-scorebox"><div class="ac-score">0</div><div class="ac-best"></div></div>
+        <div class="ac-time">3:00</div>
+        <div class="ac-owned"></div>
+        <div class="ac-count" aria-hidden="true"></div>
+        <div class="ac-bank"></div>
+        <div class="ac-mash">${HAND}<i></i></div>
+        <div class="ac-callout" aria-live="off"></div>
+        <button type="button" class="ac-slam" data-ready="false" aria-label="大技 重力崩壊">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" pathLength="100" transform="rotate(-90 50 50)"/></svg>
+          <span class="ac-slam-name">重力<br>崩壊</span><kbd>SPACE</kbd>
         </button>
-        <span class="ac-slam-hint">SPACEで発動</span>
       </div>
-      <div class="ac-util-row ac-desktop-only">
-        <button type="button" class="ac-util-btn" data-role="mute" aria-pressed="false">音:ON</button>
-        <button type="button" class="ac-util-btn" data-role="reduced" aria-pressed="false">動き標準</button>
+      <div class="ac-cards" hidden role="dialog" aria-label="カードを選ぶ">
+        <div class="ac-cards-head"><h2>選べ！</h2><div class="ac-cards-timer"><i></i></div></div>
+        <div class="ac-cards-row"></div>
       </div>
-    `;
-
-    this.nextMainCanvas = side.querySelector('.ac-next-main')!;
-    this.nextSubCanvas = side.querySelector('.ac-next-sub')!;
-    this.ownedList = side.querySelector('[data-role="owned"]')!;
-    this.slamButton = side.querySelector('[data-role="slam"]')!;
-    this.slamCircle = side.querySelector('[data-role="slam-arc"]')!;
-    this.slamTitle = side.querySelector('[data-role="slam-title"]')!;
-    this.slamPct = side.querySelector('[data-role="slam-pct"]')!;
-    this.muteBtn = side.querySelector('[data-role="mute"]')!;
-    this.reducedBtn = side.querySelector('[data-role="reduced"]')!;
-
-    this.muteBtn.addEventListener('click', () => this.callbacks.onToggleMute());
-    this.reducedBtn.addEventListener('click', () => this.callbacks.onToggleReduced());
-
-    root.append(topMobile, gaugeWrap, stage, side);
-
-    this.timeEls.push(...Array.from(root.querySelectorAll<HTMLElement>('[data-role="time"]')));
-    this.scoreEls.push(...Array.from(root.querySelectorAll<HTMLElement>('[data-role="score"]')));
-    this.bestEls.push(...Array.from(root.querySelectorAll<HTMLElement>('[data-role="best"]')));
-    this.heatFills.push(...Array.from(root.querySelectorAll<HTMLElement>('[data-role="heat-fill"]')));
-    this.heatVals.push(...Array.from(root.querySelectorAll<HTMLElement>('[data-role="heat-val"]')));
-
-    // 5. タイトルオーバーレイ（「はじめる」1 つが主役）
-    const titleOverlay = document.createElement('div');
-    titleOverlay.className = 'ac-overlay';
-    titleOverlay.style.padding = '0';
-    titleOverlay.innerHTML = `
-      <div class="ac-title-screen">
-        <canvas class="ac-title-bg"></canvas>
-        <section class="ac-title-panel">
-          <h1 class="ac-title-heading">GRAVITY CORE</h1>
-          <p class="ac-title-lead">3分アーケード。押して撃ち、武装を重ね、宇宙を爆発させろ。</p>
-          <div class="ac-title-best" data-role="title-best"></div>
-          <button type="button" class="ac-primary-btn" data-role="start">はじめる</button>
-          <div class="ac-title-controls">
-            <span>押した向きへ連射</span>
-            <span>Space・右下で大技</span>
-          </div>
-        </section>
-      </div>
-    `;
-    this.titleOverlay = titleOverlay;
-    this.titleBgCanvas = titleOverlay.querySelector('.ac-title-bg')!;
-    this.titleBestEl = titleOverlay.querySelector('[data-role="title-best"]')!;
-    const startBtn = titleOverlay.querySelector<HTMLButtonElement>('[data-role="start"]')!;
-    startBtn.addEventListener('click', () => this.callbacks.onStart());
-    startBtn.addEventListener('pointerenter', () => this.callbacks.onButtonHover?.());
-
-    // 6. カード選びオーバーレイ
-    const cardOverlay = document.createElement('div');
-    cardOverlay.className = 'ac-overlay';
-    cardOverlay.hidden = true;
-    cardOverlay.innerHTML = `
-      <section class="ac-card-modal" data-guarded="true" role="dialog" aria-label="強化カード選択">
-        <header class="ac-card-header">
-          <h2 class="ac-card-heading">武装を選択</h2>
-          <div class="ac-card-timer">
-            <span data-role="card-timer-text">6.0s</span>
-            <div class="ac-card-timer-track">
-              <div class="ac-card-timer-fill" data-role="card-timer-fill"></div>
-            </div>
-          </div>
-        </header>
-        <div class="ac-card-grid" data-role="card-grid"></div>
-      </section>
-    `;
-    this.cardOverlay = cardOverlay;
-    this.cardModal = cardOverlay.querySelector('.ac-card-modal')!;
-    this.cardGrid = cardOverlay.querySelector('[data-role="card-grid"]')!;
-    this.cardTimerText = cardOverlay.querySelector('[data-role="card-timer-text"]')!;
-    this.cardTimerFill = cardOverlay.querySelector('[data-role="card-timer-fill"]')!;
-
-    // 7. 結果オーバーレイ（名前入力なし・見せ場 3 つ・大きな「もう一度」）
-    const resultOverlay = document.createElement('div');
-    resultOverlay.className = 'ac-overlay';
-    resultOverlay.hidden = true;
-    resultOverlay.innerHTML = `
-      <section class="ac-result-panel" role="dialog" aria-label="プレイ結果">
-        <header class="ac-result-head">
-          <span class="ac-result-kicker">3分終了</span>
-          <span class="ac-result-new" data-role="result-new" hidden>記録更新</span>
-        </header>
-        <div class="ac-result-score-wrap">
-          <div class="ac-result-score" data-role="result-score">0</div>
-          <div class="ac-result-best" data-role="result-best">BEST 0</div>
+      <div class="ac-result" hidden role="dialog" aria-label="結果"></div>
+      <div class="ac-title">
+        <h1 class="ac-sr">GRAVITY CORE</h1>
+        <div class="ac-title-foot">
+          <p class="ac-title-line">押すだけ。3分で、宇宙をつぶせ。</p>
+          <button type="button" class="ac-go" data-role="start">はじめる</button>
+          <p class="ac-title-best"></p>
         </div>
-        <div class="ac-highlights" data-role="result-highlights"></div>
-        <div class="ac-owned-list" data-role="result-owned"></div>
-        <div class="ac-result-actions">
-          <button type="button" class="ac-primary-btn" data-role="retry">もう一度</button>
-          <button type="button" class="ac-sub-btn" data-role="to-title">タイトルへ</button>
-        </div>
-      </section>
-    `;
-    this.resultOverlay = resultOverlay;
-    this.resultScoreEl = resultOverlay.querySelector('[data-role="result-score"]')!;
-    this.resultBestEl = resultOverlay.querySelector('[data-role="result-best"]')!;
-    this.resultNewEl = resultOverlay.querySelector('[data-role="result-new"]')!;
-    this.resultHighlightsEl = resultOverlay.querySelector('[data-role="result-highlights"]')!;
-    this.resultOwnedEl = resultOverlay.querySelector('[data-role="result-owned"]')!;
-    resultOverlay.querySelector('[data-role="retry"]')!.addEventListener('click', () => this.callbacks.onRetry());
-    resultOverlay.querySelector('[data-role="to-title"]')!.addEventListener('click', () => this.callbacks.onTitle());
-
-    root.append(titleOverlay, cardOverlay, resultOverlay);
+      </div>
+      <div class="ac-util"><button type="button" data-role="mute" aria-pressed="false">音 あり</button><button type="button" data-role="reduced" aria-pressed="false">動き 大</button></div>`;
+    this.q = <T extends Element>(s: string): T => root.querySelector<T>(s)!;
+    this.canvas = this.q('.ac-gl');
+    this.board = this.q('.ac-board');
+    this.hud = this.q('.ac-hud');
+    this.timeEl = this.q('.ac-time');
+    this.scoreEl = this.q('.ac-score');
+    this.scoreBox = this.q('.ac-scorebox');
+    this.bestEl = this.q('.ac-best');
+    this.xp = this.q('.ac-xp');
+    this.xpFill = this.q('.ac-xp-fill');
+    this.owned = this.q('.ac-owned');
+    this.slamButton = this.q('.ac-slam');
+    this.slamArc = this.q('.ac-slam .arc');
+    this.callout = this.q('.ac-callout');
+    this.bank = this.q('.ac-bank');
+    this.mash = this.q('.ac-mash');
+    this.count = this.q('.ac-count');
+    this.titleLayer = this.q('.ac-title');
+    this.cardLayer = this.q('.ac-cards');
+    this.cardRow = this.q('.ac-cards-row');
+    this.cardTimer = this.q('.ac-cards-timer i');
+    this.resultLayer = this.q('.ac-result');
+    this.muteBtns = [this.q('[data-role="mute"]')];
+    this.reducedBtns = [this.q('[data-role="reduced"]')];
+    this.muteBtns[0]!.addEventListener('click', () => cb.onToggleMute());
+    this.reducedBtns[0]!.addEventListener('click', () => cb.onToggleReduced());
+    const go = this.q<HTMLButtonElement>('[data-role="start"]');
+    go.addEventListener('click', () => cb.onStart());
+    go.addEventListener('pointerenter', () => cb.onButtonHover?.());
+    host.innerHTML = '';
     host.append(root);
+    window.addEventListener('resize', this.onResizeWin);
+    window.addEventListener('orientationchange', this.onResizeWin);
+    this.place();
+    this.refreshBest();
+  }
 
-    this.updateBestDisplays();
-
-    this.resizeHandler = () => this.measure();
-    window.addEventListener('resize', this.resizeHandler);
-    window.addEventListener('orientationchange', this.resizeHandler);
-    this.measure();
+  private place(): void {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.layout = measureArcadeLayout(w, h);
+    const { kind, boardSize, cx, cy } = this.layout;
+    this.cx = cx;
+    this.cy = cy;
+    this.root.dataset.layout = kind;
+    const st = this.root.style;
+    st.setProperty('--b', `${boardSize}px`);
+    st.setProperty('--cx', `${cx}px`);
+    st.setProperty('--cy', `${cy}px`);
   }
 
   measure(): void {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const next = measureArcadeLayout(w, h);
-    this.layout = next.kind;
-    this.boardSize = next.boardSize;
-    this.root.dataset.layout = next.kind;
-    this.root.style.setProperty('--ac-board-size', `${next.boardSize}px`);
-    this.callbacks.onResize(next.boardSize, next.kind);
+    this.place();
+    this.cb.onResize();
   }
 
   getLayout(): { kind: ArcadeLayoutKind; boardSize: number } {
-    return { kind: this.layout, boardSize: this.boardSize };
+    return { kind: this.layout.kind, boardSize: this.layout.boardSize };
   }
 
-  setReducedMotion(reduced: boolean): void {
-    this.reducedMotion = reduced;
-    this.root.dataset.reduced = String(reduced);
-    this.reducedBtn.setAttribute('aria-pressed', String(reduced));
-    this.reducedBtn.textContent = reduced ? '動き控えめ' : '動き標準';
+  /** スコアの数字の場所（CSS px） */
+  scoreTarget(): { x: number; y: number } {
+    const r = this.scoreBox.getBoundingClientRect();
+    return this.layout.kind === 'portrait' ? { x: r.right - r.width * 0.4, y: r.top + r.height * 0.4 } : { x: r.left + Math.min(150, r.width * 0.5), y: r.top + r.height * 0.4 };
   }
 
-  setMuted(muted: boolean): void {
-    this.muteBtn.setAttribute('aria-pressed', String(muted));
-    this.muteBtn.textContent = muted ? '音:OFF' : '音:ON';
+  setReducedMotion(on: boolean): void {
+    this.root.dataset.reduced = String(on);
+    for (const b of this.reducedBtns) {
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '動き 小' : '動き 大';
+    }
+  }
+  setMuted(on: boolean): void {
+    for (const b of this.muteBtns) {
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '音 なし' : '音 あり';
+    }
+  }
+
+  private refreshBest(): void {
+    this.bestScore = this.storage.getBest();
+    this.q('.ac-title-best').textContent = this.bestScore > 0 ? `最高 ${this.bestScore.toLocaleString('en-US')}` : '';
+    this.bestEl.textContent = this.bestScore > 0 ? `最高 ${shortPoints(this.bestScore)}` : '';
   }
 
   showTitle(): void {
-    this.titleOverlay.hidden = false;
-    this.cardOverlay.hidden = true;
-    this.resultOverlay.hidden = true;
-    this.lastOffersSignature = '';
-    this.resultShownForSeedTick = '';
-    this.updateBestDisplays();
+    this.root.dataset.screen = 'title';
+    this.titleLayer.hidden = false;
+    this.cardLayer.hidden = true;
+    this.resultLayer.hidden = true;
+    this.resultOn = false;
+    this.refreshBest();
   }
-
   hideTitle(): void {
-    this.titleOverlay.hidden = true;
+    this.root.dataset.screen = 'play';
+    this.titleLayer.hidden = true;
+    this.resultLayer.hidden = true;
+    this.resultOn = false;
+    this.shown = 0;
+    this.offerSig = '';
+    this.lastSecond = -1;
+    this.callout.replaceChildren();
+    this.calloutLeft = 0;
+    this.refreshBest();
+  }
+  isResult(): boolean {
+    return this.resultOn;
   }
 
-  /** スコア飛行が到着した時の跳ね演出 */
-  popScore(): void {
-    this.scorePopTimer = 0.16;
-    for (const el of this.scoreEls) el.dataset.pop = 'true';
+  /** 点の粒・合計がスコアへ着いた */
+  popScore(big = false): void {
+    this.pop = Math.min(1.4, this.pop + (big ? 1 : 0.28));
   }
 
-  /** 連打誤爆防止の 0.35 秒ガードが解けたか */
-  canPickCards(nowMs = performance.now()): boolean {
-    if (this.cardOverlay.hidden) return false;
-    return nowMs - this.offerShownAtMs >= CARD_PICK_GUARD_MS;
-  }
-
-  private updateBestDisplays(): void {
-    const best = this.storage.getBest();
-    const txt = `BEST ${best.toLocaleString('en-US')}`;
-    for (const el of this.bestEls) el.textContent = txt;
-    this.titleBestEl.textContent = best > 0 ? `最高記録 ${best.toLocaleString('en-US')}` : '初挑戦・3分でどこまで伸ばせるか';
-  }
-
-  /** 毎フレーム UI を最新スナップショットへ同期し、タイトル背景・カードイラストを動かす */
-  sync(snapshot: ArcadeSnapshot, dt: number, isTitle: boolean, nowMs = performance.now()): void {
-    if (this.scorePopTimer > 0) {
-      this.scorePopTimer = Math.max(0, this.scorePopTimer - dt);
-      if (this.scorePopTimer === 0) {
-        for (const el of this.scoreEls) el.dataset.pop = 'false';
+  /** 大きな言葉。前の物は消えて、必ず 1 つになる */
+  say(c: Callout): void {
+    const n = el('div', 'ac-say');
+    n.dataset.tone = c.tone;
+    n.style.setProperty('--size', String(c.size));
+    n.style.setProperty('--life', `${c.life}s`);
+    const num = /^[+0-9,.]+/.exec(c.text)?.[0] ?? '';
+    if (num) {
+      n.append(el('b', 'ac-num', num));
+      const rest = c.text.slice(num.length);
+      if (rest) n.append(el('b', 'ac-unit', rest));
+      else if (c.sub) n.append(el('b', 'ac-unit', c.sub));
+      if (rest && c.sub) n.append(el('small', '', c.sub));
+    } else {
+      n.append(el('b', 'ac-word', c.text));
+      if (c.sub) {
+        const m = /^[+0-9,.]+/.exec(c.sub)?.[0] ?? '';
+        const s = el('small', 'ac-subnum');
+        if (m) s.append(el('b', 'ac-num', m), el('b', 'ac-unit', c.sub.slice(m.length)));
+        else s.textContent = c.sub;
+        n.append(s);
       }
     }
+    this.callout.replaceChildren(n);
+    this.calloutLeft = c.life;
+  }
 
-    if (this.gaugeFlashTimer > 0) {
-      this.gaugeFlashTimer = Math.max(0, this.gaugeFlashTimer - dt);
-      if (this.gaugeFlashTimer === 0) this.gaugeWrap.dataset.flash = 'false';
+  canPickCards(nowMs = performance.now()): boolean {
+    return !this.cardLayer.hidden && this.picked < 0 && nowMs - this.offerAt >= CARD_PICK_GUARD_MS;
+  }
+
+  sync(s: ArcadeSnapshot, dt: number, isTitle: boolean, toScreen: (x: number, y: number) => { x: number; y: number }, nowMs = performance.now()): void {
+    if (isTitle) return;
+    if (this.calloutLeft > 0) {
+      this.calloutLeft -= dt;
+      if (this.calloutLeft <= 0) this.callout.replaceChildren();
     }
+    // 時間
+    const sec = Math.ceil(s.timeLeftSeconds);
+    const last = s.phase === 'playing' && s.timeLeftSeconds <= 10;
+    if (sec !== this.lastSecond) {
+      this.lastSecond = sec;
+      this.timeEl.textContent = formatTimeLeft(sec);
+      this.timeEl.dataset.urgent = String(last);
+      if (last && sec > 0) this.count.replaceChildren(el('b', '', String(sec)));
+      else this.count.replaceChildren();
+    }
+    // 点。数字は回りながら追いつく
+    this.shown += (s.score - this.shown) * (1 - Math.exp(-dt * 8));
+    if (Math.abs(s.score - this.shown) < 60) this.shown = s.score;
+    const txt = Math.floor(this.shown).toLocaleString('en-US');
+    if (this.scoreEl.textContent !== txt) this.scoreEl.textContent = txt;
+    this.pop *= Math.exp(-dt * 9);
+    this.scoreEl.style.transform = `scale(${(1 + this.pop * 0.13).toFixed(3)})`;
+    this.scoreBox.dataset.record = String(this.bestScore > 0 && this.shown > this.bestScore);
+    // カードまで
+    const g = s.gauge;
+    this.xpFill.style.transform = `scaleX(${(g.need > 0 ? Math.min(1, g.value / g.need) : 0).toFixed(4)})`;
+    this.xp.dataset.ready = String(g.ready);
+    // 大技
+    const ch = s.slam.max > 0 ? Math.min(1, s.slam.charge / s.slam.max) : 0;
+    this.slamArc.style.strokeDashoffset = String(100 - ch * 100);
+    const ready = ch >= 1 && s.phase === 'playing';
+    if (this.slamButton.dataset.ready !== String(ready)) this.slamButton.dataset.ready = String(ready);
+    // 持っている武器
+    const sig = `${CARD_IDS.map((id) => s.levels[id]).join('')}|${s.evolutions.join()}`;
+    if (sig !== this.ownedSig) {
+      this.ownedSig = sig;
+      this.fillOwned(this.owned, s);
+    }
+    // ブラックホール: たまっていく点と、連打の指
+    let top = s.holes[0];
+    for (const h of s.holes) if (top && h.bank > top.bank) top = h;
+    const eating = top && top.stage !== 'opening' && s.phase === 'playing';
+    if (top && eating) {
+      this.bankShown += (top.bank - this.bankShown) * (1 - Math.exp(-dt * 12));
+      const p = toScreen(top.x, top.y);
+      const r = (top.radius * this.layout.boardSize) / 960;
+      const H = window.innerHeight;
+      const up = p.y - r * 1.5 > H * 0.2;
+      this.bank.hidden = top.bank <= 0 || top.stage === 'collapsing';
+      const b = Math.floor(this.bankShown);
+      this.bank.textContent = `+${b.toLocaleString('en-US')}`;
+      const k = Math.min(1, Math.log10(Math.max(1, b / 1500)) / 2.5);
+      this.bank.style.setProperty('--k', k.toFixed(3));
+      const W = window.innerWidth;
+      const half = Math.min(W * 0.46, 40 + k * 190);
+      this.bank.style.left = `${Math.max(half, Math.min(W - half, p.x))}px`;
+      this.bank.style.top = `${up ? p.y - r * 1.75 : p.y + r * 1.75}px`;
+      this.bank.dataset.below = String(!up);
+      this.mash.hidden = top.stage === 'collapsing';
+      this.mash.style.left = `${Math.min(W - 60, p.x + r * 1.15)}px`;
+      this.mash.style.top = `${p.y + r * 0.75}px`;
+      this.mash.dataset.calm = String(top.frenzy > 0.55);
+    } else {
+      this.bankShown = 0;
+      this.bank.hidden = true;
+      this.mash.hidden = true;
+    }
+    this.syncCards(s, dt, nowMs);
+  }
 
-    if (isTitle) {
-      this.titleAnimTime += dt;
-      this.drawTitleBackground();
+  // ── カード ──
+  private syncCards(s: ArcadeSnapshot, dt: number, nowMs: number): void {
+    if (s.phase === 'choosing' && s.offers && s.offers.length > 0) {
+      const sig = `${s.gauge.picked}:${s.offers.map((o) => o.id + o.nextLevel).join('|')}`;
+      if (sig !== this.offerSig) {
+        this.offerSig = sig;
+        this.offerAt = nowMs;
+        this.picked = -1;
+        this.cardTime = 0;
+        this.cardLayer.hidden = false;
+        this.callout.replaceChildren();
+        this.cardLayer.dataset.leaving = 'false';
+        this.buildCards(s.offers, s);
+      }
+      this.cardTime += dt;
+      const left = Math.max(0, s.chooseLeftSeconds ?? 0);
+      this.cardTimer.style.transform = `scaleX(${Math.min(1, left / 6).toFixed(3)})`;
       return;
     }
-
-    // 時間・スコア・熱
-    const timeText = formatTimeLeft(snapshot.timeLeftSeconds);
-    const urgent = snapshot.timeLeftSeconds > 0 && snapshot.timeLeftSeconds <= 10;
-    for (const el of this.timeEls) {
-      el.textContent = timeText;
-      el.dataset.urgent = String(urgent);
+    if (this.cardLayer.hidden || this.cardLayer.dataset.leaving === 'true') {
+      if (!this.cardLayer.hidden) this.cardTime += dt;
+      return;
     }
-
-    const scoreText = Math.floor(snapshot.score).toLocaleString('en-US');
-    for (const el of this.scoreEls) el.textContent = scoreText;
-
-    const heat = Math.max(0, Math.min(100, snapshot.heat));
-    const hCol = heatColor(heat);
-    for (const fill of this.heatFills) {
-      fill.style.width = `${heat}%`;
-      fill.style.backgroundColor = hCol;
+    // 選んだ 1 枚が前へ飛び出し、残りは落ちる
+    this.cardLayer.dataset.leaving = 'true';
+    const btns = [...this.cardRow.children] as HTMLElement[];
+    if (this.picked < 0) {
+      const own = btns.findIndex((b) => b.dataset.kind === 'evolve' && s.evolutions.includes(b.dataset.id as never));
+      this.picked = own >= 0 ? own : Math.floor(btns.length / 2);
     }
-    for (const val of this.heatVals) {
-      val.textContent = String(Math.round(heat));
-      val.style.color = heat >= 50 ? hCol : ARCADE_COLORS.sub;
-    }
-
-    // 強化カードゲージ
-    const gRatio = snapshot.gauge.need > 0 ? Math.min(1, snapshot.gauge.value / snapshot.gauge.need) : 0;
-    if (this.lastGaugeValue >= 0 && snapshot.gauge.value > this.lastGaugeValue) {
-      this.gaugeWrap.dataset.flash = 'true';
-      this.gaugeFlashTimer = 0.22;
-    }
-    this.lastGaugeValue = snapshot.gauge.value;
-    this.gaugeWrap.dataset.ready = String(snapshot.gauge.ready);
-    this.gaugeWrap.dataset.assist = String(snapshot.gauge.assist);
-    this.gaugeFill.style.width = `${(gRatio * 100).toFixed(1)}%`;
-    this.gaugeStatus.textContent = snapshot.gauge.ready
-      ? 'READY — 合体で開放'
-      : snapshot.gauge.assist
-        ? `アシスト充電 ${Math.round(gRatio * 100)}%`
-        : `${Math.round(gRatio * 100)}%`;
-
-    // 大技ボタン（重力崩壊）
-    const slamRatio = snapshot.slam.max > 0 ? Math.min(1, snapshot.slam.charge / snapshot.slam.max) : 0;
-    const slamReady = slamRatio >= 1 && snapshot.phase === 'playing';
-    const circum = 276.46;
-    this.slamCircle.setAttribute('stroke-dashoffset', String((circum * (1 - slamRatio)).toFixed(2)));
-    this.slamCircle.setAttribute('stroke', slamReady ? '#ffffff' : ARCADE_COLORS.reduce);
-    this.slamButton.dataset.ready = String(slamReady);
-    this.slamTitle.textContent = slamReady ? '発動!' : '重力崩壊';
-    this.slamPct.textContent = slamReady ? 'MAX' : `${Math.floor(slamRatio * 100)}%`;
-
-    // 次の天体（変わったら再描画）
-    const nextSig = `${snapshot.next[0]}:${snapshot.next[1]}:${snapshot.nextIsComet ? 1 : 0}`;
-    if (nextSig !== this.lastNextSignature) {
-      this.lastNextSignature = nextSig;
-      this.renderNextPreview(snapshot.next[0], snapshot.next[1], snapshot.nextIsComet);
-    }
-
-    // 所持武装一覧（変わったら再描画）
-    const ownedSig =
-      CARD_IDS.map((id) => snapshot.levels[id]).join(',') + '|' + snapshot.evolutions.join(',');
-    if (ownedSig !== this.lastOwnedSignature) {
-      this.lastOwnedSignature = ownedSig;
-      this.renderOwnedStrip(this.ownedList, snapshot);
-    }
-
-    // カード選びオーバーレイ制御
-    if (snapshot.phase === 'choosing' && snapshot.offers && snapshot.offers.length > 0) {
-      this.cardOverlay.hidden = false;
-      const offerSig = snapshot.offers.map((o) => `${o.id}:${o.nextLevel}`).join('|');
-      if (offerSig !== this.lastOffersSignature) {
-        this.lastOffersSignature = offerSig;
-        this.offerShownAtMs = nowMs;
-        this.cardAnimTime = 0;
-        this.buildCardOfferGrid(snapshot.offers, snapshot);
-      }
-      const guarded = !this.canPickCards(nowMs);
-      this.cardModal.dataset.guarded = String(guarded);
-
-      const left = Math.max(0, snapshot.chooseLeftSeconds ?? 0);
-      this.cardTimerText.textContent = `${left.toFixed(1)}s`;
-      this.cardTimerFill.style.width = `${Math.min(100, (left / 6) * 100).toFixed(1)}%`;
-
-      // カードのイラストを毎フレーム動かす
-      this.cardAnimTime += this.reducedMotion ? dt * 0.2 : dt;
-      for (let i = 0; i < this.cardCanvases.length; i++) {
-        const entry = this.cardCanvases[i]!;
-        drawCardArt(entry.ctx, entry.id, entry.canvas.width, entry.canvas.height, this.cardAnimTime);
-      }
-    } else {
-      if (!this.cardOverlay.hidden) {
-        this.cardOverlay.hidden = true;
-        this.lastOffersSignature = '';
-        this.cardCanvases = [];
-      }
-    }
-
-    // 結果オーバーレイ制御
-    if (snapshot.phase === 'over') {
-      const key = `${snapshot.seed}:${snapshot.tick}`;
-      if (this.resultShownForSeedTick !== key) {
-        this.resultShownForSeedTick = key;
-        this.openResult(snapshot);
-      }
-    } else if (!this.resultOverlay.hidden) {
-      this.resultOverlay.hidden = true;
-    }
+    btns.forEach((b, i) => (b.dataset.out = i === this.picked ? 'pick' : 'drop'));
+    const sig = this.offerSig;
+    window.setTimeout(() => {
+      if (this.offerSig !== sig) return;
+      this.cardLayer.hidden = true;
+      this.cardRow.replaceChildren();
+      this.cardCanvases = [];
+    }, 460);
   }
 
-  private renderNextPreview(first: Tier, second: Tier, isComet: boolean): void {
-    const c1 = this.nextMainCanvas.getContext('2d');
-    if (c1) {
-      c1.clearRect(0, 0, 112, 112);
-      if (isComet) {
-        drawRainbowComet(c1, 56, 56, 80, 0, 26, 0.5);
-      } else {
-        drawArcadePlanet(c1, first, 56, 56, 36, 0.5, 0, false);
-      }
-    }
-    const c2 = this.nextSubCanvas.getContext('2d');
-    if (c2) {
-      c2.clearRect(0, 0, 64, 64);
-      drawArcadePlanet(c2, second, 32, 32, 20, 0.5, 0, false);
-    }
-  }
-
-  private renderOwnedStrip(container: HTMLElement, snapshot: ArcadeSnapshot): void {
-    container.innerHTML = '';
-    for (const evoId of snapshot.evolutions) {
-      container.append(this.makeOwnedChip(evoId, 3, true));
-    }
-    for (const id of CARD_IDS) {
-      const lv = snapshot.levels[id];
-      if (lv > 0) container.append(this.makeOwnedChip(id, lv, false));
-    }
-  }
-
-  private makeOwnedChip(id: CardOffer['id'], level: number, isEvo: boolean): HTMLElement {
-    const meta = CARD_CATALOG[id];
-    const chip = document.createElement('div');
-    chip.className = 'ac-owned-chip';
-    chip.dataset.kind = isEvo ? 'evolve' : meta.kind;
-    chip.title = `${meta.name} ${isEvo ? '進化' : `Lv${level}`}`;
-
-    const cvs = document.createElement('canvas');
-    cvs.width = 48;
-    cvs.height = 48;
-    const ctx = cvs.getContext('2d');
-    if (ctx) drawCardMiniIcon(ctx, id, 48);
-
-    const name = document.createElement('span');
-    name.className = 'ac-owned-name';
-    name.textContent = meta.name;
-
-    chip.append(cvs, name);
-    if (!isEvo) {
-      const pips = document.createElement('span');
-      pips.className = 'ac-owned-pips';
-      for (let k = 1; k <= 3; k++) {
-        const pip = document.createElement('span');
-        pip.className = 'ac-owned-pip';
-        pip.dataset.on = String(k <= level);
-        pips.append(pip);
-      }
-      chip.append(pips);
-    }
-    return chip;
-  }
-
-  private buildCardOfferGrid(offers: readonly CardOffer[], snapshot: ArcadeSnapshot): void {
-    this.cardGrid.innerHTML = '';
-    this.cardGrid.style.setProperty('--ac-offer-count', String(offers.length));
+  private buildCards(offers: readonly CardOffer[], s: ArcadeSnapshot): void {
+    this.cardRow.replaceChildren();
     this.cardCanvases = [];
-
-    offers.forEach((offer, index) => {
-      const meta = CARD_CATALOG[offer.id];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ac-card-btn';
-      btn.dataset.kind = offer.kind;
-      btn.dataset.index = String(index);
-      btn.style.setProperty('--ac-idx', String(index));
-
-      // 上部バー（種類＋キーボード番号）
-      const top = document.createElement('div');
-      top.className = 'ac-card-top';
-      const kindSpan = document.createElement('span');
-      kindSpan.textContent = offer.kind === 'evolve' ? '金カード・進化' : cardKindLabel(offer.kind);
-      const keySpan = document.createElement('span');
-      keySpan.className = 'ac-card-key';
-      keySpan.textContent = String(index + 1);
-      top.append(kindSpan, keySpan);
-
-      // 動くイラストキャンバス
-      const artWrap = document.createElement('div');
-      artWrap.className = 'ac-card-art-wrap';
-      const artCanvas = document.createElement('canvas');
-      artCanvas.className = 'ac-card-art';
-      artCanvas.width = 320;
-      artCanvas.height = 200;
-      artWrap.append(artCanvas);
-      const artCtx = artCanvas.getContext('2d');
-      if (artCtx) {
-        drawCardArt(artCtx, offer.id, artCanvas.width, artCanvas.height, 0);
-        this.cardCanvases.push({ id: offer.id, canvas: artCanvas, ctx: artCtx });
-      }
-
-      // テキスト本体（名前・Lv・一言・進化相方）
-      const body = document.createElement('div');
-      body.className = 'ac-card-body';
-
-      const titleRow = document.createElement('div');
-      titleRow.className = 'ac-card-title-row';
-      const nameEl = document.createElement('span');
-      nameEl.className = 'ac-card-name';
-      nameEl.textContent = meta.name;
-
-      const lvEl = document.createElement('span');
-      lvEl.className = 'ac-card-lv';
-      if (offer.kind === 'evolve') {
-        lvEl.textContent = 'EVO';
+    this.cardRow.dataset.n = String(offers.length);
+    const wide = this.layout.kind === 'portrait';
+    offers.forEach((o, i) => {
+      const meta = CARD_CATALOG[o.id];
+      const b = el('button', 'ac-card');
+      b.type = 'button';
+      b.dataset.kind = o.kind;
+      b.dataset.id = o.id;
+      b.style.setProperty('--i', String(i));
+      b.style.setProperty('--tilt', `${[-1.6, 0.8, -0.7, 1.5][i % 4]}deg`);
+      const art = el('canvas', 'ac-card-art');
+      const px = Math.min(2, window.devicePixelRatio || 1);
+      art.width = Math.round((wide ? 360 : 300) * px);
+      art.height = Math.round((wide ? 150 : 430) * px);
+      const ctx = art.getContext('2d');
+      if (ctx) this.cardCanvases.push({ id: o.id, canvas: art, ctx });
+      const txt = el('div', 'ac-card-txt');
+      txt.append(el('b', 'ac-card-name', meta.name), el('span', 'ac-card-desc', meta.levelDesc[o.nextLevel - 1] ?? meta.shortDesc));
+      const foot = el('div', 'ac-card-foot');
+      if (isEvolutionId(o.id) && meta.recipe) {
+        foot.append(this.icon(meta.recipe[0]), el('i', 'ac-plus', '+'), this.icon(meta.recipe[1]));
       } else {
-        const curLv = offer.nextLevel - 1;
+        const pips = el('span', 'ac-pips');
         for (let k = 1; k <= 3; k++) {
-          const pip = document.createElement('span');
-          pip.className = 'ac-lv-pip';
-          pip.dataset.state = k <= curLv ? 'owned' : k === offer.nextLevel ? 'next' : 'empty';
-          lvEl.append(pip);
+          const p = el('i', '');
+          p.dataset.on = k < o.nextLevel ? 'had' : k === o.nextLevel ? 'new' : 'no';
+          pips.append(p);
         }
-        const lvTxt = document.createElement('span');
-        lvTxt.textContent = `Lv${offer.nextLevel}`;
-        lvEl.append(lvTxt);
-      }
-      titleRow.append(nameEl, lvEl);
-
-      const descEl = document.createElement('p');
-      descEl.className = 'ac-card-desc';
-      descEl.textContent = meta.levelDesc[offer.nextLevel - 1] ?? meta.shortDesc;
-
-      body.append(titleRow, descEl);
-
-      // 進化相方バッジ（通常カード）または進化元レシピ（金カード）
-      const partnerId = offer.partner ?? meta.partner;
-      if (isEvolutionId(offer.id) && meta.recipe) {
-        const partnerRow = document.createElement('div');
-        partnerRow.className = 'ac-card-partner';
-        partnerRow.dataset.ready = 'true';
-        for (const rId of meta.recipe) {
-          const pCvs = document.createElement('canvas');
-          pCvs.width = 48;
-          pCvs.height = 48;
-          const pCtx = pCvs.getContext('2d');
-          if (pCtx) drawCardMiniIcon(pCtx, rId, 48);
-          partnerRow.append(pCvs);
+        foot.append(pips);
+        const mate = o.partner ?? meta.partner;
+        if (mate) {
+          const m = el('span', 'ac-mate');
+          const have = s.levels[mate] > 0;
+          m.dataset.state = o.completesEvolution ? 'ready' : have ? 'have' : 'no';
+          m.append(el('i', 'ac-plus', '+'), this.icon(mate), el('em', '', o.completesEvolution ? '進化！' : '進化'));
+          m.title = `${CARD_CATALOG[mate].name}と合わせると進化`;
+          foot.append(m);
         }
-        const txt = document.createElement('span');
-        txt.textContent = `${CARD_CATALOG[meta.recipe[0]].name}＋${CARD_CATALOG[meta.recipe[1]].name}`;
-        partnerRow.append(txt);
-        body.append(partnerRow);
-      } else if (partnerId) {
-        const partnerRow = document.createElement('div');
-        partnerRow.className = 'ac-card-partner';
-        const partnerOwned = snapshot.levels[partnerId] > 0;
-        const ready = Boolean(offer.completesEvolution);
-        partnerRow.dataset.ready = String(ready);
-        const pCvs = document.createElement('canvas');
-        pCvs.width = 48;
-        pCvs.height = 48;
-        const pCtx = pCvs.getContext('2d');
-        if (pCtx) drawCardMiniIcon(pCtx, partnerId, 48);
-        const txt = document.createElement('span');
-        txt.textContent = ready
-          ? `進化OK・相方:${CARD_CATALOG[partnerId].name}`
-          : partnerOwned
-            ? `相方:${CARD_CATALOG[partnerId].name}(所持)`
-            : `相方:${CARD_CATALOG[partnerId].name}`;
-        partnerRow.append(pCvs, txt);
-        body.append(partnerRow);
       }
-
-      btn.append(top, artWrap, body);
-      btn.addEventListener('click', () => {
+      txt.append(foot);
+      b.append(art, txt, el('kbd', '', String(i + 1)));
+      b.addEventListener('click', () => {
         if (!this.canPickCards()) return;
-        btn.dataset.picked = 'true';
-        this.callbacks.onPickCard(index);
+        this.picked = i;
+        this.cb.onPickCard(i);
       });
-      btn.addEventListener('pointerenter', () => this.callbacks.onButtonHover?.());
-
-      this.cardGrid.append(btn);
+      b.addEventListener('pointerenter', () => this.cb.onButtonHover?.());
+      this.cardRow.append(b);
     });
   }
 
-  private openResult(snapshot: ArcadeSnapshot): void {
-    const saved = this.storage.saveBest(snapshot.score);
-    this.updateBestDisplays();
-
-    this.resultScoreEl.textContent = Math.floor(snapshot.score).toLocaleString('en-US');
-    this.resultBestEl.textContent = `BEST ${saved.best.toLocaleString('en-US')}`;
-    this.resultNewEl.hidden = !saved.isNew;
-
-    this.resultHighlightsEl.innerHTML = '';
-    for (const h of buildHighlights(snapshot)) {
-      const row = document.createElement('div');
-      row.className = 'ac-highlight-row';
-      row.dataset.tone = h.tone;
-      row.innerHTML = `
-        <span class="ac-highlight-label"><span class="ac-highlight-dot"></span>${h.label}</span>
-        <span class="ac-highlight-value">${h.value}</span>
-      `;
-      this.resultHighlightsEl.append(row);
+  private icon(id: AnyCardId): HTMLCanvasElement {
+    let src = this.iconCache.get(id);
+    if (!src) {
+      src = el('canvas', '');
+      src.width = src.height = 128;
+      const c = src.getContext('2d');
+      if (c) this.paintIcon(id, c);
+      this.iconCache.set(id, src);
     }
-
-    this.renderOwnedStrip(this.resultOwnedEl, snapshot);
-    this.resultOverlay.hidden = false;
+    const out = el('canvas', 'ac-icon');
+    out.width = out.height = 128;
+    out.getContext('2d')?.drawImage(src, 0, 0);
+    return out;
   }
 
-  private drawTitleBackground(): void {
-    const canvas = this.titleBgCanvas;
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(320, Math.round(rect.width));
-    const h = Math.max(240, Math.round(rect.height));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
+  private fillOwned(box: HTMLElement, s: ArcadeSnapshot): void {
+    const list: { id: AnyCardId; lv: number }[] = s.evolutions.map((id) => ({ id, lv: 0 }));
+    const used = new Set<CardId>();
+    for (const e of s.evolutions) for (const r of CARD_CATALOG[e].recipe ?? []) used.add(r);
+    for (const id of CARD_IDS) if (s.levels[id] > 0 && !used.has(id)) list.push({ id, lv: s.levels[id] });
+    box.replaceChildren(
+      ...list.map(({ id, lv }) => {
+        const d = el('div', 'ac-own');
+        d.dataset.evo = String(lv === 0);
+        d.title = CARD_CATALOG[id].name;
+        d.append(this.icon(id));
+        if (lv > 0) {
+          const p = el('span', 'ac-pips');
+          for (let k = 1; k <= 3; k++) {
+            const i = el('i', '');
+            i.dataset.on = k <= lv ? 'had' : 'no';
+            p.append(i);
+          }
+          d.append(p);
+        }
+        return d;
+      }),
+    );
+  }
+
+  // ── 結果 ──
+  openResult(s: ArcadeSnapshot, story: RunStory, photo: HTMLCanvasElement | null): void {
+    const before = this.storage.getBest();
+    const saved = this.storage.saveBest(s.score);
+    this.resultOn = true;
+    this.root.dataset.screen = 'result';
+    const box = this.resultLayer;
+    box.replaceChildren();
+    const left = el('div', 'ac-res-main');
+    left.append(el('p', 'ac-res-nick', story.nickname(s)), el('div', 'ac-res-score', '0'));
+    const diff = s.score - before;
+    left.append(el('p', 'ac-res-best', before <= 0 ? '最初の記録' : saved.isNew ? `自己新　前より +${shortPoints(diff)}` : `最高まで あと ${shortPoints(-diff)}`));
+    left.lastElementChild!.setAttribute('data-new', String(saved.isNew && before > 0));
+    const own = el('div', 'ac-owned ac-res-own');
+    this.fillOwned(own, s);
+    left.append(own);
+    box.append(left);
+    const best = story.best;
+    if (best && photo) {
+      const fig = el('figure', 'ac-photo');
+      const cap = el('figcaption', '');
+      cap.append(el('span', '', `残り ${formatTimeLeft(Math.ceil(Math.max(0, 180 - best.at)))}　${momentName(best.kind)}`));
+      if (best.kind !== 'evolve') cap.append(el('b', '', `+${shortPoints(best.points)}`));
+      fig.append(photo, cap);
+      box.append(fig);
     }
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const flags = el('div', 'ac-res-flags');
+    box.append(flags);
+    const act = el('div', 'ac-res-act');
+    const again = el('button', 'ac-go', 'もう一度');
+    again.type = 'button';
+    again.dataset.role = 'retry';
+    again.addEventListener('click', () => this.cb.onRetry());
+    again.addEventListener('pointerenter', () => this.cb.onButtonHover?.());
+    const back = el('button', 'ac-back', 'タイトルへ');
+    back.type = 'button';
+    back.addEventListener('click', () => this.cb.onTitle());
+    act.append(again, back);
+    box.append(act);
+    box.hidden = false;
+  }
 
-    const t = this.reducedMotion ? 0.5 : this.titleAnimTime;
-    ctx.fillStyle = ARCADE_COLORS.bg;
-    ctx.fillRect(0, 0, w, h);
-
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    const minSide = Math.min(w, h);
-
-    // 極細同心リング
-    ctx.strokeStyle = 'rgba(200, 214, 240, 0.1)';
-    ctx.lineWidth = 1.5;
-    for (const frac of [0.22, 0.36, 0.5]) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, minSide * frac, 0, TAU);
-      ctx.stroke();
+  /** 山の絵の上の旗（場所は描く側が決める） */
+  setFlags(list: readonly { x: number; y: number; name: string; points: number; on: boolean; big: boolean }[]): void {
+    const box = this.resultLayer.querySelector('.ac-res-flags');
+    if (!box) return;
+    while (box.children.length < list.length) {
+      const f = el('div', 'ac-flag');
+      f.append(el('span', ''), el('b', ''));
+      box.append(f);
     }
+    list.forEach((m, i) => {
+      const f = box.children[i] as HTMLElement;
+      f.style.left = `${m.x.toFixed(1)}px`;
+      f.style.top = `${m.y.toFixed(1)}px`;
+      f.dataset.on = String(m.on);
+      f.dataset.big = String(m.big);
+      if (!f.children[0]!.textContent) {
+        f.children[0]!.textContent = m.name;
+        f.children[1]!.textContent = m.points > 0 ? `+${shortPoints(m.points)}` : '';
+      }
+    });
+  }
 
-    // 軌道上をゆっくり回るドット天体群
-    const orbits = [
-      { tier: 0 as Tier, r: 0.22, speed: 0.45, offset: 0.3, size: 15 },
-      { tier: 2 as Tier, r: 0.22, speed: 0.45, offset: 3.4, size: 22 },
-      { tier: 3 as Tier, r: 0.36, speed: -0.28, offset: 1.1, size: 28 },
-      { tier: 5 as Tier, r: 0.36, speed: -0.28, offset: 4.3, size: 36 },
-      { tier: 7 as Tier, r: 0.5, speed: 0.16, offset: 2.1, size: 46 },
-    ];
-    for (const o of orbits) {
-      const a = t * o.speed + o.offset;
-      const ox = cx + Math.cos(a) * minSide * o.r;
-      const oy = cy + Math.sin(a) * minSide * o.r;
-      drawArcadePlanet(ctx, o.tier, ox, oy, o.size, t, a, false);
-    }
-
-    // 控えめな周回光線 1 本
-    const beamA = t * 0.55;
-    ctx.strokeStyle = TIER_COLORS[3]!;
-    ctx.globalAlpha = 0.22;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(beamA) * minSide * 0.12, cy + Math.sin(beamA) * minSide * 0.12);
-    ctx.lineTo(cx + Math.cos(beamA) * minSide * 0.48, cy + Math.sin(beamA) * minSide * 0.48);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
+  setResultScore(v: number): void {
+    const n = this.resultLayer.querySelector('.ac-res-score');
+    if (n) n.textContent = Math.floor(v).toLocaleString('en-US');
   }
 
   dispose(): void {
-    window.removeEventListener('resize', this.resizeHandler);
-    window.removeEventListener('orientationchange', this.resizeHandler);
+    window.removeEventListener('resize', this.onResizeWin);
+    window.removeEventListener('orientationchange', this.onResizeWin);
     this.root.remove();
   }
 }

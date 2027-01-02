@@ -6,7 +6,12 @@ import type { ArcadeInput, ArcadePhase } from '../types';
 import { AIM_MIN_RADIUS, BOARD_SIZE, HALF_BOARD } from './palette';
 
 export type InputControllerDeps = Readonly<{
-  boardCanvas: HTMLCanvasElement;
+  /** 盤面の四角（向きの計算に使う） */
+  boardCanvas: HTMLElement;
+  /** 押せる広さ。盤面の外（画面の端）を押しても、その向きへ撃てる。省くと盤面だけ */
+  surface?: HTMLElement;
+  /** 押していない時のマウスの向き（見た目だけに使う） */
+  onHover?: (angle: number | null) => void;
   slamButton: HTMLButtonElement;
   getPhase: () => ArcadePhase | 'title';
   canPickCards: () => boolean;
@@ -21,7 +26,7 @@ export type InputController = Readonly<{
 }>;
 
 export function clientToBoardLogical(
-  canvas: HTMLCanvasElement,
+  canvas: HTMLElement,
   clientX: number,
   clientY: number,
 ): { x: number; y: number } {
@@ -37,6 +42,7 @@ export function clientToBoardLogical(
 
 export function createArcadeInput(deps: InputControllerDeps): InputController {
   const { boardCanvas, slamButton } = deps;
+  const surface = deps.surface ?? boardCanvas;
   let aimPointerId: number | null = null;
   let lastAngle: number | null = null;
 
@@ -51,7 +57,7 @@ export function createArcadeInput(deps: InputControllerDeps): InputController {
       const id = aimPointerId;
       aimPointerId = null;
       try {
-        if (boardCanvas.hasPointerCapture?.(id)) boardCanvas.releasePointerCapture(id);
+        if (surface.hasPointerCapture?.(id)) surface.releasePointerCapture(id);
       } catch {
         // 未対応環境は無視
       }
@@ -78,7 +84,7 @@ export function createArcadeInput(deps: InputControllerDeps): InputController {
     aimPointerId = e.pointerId;
     lastAngle = angle;
     try {
-      boardCanvas.setPointerCapture?.(e.pointerId);
+      surface.setPointerCapture?.(e.pointerId);
     } catch {
       // 合成イベント等で失敗しても継続
     }
@@ -87,6 +93,10 @@ export function createArcadeInput(deps: InputControllerDeps): InputController {
   }
 
   function onBoardPointerMove(e: PointerEvent): void {
+    if (aimPointerId === null && e.pointerType === 'mouse' && deps.onHover) {
+      const p = clientToBoardLogical(boardCanvas, e.clientX, e.clientY);
+      deps.onHover(Math.hypot(p.x, p.y) < AIM_MIN_RADIUS ? null : Math.atan2(p.y, p.x));
+    }
     if (aimPointerId === null || e.pointerId !== aimPointerId) return;
     if (deps.getPhase() !== 'playing') {
       releaseAim();
@@ -157,13 +167,13 @@ export function createArcadeInput(deps: InputControllerDeps): InputController {
     releaseAim();
   }
 
-  boardCanvas.addEventListener('pointerdown', onBoardPointerDown);
-  boardCanvas.addEventListener('pointermove', onBoardPointerMove);
-  boardCanvas.addEventListener('pointerup', onBoardPointerEnd);
-  boardCanvas.addEventListener('pointercancel', onBoardPointerEnd);
-  boardCanvas.addEventListener('lostpointercapture', onBoardPointerEnd);
-  boardCanvas.addEventListener('touchmove', onTouchPrevent, { passive: false });
-  boardCanvas.addEventListener('contextmenu', onContextMenu);
+  surface.addEventListener('pointerdown', onBoardPointerDown);
+  surface.addEventListener('pointermove', onBoardPointerMove);
+  surface.addEventListener('pointerup', onBoardPointerEnd);
+  surface.addEventListener('pointercancel', onBoardPointerEnd);
+  surface.addEventListener('lostpointercapture', onBoardPointerEnd);
+  surface.addEventListener('touchmove', onTouchPrevent, { passive: false });
+  surface.addEventListener('contextmenu', onContextMenu);
 
   slamButton.addEventListener('pointerdown', onSlamPointerDown);
   slamButton.addEventListener('click', onSlamClick);
@@ -176,13 +186,13 @@ export function createArcadeInput(deps: InputControllerDeps): InputController {
     resetAim: releaseAim,
     dispose() {
       releaseAim();
-      boardCanvas.removeEventListener('pointerdown', onBoardPointerDown);
-      boardCanvas.removeEventListener('pointermove', onBoardPointerMove);
-      boardCanvas.removeEventListener('pointerup', onBoardPointerEnd);
-      boardCanvas.removeEventListener('pointercancel', onBoardPointerEnd);
-      boardCanvas.removeEventListener('lostpointercapture', onBoardPointerEnd);
-      boardCanvas.removeEventListener('touchmove', onTouchPrevent);
-      boardCanvas.removeEventListener('contextmenu', onContextMenu);
+      surface.removeEventListener('pointerdown', onBoardPointerDown);
+      surface.removeEventListener('pointermove', onBoardPointerMove);
+      surface.removeEventListener('pointerup', onBoardPointerEnd);
+      surface.removeEventListener('pointercancel', onBoardPointerEnd);
+      surface.removeEventListener('lostpointercapture', onBoardPointerEnd);
+      surface.removeEventListener('touchmove', onTouchPrevent);
+      surface.removeEventListener('contextmenu', onContextMenu);
 
       slamButton.removeEventListener('pointerdown', onSlamPointerDown);
       slamButton.removeEventListener('click', onSlamClick);

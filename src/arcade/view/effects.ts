@@ -1,1015 +1,797 @@
-// 4 段演出エンジン（weight 1: 合体 / 2: 連鎖 / 3: 大技・穴爆発・進化・暴走 / 4: 超新星・締め）。
-// ヒットストップ・時間スロー・画面揺れ・色反転フラッシュ・多層衝撃波・光の連鎖線・
-// 連鎖合計のスコア飛行・締め吸い込みリボンをゼロアロケーションのプールで高速描画する。
-import type { ArcadeEvent, ArcadeSnapshot } from '../types';
-import { ARCADE_COLORS, LAUNCH_RADIUS, RAINBOW_COLORS, TAU, tierColor } from './palette';
+// 起きた事（ArcadeEvent）を、止まり・揺れ・爆発・破片・点の粒・大きな言葉へ変える。
+// 描き方は知らない（scene.ts が WebGL、fallback2d.ts が 2D で読む）。
+// 大きな言葉は同時に 1 つだけ。優先順位 pri の高い方が場所を取る。
+import type { ArcadeEvent, ArcadeSnapshot, Tier } from '../types';
+import { CARD_CATALOG } from './catalog';
+import { RAINBOW_LIGHT, TAU, TIER_LIGHT, TIER_RADII, TIER_ROCK, shortPoints } from './palette';
 
-type Particle = {
-  active: boolean;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  maxLife: number;
-  size: number;
-  color: string;
-  streak: boolean;
-};
+export const PK = { spark: 0, ember: 1, shard: 2, smoke: 3, mote: 4, casing: 5 } as const;
+export const MAX_PARTICLES = 2600;
+const F = 14;
+type Rgb = readonly [number, number, number];
 
-type ShockRing = {
-  x: number;
-  y: number;
-  r0: number;
-  r1: number;
-  life: number;
-  maxLife: number;
-  width: number;
-  color: string;
-  fullScreen: boolean;
-};
+const GOLD: Rgb = [2.6, 1.55, 0.28];
+const WHITE: Rgb = [2.6, 2.4, 2.1];
+const FIRE: Rgb = [2.6, 0.85, 0.16];
+const RED: Rgb = [2.8, 0.3, 0.06];
+const ICE: Rgb = [0.6, 1.7, 2.8];
 
-type ChainBeam = {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  life: number;
-  maxLife: number;
-  color: string;
-  width: number;
-};
-
-type FlyingScore = {
-  startX: number;
-  startY: number;
-  ctrlX: number;
-  ctrlY: number;
-  points: number;
-  chain: number;
-  label: string;
-  color: string;
-  age: number;
-  holdSeconds: number;
-  flySeconds: number;
-  scale: number;
-  delivered: boolean;
-};
-
-type CenterBanner = {
-  title: string;
-  subtitle: string;
-  color: string;
-  age: number;
-  maxLife: number;
-  scale: number;
-};
-
-type FinaleRibbon = {
-  x0: number;
-  y0: number;
-  color: string;
-  age: number;
-  maxLife: number;
-};
-
-const MAX_PARTICLES = 360;
+export type Wave = { x: number; y: number; r0: number; r1: number; age: number; life: number; width: number; rgb: Rgb; full: boolean };
+export type Blast = { x: number; y: number; r0: number; r1: number; age: number; life: number; seed: number; shell: boolean; rgb: Rgb };
+export type Bolt = { x0: number; y0: number; x1: number; y1: number; age: number; life: number; width: number; rgb: Rgb };
+export type FxLight = { x: number; y: number; age: number; life: number; power: number; reach: number; rgb: Rgb };
+export type CalloutTone = 'plain' | 'gold' | 'danger' | 'ice';
+export type Callout = Readonly<{ text: string; sub: string; tone: CalloutTone; pri: number; life: number; size: number }>;
 
 export type EffectsCallbacks = Readonly<{
-  /** スコア飛行が HUD スコアへ到着した時に呼ばれる（スコア跳ね＋加算演出） */
+  /** 点の粒・合計が HUD のスコアへ着いた */
   onScoreArrive?: (points: number) => void;
-  /** 振動（スマホ実機など） */
   onHaptic?: (ms: number | readonly number[]) => void;
-  /** 穴の連打・吸収で穴を跳ねさせる */
-  onHoleBounce?: (amount: number) => void;
+  /** 画面に大きく 1 つだけ出す言葉 */
+  onCallout?: (c: Callout) => void;
+  /** この回の見せ場になりうる瞬間（写真を撮る） */
+  onMoment?: (kind: ArcadeEvent['kind'], points: number, delay: number) => void;
 }>;
 
 export class ArcadeEffects {
-  private readonly particles: Particle[] = [];
-  private readonly rings: ShockRing[] = [];
-  private readonly beams: ChainBeam[] = [];
-  private readonly flyingScores: FlyingScore[] = [];
-  private readonly finaleRibbons: FinaleRibbon[] = [];
-  private banner: CenterBanner | null = null;
-  private chainCallout: { chain: number; age: number; maxLife: number } | null = null;
+  /** 粒: x y vx vy 残り 寿命 大きさ r g b 抵抗 種類 種 向き */
+  readonly p = new Float32Array(MAX_PARTICLES * F);
+  static readonly STRIDE = F;
+  readonly waves: Wave[] = [];
+  readonly blasts: Blast[] = [];
+  readonly bolts: Bolt[] = [];
+  readonly lights: FxLight[] = [];
 
-  private hitstopLeft = 0;
-  private slowmoLeft = 0;
-  private slowmoScale = 1;
+  private head = 0;
+  private alive = 0;
+  private quality = 1;
+  private hitstop = 0;
+  private slowLeft = 0;
+  private slowScale = 1;
   private shakeAmp = 0;
   private shakeX = 0;
   private shakeY = 0;
-  private flashAlpha = 0;
-  private flashColor = '#ffffff';
-  private invertLeft = 0;
-  private lastTenNum = 0;
-  private lastTenAge = 1;
-  private timeSec = 0;
-  private reducedMotion = false;
+  private punch = 0;
+  private punchV = 0;
+  private flashK = 0;
+  private lastFlash = -9;
+  private flashRgb: Rgb = WHITE;
+  private flashX = 0;
+  private flashY = 0;
+  private hush = 0;
+  private hushTarget = 0;
+  private caK = 0;
+  private coreKick = 0;
+  private time = 0;
+  private reduced = false;
   private rng = 0x51a7c3d1;
+  private targetX = -560;
+  private targetY = -400;
+  private sayPri = 0;
+  private sayLeft = 0;
+  private sayAge = 9;
+  private readonly timers: { at: number; fn: () => void }[] = [];
+  private readonly deliveries: { at: number; points: number }[] = [];
+  bossHit = 0;
+  bossHitX = 0;
+  bossHitY = -1;
+  private tornCarry = 0;
 
-  /** スコア表示位置の論理座標（右上方向へ飛ばす） */
-  private scoreTargetX = 360;
-  private scoreTargetY = -420;
+  constructor(private readonly cb: EffectsCallbacks = {}) {}
 
-  private readonly callbacks: EffectsCallbacks;
-
-  constructor(callbacks: EffectsCallbacks = {}) {
-    this.callbacks = callbacks;
-    for (let i = 0; i < MAX_PARTICLES; i++) {
-      this.particles.push({
-        active: false,
-        x: 0,
-        y: 0,
-        vx: 0,
-        vy: 0,
-        life: 0,
-        maxLife: 1,
-        size: 3,
-        color: '#ffffff',
-        streak: false,
-      });
-    }
+  setReducedMotion(on: boolean): void {
+    this.reduced = on;
   }
-
-  setReducedMotion(reduced: boolean): void {
-    this.reducedMotion = reduced;
+  setQuality(q: number): void {
+    this.quality = q;
   }
-
-  setScoreTarget(logicalX: number, logicalY: number): void {
-    this.scoreTargetX = logicalX;
-    this.scoreTargetY = logicalY;
+  setScoreTarget(x: number, y: number): void {
+    this.targetX = x;
+    this.targetY = y;
   }
 
   reset(): void {
-    for (let i = 0; i < MAX_PARTICLES; i++) this.particles[i]!.active = false;
-    this.rings.length = 0;
-    this.beams.length = 0;
-    this.flyingScores.length = 0;
-    this.finaleRibbons.length = 0;
-    this.banner = null;
-    this.chainCallout = null;
-    this.hitstopLeft = 0;
-    this.slowmoLeft = 0;
-    this.slowmoScale = 1;
-    this.shakeAmp = 0;
-    this.shakeX = 0;
-    this.shakeY = 0;
-    this.flashAlpha = 0;
-    this.invertLeft = 0;
-    this.lastTenNum = 0;
-    this.lastTenAge = 1;
+    this.p.fill(0);
+    this.waves.length = 0;
+    this.blasts.length = 0;
+    this.bolts.length = 0;
+    this.lights.length = 0;
+    this.timers.length = 0;
+    this.deliveries.length = 0;
+    this.hitstop = this.slowLeft = this.shakeAmp = this.shakeX = this.shakeY = 0;
+    this.punch = this.punchV = this.flashK = this.hush = this.hushTarget = this.caK = this.coreKick = 0;
+    this.slowScale = 1;
+    this.sayPri = this.sayLeft = 0;
+    this.bossHit = 0;
+    this.alive = 0;
   }
 
-  /** 今のフレームで sim を進める時間倍率（0 = ヒットストップ中、0.32〜0.8 = スロー） */
+  // ── 読み取り ──
   getSimTimeScale(): number {
-    if (this.reducedMotion) return 1;
-    if (this.hitstopLeft > 0) return 0;
-    if (this.slowmoLeft > 0) return this.slowmoScale;
-    return 1;
+    if (this.reduced) return 1;
+    if (this.hitstop > 0) return 0;
+    return this.slowLeft > 0 ? this.slowScale : 1;
   }
-
   getShakeOffset(): Readonly<{ x: number; y: number }> {
     return { x: this.shakeX, y: this.shakeY };
   }
-
-  /** 背景格子の軽い閃光量（0〜1） */
-  getFieldFlash(): number {
-    return Math.min(1, this.flashAlpha * 1.4);
+  getActiveFullWaves(): readonly Readonly<{ x: number; y: number; r: number; alpha: number }>[] {
+    return this.waves
+      .filter((w) => w.full)
+      .map((w) => ({ x: w.x, y: w.y, r: ArcadeEffects.waveRadius(w), alpha: 1 - Math.max(0, w.age) / w.life }));
+  }
+  static waveRadius(w: Wave): number {
+    const t = Math.min(1, Math.max(0, w.age) / w.life);
+    return w.r0 + (w.r1 - w.r0) * (1 - (1 - t) * (1 - t) * (1 - t));
+  }
+  getZoom(): number {
+    return 1 + this.punch;
+  }
+  getHush(): number {
+    return this.hush;
+  }
+  getCa(): number {
+    return this.caK;
+  }
+  getCoreKick(): number {
+    return this.coreKick;
+  }
+  getFlash(): Readonly<{ k: number; rgb: Rgb; x: number; y: number }> {
+    return { k: this.flashK, rgb: this.flashRgb, x: this.flashX, y: this.flashY };
+  }
+  getAlive(): number {
+    return this.alive;
   }
 
-  /** 今の強い波紋の中心（背景格子の歪み演出用） */
-  getActiveFullWaves(): readonly Readonly<{ x: number; y: number; r: number; alpha: number; color: string }>[] {
-    const out: { x: number; y: number; r: number; alpha: number; color: string }[] = [];
-    for (let i = 0; i < this.rings.length; i++) {
-      const ring = this.rings[i]!;
-      if (!ring.fullScreen) continue;
-      const t = 1 - ring.life / ring.maxLife;
-      const ease = 1 - (1 - t) * (1 - t);
-      out.push({
-        x: ring.x,
-        y: ring.y,
-        r: ring.r0 + (ring.r1 - ring.r0) * ease,
-        alpha: ring.life / ring.maxLife,
-        color: ring.color,
-      });
-    }
-    return out;
-  }
-
+  // ── 道具 ──
   private rand(): number {
-    // 高速 xorshift32（Math.random より軽く再現性あり）
     let x = this.rng | 0;
     x ^= x << 13;
     x ^= x >>> 17;
     x ^= x << 5;
     this.rng = x;
-    return ((x >>> 0) % 10000) / 10000;
+    return (x >>> 0) / 4294967296;
   }
 
-  private spawnParticles(
-    x: number,
-    y: number,
-    count: number,
-    color: string,
-    speedMin: number,
-    speedMax: number,
-    sizeMin: number,
-    sizeMax: number,
-    lifeMin: number,
-    lifeMax: number,
-    streak = false,
-  ): void {
-    const actualCount = this.reducedMotion ? Math.ceil(count * 0.4) : count;
-    let spawned = 0;
-    for (let i = 0; i < MAX_PARTICLES && spawned < actualCount; i++) {
-      const p = this.particles[i]!;
-      if (p.active) continue;
+  emit(kind: number, x: number, y: number, vx: number, vy: number, life: number, size: number, c: Rgb, drag: number, k = 1): void {
+    const o = this.head * F;
+    this.head = (this.head + 1) % MAX_PARTICLES;
+    const p = this.p;
+    // 点の粒は途中で消さない（着くまでが気持ちよさ）
+    if (p[o + 4]! > 0 && p[o + 11] === PK.mote && kind !== PK.mote) return;
+    p[o] = x;
+    p[o + 1] = y;
+    p[o + 2] = vx;
+    p[o + 3] = vy;
+    p[o + 4] = life;
+    p[o + 5] = life;
+    p[o + 6] = size;
+    p[o + 7] = c[0] * k;
+    p[o + 8] = c[1] * k;
+    p[o + 9] = c[2] * k;
+    p[o + 10] = drag;
+    p[o + 11] = kind;
+    p[o + 12] = this.rand();
+    p[o + 13] = this.rand() * TAU;
+  }
+
+  private n(count: number): number {
+    const load = this.alive / MAX_PARTICLES;
+    return Math.ceil(count * this.quality * (this.reduced ? 0.4 : 1) * (load > 0.5 ? 1.5 - load : 1));
+  }
+
+  burst(kind: number, x: number, y: number, count: number, c: Rgb, v0: number, v1: number, s0: number, s1: number, l0: number, l1: number, drag: number, k = 1): void {
+    for (let i = this.n(count); i > 0; i--) {
       const a = this.rand() * TAU;
-      const spd = speedMin + this.rand() * (speedMax - speedMin);
-      p.active = true;
-      p.x = x;
-      p.y = y;
-      p.vx = Math.cos(a) * spd;
-      p.vy = Math.sin(a) * spd;
-      p.maxLife = lifeMin + this.rand() * (lifeMax - lifeMin);
-      p.life = p.maxLife;
-      p.size = sizeMin + this.rand() * (sizeMax - sizeMin);
-      p.color = color;
-      p.streak = streak;
-      spawned++;
+      const v = v0 + (v1 - v0) * Math.pow(this.rand(), 1.4);
+      const jr = this.rand() * 8;
+      this.emit(kind, x + Math.cos(a) * jr, y + Math.sin(a) * jr, Math.cos(a) * v, Math.sin(a) * v, l0 + (l1 - l0) * this.rand(), s0 + (s1 - s0) * this.rand(), c, drag, k);
     }
   }
 
-  private pushRing(
-    x: number,
-    y: number,
-    r0: number,
-    r1: number,
-    maxLife: number,
-    width: number,
-    color: string,
-    fullScreen: boolean,
-  ): void {
-    if (this.rings.length > 36) this.rings.shift();
-    this.rings.push({ x, y, r0, r1, life: maxLife, maxLife, width, color, fullScreen });
-  }
-
-  private triggerHitstop(sec: number): void {
-    if (this.reducedMotion) return;
-    this.hitstopLeft = Math.max(this.hitstopLeft, sec);
-  }
-
-  private triggerSlowmo(scale: number, sec: number): void {
-    if (this.reducedMotion) return;
-    this.slowmoScale = Math.min(this.slowmoScale, scale);
-    this.slowmoLeft = Math.max(this.slowmoLeft, sec);
-  }
-
-  private triggerShake(px: number): void {
-    const mult = this.reducedMotion ? 0.18 : 1;
-    this.shakeAmp = Math.max(this.shakeAmp, px * mult);
-  }
-
-  private triggerFlash(alpha: number, color = '#ffffff', invertSec = 0): void {
-    const mult = this.reducedMotion ? 0.25 : 1;
-    this.flashAlpha = Math.max(this.flashAlpha, alpha * mult);
-    this.flashColor = color;
-    if (!this.reducedMotion && invertSec > 0) {
-      this.invertLeft = Math.max(this.invertLeft, invertSec);
+  /** 点の粒。はじけて、少し漂い、スコアへ吸い込まれる */
+  motes(x: number, y: number, count: number, spread: number, c: Rgb = GOLD): void {
+    for (let i = this.n(count); i > 0; i--) {
+      const a = this.rand() * TAU;
+      const v = spread * (0.35 + 0.65 * this.rand());
+      this.emit(PK.mote, x, y, Math.cos(a) * v, Math.sin(a) * v, 2.6, 5.5 + this.rand() * 4, c, 4.2);
     }
   }
 
-  private spawnFlyingScore(
-    x: number,
-    y: number,
-    points: number,
-    chain: number,
-    label: string,
-    color: string,
-    scale = 1,
-  ): void {
-    if (points <= 0) return;
-    if (this.flyingScores.length > 8) {
-      const oldest = this.flyingScores.shift()!;
-      if (!oldest.delivered) this.callbacks.onScoreArrive?.(oldest.points);
-    }
-    const ctrlX = (x + this.scoreTargetX) * 0.5 - 60;
-    const ctrlY = Math.min(y, this.scoreTargetY) - 80;
-    this.flyingScores.push({
-      startX: x,
-      startY: y,
-      ctrlX,
-      ctrlY,
-      points,
-      chain,
-      label,
-      color,
-      age: 0,
-      holdSeconds: 0.26,
-      flySeconds: 0.42,
-      scale,
-      delivered: false,
-    });
+  private wave(x: number, y: number, r0: number, r1: number, life: number, width: number, rgb: Rgb, full = false, delay = 0): void {
+    if (this.waves.length > 40) this.waves.shift();
+    this.waves.push({ x, y, r0, r1, age: -delay, life, width, rgb, full });
+  }
+  blast(x: number, y: number, r0: number, r1: number, life: number, rgb: Rgb = [1, 1, 1], shell = false, delay = 0): void {
+    if (this.blasts.length > 46) this.blasts.shift();
+    this.blasts.push({ x, y, r0, r1, age: -delay, life, seed: this.rand(), shell, rgb });
+  }
+  private light(x: number, y: number, power: number, reach: number, life: number, rgb: Rgb): void {
+    if (this.lights.length > 10) this.lights.shift();
+    this.lights.push({ x, y, age: 0, life, power, reach, rgb });
+  }
+  private stop(sec: number): void {
+    if (!this.reduced) this.hitstop = Math.max(this.hitstop, sec);
+  }
+  private slow(scale: number, sec: number): void {
+    if (this.reduced) return;
+    this.slowScale = this.slowLeft > 0 ? Math.min(this.slowScale, scale) : scale;
+    this.slowLeft = Math.max(this.slowLeft, sec);
+  }
+  private shake(px: number): void {
+    this.shakeAmp = Math.max(this.shakeAmp, px * (this.reduced ? 0.18 : 1));
+  }
+  private kick(v: number): void {
+    if (!this.reduced) this.punchV += v;
+  }
+  /** 強い光は 0.34 秒に 1 回まで（1 秒 3 回を越えない） */
+  private flash(k: number, rgb: Rgb, x: number, y: number): void {
+    const near = this.time - this.lastFlash < 0.34;
+    if (k > 0.3 && !near) this.lastFlash = this.time;
+    const v = k * (this.reduced ? 0.25 : 1) * (near && k > 0.3 ? 0.3 : 1);
+    if (v < this.flashK) return;
+    this.flashK = v;
+    this.flashRgb = rgb;
+    this.flashX = x;
+    this.flashY = y;
+  }
+  private later(sec: number, fn: () => void): void {
+    this.timers.push({ at: this.time + sec, fn });
+  }
+  private deliver(points: number, sec = 0.66): void {
+    if (points > 0) this.deliveries.push({ at: this.time + sec, points });
+  }
+  private say(text: string, sub: string, tone: CalloutTone, pri: number, life: number, size = 1): void {
+    if (this.sayLeft > 0 && pri < this.sayPri) return;
+    if (this.sayLeft > 0 && pri === this.sayPri && this.sayAge < 0.12) return;
+    this.sayPri = pri;
+    this.sayLeft = life;
+    this.sayAge = 0;
+    this.cb.onCallout?.({ text, sub, tone, pri, life, size });
   }
 
+  // ── 出来事 ──
   handleEvents(events: readonly ArcadeEvent[], snapshot: ArcadeSnapshot): void {
-    for (let i = 0; i < events.length; i++) {
-      this.handleOne(events[i]!, snapshot);
-    }
+    for (const e of events) this.one(e, snapshot);
   }
 
-  private handleOne(ev: ArcadeEvent, snapshot: ArcadeSnapshot): void {
+  private shatter(x: number, y: number, tier: Tier, motes: number): void {
+    const rock = TIER_ROCK[tier]!;
+    const glow = TIER_LIGHT[tier]!;
+    const R = TIER_RADII[tier]!;
+    this.burst(PK.shard, x, y, 5 + tier * 3, rock, 70, 330, R * 0.16, R * 0.42, 0.35, 0.85, 2.4);
+    this.burst(PK.spark, x, y, 8 + tier * 3, glow, 160, 560, 2.2, 4.6, 0.16, 0.42, 3.4);
+    this.blast(x, y, R * 0.7, R * 2.1, 0.42);
+    this.motes(x, y, motes, 260 + tier * 40);
+  }
+
+  private bigBoom(x: number, y: number, k: number, rgb: Rgb, alt: Rgb): void {
+    // k = 1 で盤面の半分、2 で画面いっぱい
+    for (let i = 0; i < 4 + k * 3; i++) {
+      const a = this.rand() * TAU;
+      const d = this.rand() * 95 * k;
+      this.blast(x + Math.cos(a) * d, y + Math.sin(a) * d, 30 * k, (95 + this.rand() * 110) * k, 0.55 + this.rand() * 0.55 * k, [1, 1, 1], false, this.rand() * 0.12);
+    }
+    this.blast(x, y, 40, 330 * k, 1.0 + k * 0.5, rgb, true);
+    this.blast(x, y, 20, 230 * k, 0.9 + k * 0.35, alt, true, 0.05);
+    this.burst(PK.spark, x, y, 90 * k, rgb, 260, 1250 * Math.sqrt(k), 3, 7.5, 0.35, 1.05, 2.1);
+    this.burst(PK.spark, x, y, 40 * k, WHITE, 400, 1500 * Math.sqrt(k), 2.4, 5, 0.25, 0.7, 2.3);
+    this.burst(PK.shard, x, y, 20 * k, [0.34, 0.25, 0.2], 130, 620 * Math.sqrt(k), 7, 24, 0.7, 1.6, 1.3);
+    this.burst(PK.smoke, x, y, 9 * k, [0.16, 0.10, 0.08], 30, 190 * k, 46 * k, 92 * k, 0.9, 1.8, 1.8);
+    this.light(x, y, 5.5 * k, 360 * k, 0.9 + k * 0.3, rgb);
+  }
+
+  private one(ev: ArcadeEvent, snap: ArcadeSnapshot): void {
     const x = ev.x ?? 0;
     const y = ev.y ?? 0;
-
+    const tier = (ev.tier ?? 0) as Tier;
+    const busyHole = snap.holes.length > 0;
     switch (ev.kind) {
       case 'shot': {
-        // 発射口の小フラッシュ（控えめに）
-        this.spawnParticles(x, y, ev.auto ? 3 : 5, ev.auto ? ARCADE_COLORS.grow : '#ffffff', 60, 180, 2, 3.5, 0.1, 0.18);
+        const a = Math.atan2(-y, -x);
+        const c = TIER_LIGHT[tier]!;
+        const cnt = ev.auto ? 4 : 6;
+        for (let i = this.n(cnt); i > 0; i--) {
+          const b = a + (this.rand() - 0.5) * 0.9;
+          const v = 120 + this.rand() * 380;
+          this.emit(PK.spark, x, y, Math.cos(b) * v, Math.sin(b) * v, 0.1 + this.rand() * 0.14, 2.6, c, 3);
+        }
+        this.wave(x, y, 10, ev.auto ? 26 : 34, 0.16, 5, c);
+        if (ev.auto) {
+          const s = a + Math.PI / 2;
+          this.emit(PK.casing, x, y, Math.cos(s) * 130 - Math.cos(a) * 70, Math.sin(s) * 130 - Math.sin(a) * 70, 0.75, 4.2, [1.1, 0.72, 0.22], 1.2);
+        }
         break;
       }
-
-      case 'land': {
-        this.spawnParticles(x, y, 4, '#c8d4f0', 40, 120, 1.8, 3, 0.12, 0.22);
+      case 'land':
+        this.burst(PK.ember, x, y, 3, [0.5, 0.48, 0.44], 30, 120, 2, 4, 0.15, 0.3, 4);
         break;
-      }
-
       case 'merge': {
-        const resTier = ev.resultTier ?? ev.tier ?? 0;
-        const col = tierColor(resTier);
+        const res = (ev.resultTier ?? tier) as Tier;
+        const c = TIER_LIGHT[res]!;
+        const R = TIER_RADII[res]!;
         const chain = ev.chain ?? 1;
-        const weight = ev.weight;
-
-        // 合体した 2 星をつなぐ光の線（weight 2 以上・または連鎖 2 以上）
-        if (ev.fromPoints && ev.fromPoints.length >= 2 && (chain >= 2 || weight >= 2)) {
-          for (let j = 0; j < ev.fromPoints.length; j++) {
-            const fp = ev.fromPoints[j]!;
-            this.beams.push({
-              x0: fp.x,
-              y0: fp.y,
-              x1: x,
-              y1: y,
-              life: 0.24,
-              maxLife: 0.24,
-              color: chain >= 4 ? ARCADE_COLORS.evolve : col,
-              width: 3.5 + Math.min(4, chain),
-            });
-          }
+        const big = ev.weight >= 2 || chain >= 2;
+        if (ev.fromPoints && big) {
+          for (const f of ev.fromPoints) this.bolts.push({ x0: f.x, y0: f.y, x1: x, y1: y, age: 0, life: 0.32, width: 9 + chain * 2, rgb: c });
         }
-
-        if (weight <= 1 && chain <= 1) {
-          // 段 1: 星の近くだけ。揺れ・止まり・数字は一切無し
-          const baseR = 16 + resTier * 7;
-          this.pushRing(x, y, baseR * 0.6, baseR * 2.1, 0.24, 3.2, col, false);
-          this.spawnParticles(x, y, 8 + resTier, col, 90, 240, 2.2, 4.4, 0.16, 0.34, false);
-          this.callbacks.onHaptic?.(12);
-        } else {
-          // 段 2: 連鎖（3 連鎖から止まり 0.05s + 軽いスロー + 中央大表示）
-          const baseR = 22 + resTier * 9;
-          const chainCol = chain >= 5 ? RAINBOW_COLORS[chain % RAINBOW_COLORS.length]! : chain >= 3 ? ARCADE_COLORS.evolve : ARCADE_COLORS.reduce;
-          this.pushRing(x, y, baseR * 0.6, Math.min(260, baseR * (2.6 + chain * 0.35)), 0.34, 4.8, chainCol, false);
-          this.spawnParticles(x, y, 16 + chain * 4, chainCol, 140, 380, 2.6, 5.6, 0.2, 0.45, true);
-          this.spawnParticles(x, y, 8, '#ffffff', 120, 320, 2, 4, 0.15, 0.3, true);
-
-          if (chain >= 2) {
-            this.chainCallout = { chain, age: 0, maxLife: 0.85 };
-          }
-          if (chain >= 3) {
-            this.triggerHitstop(0.05);
-            this.triggerSlowmo(0.8, 0.22);
-            this.triggerShake(Math.min(7, 2.5 + chain * 0.9));
-            this.triggerFlash(0.16, chainCol);
-            this.callbacks.onHaptic?.(22);
-          } else {
-            this.callbacks.onHaptic?.(15);
-          }
+        this.wave(x, y, R * 0.9, Math.min(R * (big ? 2.6 : 1.9), R + 105), big ? 0.38 : 0.26, big ? 8 : 6, c);
+        this.burst(PK.spark, x, y, (big ? 14 + chain * 4 : 7) + res, c, 120, big ? 620 : 340, 2.2, big ? 5.5 : 4, 0.16, big ? 0.55 : 0.34, 3);
+        this.burst(PK.ember, x, y, 3 + res, c, 30, 160, 3, 7, 0.25, 0.6, 2.4, 0.7);
+        this.light(x, y, 1.1 + Math.min(4, res) * 0.2 + (big ? 0.5 : 0), 110 + Math.min(5, res) * 20, 0.32, c);
+        this.motes(x, y, big ? 3 + chain : 2, 200);
+        if (res >= 6) {
+          this.blast(x, y, R * 0.9, R * 2.3, 0.6, [c[0] * 0.45, c[1] * 0.45, c[2] * 0.45], true);
+          this.shake(5);
         }
+        if (chain >= 3) {
+          this.stop(0.05);
+          this.slow(0.8, 0.22);
+          this.shake(Math.min(9, 2.5 + chain));
+          this.kick(0.16 + chain * 0.03);
+          this.cb.onHaptic?.(22);
+        } else this.cb.onHaptic?.(big ? 15 : 10);
+        if (chain >= 3 && !busyHole) this.say(`${chain}`, '連鎖', chain >= 5 ? 'gold' : 'plain', 1, 0.8, Math.min(1.5, 0.72 + chain * 0.12));
         break;
       }
-
       case 'chainEnd': {
         const pts = ev.points ?? 0;
         const chain = ev.chain ?? 1;
         if (pts > 0 && chain >= 2) {
-          const col = chain >= 5 ? ARCADE_COLORS.evolve : chain >= 3 ? '#fff1a0' : '#ffffff';
-          this.spawnFlyingScore(
-            x,
-            y,
-            pts,
-            chain,
-            chain >= 3 ? `${chain} CHAIN` : '',
-            col,
-            Math.min(1.55, 1 + (chain - 2) * 0.16),
-          );
+          this.deliver(pts);
+          this.motes(x, y, 6 + chain * 3, 300);
+          if (chain >= 4 && !busyHole) this.say(`+${shortPoints(pts)}`, `${chain} 連鎖`, 'gold', 1, 0.75, Math.min(1.4, 0.72 + chain * 0.1));
+          if (chain >= 4) this.cb.onMoment?.('chainEnd', pts, 0.05);
         }
         break;
       }
-
       case 'destroy': {
-        // 減らす武器で星を点に変えた（爽快な刈り取りフラッシュ）
-        const col = ev.by === 'laser' || ev.by === 'starfan' ? ARCADE_COLORS.reduce : ARCADE_COLORS.evolve;
-        this.pushRing(x, y, 8, 42, 0.2, 3, col, false);
-        this.spawnParticles(x, y, 10, col, 120, 310, 2.4, 4.8, 0.14, 0.3, true);
-        if (ev.points && ev.points >= 400) {
-          this.callbacks.onScoreArrive?.(ev.points);
-        }
+        const gun = ev.by === 'laser' || ev.by === 'starfan';
+        this.shatter(x, y, tier, 4 + tier * 2);
+        this.wave(x, y, 8, TIER_RADII[tier]! * 2.4, 0.24, 8, gun ? ICE : FIRE);
+        this.light(x, y, 1.6, 120, 0.22, gun ? ICE : FIRE);
+        this.deliver(ev.points ?? 0, 0.55);
+        if (!gun) this.shake(1.6);
         break;
       }
-
       case 'explosion': {
-        const col = ARCADE_COLORS.warn;
-        this.pushRing(x, y, 14, 115, 0.34, 6.5, col, false);
-        this.pushRing(x, y, 8, 86, 0.24, 3.5, '#ffffff', false);
-        this.spawnParticles(x, y, 26, col, 160, 440, 3, 6.5, 0.22, 0.48, true);
-        this.spawnParticles(x, y, 12, '#ffffff', 140, 360, 2, 4, 0.16, 0.32, true);
-        this.triggerShake(4.5);
-        this.callbacks.onHaptic?.(18);
+        this.blast(x, y, 24, 105, 0.5);
+        this.blast(x + 22, y - 16, 14, 66, 0.42, [1, 1, 1], false, 0.05);
+        this.blast(x - 20, y + 18, 14, 60, 0.46, [1, 1, 1], false, 0.09);
+        this.wave(x, y, 14, 150, 0.34, 16, FIRE);
+        this.burst(PK.spark, x, y, 24, FIRE, 200, 720, 2.6, 6, 0.2, 0.5, 2.8);
+        this.burst(PK.smoke, x, y, 3, [0.1, 0.085, 0.08], 20, 90, 24, 42, 0.6, 1.1, 2);
+        this.light(x, y, 3, 190, 0.4, FIRE);
+        this.shake(5);
+        this.cb.onHaptic?.(18);
         break;
       }
-
       case 'cometHit': {
-        // 虹の彗星: まとめて合体する虹の閃光線
-        if (ev.fromPoints) {
-          for (let j = 0; j < ev.fromPoints.length; j++) {
-            const fp = ev.fromPoints[j]!;
-            this.beams.push({
-              x0: fp.x,
-              y0: fp.y,
-              x1: x,
-              y1: y,
-              life: 0.36,
-              maxLife: 0.36,
-              color: RAINBOW_COLORS[j % RAINBOW_COLORS.length]!,
-              width: 6,
-            });
+        ev.fromPoints?.forEach((f, i) => this.bolts.push({ x0: f.x, y0: f.y, x1: x, y1: y, age: 0, life: 0.5, width: 20, rgb: RAINBOW_LIGHT[i % 7]! }));
+        RAINBOW_LIGHT.forEach((c, i) => {
+          this.burst(PK.spark, x, y, 9, c, 220, 900, 3, 7, 0.3, 0.75, 2.4);
+          if (i % 3 === 0) this.wave(x, y, 16, 110 + i * 34, 0.4 + i * 0.05, 11, c);
+        });
+        this.light(x, y, 4, 260, 0.5, WHITE);
+        this.stop(0.055);
+        this.shake(7);
+        this.kick(0.3);
+        this.flash(0.22, WHITE, x, y);
+        this.motes(x, y, 22, 420);
+        this.deliver(ev.points ?? 0);
+        if ((ev.points ?? 0) >= 40000 && !busyHole) this.say(`+${shortPoints(ev.points ?? 0)}`, '虹の彗星', 'gold', 2, 0.9, 0.95);
+        this.cb.onHaptic?.(25);
+        break;
+      }
+      case 'holeOpen':
+        this.wave(x, y, 260, 20, 0.45, 16, FIRE);
+        this.burst(PK.spark, x, y, 26, FIRE, 90, 420, 2.4, 5, 0.25, 0.55, 2.4);
+        this.shake(6);
+        this.kick(-0.35);
+        this.caK = Math.max(this.caK, 0.006);
+        break;
+      case 'holeEat': {
+        const c = TIER_LIGHT[tier]!;
+        this.burst(PK.spark, x, y, 8 + tier * 2, c, 180, 620, 2.4, 5.4, 0.16, 0.4, 2.6);
+        this.wave(x, y, 130 + tier * 12, 26, 0.22, 9, c);
+        this.shake(1.5 + tier * 1.1);
+        this.kick(0.05 + tier * 0.03);
+        break;
+      }
+      case 'holeMash':
+        this.wave(x, y, 36, 210, 0.3, 14, [1.9, 0.9, 0.3]);
+        this.burst(PK.spark, x, y, 12, [2.4, 1.3, 0.5], 260, 820, 2.4, 5.4, 0.14, 0.34, 2.4);
+        this.shake(4.5);
+        this.kick(0.16);
+        this.caK = Math.max(this.caK, 0.004);
+        this.cb.onHaptic?.(14);
+        break;
+      case 'holeCollapse':
+        // ため。音も光も引いて、点だけが残る
+        this.wave(x, y, 420, 8, 0.4, 20, WHITE);
+        this.hushTarget = 1;
+        this.slow(0.55, 0.42);
+        this.kick(-0.5);
+        this.later(0.8, () => {
+          this.hushTarget = 0;
+        });
+        break;
+      case 'holeBurst': {
+        const pts = ev.points ?? 0;
+        const k = Math.min(1.7, 1 + (ev.count ?? 0) * 0.03);
+        this.hushTarget = 0;
+        this.hush = 0;
+        this.stop(0.12);
+        this.slow(0.5, 0.42);
+        this.shake(14);
+        this.kick(1.1);
+        this.caK = 0.016;
+        this.flash(1.1, [1.7, 1.25, 0.75], x, y);
+        this.wave(x, y, 20, 900, 0.95, 34, GOLD, true);
+        this.wave(x, y, 10, 560, 0.7, 18, WHITE, true, 0.05);
+        this.wave(x, y, 10, 420, 0.8, 12, FIRE, false, 0.14);
+        this.bigBoom(x, y, k, [2.6, 1.05, 0.2], [0.9, 1.3, 2.4]);
+        // 点の雨: ためた点が噴き上がってスコアへ流れ込む
+        for (let i = 0; i < 6; i++) this.later(0.05 + i * 0.09, () => this.motes(x, y, 30 + (ev.count ?? 0) * 2, 620 - i * 50));
+        this.deliver(pts, 0.9);
+        if (pts > 0) this.say(`+${shortPoints(pts)}`, '', 'gold', 3, 1.5, 1.55);
+        this.cb.onMoment?.('holeBurst', pts, 0.2);
+        this.cb.onHaptic?.([35, 25, 50]);
+        break;
+      }
+      case 'slam':
+        this.stop(0.12);
+        this.slow(0.45, 0.42);
+        this.shake(13);
+        this.kick(-0.9);
+        this.caK = 0.013;
+        this.flash(0.7, [0.7, 1.3, 1.9], 0, 0);
+        this.wave(0, 0, 760, 44, 0.55, 40, ICE, true);
+        this.wave(0, 0, 44, 620, 0.6, 24, WHITE, true, 0.28);
+        this.wave(0, 0, 520, 30, 0.42, 18, ICE, false, 0.06);
+        for (const b of snap.bodies) {
+          const d = Math.hypot(b.x, b.y) || 1;
+          for (let i = this.n(3); i > 0; i--) this.emit(PK.spark, b.x, b.y, (-b.x / d) * (300 + this.rand() * 700), (-b.y / d) * (300 + this.rand() * 700), 0.2 + this.rand() * 0.25, 4, ICE, 0.5);
+        }
+        this.light(0, 0, 6, 420, 0.8, ICE);
+        this.later(0.26, () => this.kick(1.2));
+        this.say('重力崩壊', '', 'ice', 3, 0.95, 1);
+        this.cb.onHaptic?.([40, 20, 45]);
+        break;
+      case 'evolve': {
+        this.stop(0.12);
+        this.shake(13);
+        this.kick(1.1);
+        this.caK = 0.014;
+        this.flash(1.0, [2.0, 1.35, 0.35], 0, 0);
+        this.wave(0, 0, 30, 900, 0.9, 40, GOLD, true);
+        this.wave(0, 0, 20, 620, 0.7, 20, WHITE, true, 0.08);
+        this.blast(0, 0, 40, 620, 1.5, GOLD, true);
+        for (let i = 0; i < 5; i++) this.later(i * 0.1, () => this.burst(PK.spark, 0, 0, 46, GOLD, 300, 1500, 3, 7, 0.5, 1.2, 1.5));
+        this.light(0, 0, 7, 600, 1.2, GOLD);
+        this.say(ev.card ? CARD_CATALOG[ev.card].name : '進化', '', 'gold', 4, 1.5, 1.15);
+        this.cb.onMoment?.('evolve', 250000, 0.25);
+        this.cb.onHaptic?.([30, 30, 60]);
+        break;
+      }
+      case 'overdrive':
+        this.stop(0.14);
+        this.slow(0.5, 0.4);
+        this.shake(16);
+        this.kick(1.2);
+        this.caK = 0.016;
+        this.flash(0.9, [2.2, 0.5, 0.12], 0, 0);
+        this.wave(0, 0, 44, 900, 0.85, 40, RED, true);
+        this.wave(0, 0, 30, 640, 0.6, 20, WHITE, true, 0.07);
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * TAU + this.rand() * 0.3;
+          const d = 300 + this.rand() * 70;
+          this.blast(Math.cos(a) * d, Math.sin(a) * d, 20, 90 + this.rand() * 60, 0.7, [1, 1, 1], false, 0.06 + this.rand() * 0.16);
+        }
+        this.burst(PK.spark, 0, 0, 150, RED, 400, 1500, 3, 7, 0.4, 0.9, 1.5);
+        this.light(0, 0, 7, 500, 0.9, RED);
+        this.say('暴走', '', 'danger', 3, 1.1, 1.35);
+        this.cb.onHaptic?.(45);
+        break;
+      case 'supernova': {
+        const pts = ev.points ?? 0;
+        // 一瞬、星が点まで縮んで十字に光る → 大爆発 → 残骸の殻が残る
+        this.stop(0.2);
+        this.slow(0.32, 0.95);
+        this.shake(20);
+        this.caK = 0.02;
+        this.wave(x, y, 340, 6, 0.18, 26, WHITE);
+        this.wave(x, y, 10, 1150, 1.25, 46, WHITE, true, 0.14);
+        this.wave(x, y, 10, 820, 1.05, 30, GOLD, true, 0.22);
+        this.wave(x, y, 10, 560, 0.95, 22, ICE, true, 0.32);
+        this.light(x, y, 9, 700, 1.9, [2.4, 2.0, 1.5]);
+        this.star(x, y, 1);
+        this.later(this.reduced ? 0 : 0.15, () => {
+          this.flash(1.35, [1.9, 1.7, 1.45], x, y);
+          this.kick(1.7);
+          this.bigBoom(x, y, 2, [2.7, 1.2, 0.3], [0.5, 1.2, 2.8]);
+          this.blast(x, y, 60, 760, 2.5, [2.2, 0.55, 0.9], true, 0.1);
+        });
+        for (let i = 0; i < 7; i++) this.later(0.3 + i * 0.1, () => this.motes(x, y, 42, 760 - i * 50));
+        this.deliver(pts, 1.1);
+        this.later(0.16, () => this.say('超新星', pts > 0 ? `+${shortPoints(pts)}` : '', 'gold', 4, 1.9, 1.3));
+        this.cb.onMoment?.('supernova', pts, 0.42);
+        this.cb.onHaptic?.([60, 30, 80]);
+        break;
+      }
+      case 'overLimitStart':
+        this.wave(0, 0, 300, 380, 0.5, 16, RED);
+        this.shake(3);
+        break;
+      case 'swarmWarn':
+        this.shake(7);
+        this.say('大群', '', 'danger', 3, 1.3, 1.25);
+        this.cb.onHaptic?.([20, 40, 20, 40, 30]);
+        break;
+      case 'swarmStart':
+        this.shake(10);
+        this.kick(-0.5);
+        break;
+      case 'bossWarn':
+        this.shake(8);
+        this.say('巨星、来る', '', 'danger', 4, 1.5, 1);
+        this.cb.onHaptic?.([60, 60, 60]);
+        break;
+      case 'bossAppear':
+        this.shake(14);
+        this.kick(-0.9);
+        this.wave(x, y, 60, 700, 0.9, 34, RED, true);
+        break;
+      case 'bossHit': {
+        const b = snap.boss;
+        const bx = b?.x ?? x;
+        const by = b?.y ?? y;
+        const d = Math.hypot(x - bx, y - by) || 1;
+        const nx = (x - bx) / d;
+        const ny = (y - by) / d;
+        this.bossHit = 1;
+        this.bossHitX = nx;
+        this.bossHitY = ny;
+        for (let i = this.n(7); i > 0; i--) {
+          const a = Math.atan2(ny, nx) + (this.rand() - 0.5) * 1.7;
+          const v = 160 + this.rand() * 560;
+          this.emit(PK.spark, x, y, Math.cos(a) * v, Math.sin(a) * v, 0.2 + this.rand() * 0.35, 4.4, FIRE, 2.2);
+          if (i % 3 === 0) this.emit(PK.shard, x, y, Math.cos(a) * v * 0.6, Math.sin(a) * v * 0.6, 0.6 + this.rand() * 0.5, 5 + this.rand() * 10, [0.26, 0.2, 0.18], 1.4);
+        }
+        this.blast(x, y, 10, 44 + this.rand() * 22, 0.34);
+        this.light(x, y, 1.9, 150, 0.2, FIRE);
+        this.shake(3);
+        break;
+      }
+      case 'bossBreak': {
+        const pts = ev.points ?? 0;
+        this.stop(0.24);
+        this.slow(0.26, 1.25);
+        this.shake(26);
+        this.caK = 0.026;
+        this.star(x, y, 1.5);
+        this.wave(x, y, 10, 1300, 1.3, 60, WHITE, true, 0.12);
+        this.wave(x, y, 10, 980, 1.2, 40, FIRE, true, 0.24);
+        this.wave(x, y, 10, 680, 1.1, 30, GOLD, true, 0.38);
+        this.light(x, y, 11, 900, 2.3, [2.6, 1.7, 0.9]);
+        this.later(this.reduced ? 0 : 0.14, () => {
+          this.flash(1.55, [2.0, 1.55, 1.1], x, y);
+          this.kick(2.1);
+          this.bigBoom(x, y, 2.5, [2.9, 0.95, 0.16], [2.6, 1.9, 0.9]);
+          this.burst(PK.shard, x, y, 90, [0.36, 0.26, 0.21], 180, 1250, 12, 46, 1.0, 2.3, 0.8);
+          this.blast(x, y, 80, 900, 2.8, [2.6, 0.7, 0.16], true, 0.12);
+        });
+        for (let i = 0; i < 9; i++) this.later(0.35 + i * 0.11, () => this.motes(x, y, 48, 900 - i * 60));
+        this.deliver(pts, 1.2);
+        this.later(0.2, () => this.say('粉砕', pts > 0 ? `+${shortPoints(pts)}` : '', 'gold', 5, 2.1, 1.6));
+        this.cb.onMoment?.('bossBreak', pts * 1.5, 0.45);
+        this.cb.onHaptic?.([80, 40, 120]);
+        break;
+      }
+      case 'bossEscape':
+        this.shake(12);
+        this.flash(0.4, [1.6, 0.2, 0.05], 0, 0);
+        this.say('逃げられた', '', 'danger', 3, 1.2, 0.9);
+        break;
+      case 'finaleStart':
+        this.stop(0.14);
+        this.shake(14);
+        this.kick(-0.8);
+        this.wave(0, 0, 900, 44, 0.8, 40, GOLD, true);
+        this.caK = 0.01;
+        this.say('そこまで', '', 'plain', 4, 1.2, 1.1);
+        break;
+      case 'finaleEat': {
+        const c = TIER_LIGHT[tier]!;
+        this.coreKick = Math.min(1.6, this.coreKick + 0.35);
+        this.wave(0, 0, 50, 130 + tier * 30, 0.35, 12, c);
+        this.burst(PK.spark, 0, 0, 10 + tier * 4, c, 300, 900, 2.6, 6, 0.25, 0.6, 2);
+        this.motes(0, 0, 5 + tier * 2, 420, c);
+        this.light(0, 0, 2.4, 300, 0.25, c);
+        this.shake(2 + tier * 0.8);
+        break;
+      }
+      case 'over':
+        this.flash(1.0, [1.9, 1.35, 0.6], 0, 0);
+        this.wave(0, 0, 30, 1100, 1.2, 40, GOLD, true);
+        this.bigBoom(0, 0, 1.5, GOLD, WHITE);
+        break;
+      default:
+        break;
+    }
+  }
+
+  /** 十字の光。爆発の直前に 1 回だけ */
+  private star(x: number, y: number, k: number): void {
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI + 0.12;
+      const L = (i % 2 === 0 ? 620 : 300) * k;
+      this.bolts.push({ x0: x - Math.cos(a) * L, y0: y - Math.sin(a) * L, x1: x + Math.cos(a) * L, y1: y + Math.sin(a) * L, age: 0, life: 0.34, width: 26 * k, rgb: [3.4, 3.0, 2.5] });
+    }
+  }
+
+  // ── 時間 ──
+  update(dt: number, snap: ArcadeSnapshot): void {
+    this.time += dt;
+    for (let i = this.timers.length - 1; i >= 0; i--) {
+      const t = this.timers[i]!;
+      if (this.time >= t.at) {
+        this.timers.splice(i, 1);
+        t.fn();
+      }
+    }
+    for (let i = this.deliveries.length - 1; i >= 0; i--) {
+      const d = this.deliveries[i]!;
+      if (this.time >= d.at) {
+        this.deliveries.splice(i, 1);
+        this.cb.onScoreArrive?.(d.points);
+      }
+    }
+    let rest = dt;
+    if (this.hitstop > 0) {
+      const used = Math.min(this.hitstop, rest);
+      this.hitstop -= used;
+      if (this.hitstop < 1e-6) this.hitstop = 0;
+      rest -= used;
+    }
+    if (this.slowLeft > 0) this.slowLeft = Math.max(0, this.slowLeft - rest);
+    this.sayAge += dt;
+    if (this.sayLeft > 0) this.sayLeft = Math.max(0, this.sayLeft - dt);
+
+    // 揺れ
+    let rumble = 0;
+    for (const h of snap.holes) rumble = Math.max(rumble, h.stage === 'eating' ? 0.8 + h.frenzy * 5.5 : 0);
+    if (snap.swarm) rumble = Math.max(rumble, snap.swarm.stage === 'warning' ? 3.2 : 2.2);
+    if (snap.boss?.stage === 'breaking') rumble = Math.max(rumble, 9);
+    if (snap.heat > 80) rumble = Math.max(rumble, (snap.heat - 80) * 0.12);
+    if (this.reduced) rumble *= 0.15;
+    const amp = this.shakeAmp + (snap.phase === 'playing' ? rumble : 0);
+    if (amp > 0.05) {
+      const a = this.rand() * TAU;
+      this.shakeX = Math.cos(a) * amp;
+      this.shakeY = Math.sin(a) * amp;
+    } else this.shakeX = this.shakeY = 0;
+    this.shakeAmp *= Math.exp(-dt * 7);
+    if (this.shakeAmp < 0.05) this.shakeAmp = 0;
+
+    this.punchV += (-this.punch * 190 - this.punchV * 17) * Math.min(dt, 0.03);
+    this.punch += this.punchV * Math.min(dt, 0.03);
+    this.flashK *= Math.exp(-dt * 5.2);
+    if (this.flashK < 0.003) this.flashK = 0;
+    this.caK *= Math.exp(-dt * 5);
+    this.hush += (this.hushTarget - this.hush) * Math.min(1, dt * 14);
+    this.coreKick *= Math.exp(-dt * 5);
+    this.bossHit *= Math.exp(-dt * 11);
+
+    const age = <T extends { age: number; life: number }>(l: T[]): void => {
+      let w = 0;
+      for (let i = 0; i < l.length; i++) {
+        const e = l[i]!;
+        e.age += dt;
+        if (e.age < e.life) l[w++] = e;
+      }
+      l.length = w;
+    };
+    age(this.waves);
+    age(this.blasts);
+    age(this.bolts);
+    age(this.lights);
+
+    this.tear(dt, snap);
+    this.step(dt, snap);
+  }
+
+  /** 穴に引かれる星から、ちぎれた粒が流れ込む */
+  private tear(dt: number, snap: ArcadeSnapshot): void {
+    if (snap.holes.length === 0 && snap.phase !== 'finale') return;
+    this.tornCarry += dt * 60;
+    if (this.tornCarry < 1) return;
+    this.tornCarry = 0;
+    if (snap.phase === 'finale') {
+      for (const b of snap.bodies) {
+        if (this.rand() > 0.5 * this.quality) continue;
+        this.emit(PK.ember, b.x, b.y, -b.x * 1.6 + b.y * 0.9, -b.y * 1.6 - b.x * 0.9, 0.4, 5, TIER_LIGHT[b.tier]!, 0.4, 0.7);
+      }
+      return;
+    }
+    for (const h of snap.holes) {
+      if (h.stage !== 'eating') continue;
+      for (const b of snap.bodies) {
+        if (b.tier > h.maxTier) continue;
+        const dx = h.x - b.x;
+        const dy = h.y - b.y;
+        const d = Math.hypot(dx, dy);
+        if (d > h.pullRadius || d < 1) continue;
+        const near = 1 - d / h.pullRadius;
+        if (this.rand() > (0.25 + near) * this.quality) continue;
+        const ux = dx / d;
+        const uy = dy / d;
+        const v = 190 + near * 420 + h.frenzy * 260;
+        const sx = b.x + ux * b.radius * 0.8 + (this.rand() - 0.5) * b.radius;
+        const sy = b.y + uy * b.radius * 0.8 + (this.rand() - 0.5) * b.radius;
+        this.emit(PK.spark, sx, sy, ux * v - uy * v * 0.55, uy * v + ux * v * 0.55, 0.18 + Math.min(0.4, d / v), 4 + near * 3, TIER_LIGHT[b.tier]!, 0);
+      }
+    }
+  }
+
+  private step(dt: number, snap: ArcadeSnapshot): void {
+    const p = this.p;
+    let alive = 0;
+    let arrived = 0;
+    for (let o = 0; o < p.length; o += F) {
+      const life = p[o + 4]!;
+      if (life <= 0) continue;
+      alive++;
+      const nl = life - dt;
+      p[o + 4] = nl;
+      if (nl <= 0) continue;
+      const kind = p[o + 11]!;
+      let vx = p[o + 2]!;
+      let vy = p[o + 3]!;
+      const k = Math.exp(-p[o + 10]! * dt);
+      vx *= k;
+      vy *= k;
+      if (kind === PK.mote) {
+        const age = p[o + 5]! - nl;
+        const wait = 0.16 + p[o + 12]! * 0.34;
+        if (age > wait) {
+          const dx = this.targetX - p[o]!;
+          const dy = this.targetY - p[o + 1]!;
+          const d = Math.hypot(dx, dy) || 1;
+          const v = 260 + (age - wait) * 3400;
+          const m = Math.min(1, dt * (5 + (age - wait) * 26));
+          vx += ((dx / d) * v - vx) * m;
+          vy += ((dy / d) * v - vy) * m;
+          if (d < Math.max(26, v * dt * 1.2)) {
+            p[o + 4] = 0;
+            arrived++;
+            continue;
           }
         }
-        for (let r = 0; r < 3; r++) {
-          this.pushRing(x, y, 16, 170 + r * 45, 0.36 + r * 0.08, 5.5 - r, RAINBOW_COLORS[(r * 2) % RAINBOW_COLORS.length]!, false);
+      } else if (kind === PK.spark || kind === PK.ember) {
+        for (const h of snap.holes) {
+          if (h.stage !== 'eating') continue;
+          const dx = h.x - p[o]!;
+          const dy = h.y - p[o + 1]!;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > h.pullRadius * h.pullRadius) continue;
+          if (d2 < h.radius * h.radius * 0.8) {
+            p[o + 4] = 0;
+            break;
+          }
+          const d = Math.sqrt(d2);
+          const g = (2600 * dt) / d;
+          vx += dx * g;
+          vy += dy * g;
         }
-        for (let c = 0; c < RAINBOW_COLORS.length; c++) {
-          this.spawnParticles(x, y, 5, RAINBOW_COLORS[c]!, 160, 460, 3, 6.5, 0.24, 0.52, true);
-        }
-        this.triggerHitstop(0.055);
-        this.triggerShake(6);
-        this.triggerFlash(0.24, '#ffffff');
-        if (ev.points) this.spawnFlyingScore(x, y, ev.points, 3, 'COMET!', '#ffffff', 1.25);
-        this.callbacks.onHaptic?.(25);
-        break;
       }
-
-      case 'holeOpen': {
-        this.pushRing(x, y, 140, 24, 0.38, 6, ARCADE_COLORS.warn, false);
-        this.spawnParticles(x, y, 22, ARCADE_COLORS.warn, 90, 260, 2.5, 5, 0.22, 0.45, true);
-        this.triggerShake(4);
-        break;
-      }
-
-      case 'holeEat': {
-        this.callbacks.onHoleBounce?.(0.65);
-        const col = ev.tier !== undefined ? tierColor(ev.tier) : ARCADE_COLORS.evolve;
-        this.spawnParticles(x, y, 10, col, 120, 300, 2.5, 5, 0.16, 0.32, true);
-        this.pushRing(x, y, 48, 12, 0.18, 3.2, col, false);
-        break;
-      }
-
-      case 'holeMash': {
-        this.callbacks.onHoleBounce?.(0.9);
-        this.pushRing(x, y, 28, 110, 0.22, 4.5, ARCADE_COLORS.evolve, false);
-        this.spawnParticles(x, y, 10, '#ffffff', 160, 340, 2.2, 4.5, 0.12, 0.24, true);
-        this.triggerShake(2.5);
-        this.callbacks.onHaptic?.(14);
-        break;
-      }
-
-      case 'holeCollapse': {
-        this.pushRing(x, y, 220, 12, 0.28, 8, '#ffffff', false);
-        this.triggerShake(5);
-        break;
-      }
-
-      case 'holeBurst': {
-        // 段 3: 穴の大爆発！全画面波紋・0.12s 止まり・12px 揺れ・白金フラッシュ・大スコア飛行
-        this.triggerHitstop(0.12);
-        this.triggerSlowmo(0.55, 0.32);
-        this.triggerShake(12);
-        this.triggerFlash(0.62, '#fff5d0', 0.05);
-        this.pushRing(x, y, 24, 560, 0.62, 12, ARCADE_COLORS.evolve, true);
-        this.pushRing(x, y, 18, 440, 0.48, 7, '#ffffff', true);
-        this.pushRing(x, y, 12, 320, 0.36, 5, ARCADE_COLORS.warn, true);
-        this.spawnParticles(x, y, 64, ARCADE_COLORS.evolve, 220, 680, 3.5, 8, 0.35, 0.85, true);
-        this.spawnParticles(x, y, 36, '#ffffff', 280, 740, 2.5, 6, 0.25, 0.62, true);
-        const pts = ev.points ?? 0;
-        const cnt = ev.count ?? 0;
-        this.banner = {
-          title: 'HOLE BURST!',
-          subtitle: cnt > 0 ? `${cnt}個吸収  +${pts.toLocaleString('en-US')}` : `+${pts.toLocaleString('en-US')}`,
-          color: ARCADE_COLORS.evolve,
-          age: 0,
-          maxLife: 1.15,
-          scale: 1.1,
-        };
-        if (pts > 0) this.spawnFlyingScore(x, y, pts, 5, 'HOLE BURST', ARCADE_COLORS.evolve, 1.5);
-        this.callbacks.onHaptic?.([35, 25, 50]);
-        break;
-      }
-
-      case 'slam': {
-        // 段 3: 重力崩壊大技！全画面波紋・0.12s 止まり・12px 揺れ・一瞬の反転
-        this.triggerHitstop(0.12);
-        this.triggerSlowmo(0.5, 0.38);
-        this.triggerShake(12);
-        this.triggerFlash(0.58, ARCADE_COLORS.reduce, 0.055);
-        this.pushRing(0, 0, 48, 560, 0.58, 12, ARCADE_COLORS.reduce, true);
-        this.pushRing(0, 0, 36, 460, 0.45, 7, '#ffffff', true);
-        this.pushRing(0, 0, 460, 44, 0.34, 8, ARCADE_COLORS.evolve, true);
-        this.spawnParticles(0, 0, 68, ARCADE_COLORS.reduce, 240, 700, 3.2, 7.5, 0.32, 0.78, true);
-        this.spawnParticles(0, 0, 32, '#ffffff', 200, 620, 2.5, 5.5, 0.22, 0.55, true);
-        this.banner = {
-          title: '重力崩壊',
-          subtitle: '同じ星を一斉圧縮',
-          color: ARCADE_COLORS.reduce,
-          age: 0,
-          maxLife: 1.05,
-          scale: 1.1,
-        };
-        this.callbacks.onHaptic?.([40, 20, 45]);
-        break;
-      }
-
-      case 'evolve': {
-        // 段 3: 進化達成！鍛造ゴールドの全画面フラッシュと放射波紋
-        this.triggerHitstop(0.12);
-        this.triggerShake(12);
-        this.triggerFlash(0.65, ARCADE_COLORS.evolve, 0.05);
-        this.pushRing(0, 0, 30, 560, 0.65, 13, ARCADE_COLORS.evolve, true);
-        this.pushRing(0, 0, 20, 440, 0.5, 7, '#ffffff', true);
-        this.spawnParticles(0, 0, 75, ARCADE_COLORS.evolve, 200, 680, 3.5, 8, 0.38, 0.9, true);
-        this.banner = {
-          title: '武装進化',
-          subtitle: ev.card ? `${ev.card.toUpperCase()} UNLOCKED` : 'EVOLUTION',
-          color: ARCADE_COLORS.evolve,
-          age: 0,
-          maxLife: 1.25,
-          scale: 1.15,
-        };
-        this.callbacks.onHaptic?.([30, 30, 60]);
-        break;
-      }
-
-      case 'overdrive': {
-        // 段 3: 熱 100 暴走（外側の星を吹き飛ばして点にし、熱 50 へ）
-        this.triggerHitstop(0.12);
-        this.triggerShake(12);
-        this.triggerFlash(0.55, ARCADE_COLORS.danger, 0.045);
-        this.pushRing(0, 0, 44, 540, 0.55, 12, ARCADE_COLORS.danger, true);
-        this.pushRing(0, 0, 32, 420, 0.42, 6, '#ffffff', true);
-        this.spawnParticles(0, 0, 60, ARCADE_COLORS.danger, 240, 660, 3.2, 7.5, 0.3, 0.72, true);
-        this.banner = {
-          title: '核暴走',
-          subtitle: '外周の星を吹き飛ばして冷却',
-          color: ARCADE_COLORS.danger,
-          age: 0,
-          maxLife: 1.1,
-          scale: 1.05,
-        };
-        this.callbacks.onHaptic?.(45);
-        break;
-      }
-
-      case 'supernova': {
-        // 段 4: 超新星！0.20s 止まり・スロー・20px 揺れ・色反転・4 重全画面波紋・星くず大噴射
-        this.triggerHitstop(0.2);
-        this.triggerSlowmo(0.32, 0.95);
-        this.triggerShake(20);
-        this.triggerFlash(0.9, '#ffffff', 0.085);
-        this.pushRing(x, y, 20, 640, 0.95, 18, '#ffffff', true);
-        this.pushRing(x, y, 16, 580, 0.78, 12, ARCADE_COLORS.evolve, true);
-        this.pushRing(x, y, 12, 500, 0.62, 8, ARCADE_COLORS.reduce, true);
-        this.pushRing(x, y, 10, 420, 0.48, 5, ARCADE_COLORS.danger, true);
-        this.spawnParticles(x, y, 90, ARCADE_COLORS.evolve, 260, 820, 4, 9.5, 0.45, 1.15, true);
-        this.spawnParticles(x, y, 50, '#ffffff', 300, 900, 3, 7, 0.35, 0.9, true);
-        const pts = ev.points ?? 0;
-        this.banner = {
-          title: 'SUPERNOVA!',
-          subtitle: pts > 0 ? `+${pts.toLocaleString('en-US')}` : '超新星爆発',
-          color: '#ffffff',
-          age: 0,
-          maxLife: 1.5,
-          scale: 1.32,
-        };
-        if (pts > 0) this.spawnFlyingScore(x, y, pts, 8, 'SUPERNOVA', '#ffffff', 1.75);
-        this.callbacks.onHaptic?.([60, 30, 80]);
-        break;
-      }
-
-      case 'lastTen': {
-        this.lastTenNum = Math.max(1, Math.min(10, Math.ceil(snapshot.timeLeftSeconds)));
-        this.lastTenAge = 0;
-        this.pushRing(0, 0, LAUNCH_RADIUS, 44, 0.5, 4, ARCADE_COLORS.warn, false);
-        break;
-      }
-
-      case 'finaleStart': {
-        // 段 4: 0:00 締め開始
-        this.triggerHitstop(0.14);
-        this.triggerShake(14);
-        this.triggerFlash(0.7, ARCADE_COLORS.evolve, 0.06);
-        this.pushRing(0, 0, 520, 44, 0.72, 12, ARCADE_COLORS.evolve, true);
-        this.pushRing(0, 0, 44, 540, 0.65, 8, '#ffffff', true);
-        this.banner = {
-          title: 'TIME UP',
-          subtitle: '全天体 核へ回収',
-          color: ARCADE_COLORS.evolve,
-          age: 0,
-          maxLife: 1.15,
-          scale: 1.15,
-        };
-        this.callbacks.onHaptic?.([40, 20, 40]);
-        break;
-      }
-
-      case 'finaleEat': {
-        const col = ev.tier !== undefined ? tierColor(ev.tier) : ARCADE_COLORS.evolve;
-        this.finaleRibbons.push({ x0: x, y0: y, color: col, age: 0, maxLife: 0.34 });
-        this.pushRing(0, 0, 36, 95, 0.2, 4, col, false);
-        this.spawnParticles(0, 0, 12, col, 140, 380, 2.5, 5.5, 0.16, 0.36, true);
-        this.triggerShake(3.2);
-        if (ev.points) this.callbacks.onScoreArrive?.(ev.points);
-        this.callbacks.onHaptic?.(10);
-        break;
-      }
-
-      case 'over': {
-        this.triggerFlash(0.75, '#ffffff', 0.05);
-        this.triggerShake(16);
-        this.pushRing(0, 0, 30, 580, 0.8, 14, ARCADE_COLORS.evolve, true);
-        this.spawnParticles(0, 0, 80, ARCADE_COLORS.evolve, 220, 720, 3.5, 8, 0.4, 0.95, true);
-        break;
-      }
-
-      case 'slamReady': {
-        this.pushRing(0, 0, 44, 175, 0.45, 6, ARCADE_COLORS.reduce, false);
-        this.spawnParticles(0, 0, 24, ARCADE_COLORS.reduce, 140, 340, 2.5, 5, 0.2, 0.45, true);
-        break;
-      }
-
-      case 'gaugeReady':
-      case 'offer':
-      case 'pick':
-      case 'overLimitStart':
-      case 'overLimitEnd':
-        break;
+      p[o + 2] = vx;
+      p[o + 3] = vy;
+      p[o] = p[o]! + vx * dt;
+      p[o + 1] = p[o + 1]! + vy * dt;
+      p[o + 13] = p[o + 13]! + dt * (p[o + 12]! - 0.5) * 16;
     }
-  }
-
-  update(realDt: number, snapshot: ArcadeSnapshot): void {
-    const dt = Math.min(0.05, Math.max(0, realDt));
-    this.timeSec += dt;
-
-    if (this.hitstopLeft > 0) this.hitstopLeft = Math.max(0, this.hitstopLeft - dt);
-    if (this.slowmoLeft > 0) {
-      this.slowmoLeft = Math.max(0, this.slowmoLeft - dt);
-      if (this.slowmoLeft === 0) this.slowmoScale = 1;
-    }
-
-    if (this.shakeAmp > 0.1) {
-      this.shakeAmp *= Math.exp(-16 * dt);
-      const a = this.timeSec * 68;
-      this.shakeX = Math.cos(a) * this.shakeAmp;
-      this.shakeY = Math.sin(a * 1.37) * this.shakeAmp;
-    } else {
-      this.shakeAmp = 0;
-      this.shakeX = 0;
-      this.shakeY = 0;
-    }
-
-    if (this.flashAlpha > 0.005) {
-      this.flashAlpha = Math.max(0, this.flashAlpha - dt * 2.6);
-    } else {
-      this.flashAlpha = 0;
-    }
-
-    if (this.invertLeft > 0) {
-      this.invertLeft = Math.max(0, this.invertLeft - dt);
-    }
-
-    // 残り 10 秒カウントの自動追従
-    if (snapshot.phase === 'playing' && snapshot.timeLeftSeconds > 0 && snapshot.timeLeftSeconds <= 10) {
-      const sec = Math.ceil(snapshot.timeLeftSeconds);
-      if (sec !== this.lastTenNum) {
-        this.lastTenNum = sec;
-        this.lastTenAge = 0;
-      }
-      this.lastTenAge += dt;
-    } else {
-      this.lastTenNum = 0;
-    }
-
-    // 粒子更新
-    const drag = Math.exp(-3.2 * dt);
-    for (let i = 0; i < MAX_PARTICLES; i++) {
-      const p = this.particles[i]!;
-      if (!p.active) continue;
-      p.life -= dt;
-      if (p.life <= 0) {
-        p.active = false;
-        continue;
-      }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vx *= drag;
-      p.vy *= drag;
-    }
-
-    // 衝撃波リング更新
-    for (let i = this.rings.length - 1; i >= 0; i--) {
-      const r = this.rings[i]!;
-      r.life -= dt;
-      if (r.life <= 0) this.rings.splice(i, 1);
-    }
-
-    // 連鎖線更新
-    for (let i = this.beams.length - 1; i >= 0; i--) {
-      const b = this.beams[i]!;
-      b.life -= dt;
-      if (b.life <= 0) this.beams.splice(i, 1);
-    }
-
-    // 締めリボン更新
-    for (let i = this.finaleRibbons.length - 1; i >= 0; i--) {
-      const f = this.finaleRibbons[i]!;
-      f.age += dt;
-      if (f.age >= f.maxLife) this.finaleRibbons.splice(i, 1);
-    }
-
-    // スコア飛行更新
-    for (let i = this.flyingScores.length - 1; i >= 0; i--) {
-      const fs = this.flyingScores[i]!;
-      fs.age += dt;
-      const total = fs.holdSeconds + fs.flySeconds;
-      if (fs.age >= total) {
-        if (!fs.delivered) {
-          fs.delivered = true;
-          this.callbacks.onScoreArrive?.(fs.points);
-        }
-        this.flyingScores.splice(i, 1);
-      }
-    }
-
-    // 連鎖コールアウト更新
-    if (this.chainCallout) {
-      this.chainCallout.age += dt;
-      if (this.chainCallout.age >= this.chainCallout.maxLife) this.chainCallout = null;
-    }
-
-    // 中央バナー更新
-    if (this.banner) {
-      this.banner.age += dt;
-      if (this.banner.age >= this.banner.maxLife) this.banner = null;
-    }
-  }
-
-  /** 天体の下に描く層（全画面リング・残り10秒カウントダウン） */
-  drawUnder(ctx: CanvasRenderingContext2D): void {
-    // 残り 10 秒の巨大透かしカウント
-    if (this.lastTenNum > 0) {
-      const t = Math.min(1, this.lastTenAge / 0.35);
-      const scale = 1.35 - 0.35 * (1 - (1 - t) * (1 - t));
-      const alpha = Math.max(0.12, 0.38 - this.lastTenAge * 0.25);
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = this.lastTenNum <= 3 ? ARCADE_COLORS.danger : ARCADE_COLORS.evolve;
-      ctx.font = '800 220px ui-monospace, "Cascadia Mono", Consolas, monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.scale(scale, scale);
-      ctx.fillText(String(this.lastTenNum), 0, 8);
-      ctx.restore();
-    }
-
-    // 全画面衝撃波（下地）
-    ctx.save();
-    for (let i = 0; i < this.rings.length; i++) {
-      const ring = this.rings[i]!;
-      if (!ring.fullScreen) continue;
-      const t = 1 - ring.life / ring.maxLife;
-      const ease = 1 - (1 - t) * (1 - t);
-      const r = ring.r0 + (ring.r1 - ring.r0) * ease;
-      const alpha = ring.life / ring.maxLife;
-
-      ctx.strokeStyle = ring.color;
-      ctx.globalAlpha = alpha * 0.85;
-      ctx.lineWidth = Math.max(1.5, ring.width * (1 - t * 0.55));
-      ctx.beginPath();
-      ctx.arc(ring.x, ring.y, Math.max(1, r), 0, TAU);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  /** 天体・ギミックの上に描く前景演出（連鎖線・局所波紋・星くず・スコア飛行・バナー・フラッシュ・反転） */
-  drawOver(ctx: CanvasRenderingContext2D): void {
-    ctx.save();
-
-    // 1. 締め吸い込みリボン
-    for (let i = 0; i < this.finaleRibbons.length; i++) {
-      const f = this.finaleRibbons[i]!;
-      const t = f.age / f.maxLife;
-      const head = Math.min(1, t * 1.4);
-      const tail = Math.max(0, t * 1.4 - 0.55);
-      const hx = f.x0 * (1 - head);
-      const hy = f.y0 * (1 - head);
-      const tx = f.x0 * (1 - tail);
-      const ty = f.y0 * (1 - tail);
-
-      ctx.strokeStyle = f.color;
-      ctx.globalAlpha = (1 - t) * 0.95;
-      ctx.lineWidth = 7 * (1 - t * 0.5);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(tx, ty);
-      ctx.lineTo(hx, hy);
-      ctx.stroke();
-    }
-
-    // 2. 連鎖の光の線
-    ctx.lineCap = 'round';
-    for (let i = 0; i < this.beams.length; i++) {
-      const b = this.beams[i]!;
-      const a = b.life / b.maxLife;
-      ctx.strokeStyle = b.color;
-      ctx.globalAlpha = a * 0.55;
-      ctx.lineWidth = b.width * 2.4;
-      ctx.beginPath();
-      ctx.moveTo(b.x0, b.y0);
-      ctx.lineTo(b.x1, b.y1);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.globalAlpha = a;
-      ctx.lineWidth = b.width * 0.65;
-      ctx.beginPath();
-      ctx.moveTo(b.x0, b.y0);
-      ctx.lineTo(b.x1, b.y1);
-      ctx.stroke();
-    }
-
-    // 3. 局所リング（weight 1・2）
-    for (let i = 0; i < this.rings.length; i++) {
-      const ring = this.rings[i]!;
-      if (ring.fullScreen) continue;
-      const t = 1 - ring.life / ring.maxLife;
-      const ease = 1 - (1 - t) * (1 - t);
-      const r = ring.r0 + (ring.r1 - ring.r0) * ease;
-      const alpha = ring.life / ring.maxLife;
-      ctx.strokeStyle = ring.color;
-      ctx.globalAlpha = alpha * 0.92;
-      ctx.lineWidth = Math.max(1.2, ring.width * (1 - t * 0.6));
-      ctx.beginPath();
-      ctx.arc(ring.x, ring.y, Math.max(1, r), 0, TAU);
-      ctx.stroke();
-    }
-
-    // 4. 星くず・火花粒子
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < MAX_PARTICLES; i++) {
-      const p = this.particles[i]!;
-      if (!p.active) continue;
-      const a = p.life / p.maxLife;
-      ctx.globalAlpha = a;
-      if (p.streak) {
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = p.size * a;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - p.vx * 0.032, p.y - p.vy * 0.032);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = p.color;
-        const rr = Math.max(1, p.size * a);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, rr, 0, TAU);
-        ctx.fill();
-      }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-
-    // 5. 連鎖コールアウト（中央上部に大きく「3 CHAIN!」）
-    if (this.chainCallout) {
-      const cc = this.chainCallout;
-      const t = cc.age / cc.maxLife;
-      const pop = t < 0.16 ? 0.6 + (t / 0.16) * 0.55 : 1.15 - Math.min(0.15, (t - 0.16) * 0.4);
-      const fade = t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1;
-      const scale = Math.min(1.85, 0.95 + (cc.chain - 2) * 0.18) * pop;
-      const col =
-        cc.chain >= 5
-          ? RAINBOW_COLORS[Math.floor(this.timeSec * 12) % RAINBOW_COLORS.length]!
-          : cc.chain >= 3
-            ? ARCADE_COLORS.evolve
-            : ARCADE_COLORS.reduce;
-
-      ctx.save();
-      ctx.translate(0, -258);
-      ctx.scale(scale, scale);
-      ctx.globalAlpha = fade;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '800 44px ui-monospace, "Cascadia Mono", Consolas, monospace';
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = '#05060a';
-      const txt = `${cc.chain} CHAIN!`;
-      ctx.strokeText(txt, 0, 0);
-      ctx.fillStyle = col;
-      ctx.fillText(txt, 0, 0);
-      ctx.restore();
-    }
-
-    // 6. 大技・穴爆発・進化・超新星バナー
-    if (this.banner) {
-      const b = this.banner;
-      const t = b.age / b.maxLife;
-      const enter = Math.min(1, t / 0.12);
-      const exit = t > 0.72 ? 1 - (t - 0.72) / 0.28 : 1;
-      const sc = b.scale * (0.72 + 0.28 * (1 - (1 - enter) * (1 - enter)));
-
-      ctx.save();
-      ctx.translate(0, -210);
-      ctx.scale(sc, sc);
-      ctx.globalAlpha = exit;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '900 48px "Yu Gothic UI", "Hiragino Sans", ui-monospace, sans-serif';
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = '#05060a';
-      ctx.strokeText(b.title, 0, 0);
-      ctx.fillStyle = b.color;
-      ctx.fillText(b.title, 0, 0);
-
-      if (b.subtitle) {
-        ctx.font = '700 20px "Yu Gothic UI", "Hiragino Sans", ui-monospace, sans-serif';
-        ctx.lineWidth = 6;
-        ctx.strokeText(b.subtitle, 0, 38);
-        ctx.fillStyle = '#eeede8';
-        ctx.fillText(b.subtitle, 0, 38);
-      }
-      ctx.restore();
-    }
-
-    // 7. 連鎖合計スコアの飛行（大きく 1 つ出してスコアへ飛ばす！）
-    for (let i = 0; i < this.flyingScores.length; i++) {
-      const fs = this.flyingScores[i]!;
-      let px = fs.startX;
-      let py = fs.startY;
-      let sc = fs.scale;
-      let alpha = 1;
-      if (fs.age < fs.holdSeconds) {
-        const p = fs.age / fs.holdSeconds;
-        sc *= 0.7 + 0.45 * Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.5);
-        py -= p * 18;
-      } else {
-        const p = Math.min(1, (fs.age - fs.holdSeconds) / fs.flySeconds);
-        const e = p * p * (3 - 2 * p);
-        const inv = 1 - e;
-        px = inv * inv * fs.startX + 2 * inv * e * fs.ctrlX + e * e * this.scoreTargetX;
-        py = inv * inv * (fs.startY - 18) + 2 * inv * e * fs.ctrlY + e * e * this.scoreTargetY;
-        sc *= 1.15 - e * 0.55;
-        alpha = p > 0.85 ? 1 - (p - 0.85) / 0.15 : 1;
-      }
-
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.scale(sc, sc);
-      ctx.globalAlpha = alpha;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const txt = `+${Math.round(fs.points).toLocaleString('en-US')}`;
-      ctx.font = '800 38px ui-monospace, "Cascadia Mono", Consolas, monospace';
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = '#05060a';
-      ctx.strokeText(txt, 0, 0);
-      ctx.fillStyle = fs.color;
-      ctx.fillText(txt, 0, 0);
-      ctx.restore();
-    }
-
-    // 8. 全画面フラッシュ・一瞬の色反転（weight 3・4 のクライマックス）
-    if (this.flashAlpha > 0.01) {
-      ctx.fillStyle = this.flashColor;
-      ctx.globalAlpha = this.flashAlpha * 0.42;
-      ctx.fillRect(-520, -520, 1040, 1040);
-    }
-
-    if (this.invertLeft > 0) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'difference';
-      ctx.fillStyle = '#ffffff';
-      ctx.globalAlpha = 0.88;
-      ctx.fillRect(-520, -520, 1040, 1040);
-      ctx.restore();
-    }
-
-    ctx.restore();
+    this.alive = alive;
+    if (arrived > 0) this.cb.onScoreArrive?.(0);
   }
 }
