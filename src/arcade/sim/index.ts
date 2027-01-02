@@ -2630,8 +2630,8 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i]!;
       if (b.dead) continue;
-      b.px = b.x + b.vx * DT;
-      b.py = b.y + b.vy * DT;
+      b.px = b.x + b.vx * dt;
+      b.py = b.y + b.vy * dt;
       b.touching = false;
     }
 
@@ -2701,10 +2701,17 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     // 6. 限界リング・熱量・暴走（overdrive）
     let overCount = 0;
     const inGlobalGrace = tick < overdriveGraceUntilTick;
+    const limit = LIMIT_RADIUS;
+    const graceTicks = LIMIT_GRACE_TICKS;
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i]!;
-      const inGrace = inGlobalGrace || tick - b.bornTick < LIMIT_GRACE_TICKS || tick < b.holeGraceUntilTick;
-      b.overLimit = !inGrace && !b.comet && Math.sqrt(b.x * b.x + b.y * b.y) + b.radius > LIMIT_RADIUS;
+      const inner = limit - b.radius;
+      b.overLimit =
+        b.x * b.x + b.y * b.y > inner * inner &&
+        !inGlobalGrace &&
+        !b.comet &&
+        tick - b.bornTick >= graceTicks &&
+        tick >= b.holeGraceUntilTick;
       if (b.overLimit) overCount++;
     }
     const anyOver = overCount > 0;
@@ -2770,19 +2777,14 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
       });
     }
 
-    const bodiesOut: ArcadeBody[] = bodies.map((b) => ({
-      id: b.id,
-      tier: b.tier,
-      x: b.x,
-      y: b.y,
-      vx: b.vx,
-      vy: b.vy,
-      radius: b.radius,
-      bornTick: b.bornTick,
-      overLimit: b.overLimit,
-      ...(b.comet ? { comet: true } : {}),
-      from: b.from,
-    }));
+    const bodiesOut: ArcadeBody[] = new Array(bodies.length);
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]!;
+      const { id, tier, x, y, vx, vy, radius, bornTick, overLimit: over, from } = b;
+      bodiesOut[i] = b.comet
+        ? { id, tier, x, y, vx, vy, radius, bornTick, overLimit: over, comet: true, from }
+        : { id, tier, x, y, vx, vy, radius, bornTick, overLimit: over, from };
+    }
 
     const holesOut: HoleView[] = holes.map((h) => ({
       id: h.id,
