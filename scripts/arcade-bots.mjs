@@ -362,6 +362,8 @@ function runSingleGame(createArcadeSim, botKind, policy, seed) {
   let firstBurstSec = null;
   let maxSmallPerTick = 0;
   let maxChainInRun = 0;
+  let handChainSum = 0;
+  let handChainN = 0;
   const swarmPeaks = [];
   let swarmPeak = null;
 
@@ -415,6 +417,10 @@ function runSingleGame(createArcadeSim, botKind, policy, seed) {
         swarmPeak = { before: snap.bodies.length, peak: 0, after: 999, left: TICK_HZ * 14 };
         swarmPeaks.push(swarmPeak);
       }
+      if (e.points && ['destroy', 'merge', 'holeBurst', 'bossBreak', 'finaleEat', 'slam'].includes(e.kind)) {
+        const src = e.kind === 'merge' ? (e.auto ? '自動の合体' : e.by === 'slam' ? '大技' : `手の合体T${e.tier >= 6 ? '6以上' : '0-5'}`) : e.kind;
+        led(`点万:${src}`, e.points / 10000);
+      } else if (e.kind === 'supernova') led('点万:超新星', e.points / 10000);
       if (e.kind === 'destroy') led(`壊:${e.by ?? '手・ボス・超新星'}`);
       else if (e.kind === 'holeEat') led('穴');
       else if (e.kind === 'merge') led(e.auto ? '合体:自動' : e.by === 'slam' ? '合体:大技' : '合体:手');
@@ -423,6 +429,10 @@ function runSingleGame(createArcadeSim, botKind, policy, seed) {
       if (e.kind === 'merge') {
         if (firstMergeSec === null) firstMergeSec = ARCADE_SECONDS - snap.timeLeftSeconds;
         if ((e.chain ?? 0) > maxChainInRun) maxChainInRun = e.chain;
+        if (!e.auto && e.by !== 'slam') {
+          handChainSum += e.chain;
+          handChainN++;
+        }
       }
     }
     let small = 0;
@@ -513,6 +523,7 @@ function runSingleGame(createArcadeSim, botKind, policy, seed) {
     firstBurstSec,
     maxSmallPerTick,
     maxChain: maxChainInRun,
+    meanChain: handChainN > 0 ? handChainSum / handChainN : 0,
     swarmPeaks: swarmPeaks.map((p) => [p.before, p.peak, p.after]),
     levels: end.levels,
     evolutionIds: end.evolutions,
@@ -629,6 +640,7 @@ function summarizeCombo(bot, policy, results) {
     firstMerge: band(results.map((r) => r.firstMergeSec)),
     firstBurst: band(results.map((r) => r.firstBurstSec)),
     maxSmallPerTick: Math.max(...results.map((r) => r.maxSmallPerTick)),
+    meanChain: mean(results.map((r) => r.meanChain)),
     maxChain: band(results.map((r) => r.maxChain)),
     scoreBand: band(results.map((r) => r.score)),
     swarmPeaks: Array.from({ length: 4 }, (_, k) =>
@@ -640,126 +652,78 @@ function summarizeCombo(bot, policy, results) {
   };
 }
 
-/** 各カード 1 枚を取った前後 10 秒の差を測る（要求 6） */
-function measurePerCardImpact(createArcadeSim, runsPerCard) {
-  const cards = ['rapid', 'turret', 'multi', 'rain', 'laser', 'missile', 'magnet', 'hole'];
-  const report = [];
-
-  for (const targetCard of cards) {
-    let samples = 0;
-    let beforeScoreSum = 0;
-    let afterScoreSum = 0;
-    let beforeShotsSum = 0;
-    let afterShotsSum = 0;
-    let beforeMergesSum = 0;
-    let afterMergesSum = 0;
-    let beforeDestroySum = 0;
-    let afterDestroySum = 0;
-    let beforeHoleSum = 0;
-    let afterHoleSum = 0;
-    let beforeBodiesSum = 0;
-    let afterBodiesSum = 0;
-
-    for (let s = 0; s < runsPerCard * 5 && samples < runsPerCard; s++) {
-      const sim = createArcadeSim(9000 + s * 31 + cards.indexOf(targetCard) * 1009);
-      const bot = createPlayerBot('normal', 9000 + s);
-      const history = [];
-      let pickedAtPlaySec = -1;
-      let nextRecordSec = 1;
+/**
+ * 各カードの手応え。同じ種・同じ人で k 枚目まで進め、そこで出た 3 枚をそれぞれ取った場合に分けて、
+ * 取った後 15 秒の差を比べる（同じ場面どうしの比べなので、大群やボスの時刻に左右されない）。
+ */
+function measurePerCardImpact(createArcadeSim, seeds) {
+  const SECONDS = 15;
+  const acc = new Map();
+  for (let s = 0; s < seeds; s++) {
+    const seed = 9000 + s * 31;
+    const k = s % 6;
+    const play = (forkIndex) => {
+      const sim = createArcadeSim(seed);
+      const bot = createPlayerBot('normal', seed);
+      const pickRng = createRng(seed + 5);
       let snap = sim.snapshot();
-
-      for (let t = 0; t < TICK_HZ * 130; t++) {
-        if (snap.phase === 'over') break;
+      let offers = null;
+      let start = null;
+      let bodySum = 0;
+      let bodyN = 0;
+      for (let t = 0; t < TICK_HZ * 260 && snap.phase !== 'over' && snap.phase !== 'finale'; t++) {
         if (snap.phase === 'choosing' && snap.offers) {
-          const playSec = ARCADE_SECONDS - snap.timeLeftSeconds;
-          const idx = snap.offers.findIndex((o) => o.id === targetCard);
-          if (idx >= 0 && pickedAtPlaySec < 0 && playSec >= 11) {
-            sim.input({ kind: 'pick', index: idx });
-            pickedAtPlaySec = Math.round(playSec);
-          } else {
-            sim.input({ kind: 'pick', index: 0 });
-          }
-        } else if (snap.phase === 'playing') {
-          bot.step(sim, snap);
-        }
+          if (!start && snap.gauge.picked === k) {
+            offers = snap.offers;
+            if (forkIndex >= offers.length) return { offers };
+            sim.input({ kind: 'pick', index: forkIndex });
+            start = snap;
+          } else sim.input({ kind: 'pick', index: Math.floor(pickRng() * snap.offers.length) });
+        } else bot.step(sim, snap);
         const events = sim.step();
-        const needSnap = events.length > 0 || snap.phase !== 'playing' || t % 8 === 0;
-        if (needSnap) snap = sim.snapshot();
-        if (snap.phase === 'playing' && needSnap) {
-          const playSec = ARCADE_SECONDS - snap.timeLeftSeconds;
-          if (playSec >= nextRecordSec) {
-            history.push({
-              sec: nextRecordSec,
-              score: snap.score,
-              shots: snap.stats.shots + snap.stats.autoShots,
-              merges: snap.stats.merges,
-              destroyed: snap.stats.destroyed,
-              holesActive: snap.holes.length > 0 ? 1 : 0,
-              bodies: snap.bodies.length,
-            });
-            nextRecordSec++;
-            if (pickedAtPlaySec >= 0 && nextRecordSec > pickedAtPlaySec + 11) break;
-          }
+        if (events.length > 0 || t % 8 === 0 || snap.phase !== 'playing') snap = sim.snapshot();
+        if (start) {
+          bodySum += snap.bodies.length;
+          bodyN++;
+          if (start.timeLeftSeconds - snap.timeLeftSeconds >= SECONDS) break;
         }
       }
-
-      if (pickedAtPlaySec >= 11 && history.length >= pickedAtPlaySec + 10) {
-        const tPick = pickedAtPlaySec - 1;
-        const tBefore = Math.max(0, tPick - 10);
-        const tAfter = Math.min(history.length - 1, tPick + 10);
-        const h0 = history[tBefore];
-        const h1 = history[tPick];
-        const h2 = history[tAfter];
-        if (h0 && h1 && h2) {
-          beforeScoreSum += h1.score - h0.score;
-          afterScoreSum += h2.score - h1.score;
-          beforeShotsSum += h1.shots - h0.shots;
-          afterShotsSum += h2.shots - h1.shots;
-          beforeMergesSum += h1.merges - h0.merges;
-          afterMergesSum += h2.merges - h1.merges;
-          beforeDestroySum += h1.destroyed - h0.destroyed;
-          afterDestroySum += h2.destroyed - h1.destroyed;
-          let hb = 0;
-          let ha = 0;
-          let bb = 0;
-          let ba = 0;
-          for (let k = tBefore + 1; k <= tPick; k++) {
-            hb += history[k].holesActive;
-            bb += history[k].bodies;
-          }
-          for (let k = tPick + 1; k <= tAfter; k++) {
-            ha += history[k].holesActive;
-            ba += history[k].bodies;
-          }
-          beforeHoleSum += hb;
-          afterHoleSum += ha;
-          beforeBodiesSum += bb / Math.max(1, tPick - tBefore);
-          afterBodiesSum += ba / Math.max(1, tAfter - tPick);
-          samples++;
-        }
-      }
-    }
-
-    const d = Math.max(1, samples);
-    report.push({
-      card: targetCard,
-      samples,
-      scoreBefore: Math.round(beforeScoreSum / d),
-      scoreAfter: Math.round(afterScoreSum / d),
-      shotsBefore: +(beforeShotsSum / d).toFixed(1),
-      shotsAfter: +(afterShotsSum / d).toFixed(1),
-      mergesBefore: +(beforeMergesSum / d).toFixed(1),
-      mergesAfter: +(afterMergesSum / d).toFixed(1),
-      destroyBefore: +(beforeDestroySum / d).toFixed(1),
-      destroyAfter: +(afterDestroySum / d).toFixed(1),
-      holeSecBefore: +(beforeHoleSum / d).toFixed(1),
-      holeSecAfter: +(afterHoleSum / d).toFixed(1),
-      bodiesBefore: +(beforeBodiesSum / d).toFixed(1),
-      bodiesAfter: +(afterBodiesSum / d).toFixed(1),
+      if (!start) return { offers: null };
+      return {
+        offers,
+        row: {
+          score: snap.score - start.score,
+          shots: snap.stats.shots + snap.stats.autoShots - start.stats.shots - start.stats.autoShots,
+          merges: snap.stats.merges - start.stats.merges,
+          destroyed: snap.stats.destroyed - start.stats.destroyed,
+          bodies: bodySum / Math.max(1, bodyN),
+        },
+      };
+    };
+    const first = play(0);
+    if (!first.offers || !first.row) continue;
+    const rows = [first.row];
+    for (let f = 1; f < first.offers.length; f++) rows.push(play(f).row);
+    const avg = mean(rows.map((r) => r.score));
+    first.offers.forEach((o, f) => {
+      if (!rows[f]) return;
+      const key = `${o.id} Lv${o.nextLevel}`;
+      if (!acc.has(key)) acc.set(key, []);
+      acc.get(key).push({ ...rows[f], ratio: rows[f].score / Math.max(1, avg) });
     });
   }
-
-  return report;
+  return [...acc.entries()]
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+    .map(([card, rows]) => ({
+      card,
+      samples: rows.length,
+      ratio: band(rows.map((r) => r.ratio)).med,
+      ratioAvg: mean(rows.map((r) => r.ratio)),
+      shots: mean(rows.map((r) => r.shots)),
+      merges: mean(rows.map((r) => r.merges)),
+      destroyed: mean(rows.map((r) => r.destroyed)),
+      bodies: mean(rows.map((r) => r.bodies)),
+    }));
 }
 
 function fmtBand(b, digits = 0) {
@@ -774,11 +738,11 @@ function man(v) {
 /** 遊び心地の表（大群・ボス・熱・大技・締め・点の伸び） */
 function formatFeel(summaries) {
   const lines = ['## 遊び心地（中央値 [10%-90%]）', ''];
-  lines.push('| 人/選び方 | 熱60越え(平均) | 暴走 | ボス1/2 | 大技 | 超新星/進化 | 最大連鎖 | 締めで吸った数 | 締めの点 | 点 | はじけ(秒) | 小さい出来事/tick |');
+  lines.push('| 人/選び方 | 熱60越え(平均) | 暴走 | ボス1/2 | 大技 | 超新星/進化 | 最大連鎖(手の合体の平均) | 締めで吸った数 | 締めの点 | 点 | はじけ(秒) | 小さい出来事/tick |');
   lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const s of summaries) {
     lines.push(
-      `| ${s.bot}/${s.policy} | ${fmtBand(s.heatPeaks)} (${s.heatPeaksAvg.toFixed(1)}) | ${s.overdrivesAvg.toFixed(2)} | ${s.bossRate.map((v) => `${Math.round(v * 100)}%`).join(' / ')} | ${fmtBand(s.slamsBand)} | ${s.supernovasAvg.toFixed(1)} / ${s.evolutionsAvg.toFixed(2)} | ${fmtBand(s.maxChain)} | ${fmtBand(s.finaleEaten)} | ${man(s.finalePoints.med)} | ${man(s.scoreBand.med)} [${man(s.scoreBand.p10)}-${man(s.scoreBand.p90)}] | ${s.firstBurst.med.toFixed(1)} | ${s.maxSmallPerTick} |`,
+      `| ${s.bot}/${s.policy} | ${fmtBand(s.heatPeaks)} (${s.heatPeaksAvg.toFixed(1)}) | ${s.overdrivesAvg.toFixed(2)} | ${s.bossRate.map((v) => `${Math.round(v * 100)}%`).join(' / ')} | ${fmtBand(s.slamsBand)} | ${s.supernovasAvg.toFixed(1)} / ${s.evolutionsAvg.toFixed(2)} | ${fmtBand(s.maxChain)} (${s.meanChain.toFixed(1)}) | ${fmtBand(s.finaleEaten)} | ${man(s.finalePoints.med)} | ${man(s.scoreBand.med)} [${man(s.scoreBand.p10)}-${man(s.scoreBand.p90)}] | ${s.firstBurst.med.toFixed(1)} | ${s.maxSmallPerTick} |`,
     );
   }
   const times = Array.from({ length: 12 }, (_, k) => `${Math.floor(((k + 1) * 15) / 60)}:${String(((k + 1) * 15) % 60).padStart(2, '0')}`);
@@ -862,13 +826,13 @@ function formatMarkdown(summaries, cardImpact) {
 
   if (cardImpact) {
     lines.push('');
-    lines.push('### カード単体の前後 10 秒の差（normal ボット）');
+    lines.push('### カードの手応え（同じ場面で出た 3 枚を比べた、取った後の 15 秒。normal）');
     lines.push('');
-    lines.push('| カード | 標本 | 点(前→後) | 発射数(前→後) | 合体数(前→後) | 破壊数(前→後) | 穴稼働秒(前→後) | 平均星数(前→後) |');
-    lines.push('|---|---:|---:|---:|---:|---:|---:|---:|');
+    lines.push('| カード | 標本 | 点の比(中央値/平均。1=3枚の平均) | 発射 | 合体 | 破壊 | 平均の星の数 |');
+    lines.push('|---|---:|---:|---:|---:|---:|---:|');
     for (const c of cardImpact) {
       lines.push(
-        `| ${c.card} | ${c.samples} | ${c.scoreBefore.toLocaleString()} → ${c.scoreAfter.toLocaleString()} | ${c.shotsBefore} → ${c.shotsAfter} | ${c.mergesBefore} → ${c.mergesAfter} | ${c.destroyBefore} → ${c.destroyAfter} | ${c.holeSecBefore}s → ${c.holeSecAfter}s | ${c.bodiesBefore} → ${c.bodiesAfter} |`,
+        `| ${c.card} | ${c.samples} | ${c.ratio.toFixed(2)} / ${c.ratioAvg.toFixed(2)} | ${c.shots.toFixed(0)} | ${c.merges.toFixed(0)} | ${c.destroyed.toFixed(0)} | ${c.bodies.toFixed(0)} |`,
       );
     }
   }
@@ -903,14 +867,14 @@ async function runPool(tasks, concurrency) {
 }
 
 if (!isMainThread) {
-  const { kind, code, bot, policy, runs, cardRuns } = workerData;
+  const { kind, code, bot, policy, from, runs, cardRuns } = workerData;
   importSimFromCode(code).then(({ createArcadeSim }) => {
     if (kind === 'combo') {
       const results = [];
       for (let i = 0; i < runs; i++) {
-        results.push(runSingleGame(createArcadeSim, bot, policy, 1000 + i));
+        results.push(runSingleGame(createArcadeSim, bot, policy, 1000 + from + i));
       }
-      parentPort.postMessage(summarizeCombo(bot, policy, results));
+      parentPort.postMessage(results);
     } else if (kind === 'cards') {
       parentPort.postMessage(measurePerCardImpact(createArcadeSim, cardRuns));
     }
@@ -925,7 +889,11 @@ if (!isMainThread) {
   const tasks = [];
   for (const bot of bots) {
     for (const policy of policies) {
-      tasks.push({ kind: 'combo', code, bot, policy, runs: opts.runs });
+      for (let c = 0; c < opts.workers; c++) {
+        const from = Math.floor((opts.runs * c) / opts.workers);
+        const to = Math.floor((opts.runs * (c + 1)) / opts.workers);
+        tasks.push({ kind: 'combo', code, bot, policy, from, runs: to - from });
+      }
     }
   }
   if (opts.withCards) {
@@ -952,7 +920,10 @@ if (!isMainThread) {
     if (opts.withCards) {
       cardImpact = allOut.pop();
     }
-    summaries = allOut;
+    summaries = [];
+    for (let i = 0; i < allOut.length; i += opts.workers) {
+      summaries.push(summarizeCombo(tasks[i].bot, tasks[i].policy, allOut.slice(i, i + opts.workers).flat()));
+    }
   }
 
   const md = formatMarkdown(summaries, cardImpact);

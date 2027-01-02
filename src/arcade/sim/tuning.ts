@@ -74,9 +74,8 @@ export const REDUCE_MAX_TIER: Tier = 3;
 /** 次の星の抽選テーブル（到達した最高 Tier が minBest 以上で下の行を使う） */
 export const QUEUE_TABLE: readonly Readonly<{ minBest: number; weights: readonly number[] }>[] = [
   { minBest: 0, weights: [0.70, 0.30] },
-  { minBest: 2, weights: [0.48, 0.34, 0.18] },
-  { minBest: 3, weights: [0.42, 0.33, 0.18, 0.07] },
-  { minBest: 5, weights: [0.38, 0.33, 0.20, 0.09] },
+  { minBest: 2, weights: [0.50, 0.33, 0.17] },
+  { minBest: 3, weights: [0.45, 0.34, 0.16, 0.05] },
 ];
 
 /** 開始時に並べる 4 個の星（最初の 3 投が必ず合体し、3 投目で 3 連鎖になる配置） */
@@ -110,11 +109,11 @@ export const AUTO_SOFT_BODY_CAP = 84;
 export const HARD_BODY_CAP = 104;
 /** 星がこの数を越えると、限界の内側でも熱が上がり始める [経過秒, 数]（あふれる = 危ない、を目で見て分かるように） */
 export const CROWD_HEAT_CURVE: readonly (readonly [number, number])[] = [
-  [0, 30], [34, 33], [80, 40], [112, 46], [150, 54], [180, 66],
+  [0, 28], [34, 28], [80, 33], [112, 40], [150, 46], [180, 66],
 ];
 /** 越えた 1 個ごとの熱の上がり方（毎秒）と上限 */
-export const CROWD_HEAT_PER_BODY = 1.7;
-export const CROWD_HEAT_CAP = 34;
+export const CROWD_HEAT_PER_BODY = 4;
+export const CROWD_HEAT_CAP = 60;
 /** 星がこの数を越えたら、三方弾の脇の弾を止める */
 export const SIDE_SHOT_BODY_CAP = 88;
 
@@ -128,7 +127,7 @@ export const CHAIN_MULT: readonly number[] = [1, 1.4, 1.9, 2.5, 3.2, 4, 5, 6, 7,
 /** 連鎖倍率の上限 */
 export const CHAIN_MULT_MAX = 10;
 /** 連鎖 2 段以上での核の冷却量（1 段あたり） */
-export const HEAT_CHAIN_COOL = 3.5;
+export const HEAT_CHAIN_COOL = 0.5;
 /** 超新星で下がる熱量 */
 export const SUPERNOVA_HEAT_DROP = 45;
 /** 超新星の衝撃波の半径（px） */
@@ -178,15 +177,15 @@ export const HEAT_TIME_PRESSURE_MAX = 0.5;
 
 // ───────── カードゲージと間隔（最重要パラメータ）─────────
 /** n 枚目のカードを出すのに必要なゲージ量（1〜8 枚目） */
-export const CARD_GAUGE_NEEDS: readonly number[] = [11, 20, 31, 46, 64, 84, 108, 134];
+export const CARD_GAUGE_NEEDS: readonly number[] = [11, 26, 48, 76, 108, 144, 180, 220];
 /** 9 枚目以降、1 枚ごとに増える必要ゲージ量 */
-export const CARD_GAUGE_EXTRA_STEP = 30;
+export const CARD_GAUGE_EXTRA_STEP = 40;
 /** 手で撃った星の合体で増えるゲージ量 */
 export const GAUGE_HAND_MERGE = 1.0;
 /** 手の連鎖の n 段目で増えるゲージ量の上限 */
-export const GAUGE_HAND_CHAIN_CAP = 5;
+export const GAUGE_HAND_CHAIN_CAP = 3;
 /** 自動の合体（砲台・雨・磁石のみ）で増えるゲージ量 */
-export const GAUGE_AUTO_MERGE = 0.3;
+export const GAUGE_AUTO_MERGE = 0.12;
 /** ブラックホール爆発・大技で増えるゲージ量 */
 export const GAUGE_MAJOR_EVENT = 3;
 /** カード間の最短間隔の基本秒数（どの人も 12 秒未満にならない下限） */
@@ -215,6 +214,8 @@ export const CARD_CROWD_REDUCE_THRESHOLD = 45;
 export const CARD_COMPLETE_CHANCE = 0.75;
 export const CARD_FOCUS_CHANCE = 0.8;
 export const CARD_OWNED_CHANCE = 0.9;
+/** 「必ず 1 枚は減らす」の枠を、育っている組の札にする確率 */
+export const CARD_REDUCE_FOCUS_CHANCE = 0.6;
 
 // ───────── 強化カード 8 種＋進化 4 種 ─────────
 /** 自動砲台 Lv1〜3 の基数 */
@@ -408,15 +409,15 @@ export const EVOLUTION_PAIRS: readonly Readonly<{ id: EvolutionId; a: CardId; b:
 export type Curve = readonly (readonly [number, number])[];
 /** 星がこの数より少ない時だけ、外から小雨のように星が足される（盤面を空にしない） */
 export const FLOOR_CURVE: Curve = [
-  [0, 0], [14, 9], [30, 16], [60, 24], [90, 31], [120, 38], [150, 46], [165, 58], [180, 72],
+  [0, 0], [12, 10], [30, 20], [60, 31], [90, 39], [120, 47], [150, 54], [165, 66], [180, 80],
 ];
 /** 小雨の 1 粒ごとの最小間隔（秒） */
 export const DRIZZLE_INTERVAL = 0.25;
 /** 足りない数がこれだけあるごとに、小雨が 1 倍ずつ強くなる（上限つき） */
-export const DRIZZLE_DEFICIT = 8;
-export const DRIZZLE_MAX_BOOST = 3;
+export const DRIZZLE_DEFICIT = 6;
+export const DRIZZLE_MAX_BOOST = 4;
 /** 小雨の Tier の割合（同じ星ばかりだとすぐ消えるので散らす） */
-export const DRIZZLE_WEIGHTS: readonly number[] = [0.42, 0.33, 0.19, 0.06];
+export const DRIZZLE_WEIGHTS: readonly number[] = [0.5, 0.33, 0.14, 0.03];
 /** 合体・破壊の点の値打ち。後半ほど同じ 1 回が大きい */
 export const SCORE_SCALE_CURVE: Curve = [
   [0, 1], [45, 1.3], [75, 2], [120, 4], [150, 7], [180, 12],
@@ -434,16 +435,16 @@ export const SWARM_TIMES: readonly number[] = [34, 80, 110, 150];
 /** 時刻のゆらぎ（±秒）。最後の大群はずらさない */
 export const SWARM_TIME_JITTER = 2.5;
 /** 各大群が降り切った時の、盤面の星の数の目安。後ろほど多い */
-export const SWARM_TARGET_BODIES: readonly number[] = [40, 56, 68, 70];
+export const SWARM_TARGET_BODIES: readonly number[] = [50, 66, 78, 88];
 /** 武器のレベル合計 1・進化 1 つごとに増やす数（武器が育つほど来る星も増える） */
 export const SWARM_PER_LEVEL = 1;
 export const SWARM_PER_EVOLUTION = 4;
 /** 大きい星で盤面が狭い時も、詰めた時の推定半径がこれを越えない（px。限界は 320） */
 export const SWARM_FILL_MAX = 300;
 /** 大群が降り切った時に、盤面がこの数を越えないようにする */
-export const SWARM_MAX_BODIES = 90;
+export const SWARM_MAX_BODIES = 96;
 /** 大群が来ても最低これだけは降る */
-export const SWARM_MIN_COUNT = 18;
+export const SWARM_MIN_COUNT = 24;
 /** 降っている時間（秒） */
 export const SWARM_FALL_SECONDS: readonly number[] = [2.4, 3.4, 4.2, 4.2];
 /** 降り終わってから「大群」が終わった事にするまで（秒） */
@@ -474,7 +475,7 @@ export const SWARM_TAP_POPS = 1;
 /** 連打ではじけた星の誘爆の深さ */
 export const SWARM_TAP_DEPTH = 1;
 /** 最後の 30 秒の中で、もう一度どっと来る時刻（秒） */
-export const FINAL_SURGE_TIMES: readonly number[] = [159, 169];
+export const FINAL_SURGE_TIMES: readonly number[] = [158, 168];
 
 // ───────── 誘爆（壊した星の隣の大群の星がはじける）─────────
 /** 隣とみなす隙間（px） */
@@ -489,12 +490,12 @@ export const BLAST_DEPTH_EVOLVED = 4;
 export const MAX_DESTROY_PER_TICK = 2;
 /** 続けて壊すほど点が上がる。1 個ごとの増分・上限・切れるまでの秒 */
 export const REAP_STEP = 0.05;
-export const REAP_MAX = 4;
+export const REAP_MAX = 2.5;
 export const REAP_WINDOW = 0.9;
 /** まとめて壊した時に合計を出す最小の数 */
 export const BLAST_SHOW_COUNT = 5;
 /** 減らす武器で壊した星 1 個でたまるカードゲージ */
-export const GAUGE_DESTROY = 0.35;
+export const GAUGE_DESTROY = 0.2;
 /** 減らす武器で壊した星 1 個でたまる大技 */
 export const SLAM_CHARGE_DESTROY = 0.12;
 
@@ -515,7 +516,7 @@ export const BOSS_END_DISTANCE: readonly number[] = [255, 270];
 export const BOSS_ENTER_SECONDS = 1.6;
 export const BOSS_ENTER_DISTANCE = 430;
 /** 固さの土台と、武器のレベル・進化ごとの増え方 */
-export const BOSS_HP: readonly number[] = [600, 1050];
+export const BOSS_HP: readonly number[] = [480, 980];
 export const BOSS_HP_PER_LEVEL = 0.12;
 export const BOSS_HP_PER_EVOLUTION = 0.3;
 /** 攻撃の強さ */
@@ -554,7 +555,7 @@ export const BOSS_HIT_EVERY_TICKS = 5;
 /** 押し直した時、待ちのこの割合が過ぎていればすぐ撃てる（連打する人は押しっぱなしより速い） */
 export const MASH_READY_RATIO = 0.4;
 /** 大技のたまりの上限（毎秒）。早くたまりすぎず、3 分で 5〜7 回 */
-export const SLAM_CHARGE_RATE_CAP = 1.0;
+export const SLAM_CHARGE_RATE_CAP = 0.9;
 /** 熱がこれを越えたら助けが入る */
 export const MERCY_HEAT = 55;
 /** 助け: 大技が毎秒これだけ余分にたまる */
@@ -581,13 +582,16 @@ export const HOLE_SYNC_DELAY = 4.2;
 export const FINALE_STREAK_STEP = 0.08;
 export const FINALE_STREAK_MAX = 5;
 /** 締めの点の土台の倍率 */
-export const FINALE_SCALE = 20;
+export const FINALE_SCALE = 45;
 
 // ───────── 狙う人へのご褒美 ─────────
 /** 撃った星がそのまま同じ星に当たり続けると、連鎖の数が続いていく。次に当てるまでの猶予（秒） */
-export const AIM_COMBO_SECONDS = 1.1;
-/** はずすと、続いていた数がこの割合になる */
-export const AIM_COMBO_MISS_KEEP = 0.4;
+export const AIM_COMBO_SECONDS = 1.5;
+/** はずすと、続いていた数がこれだけ減る（連射の弾は飛んでいる間に相手が消える事もあるので、0 には戻さない） */
+export const AIM_COMBO_MISS = 1;
+/** 手の狙いの弾は、飛びながらこの距離の中の同じ星へ少し曲がる（px と px/s²）。近くを狙えば当たる */
+export const HAND_ASSIST_RANGE = 95;
+export const HAND_ASSIST_ACCEL = 1500;
 /** 続きとして数える上限（ここからは盤面の連鎖だけで伸びる） */
 export const AIM_COMBO_MAX = 12;
 /** 自動の合体の点の割合（手で起こした合体より小さい） */
@@ -595,12 +599,35 @@ export const AUTO_MERGE_SCORE_RATIO = 0.35;
 /** 三方弾の脇の弾の最大の Tier（重い星だけが増えて盤面が空くのを防ぐ） */
 export const MULTI_SIDE_MAX_TIER: Tier = 1;
 /** 締めの点に、割ったボス・進化 1 つごとに足す倍率 */
-export const FINALE_PER_FEAT = 0.8;
+export const FINALE_PER_FEAT = 1.2;
 /** 重力磁石があると、大群の星が早く目を覚ます（Lv0〜3 の割合） */
 export const MAGNET_SLEEP_RATIO: readonly number[] = [1, 0.5, 0.3, 0.15];
 /** 合体で生まれた星が次に合体できるまでの間（秒）。連鎖が「ポン・ポン・ポン」と目で追える速さになる */
 export const MERGE_BEAT_SECONDS = 0.09;
 /** 連鎖が眠っている大群を巻き込んで続く段の上限（1 発で全部は消えない） */
-export const SWARM_CHAIN_REACH = 5;
+export const SWARM_CHAIN_REACH = 4;
 /** 大群が降っている間、削られた分を足し続ける速さの上限（毎秒） */
-export const SWARM_REFILL_PER_SECOND = 24;
+export const SWARM_REFILL_PER_SECOND = 36;
+/** 減らす武器・誘爆の点は、手で当て続けている数で上がる（土台と、続き 1 ごとの増分・上限）。見ているだけの人の点が伸びすぎない */
+export const REAP_HAND_BASE = 0.3;
+export const REAP_HAND_STEP = 0.2;
+export const REAP_HAND_MAX = 2.3;
+/** 前に狙った弾からこの角（rad）以上ねらいを変えた弾か、押し直した弾だけを「狙った弾」とする。置きっぱなしの指では続かない */
+export const AIM_RETARGET_RAD = 0.3;
+/** 手の合体の点も、狙って当て続けている数で上がる（土台・続き 1 ごと・上限） */
+export const HAND_SCORE_BASE = 0.55;
+export const HAND_SCORE_STEP = 0.15;
+export const HAND_SCORE_MAX = 1.75;
+
+// ───────── 大技のしめ・彗星の選び方・ゲージの見え方 ─────────
+/** 大技の終わりに、この Tier 以上の星は押しつぶされて点になる。Tier8 は超新星になる */
+export const SLAM_CRUSH_MIN_TIER: Tier = 6;
+/** つぶれ始めるまでの残り秒と、1 個ごとの間隔（tick） */
+export const SLAM_CRUSH_AT_SECONDS = 0.5;
+export const SLAM_CRUSH_EVERY_TICKS = 14;
+/** つぶした時の点の倍率 */
+export const SLAM_CRUSH_MULT = 3;
+/** 彗星がまとめて合体させる最大の Tier。これより大きい星に当たった時は、まわりでいちばん多い小さい星を選ぶ */
+export const COMET_MAX_TIER: Tier = 4;
+/** ゲージは最短の間隔に合わせて伸びる（早くたまりすぎて「満タンのまま待つ」を長く見せない）。最短のこの割合の所で満タンになれる */
+export const GAUGE_PACE_RATIO = 0.94;

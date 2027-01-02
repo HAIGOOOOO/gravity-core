@@ -8,6 +8,7 @@ import {
   CARD_FOCUS_CHANCE,
   CARD_META,
   CARD_OWNED_CHANCE,
+  CARD_REDUCE_FOCUS_CHANCE,
   EVOLUTION_PAIRS,
 } from './tuning';
 
@@ -121,17 +122,24 @@ export function buildCardOffers(
     }
   }
 
+  const focus = growingPair(levels, evolutions);
+
   // 減らす枠の保証（通常 1 枚、星 45 個超なら 2 枚）
   const reduceTarget = bodyCount > CARD_CROWD_REDUCE_THRESHOLD ? 2 : 1;
   for (let i = 0; i < reduceTarget && chosen.length < 3; i++) {
-    const r = takeRandom(availReduce, rng);
-    if (r) chosen.push(r);
+    // 減らす枠も、育っている組の札があれば優先する
+    const wanted = focus ? availReduce.filter((c) => c === focus.a || c === focus.b) : [];
+    const r = takeRandom(wanted.length > 0 && rng() < CARD_REDUCE_FOCUS_CHANCE ? wanted : availReduce, rng);
+    if (r) {
+      chosen.push(r);
+      const ri = availReduce.indexOf(r);
+      if (ri >= 0) availReduce.splice(ri, 1);
+    }
   }
 
   // 残り枠は、いちばん育っている組（2 枚 1 組で進化する）を優先する。1 回の遊びで進化が 1〜2 個見られるように。
   // どの組が伸びるかは最初の 1〜2 枚の選び方で決まるので、遊ぶたびに違う武器になる。
   const rest: CardId[] = [...availGrow, ...availReduce];
-  const focus = growingPair(levels, evolutions);
   while (chosen.length < 3 && rest.length > 0) {
     const completing = rest.filter((c) => willCompleteEvolution(c, levels, evolutions));
     const inFocus = focus ? rest.filter((c) => c === focus.a || c === focus.b) : [];
