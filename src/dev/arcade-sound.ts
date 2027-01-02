@@ -92,6 +92,7 @@ function syncSelectedProposalUi(prop: MergeProposal): void {
     const url = new URL(window.location.href);
     url.searchParams.set('merge', prop);
     window.history.replaceState(null, '', url.toString());
+    window.localStorage.setItem('gravity_core_arcade_merge_v1', prop);
   } catch {
     // ignore
   }
