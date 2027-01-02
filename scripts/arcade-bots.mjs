@@ -661,7 +661,7 @@ function measurePerCardImpact(createArcadeSim, seeds) {
   const acc = new Map();
   for (let s = 0; s < seeds; s++) {
     const seed = 9000 + s * 31;
-    const k = s % 6;
+    const k = s % 8;
     const play = (forkIndex) => {
       const sim = createArcadeSim(seed);
       const bot = createPlayerBot('normal', seed);

@@ -60,8 +60,10 @@ export const TIER_RADIUS: readonly number[] = [14, 19, 25, 32, 41, 52, 66, 82, 1
 export const TIER_BASE_SCORE: readonly number[] = [1000, 2200, 4800, 10000, 21000, 44000, 92000, 190000, 450000];
 /** 減らす武器で星を壊したときの得点（Tier0〜3 のみ対象） */
 export const DESTROY_SCORE: readonly number[] = [1100, 2600, 6000, 13000];
-/** 追尾弾で壊したときの得点倍率（限界付近のピンポイント刈り取りのご褒美） */
-export const MISSILE_DESTROY_BONUS = 1.6;
+/** 減らす武器で壊した時の点の倍率（Lv1〜3）。合体の材料が減る分を、刈り取りの点で返す */
+export const MISSILE_DESTROY_BONUS: readonly number[] = [1, 2.6, 3, 3.4];
+/** 進化した武器で壊した時の倍率 */
+export const EVOLVED_DESTROY_BONUS = 5;
 /** ブラックホールが吸い込んだときの基礎貯金点（Tier0〜8） */
 export const HOLE_EAT_SCORE: readonly number[] = [1600, 3500, 7500, 16000, 34000, 70000, 145000, 290000, 580000];
 /** 締めで核に吸い込まれた星の得点（Tier0〜8） */
@@ -94,7 +96,7 @@ export const DROP_SPEED = 290;
 /** 連射砲 Lv0〜3 ごとの毎秒発射数 */
 export const RAPID_FIRE_RATE: readonly number[] = [4, 6.5, 9, 12];
 /** 進化「重力機関砲」での毎秒発射数 */
-export const GATLING_FIRE_RATE = 14;
+export const GATLING_FIRE_RATE = 17;
 /** 進化「重力機関砲」の弾が同じ星へ吸い付く範囲（px） */
 export const GATLING_HOMING_RANGE = 290;
 /** 進化「重力機関砲」の弾が同じ星へ曲がる加速度（px/s²） */
@@ -212,10 +214,10 @@ export const CARD_CHOOSE_SECONDS = 6.0;
 export const CARD_CROWD_REDUCE_THRESHOLD = 45;
 /** 自由枠の選び方（上から順に試す。数は累積の確率）: 進化がそろう札・育っている組の札・持っている札・残り全部 */
 export const CARD_COMPLETE_CHANCE = 0.75;
-export const CARD_FOCUS_CHANCE = 0.8;
-export const CARD_OWNED_CHANCE = 0.9;
+export const CARD_FOCUS_CHANCE = 0.86;
+export const CARD_OWNED_CHANCE = 0.93;
 /** 「必ず 1 枚は減らす」の枠を、育っている組の札にする確率 */
-export const CARD_REDUCE_FOCUS_CHANCE = 0.6;
+export const CARD_REDUCE_FOCUS_CHANCE = 0.75;
 
 // ───────── 強化カード 8 種＋進化 4 種 ─────────
 /** 自動砲台 Lv1〜3 の基数 */
@@ -229,16 +231,16 @@ export const TURRET_RADIUS = 385;
 /** 進化「衛星要塞」の砲台数 */
 export const FORTRESS_TURRET_COUNT = 6;
 /** 進化「衛星要塞」の発射間隔（秒） */
-export const FORTRESS_TURRET_INTERVAL = 0.5;
+export const FORTRESS_TURRET_INTERVAL = 0.34;
 /** 進化「衛星要塞」の追尾弾の発射間隔（秒） */
-export const FORTRESS_MISSILE_INTERVAL = 1.1;
+export const FORTRESS_MISSILE_INTERVAL = 0.8;
 /** 進化「衛星要塞」の追尾弾の同時発射数 */
-export const FORTRESS_MISSILE_COUNT = 5;
+export const FORTRESS_MISSILE_COUNT = 6;
 
 /** 星の雨 Lv1〜3 の間隔（秒） */
 export const RAIN_INTERVAL: readonly number[] = [0, 8, 7, 5.5];
 /** 星の雨 Lv1〜3 の 1 回に降る星の数 */
-export const RAIN_COUNT: readonly number[] = [0, 14, 22, 32];
+export const RAIN_COUNT: readonly number[] = [0, 18, 28, 42];
 /** 星の雨の 1 粒ごとの時間ずらし（秒、重なり防止） */
 export const RAIN_STAGGER_SECONDS = 0.035;
 /** 星の雨を取った直後に最初の雨が降るまでの待ち（秒） */
@@ -252,8 +254,8 @@ export const LASER_PERIOD: readonly number[] = [0, 3.2, 2.5, 2.2];
 export const LASER_WIDTH: readonly number[] = [0, 14, 16, 26];
 /** 回転光線の内側半径（px、中層〜限界付近の小さい星をしっかり刈り取る） */
 export const LASER_INNER_RADIUS = 205;
-/** 回転光線で壊したときの得点倍率 */
-export const LASER_DESTROY_BONUS = 1.4;
+/** 回転光線で壊した時の点の倍率（Lv1〜3） */
+export const LASER_DESTROY_BONUS: readonly number[] = [1, 2.4, 2.8, 3.6];
 /** 回転光線の外側半径（px） */
 export const LASER_OUTER_RADIUS = 370;
 /** 進化「星光の扇」の光線発射の最小間隔（秒） */
@@ -307,7 +309,7 @@ export const HOLE_EATING_SECONDS = 4.0;
 /** 進化「暴食の穴」で吸い込む秒数（合計約 10 秒で大爆発） */
 export const DEVOUR_EATING_SECONDS = 9.3;
 /** 進化「暴食の穴」で穴へ降り注ぐ雨の間隔（秒） */
-export const DEVOUR_RAIN_INTERVAL = 0.42;
+export const DEVOUR_RAIN_INTERVAL = 0.11;
 /** ブラックホールが爆発前にためる秒数 */
 export const HOLE_COLLAPSING_SECONDS = 0.3;
 /** ブラックホールの初期本体半径（px） */
@@ -516,7 +518,7 @@ export const BOSS_END_DISTANCE: readonly number[] = [255, 270];
 export const BOSS_ENTER_SECONDS = 1.6;
 export const BOSS_ENTER_DISTANCE = 430;
 /** 固さの土台と、武器のレベル・進化ごとの増え方 */
-export const BOSS_HP: readonly number[] = [480, 980];
+export const BOSS_HP: readonly number[] = [470, 860];
 export const BOSS_HP_PER_LEVEL = 0.12;
 export const BOSS_HP_PER_EVOLUTION = 0.3;
 /** 攻撃の強さ */
@@ -567,7 +569,7 @@ export const HEAT_SOFT_START = 62;
 export const HEAT_SOFT_RATIO = 0.45;
 /** 大技の間、離れた同じ星を 1 組ずつ引き合わせる間隔（tick）と、まとめる最大の Tier */
 export const SLAM_MERGE_EVERY_TICKS = 4;
-export const SLAM_MERGE_MAX_TIER: Tier = 5;
+export const SLAM_MERGE_MAX_TIER: Tier = 4;
 
 // ───────── 最初の 10 秒 ─────────
 /** 初めの 3 連鎖で、画面が 1 度はじける。連鎖が無い人も、この秒を過ぎた最初の手の合体ではじける */
@@ -592,6 +594,10 @@ export const AIM_COMBO_MISS = 1;
 /** 手の狙いの弾は、飛びながらこの距離の中の同じ星へ少し曲がる（px と px/s²）。近くを狙えば当たる */
 export const HAND_ASSIST_RANGE = 95;
 export const HAND_ASSIST_ACCEL = 1500;
+/** 連射砲が育つと、押しっぱなしの弾も全部この距離まで曲がる（Lv0〜3、px） */
+export const RAPID_HOMING_RANGE: readonly number[] = [0, 70, 130, 190];
+/** 暴食の穴の爆発の最大倍率（ふつうの穴は HOLE_BURST_MULT_MAX） */
+export const DEVOUR_BURST_MULT_MAX = 9;
 /** 続きとして数える上限（ここからは盤面の連鎖だけで伸びる） */
 export const AIM_COMBO_MAX = 12;
 /** 自動の合体の点の割合（手で起こした合体より小さい） */
@@ -621,10 +627,10 @@ export const HAND_SCORE_MAX = 1.75;
 
 // ───────── 大技のしめ・彗星の選び方・ゲージの見え方 ─────────
 /** 大技の終わりに、この Tier 以上の星は押しつぶされて点になる。Tier8 は超新星になる */
-export const SLAM_CRUSH_MIN_TIER: Tier = 6;
+export const SLAM_CRUSH_MIN_TIER: Tier = 5;
 /** つぶれ始めるまでの残り秒と、1 個ごとの間隔（tick） */
-export const SLAM_CRUSH_AT_SECONDS = 0.5;
-export const SLAM_CRUSH_EVERY_TICKS = 14;
+export const SLAM_CRUSH_AT_SECONDS = 0.6;
+export const SLAM_CRUSH_EVERY_TICKS = 10;
 /** つぶした時の点の倍率 */
 export const SLAM_CRUSH_MULT = 3;
 /** 彗星がまとめて合体させる最大の Tier。これより大きい星に当たった時は、まわりでいちばん多い小さい星を選ぶ */

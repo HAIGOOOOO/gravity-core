@@ -104,6 +104,7 @@ import {
   CROWD_HEAT_CURVE,
   CROWD_HEAT_PER_BODY,
   DESTROY_SCORE,
+  DEVOUR_BURST_MULT_MAX,
   DEVOUR_EATING_SECONDS,
   DEVOUR_HOLE_INTERVAL,
   DEVOUR_RAIN_INTERVAL,
@@ -114,6 +115,7 @@ import {
   DRIZZLE_WEIGHTS,
   DROP_SPEED,
   DT,
+  EVOLVED_DESTROY_BONUS,
   FALL_VARIETY,
   FALL_VARIETY_RADIUS,
   FINALE_EAT_MIN_STEP,
@@ -235,6 +237,7 @@ import {
   RAIN_PICK_DELAY,
   RAIN_STAGGER_SECONDS,
   RAPID_FIRE_RATE,
+  RAPID_HOMING_RANGE,
   REAP_HAND_BASE,
   REAP_HAND_MAX,
   REAP_HAND_STEP,
@@ -973,11 +976,13 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     reapUntilTick = tick + REAP_WINDOW_TICKS;
     const reapMult = Math.min(REAP_MAX, 1 + REAP_STEP * (reapCount - 1));
     const weaponMult =
-      by === 'missile' || by === 'fortress'
-        ? MISSILE_DESTROY_BONUS
-        : by === 'laser' || by === 'starfan'
-          ? LASER_DESTROY_BONUS
-          : 1;
+      by === 'fortress' || by === 'starfan'
+        ? EVOLVED_DESTROY_BONUS
+        : by === 'missile'
+          ? MISSILE_DESTROY_BONUS[levels.missile]!
+          : by === 'laser'
+            ? LASER_DESTROY_BONUS[levels.laser]!
+            : 1;
     const pts = Math.round(destroyScore(b.tier) * weaponMult * reapMult * handBoost() * scoreScale);
     score += pts;
     stats.destroyed++;
@@ -1487,7 +1492,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
         comet: shotComet,
         homing: gatling && !shotComet,
         handOrigin: true,
-        aimed: k === centerIdx && retargeted,
+        aimed: k === centerIdx && (retargeted || gatling),
       });
       stats.shots++;
       emit({ kind: 'shot', weight: 1, x: sx, y: sy, tier: shotTier, auto: false });
@@ -1971,7 +1976,7 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
   }
 
   function burstHole(h: SimHole): void {
-    const mult = Math.min(HOLE_BURST_MULT_MAX, 1 + HOLE_BURST_MULT_PER_EAT * h.eaten);
+    const mult = Math.min(h.devour ? DEVOUR_BURST_MULT_MAX : HOLE_BURST_MULT_MAX, 1 + HOLE_BURST_MULT_PER_EAT * h.eaten);
     const totalPts = Math.round(h.bank * mult);
     score += totalPts;
     if (totalPts > stats.holeBest) stats.holeBest = totalPts;
@@ -2230,12 +2235,13 @@ export const createArcadeSim: CreateArcadeSim = (seed: number): ArcadeSim => {
     {
       const strong2 = GATLING_HOMING_RANGE * GATLING_HOMING_RANGE;
       const assist2 = HAND_ASSIST_RANGE * HAND_ASSIST_RANGE;
+      const rapid2 = RAPID_HOMING_RANGE[levels.rapid]! * RAPID_HOMING_RANGE[levels.rapid]!;
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i]!;
-        if (b.dead || b.landed || b.comet || (!b.homing && !b.aimed)) continue;
+        if (b.dead || b.landed || b.comet || (!b.homing && !b.aimed && !(rapid2 > 0 && b.from === 'hand'))) continue;
         const accel = b.homing ? GATLING_HOMING_ACCEL : HAND_ASSIST_ACCEL;
         let best: SimBody | null = null;
-        let bestD2 = b.homing ? strong2 : assist2;
+        let bestD2 = b.homing ? strong2 : Math.max(b.aimed ? assist2 : 0, rapid2);
         for (let j = 0; j < bodies.length; j++) {
           const other = bodies[j]!;
           if (other === b || other.dead || other.comet || other.tier !== b.tier) continue;
